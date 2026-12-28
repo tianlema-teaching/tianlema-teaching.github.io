@@ -535,7 +535,7 @@ class Course:
         """Which slide offers which film or picture: [slide number, address from the slides, title, I or V]. "Title @2" is the second slide with that title, "Title ?seed=5" opens a picture with these settings."""
         out = []
         for x, address, letter in ([(v, f"../../videos/{v.page}?embed&autoplay&stage", "V") for v in self.videos.get(key, [])]
-                                   + [(p, f"../../pictures/{p.page}", "I") for p in self.pictures.get(key, [])]):
+                                   + [(p, f"../../pictures/{p.page}", "Y") for p in self.pictures.get(key, [])]):
             for want in x.slides:
                 want, _, settings = want.partition(" ?")
                 title, _, nth = want.partition(" @")

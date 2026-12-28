@@ -38,7 +38,7 @@ In class, open the course home (`/csi3610/` or `/csi4130-5130/`). The card at th
 |---|---|
 | Start slides (Enter or click) | opens the slides full screen |
 | Q | goes back: from a demo to the slides, from the slides to the page |
-| V, I | plays the short video, or opens the interactive picture, of this slide, when the slide has one (buttons at the bottom left) |
+| V, Y | plays the short video, or opens the interactive picture (try it yourself), of this slide, when the slide has one (buttons at the bottom left) |
 | F | full screen on and off |
 
 "Continue at slide n" appears after slides were left in the middle. It is stored in that browser only. `?date=2027-02-08` after the address of a course home shows the card as on that day.

@@ -172,7 +172,7 @@ def tries_on_slides(page, problems):
         page.keyboard.press(letter.lower()); page.wait_for_timeout(100)
         frames = page.query_selector_all(".stage iframe")
         if len(frames) != 2: problems.append(f"slide {number}: the key {letter} does not open {title}"); return
-        ready(frames[1].content_frame(), page, "!!window.picture" if letter == "I" else "typeof index === 'number' && index > 3", problems)
+        ready(frames[1].content_frame(), page, "!!window.picture" if letter == "Y" else "typeof index === 'number' && index > 3", problems)
         page.keyboard.press("q"); page.wait_for_timeout(100)
         if len(page.query_selector_all(".stage iframe")) != 1 or slides.evaluate(SLIDES)[1] != number - 1: problems.append(f"slide {number}: Q does not return to the slide"); return
 

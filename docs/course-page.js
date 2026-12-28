@@ -38,7 +38,7 @@
     const save = () => { clearTimeout(timer); timer = setTimeout(() => { try { localStorage.setItem('slide:' + deck, at() < total() ? at() : 0); } catch { } }, 500); };
     addEventListener('keyup', save); addEventListener('click', save); addEventListener('touchend', save);
 
-    /* A slide that has a film (key V) or an interactive picture (key I) shows a button for it. It opens over the slides; Q comes back. */
+    /* A slide that has a film (key V) or an interactive picture (key Y: try it yourself) shows a button for it. It opens over the slides; Q comes back. */
     const tries = JSON.parse(me.dataset.tries || '[]');
     if (tries.length && !new URLSearchParams(location.search).has('handout')) {
       const box = document.createElement('div');
@@ -55,7 +55,7 @@
         box.querySelectorAll('a').forEach(a => a.remove());
         for (const [, href, title, letter] of tries.filter(t => t[0] === n)) {
           const a = document.createElement('a');
-          a.href = href; a.dataset.key = letter; a.textContent = (letter === 'V' ? 'Watch: ' : 'Try it: ') + title;
+          a.href = href; a.dataset.key = letter; a.title = 'Key ' + letter; a.textContent = (letter === 'V' ? 'Watch: ' : 'Try it: ') + title;
           a.addEventListener('click', e => {
             e.stopPropagation();
             if (!inStage || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -66,7 +66,7 @@
       };
       offer(); setInterval(offer, 250);
       addEventListener('keydown', e => {
-        const first = box.querySelector(`a[data-key="${/^[iv]$/i.test(e.key) ? e.key.toUpperCase() : '-'}"]`);
+        const first = box.querySelector(`a[data-key="${/^[yv]$/i.test(e.key) ? e.key.toUpperCase() : '-'}"]`);
         if (first && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); first.click(); }
       }, true);
     }

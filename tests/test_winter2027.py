@@ -351,7 +351,7 @@ class SiteTests(unittest.TestCase):
             root = DOCS / site
             pictures = {p.name for p in (root / "pictures").glob("*.html")} - {"index.html"}
             films = {p.name for p in (root / "videos").glob("*.html")} - {"index.html"}
-            on_pages, on_slides = set(), {"I": set(), "V": set()}
+            on_pages, on_slides = set(), {"Y": set(), "V": set()}
             for name in root.glob("lectures/*/index.html"): on_pages |= set(re.findall(r'href="[./]*/pictures/([\w-]+\.html)" data-stage', name.read_text(encoding="utf-8")))
             for name in root.glob("lectures/*/slides.html"):
                 if m := re.search(r'data-tries="([^"]*)"', name.read_text(encoding="utf-8")):
@@ -359,8 +359,20 @@ class SiteTests(unittest.TestCase):
                         self.assertTrue((name.parent / href.split("?")[0]).resolve().is_file(), href)
                         on_slides[letter].add(href.split("?")[0].split("/")[-1])
             self.assertEqual(on_pages, pictures)
-            self.assertEqual(on_slides["I"], pictures, "every picture is offered on a slide")
+            self.assertEqual(on_slides["Y"], pictures, "every picture is offered on a slide")
             self.assertEqual(on_slides["V"], films, "every film is offered on a slide")
+
+    def test_the_keys_of_films_and_pictures_are_free(self):
+        """V switches captions of the read-aloud function in the AI viewer; Winter 2027 has no read-aloud slides."""
+        for name in DOCS.glob("*/2027-winter/lectures/*/slides.html"):
+            text = name.read_text(encoding="utf-8")
+            if keymap := re.search(r"v\.keymap = \{(.*?)\};", text, re.S):
+                used = set(re.findall(r"(?:^|[\s,])'?([a-z])'?: '", keymap[1]))
+                self.assertIn("i", used)
+            else:
+                used = set(re.findall(r"case '([a-z])'", text))
+                self.assertIn("g", used)
+            self.assertFalse(used & {"y", "q"}, name)
 
     def test_size_limits_of_github_pages(self):
         sizes = {p: p.stat().st_size for p in DOCS.rglob("*") if p.is_file()}
