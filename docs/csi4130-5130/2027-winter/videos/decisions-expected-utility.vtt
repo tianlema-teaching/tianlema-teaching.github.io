@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:01.140
+You may choose.
+
+00:00:01.180 --> 00:00:03.200
+Five hundred dollars for sure.
+
+00:00:03.240 --> 00:00:07.300
+Or a coin flip, for one thousand dollars or nothing.
+
+00:00:07.340 --> 00:00:09.820
+On average, both give you five hundred.
+
+00:00:09.860 --> 00:00:12.260
+But most people take the sure money.
+
+00:00:12.300 --> 00:00:14.176
+Are they making a mistake?
+
+00:00:14.216 --> 00:00:14.796
+No.
+
+00:00:14.836 --> 00:00:19.096
+What counts is not the money, but what it is worth to you.
+
+00:00:19.136 --> 00:00:22.636
+When you have nothing, one hundred dollars change a lot.
+
+00:00:22.676 --> 00:00:26.956
+When you already have nine hundred, the same amount changes much less.
+
+00:00:26.996 --> 00:00:31.196
+We give this worth a number, and call it utility.
+
+00:00:31.236 --> 00:00:34.516
+So the curve goes up, but it gets flatter.
+
+00:00:34.556 --> 00:00:37.973
+As an example, we take the square root.
+
+00:00:38.013 --> 00:00:41.733
+The sure five hundred has a utility of twenty-two point four.
+
+00:00:41.773 --> 00:00:45.093
+The coin flip ends with nothing, at zero, or with one thousand dollars,
+
+00:00:45.133 --> 00:00:47.693
+at thirty-one point six.
+
+00:00:47.733 --> 00:00:50.733
+On average, that is fifteen point eight.
+
+00:00:50.773 --> 00:00:53.931
+This is less, so take the sure money.
+
+00:00:53.971 --> 00:00:57.451
+This is the rule for every decision like this.
+
+00:00:57.491 --> 00:01:01.751
+Weigh the utility of each outcome by its chance, and add them up.
+
+00:01:01.791 --> 00:01:04.251
+The sum is called expected utility.
+
+00:01:04.291 --> 00:01:07.247
+Then choose the action with the highest one.
+
+00:01:07.287 --> 00:01:10.007
+How much sure money is as good as the coin flip?
+
+00:01:10.047 --> 00:01:14.747
+Start at its average, go across to the curve, and down.
+
+00:01:14.787 --> 00:01:15.227
+Two hundred and fifty dollars.
+
+00:01:15.267 --> 00:01:20.307
+So you would give up half of the average, only to get rid of the risk.
+
+00:01:20.347 --> 00:01:22.255
+This is called risk-averse.
+
+00:01:22.295 --> 00:01:27.315
+Now you own one thousand dollars, and a coin decides if you lose all of it.
+
+00:01:27.355 --> 00:01:29.435
+That is the same picture.
+
+00:01:29.475 --> 00:01:32.935
+To be safe, you would pay up to seven hundred and fifty.
+
+00:01:32.975 --> 00:01:36.315
+The insurance company pays five hundred on average.
+
+00:01:36.355 --> 00:01:39.195
+So any price in between is good for both.
+
+00:01:39.235 --> 00:01:43.009
+And with many customers, the company can count on its average.
+
+00:01:43.049 --> 00:01:45.189
+Not everybody has the same curve.
+
+00:01:45.229 --> 00:01:50.369
+On a straight line, only the money counts, and both offers are equal.
+
+00:01:50.409 --> 00:01:54.769
+And if the curve bends up, the coin flip is the better one.
+
+00:01:54.809 --> 00:01:58.651
+Two people can choose differently, and both can be right.
+
+00:01:58.691 --> 00:02:00.151
+Do not average the money.
+
+00:02:00.191 --> 00:02:02.211
+Average what the money is worth to you.
+
+00:02:02.251 --> 00:02:06.951
+And choose the action with the highest expected utility.

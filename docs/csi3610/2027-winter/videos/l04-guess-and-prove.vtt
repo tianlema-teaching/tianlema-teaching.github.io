@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.920
+Merge sort needs T of n steps: two times T of n over two,
+
+00:00:04.960 --> 00:00:06.260
+plus n.
+
+00:00:06.300 --> 00:00:12.020
+Somebody says: that is at most c times n log n.
+
+00:00:12.060 --> 00:00:12.900
+Is it true?
+
+00:00:12.940 --> 00:00:14.540
+We can test some numbers.
+
+00:00:14.580 --> 00:00:17.680
+But we want to be sure for every n.
+
+00:00:17.720 --> 00:00:19.695
+So we need a proof.
+
+00:00:19.735 --> 00:00:21.455
+First, a few numbers.
+
+00:00:21.495 --> 00:00:24.355
+For n equal to one, T is one.
+
+00:00:24.395 --> 00:00:27.875
+For two, it is two times one, plus two.
+
+00:00:27.915 --> 00:00:29.175
+That is four.
+
+00:00:29.215 --> 00:00:33.635
+For four, it is twelve, and for eight, thirty-two.
+
+00:00:33.675 --> 00:00:38.615
+Now divide by n: one, two, three, four.
+
+00:00:38.655 --> 00:00:43.497
+Every time n doubles, each item costs one step more.
+
+00:00:43.537 --> 00:00:49.217
+Our guess says how high these bars may be: at most c times log n.
+
+00:00:49.257 --> 00:00:53.677
+This line climbs too, by c every time n doubles.
+
+00:00:53.717 --> 00:00:57.037
+With c equal to two, it looks high enough.
+
+00:00:57.077 --> 00:01:00.013
+But will the bars stay below it forever?
+
+00:01:00.053 --> 00:01:02.673
+Suppose the guess is right for n over two.
+
+00:01:02.713 --> 00:01:04.453
+Put it into the formula.
+
+00:01:04.493 --> 00:01:09.013
+The logarithm of n over two is log n, minus one.
+
+00:01:09.053 --> 00:01:14.433
+So we get c n log n, minus c n, plus n.
+
+00:01:14.473 --> 00:01:19.313
+If c is at least one, the last two parts together are at most zero.
+
+00:01:19.353 --> 00:01:22.462
+So the guess is right for n too.
+
+00:01:22.502 --> 00:01:25.322
+This step carries us from each size to its double.
+
+00:01:25.362 --> 00:01:27.602
+But we also need a start.
+
+00:01:27.642 --> 00:01:31.682
+At one, the ceiling is zero, and the bar is one.
+
+00:01:31.722 --> 00:01:33.562
+There, the guess is wrong.
+
+00:01:33.602 --> 00:01:34.682
+That is allowed.
+
+00:01:34.722 --> 00:01:36.182
+We start at two.
+
+00:01:36.222 --> 00:01:40.462
+T of two is four, so c must be at least two.
+
+00:01:40.502 --> 00:01:45.389
+With c equal to two, the start holds, and every step holds.
+
+00:01:45.429 --> 00:01:49.669
+Now a better guess: at most c times n.
+
+00:01:49.709 --> 00:01:50.609
+Put it in.
+
+00:01:50.649 --> 00:01:53.729
+We get c n, plus n.
+
+00:01:53.769 --> 00:02:00.489
+It is tempting to say: that is still big O of n, so we are done.
+
+00:02:00.529 --> 00:02:02.329
+But this is no proof.
+
+00:02:02.369 --> 00:02:08.943
+We promised c times n, and we got c plus one, times n.
+
+00:02:08.983 --> 00:02:11.763
+In the picture, this guess is a flat ceiling.
+
+00:02:11.803 --> 00:02:14.563
+The bars climb by one every time n doubles.
+
+00:02:14.603 --> 00:02:18.963
+So they go through every flat ceiling, no matter how high it is.
+
+00:02:19.003 --> 00:02:21.301
+The plus n was the crack in the proof.
+
+00:02:21.341 --> 00:02:25.341
+So guess the bound, and put it into the formula.
+
+00:02:25.381 --> 00:02:28.801
+You must get back exactly what you promised, with the same c.
+
+00:02:28.841 --> 00:02:31.701
+And check the start.

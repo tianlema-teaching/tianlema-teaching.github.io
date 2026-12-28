@@ -1,0 +1,151 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:06.220
+You are in the mountains, in thick fog, and you want to find the highest point.
+
+00:00:06.260 --> 00:00:09.220
+You can only see the ground right next to you.
+
+00:00:09.260 --> 00:00:14.680
+So you look to the left and to the right, and take a step to the higher side.
+
+00:00:14.720 --> 00:00:17.760
+If no side is higher, you stop.
+
+00:00:17.800 --> 00:00:20.336
+This is called hill climbing.
+
+00:00:20.376 --> 00:00:23.196
+Many real problems look like this.
+
+00:00:23.236 --> 00:00:25.896
+A place can be a whole timetable.
+
+00:00:25.936 --> 00:00:31.856
+A step is one small change, and the height says how good the timetable is.
+
+00:00:31.896 --> 00:00:33.856
+We do not care about the way.
+
+00:00:33.896 --> 00:00:36.855
+We only want a good place in the end.
+
+00:00:36.895 --> 00:00:39.715
+Our first climb starts here, at height three.
+
+00:00:39.755 --> 00:00:42.035
+One step to the left, four.
+
+00:00:42.075 --> 00:00:44.555
+One more, five.
+
+00:00:44.595 --> 00:00:47.515
+Now both neighbors are lower, so we stop.
+
+00:00:47.555 --> 00:00:49.615
+Is this the top of the mountain?
+
+00:00:50.058 --> 00:00:51.658
+Let us lift the fog.
+
+00:00:51.698 --> 00:00:52.658
+No.
+
+00:00:52.698 --> 00:00:55.478
+The top is over here, at height nine.
+
+00:00:55.518 --> 00:00:58.538
+We are standing on a small hill.
+
+00:00:58.578 --> 00:01:02.098
+It is higher than its neighbors, but not the highest of all.
+
+00:01:02.138 --> 00:01:04.718
+This is called a local maximum.
+
+00:01:04.758 --> 00:01:09.262
+Hill climbing never goes down, so it can never leave this hill.
+
+00:01:09.302 --> 00:01:11.182
+Here is another way to get stuck.
+
+00:01:11.222 --> 00:01:14.642
+We start here, and after one step, the ground is flat.
+
+00:01:14.682 --> 00:01:20.026
+No neighbor is higher, so we stop, although it goes up again a little further to the right.
+
+00:01:20.066 --> 00:01:21.486
+But a climb is cheap.
+
+00:01:21.526 --> 00:01:23.566
+It remembers only one place.
+
+00:01:23.606 --> 00:01:26.746
+So when we are stuck, we start again, at a random place,
+
+00:01:26.786 --> 00:01:28.726
+and keep the best result.
+
+00:01:28.766 --> 00:01:32.387
+This time, two steps are enough, and we are at the top.
+
+00:01:32.427 --> 00:01:33.907
+How many climbs do we need?
+
+00:01:33.947 --> 00:01:37.347
+From seven places, we end on the small hill.
+
+00:01:37.387 --> 00:01:39.567
+From three, on the flat ground.
+
+00:01:39.607 --> 00:01:41.787
+And from ten, we reach the top.
+
+00:01:41.827 --> 00:01:44.727
+So one climb fails half of the time.
+
+00:01:44.767 --> 00:01:50.827
+Three climbs all fail with one half, times one half, times one half.
+
+00:01:50.867 --> 00:01:52.587
+That is one in eight.
+
+00:01:52.627 --> 00:01:57.459
+So seven times out of eight, three climbs find the top.
+
+00:01:57.499 --> 00:01:59.339
+There is another way out.
+
+00:01:59.379 --> 00:02:05.039
+We take random steps, and sometimes, we also accept a step down:
+
+00:02:05.079 --> 00:02:08.759
+often at the beginning, and less and less later.
+
+00:02:08.799 --> 00:02:12.079
+This is called simulated annealing.
+
+00:02:12.119 --> 00:02:14.839
+Watch the chance of being at each place.
+
+00:02:14.879 --> 00:02:17.379
+First, it spreads out.
+
+00:02:17.419 --> 00:02:19.379
+Then it gathers at the top.
+
+00:02:19.419 --> 00:02:23.256
+After one thousand steps, it is eighty-four percent.
+
+00:02:23.296 --> 00:02:24.996
+Look around, and go up.
+
+00:02:25.036 --> 00:02:29.796
+This is fast, and needs almost no memory, but it can get stuck.
+
+00:02:29.836 --> 00:02:33.556
+Then a little randomness helps: start again somewhere else,
+
+00:02:33.596 --> 00:02:36.756
+or allow a step down.

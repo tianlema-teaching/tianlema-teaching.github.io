@@ -1,0 +1,124 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.200
+A robot stands between a hole and a goal.
+
+00:00:03.240 --> 00:00:05.180
+The goal pays ten points.
+
+00:00:05.220 --> 00:00:06.940
+The hole pays nothing.
+
+00:00:06.980 --> 00:00:12.280
+It tries some steps: right, left, right, right, right.
+
+00:00:12.320 --> 00:00:13.680
+Ten points!
+
+00:00:13.720 --> 00:00:15.480
+But which of these steps were good?
+
+00:00:15.520 --> 00:00:19.020
+If we only look at the end, every step gets the same praise,
+
+00:00:19.060 --> 00:00:21.060
+even the step to the left.
+
+00:00:21.100 --> 00:00:23.200
+So we add a second voice.
+
+00:00:23.240 --> 00:00:26.900
+The one that chooses the steps is called the actor.
+
+00:00:26.940 --> 00:00:29.340
+The other one never moves.
+
+00:00:29.380 --> 00:00:33.240
+It only says how many points to expect from each place.
+
+00:00:33.280 --> 00:00:35.420
+It is called the critic.
+
+00:00:35.460 --> 00:00:41.180
+If the robot goes left or right by chance, the average is two points from here,
+
+00:00:41.220 --> 00:00:44.949
+then four, six and eight.
+
+00:00:44.989 --> 00:00:47.389
+Now we do not have to wait for the end.
+
+00:00:47.429 --> 00:00:49.369
+The first step goes right.
+
+00:00:49.409 --> 00:00:52.569
+Before it, we expected four points.
+
+00:00:52.609 --> 00:00:54.849
+Now we expect six.
+
+00:00:54.889 --> 00:01:00.569
+That is two better than expected, so this step becomes more likely.
+
+00:01:00.609 --> 00:01:04.269
+The second step goes left, from six to four.
+
+00:01:04.309 --> 00:01:09.227
+Two worse than expected, so this step becomes less likely.
+
+00:01:09.267 --> 00:01:12.027
+So for every step, we compute one number.
+
+00:01:12.067 --> 00:01:16.087
+The reward that we got, plus what we expect from the new place,
+
+00:01:16.127 --> 00:01:18.767
+minus what we expected before.
+
+00:01:18.807 --> 00:01:20.867
+At the last step, we get ten points.
+
+00:01:20.907 --> 00:01:25.267
+After it, there is nothing more to expect, and before it,
+
+00:01:25.307 --> 00:01:26.547
+we expected eight.
+
+00:01:26.587 --> 00:01:28.047
+That is plus two.
+
+00:01:28.087 --> 00:01:31.596
+This number is called the temporal difference error.
+
+00:01:31.636 --> 00:01:34.536
+But how does the critic know what to expect?
+
+00:01:34.576 --> 00:01:37.336
+At first, it knows nothing.
+
+00:01:37.376 --> 00:01:39.556
+All its guesses are zero.
+
+00:01:39.596 --> 00:01:45.496
+After every step, it moves its guess a little, in the direction of the same difference.
+
+00:01:45.536 --> 00:01:49.637
+After many walks, its guesses are close to the true averages.
+
+00:01:49.677 --> 00:01:52.637
+In practice, both learn at the same time.
+
+00:01:52.677 --> 00:01:56.057
+The actor goes right more and more often.
+
+00:01:56.097 --> 00:02:02.071
+So the critic expects more and more, until almost every walk ends at the goal.
+
+00:02:02.111 --> 00:02:03.231
+The actor acts.
+
+00:02:03.271 --> 00:02:05.211
+The critic says what to expect.
+
+00:02:05.251 --> 00:02:10.931
+And the difference, better or worse than expected, teaches both of them.

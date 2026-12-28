@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.680
+Here is a list of six numbers.
+
+00:00:02.720 --> 00:00:07.800
+We turn it into a heap, so that no parent is smaller than its children.
+
+00:00:07.840 --> 00:00:10.840
+Now the largest number is on top.
+
+00:00:10.880 --> 00:00:14.828
+Can we use this to sort the whole list, without a second array?
+
+00:00:14.868 --> 00:00:17.728
+Where does the largest number belong?
+
+00:00:17.768 --> 00:00:21.428
+In the sorted list, it stands at the very end.
+
+00:00:21.468 --> 00:00:24.768
+So swap the top with the last number.
+
+00:00:24.808 --> 00:00:27.628
+Now the nine is in its final place.
+
+00:00:27.668 --> 00:00:29.988
+It does not belong to the heap anymore.
+
+00:00:30.028 --> 00:00:32.466
+The heap has one place less.
+
+00:00:32.506 --> 00:00:35.346
+But now a two is on top, and that is wrong.
+
+00:00:35.386 --> 00:00:37.186
+So let it sink.
+
+00:00:37.226 --> 00:00:41.186
+It trades places with its larger child, the five.
+
+00:00:41.226 --> 00:00:45.026
+Then it has no child left in the heap, so it stops.
+
+00:00:45.066 --> 00:00:48.982
+And the largest of the remaining numbers is on top again.
+
+00:00:49.022 --> 00:00:50.382
+So we do the same again.
+
+00:00:50.422 --> 00:00:53.862
+Swap the five with the last number of the heap, and repair.
+
+00:00:53.902 --> 00:00:56.142
+Now the four goes to its place.
+
+00:00:56.182 --> 00:00:58.722
+Then the three, and then the two.
+
+00:00:58.762 --> 00:01:02.231
+The one is left alone, and it is already right.
+
+00:01:02.271 --> 00:01:04.811
+In every round, the array has two parts.
+
+00:01:04.851 --> 00:01:06.511
+On the left is the heap.
+
+00:01:06.551 --> 00:01:10.751
+On the right are the largest numbers, already sorted.
+
+00:01:10.791 --> 00:01:13.431
+Each round moves the border one place to the left.
+
+00:01:13.471 --> 00:01:16.265
+So we never need a second array.
+
+00:01:16.305 --> 00:01:17.525
+The program is short.
+
+00:01:17.565 --> 00:01:18.565
+Build a heap.
+
+00:01:18.605 --> 00:01:24.645
+Then, from the last place down to the second, swap the top with the last number of the heap,
+
+00:01:24.685 --> 00:01:28.141
+make the heap one smaller, and repair it from the top.
+
+00:01:28.181 --> 00:01:29.341
+What does it cost?
+
+00:01:29.381 --> 00:01:32.501
+Building the heap takes big O of n.
+
+00:01:32.541 --> 00:01:34.621
+Then come n minus one rounds.
+
+00:01:34.661 --> 00:01:38.961
+In each round, one number sinks, at most log n levels.
+
+00:01:39.001 --> 00:01:44.508
+So all together, it is big O of n log n, even in the worst case.
+
+00:01:44.548 --> 00:01:49.828
+Merge sort is just as fast in the worst case, but it needs a second array.
+
+00:01:49.868 --> 00:01:55.268
+Insertion sort needs no second array, but it can take n squared steps.
+
+00:01:55.308 --> 00:01:57.168
+Heapsort has both advantages.
+
+00:01:57.208 --> 00:02:01.448
+But it is not stable: equal numbers can change their order.
+
+00:02:01.488 --> 00:02:05.664
+And in practice, quicksort is usually faster.
+
+00:02:05.704 --> 00:02:06.944
+So remember the picture.
+
+00:02:06.984 --> 00:02:11.324
+The heap is on the left, and the sorted part is on the right.
+
+00:02:11.364 --> 00:02:14.544
+The top goes to the border, and the new top sinks.
+
+00:02:14.584 --> 00:02:17.504
+That is heapsort.

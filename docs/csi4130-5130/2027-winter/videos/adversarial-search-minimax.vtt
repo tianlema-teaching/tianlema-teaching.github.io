@@ -1,0 +1,151 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.360
+You play X, and it is your turn.
+
+00:00:03.400 --> 00:00:07.780
+Three cells are free: five, six and seven.
+
+00:00:07.820 --> 00:00:09.280
+Which one is the best?
+
+00:00:09.320 --> 00:00:10.140
+You can see it.
+
+00:00:10.180 --> 00:00:12.920
+But a program sees no patterns.
+
+00:00:12.960 --> 00:00:14.600
+It does something simple.
+
+00:00:14.640 --> 00:00:17.537
+It tries every move, up to the end of the game.
+
+00:00:17.577 --> 00:00:20.937
+At the end, the result is easy to see.
+
+00:00:20.977 --> 00:00:23.297
+If X wins, that is plus one.
+
+00:00:23.337 --> 00:00:24.897
+A draw is zero.
+
+00:00:24.937 --> 00:00:29.097
+And if O wins, that is minus one.
+
+00:00:29.137 --> 00:00:31.217
+So X wants a large number.
+
+00:00:31.257 --> 00:00:33.037
+We call this player Max.
+
+00:00:33.077 --> 00:00:36.932
+O wants a small one, and is called Min.
+
+00:00:36.972 --> 00:00:39.492
+X plays seven, and has three in a column.
+
+00:00:39.532 --> 00:00:40.512
+Plus one.
+
+00:00:40.552 --> 00:00:41.992
+X plays five.
+
+00:00:42.032 --> 00:00:45.572
+Now it is the turn of O, with two answers.
+
+00:00:45.612 --> 00:00:48.172
+If O plays six, X wins with seven.
+
+00:00:48.212 --> 00:00:49.292
+Plus one.
+
+00:00:49.332 --> 00:00:53.492
+If O plays seven, X takes the last cell, and it is a draw.
+
+00:00:53.532 --> 00:00:54.723
+Zero.
+
+00:00:54.763 --> 00:00:55.823
+X plays six.
+
+00:00:55.863 --> 00:00:58.843
+Again, O has two answers.
+
+00:00:58.883 --> 00:01:00.983
+Five wins the game for O.
+
+00:01:01.023 --> 00:01:02.043
+Minus one.
+
+00:01:02.083 --> 00:01:04.517
+And seven leads to a draw.
+
+00:01:04.557 --> 00:01:06.877
+So what is move five worth?
+
+00:01:06.917 --> 00:01:08.817
+You could hope for a mistake.
+
+00:01:08.857 --> 00:01:11.277
+Then it is worth plus one.
+
+00:01:11.317 --> 00:01:15.677
+But O wants the small number, and will find it.
+
+00:01:15.717 --> 00:01:17.217
+So expect zero.
+
+00:01:17.257 --> 00:01:21.846
+In the same way, move six is worth minus one.
+
+00:01:21.886 --> 00:01:25.846
+Now the values have reached the top, and it is your turn.
+
+00:01:25.886 --> 00:01:28.826
+Zero, minus one, or plus one?
+
+00:01:28.866 --> 00:01:31.486
+You take the largest, so you play seven.
+
+00:01:31.526 --> 00:01:33.346
+This is called minimax.
+
+00:01:33.386 --> 00:01:36.866
+When it is your turn, take the largest value.
+
+00:01:36.906 --> 00:01:40.683
+When it is the other player's turn, take the smallest.
+
+00:01:40.723 --> 00:01:43.143
+The same two rules work from the empty board.
+
+00:01:43.183 --> 00:01:46.863
+Then the tree holds more than five hundred thousand boards,
+
+00:01:46.903 --> 00:01:49.743
+and a computer reads all of them in a moment.
+
+00:01:49.783 --> 00:01:52.163
+The value at the top is zero.
+
+00:01:52.203 --> 00:01:55.127
+If both play well, nobody wins.
+
+00:01:55.167 --> 00:01:57.987
+In chess, the tree is far too large.
+
+00:01:58.027 --> 00:02:01.527
+So a program looks only a few moves ahead.
+
+00:02:01.567 --> 00:02:06.844
+There, it guesses how good each board is, and lets these numbers rise.
+
+00:02:06.884 --> 00:02:11.084
+Do not ask what you can win, if the other player makes a mistake.
+
+00:02:11.124 --> 00:02:14.224
+Ask what is left for you after the best answer.
+
+00:02:14.264 --> 00:02:18.984
+And look for the move with the best answer to this question.

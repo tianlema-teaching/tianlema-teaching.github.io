@@ -186,7 +186,7 @@ class Site:
     def file(self, name: str, path: Path):
         self.put(name, path.read_bytes(), self.source(path), "file")
 
-    def copy(self, name: str, path: Path, back: str = "", label: str = "", deck: str = "", edit=lambda t: t):
+    def copy(self, name: str, path: Path, back: str = "", label: str = "", deck: str = "", tries=(), edit=lambda t: t):
         """A page of the course folder: local libraries, a way back, and otherwise unchanged."""
         source = self.source(path)
         up = "../" * name.count("/")
@@ -194,10 +194,19 @@ class Site:
         if label:
             text, n = re.subn(r"(<body[^>]*>)", lambda m: m[1] + BACKBAR.format(href=back, label=esc(label)), text, count=1)
             need(n == 1, f"{source}: no <body>")
-        script = f'<script src="{up}course-page.js" data-back="{back or "index.html"}"' + (f' data-deck="{deck}"' if deck else "") + "></script>\n"
+        script = f'<script src="{up}course-page.js" data-back="{back or "index.html"}"' + (f' data-deck="{deck}"' if deck else "") + (f' data-tries="{html.escape(json.dumps(tries, ensure_ascii=False))}"' if tries else "") + "></script>\n"
         at = text.lower().rfind("</body>")
         need(at > 0, f"{source}: no </body>")
         self.put(name, text[:at] + script + text[at:], source, "copy")
+
+
+def add_back(data: bytes, more: bytes = b"") -> bytes:
+    """A film or picture: no search engines, and the key Q goes back. The rest of the file stays as it was built."""
+    if b'name="robots"' not in data:
+        data = re.sub(rb"(<head[^>]*>)", rb'\1<meta name="robots" content="noindex, nofollow">', data, count=1)
+    at = data.rfind(b"</body>")
+    need(at > 0, "a film or picture without </body>")
+    return data[:at] + b'<script src="../../../course-page.js" data-back="index.html"' + more + b"></script>\n" + data[at:]
 
 
 def localize(text: str, up: str, source: str) -> str:
@@ -232,6 +241,17 @@ class Video:
     page: str                # file name under videos/
     poster: str
     captions: str = ""
+    slides: list = field(default_factory=list)           # titles of the slides that offer it
+
+
+@dataclass
+class Picture:               # an interactive picture
+    title: str
+    summary: str
+    page: str                # file name under pictures/
+    poster: str
+    slides: list             # titles of the slides that offer it
+    home: bool = True        # False in a second lecture that offers it too
 
 
 @dataclass
@@ -295,7 +315,7 @@ class Course:
         self.site, self.folder, self.code, self.name, self.src, self.nav = site, folder, code, name, src, nav
         self.root = f"{folder}/{TERM}"
         self.lessons, self.works, self.meetings, self.breaks, self.last_cards = {}, {}, [], [], []
-        self.videos = {}
+        self.videos, self.pictures = {}, {}
         self.banned = set()                              # room, addresses, names that must not appear
 
     # -------- pages
@@ -325,7 +345,13 @@ class Course:
         if self.videos.get(lesson.key):
             n = len(self.videos[lesson.key])
             links.append((lesson.home + "#videos", f"{n} video{'s' if n > 1 else ''}"))
+        if self.pictures.get(lesson.key):
+            links.append(self.picture_link(lesson))
         return links + lesson.pages
+
+    def picture_link(self, lesson):
+        n = len(self.pictures[lesson.key])
+        return lesson.home + "#pictures", f"{n} interactive picture{'s' if n > 1 else ''}"
 
     # -------- the page he opens in class
     def home(self, title, sub, source):
@@ -362,7 +388,7 @@ class Course:
         self.page("index.html", title, body, source, active="index.html")
 
     def schedule_table(self):
-        videos = any(self.videos.values())
+        videos = any(self.videos.values()) or any(self.pictures.values())
         rows, prev = [], None
         for m in self.meetings:
             for r in self.off["no_classes"]:
@@ -378,6 +404,9 @@ class Course:
             links = ([(m.lesson.home, "Lecture page")] + m.lesson.pages if m.lesson else [m.main]) + m.links
             films = self.videos.get(m.lesson.key, []) if m.lesson else []
             cell = f'<a href="{m.lesson.home}#videos">{len(films)} video{"s" if len(films) > 1 else ""}</a>' if films else ""
+            if m.lesson and self.pictures.get(m.lesson.key):
+                n = len(self.pictures[m.lesson.key])
+                cell += ("<br>" if cell else "") + f'<a href="{m.lesson.home}#pictures">{n} picture{"s" if n > 1 else ""}</a>'
             todo = ([f'<div><span class="due-word">Due:</span> {x}</div>' for x in m.due] + [f"<div>Out: {x}</div>" for x in m.out]
                     + [f"<div>{x}</div>" for x in m.notes])
             rows.append(f'<tr data-date="{m.date.isoformat()}"><td class="n">{m.n}</td><td class="d">{day(m.date)}</td><td class="t">{topic}</td><td>{slides}</td>'
@@ -388,7 +417,7 @@ class Course:
             rows.append(f'<tr data-date="{d.isoformat()}"><td class="n"></td><td class="d">{day(d)}</td><td class="t">{topic}</td><td></td>'
                         + ("<td></td>" if videos else "") + f'<td class="l">{" &middot; ".join(f"<a href=\"{h}\">{l}</a>" for h, l in links)}</td><td class="o"></td></tr>')
         return ('<div class="table-wrap"><table class="schedule"><thead><tr><th>#</th><th>Date</th><th>Topic</th><th>Slides</th>'
-                + ("<th>Videos</th>" if videos else "") + "<th>Pages</th><th>Out and due</th></tr></thead><tbody>\n" + "\n".join(rows) + "\n</tbody></table></div>")
+                + ("<th>Watch and try</th>" if videos else "") + "<th>Pages</th><th>Out and due</th></tr></thead><tbody>\n" + "\n".join(rows) + "\n</tbody></table></div>")
 
     # -------- lectures
     def lesson_pages(self, order, source):
@@ -413,8 +442,11 @@ class Course:
             body += f'<p class="row">{" ".join(buttons)}</p>\n<p class="small">{lesson.count} slides. In the slides, press <strong>Q</strong> to come back to this page and <strong>F</strong> for full screen.</p>\n'
             if self.videos.get(lesson.key):
                 body += f'<h2 id="videos">Short videos</h2>\n{self.video_list(lesson.key)}\n'
+            if self.pictures.get(lesson.key):
+                body += ('<h2 id="pictures">Interactive pictures</h2>\n<p>Step through them, use your own numbers, and guess before you look. Press <strong>Q</strong> to come back.</p>\n'
+                         f'{self.picture_list(lesson.key)}\n')
             if lesson.demos:
-                body += "<h2>Interactive demos</h2>\n<ul>" + "".join(f'<li><a href="{h}" data-stage="full">{esc(l)}</a></li>' for h, l in lesson.demos) + "</ul>\n"
+                body += f"<h2>{'More demos' if self.pictures.get(lesson.key) else 'Interactive demos'}</h2>\n<ul>" + "".join(f'<li><a href="{h}" data-stage="full">{esc(l)}</a></li>' for h, l in lesson.demos) + "</ul>\n"
             if lesson.pages:
                 body += "<h2>Practice</h2>\n<ul>" + "".join(f'<li><a href="{h}">{l}</a>{": " + self.about[l] if l in self.about else ""}</li>' for h, l in lesson.pages) + "</ul>\n"
             if lesson.files:
@@ -453,7 +485,6 @@ class Course:
         for v in json.loads((base / "index.json").read_text(encoding="utf-8")):
             if v["course"] != course_key:
                 continue
-            need(v["key"] in self.lessons, f"video {v['slug']}: no lecture '{v['key']}' in {self.code}")
             stem = slug(v["slug"])
             stem = stem if stem.startswith(slug(v["key"])) else f"{slug(v['key'])}-{stem}"
             out = f"{self.root}/videos/"
@@ -463,12 +494,12 @@ class Course:
                 path = (base / v[kind]).resolve()
                 need(path.is_relative_to(base.resolve()) and path.is_file(), f"video {v['slug']}: {kind} file is missing")
                 data = path.read_bytes()
-                if kind == "html" and b'name="robots"' not in data:
-                    data = re.sub(rb"(<head[^>]*>)", rb'\1<meta name="robots" content="noindex, nofollow">', data, count=1)
+                if kind == "html":
+                    data = add_back(data, b' data-only="stage"')
                 self.site.put(out + stem + path.suffix.lower(), data, f"videos/_out/{v[kind]}", "video")
             self.videos.setdefault(v["key"], []).append(Video(v["key"], v["title"], v.get("summary", ""), round(v["seconds"]), stem + ".html",
                                                               stem + Path(v["poster"]).suffix.lower(),
-                                                              stem + Path(v["captions"]).suffix.lower() if v.get("captions") else ""))
+                                                              stem + Path(v["captions"]).suffix.lower() if v.get("captions") else "", v.get("slides", [])))
 
     def video_list(self, key, level=3, captions=False):
         items = []
@@ -479,6 +510,55 @@ class Course:
                          f'<h{level}><a href="~/videos/{v.page}">{esc(v.title)}</a></h{level}><p>{time}{" &middot; " + esc(v.summary) if v.summary else ""}'
                          + (f' &middot; <a href="~/videos/{v.captions}" download>Captions as text</a>' if captions and v.captions else "") + "</p></li>")
         return f'<ul class="videos">{"".join(items)}</ul>'
+
+    # -------- interactive pictures: made with the videos, opened over the page or over the slides
+    def load_pictures(self, course_key):
+        base = TEACH / "videos" / "_out"
+        if not (base / "pictures.json").is_file():
+            return
+        for v in json.loads((base / "pictures.json").read_text(encoding="utf-8")):
+            if v["course"] != course_key:
+                continue
+            stem = slug(v["slug"])
+            stem = stem if stem.startswith(slug(v["key"])) else f"{slug(v['key'])}-{stem}"
+            for kind in ("html", "poster"):
+                path = (base / v[kind]).resolve()
+                need(path.is_relative_to(base.resolve()) and path.is_file(), f"picture {v['slug']}: {kind} file is missing")
+                data = path.read_bytes()
+                if kind == "html":
+                    data = add_back(data)
+                self.site.put(f"{self.root}/pictures/{stem}{path.suffix.lower()}", data, f"videos/_out/{v[kind]}", "picture")
+            for key, slides in [(v["key"], v.get("slides", [])), *v.get("also", {}).items()]:
+                self.pictures.setdefault(key, []).append(Picture(v["title"], v["summary"], stem + ".html", stem + ".webp", slides, key == v["key"]))
+
+    def on_slides(self, key, titles):
+        """Which slide offers which film or picture: [slide number, address from the slides, title, I or V]. "Title @2" is the second slide with that title, "Title ?seed=5" opens a picture with these settings."""
+        out = []
+        for x, address, letter in ([(v, f"../../videos/{v.page}?embed&autoplay&stage", "V") for v in self.videos.get(key, [])]
+                                   + [(p, f"../../pictures/{p.page}", "I") for p in self.pictures.get(key, [])]):
+            for want in x.slides:
+                want, _, settings = want.partition(" ?")
+                title, _, nth = want.partition(" @")
+                found = [i for i, t in enumerate(titles, 1) if t.strip() == title]
+                need(found and (nth or len(found) == 1) and int(nth or 1) <= len(found), f"{x.page}: {len(found)} slides called '{title}' in {key}")
+                out.append([found[int(nth or 1) - 1], address + ("?" + settings if settings else ""), x.title, letter])
+        return sorted(out)
+
+    def picture_list(self, key, level=3, home_only=False):
+        return '<ul class="videos pictures">' + "".join(
+            f'<li><a class="video-frame" href="~/pictures/{x.page}" data-stage="full" data-name="{esc(x.title)}" aria-hidden="true" tabindex="-1"><img src="~/pictures/{x.poster}" alt="" loading="lazy" width="960" height="540"><span class="try">Try it</span></a>'
+            f'<h{level}><a href="~/pictures/{x.page}" data-stage="full">{esc(x.title)}</a></h{level}><p>{esc(x.summary)}</p></li>' for x in self.pictures[key] if x.home or not home_only) + "</ul>"
+
+    def picture_page(self, order):
+        unknown = (set(self.pictures) | set(self.videos)) - set(self.lessons)
+        need(not unknown, f"films or pictures for unknown lectures: {sorted(unknown)}")
+        total = sum(p.home for x in self.pictures.values() for p in x)
+        body = (f"<p>{total} pictures that you change yourself: step forward and back, type your own numbers, drag and click, and guess what happens next. "
+                "“Copy link” in a picture gives an address that opens it exactly as you see it.</p>\n")
+        for x in order:
+            if any(p.home for p in self.pictures.get(x.key, [])):
+                body += f'<h2><a href="{x.home}">{self.short_name(x)}</a></h2>\n{self.picture_list(x.key, home_only=True)}\n'
+        self.page("pictures/index.html", "Interactive pictures", body, "videos/_out/pictures.json", active="pictures/index.html")
 
     def video_page(self, order):
         total = sum(len(v) for v in self.videos.values())
@@ -536,7 +616,7 @@ def csi3610(site: Site) -> Course:
     src = TEACH / "3610"
     c = Course(site, "csi3610", "CSI 3610", "Design and Analysis of Algorithms", src,
                [("index.html", "All classes"), ("schedule/index.html", "Schedule"), ("lectures/index.html", "Lectures"), ("assignments/index.html", "Assignments"),
-                ("project/index.html", "Project"), ("study/index.html", "Exams and study"), ("videos/index.html", "Videos"), ("syllabus/index.html", "Syllabus")])
+                ("project/index.html", "Project"), ("study/index.html", "Exams and study"), ("videos/index.html", "Videos"), ("pictures/index.html", "Interactive"), ("syllabus/index.html", "Syllabus")])
     c.handout_label, c.about = "Handout to print", {"Worked examples": "problems solved step by step", "Reading practice": "a short text and questions with answers"}
     c.reading_text = lambda r: "Textbook " + chapters([x for y in r for x in y.split(",")])
     build = load(src / "00_Syllabus" / "build.py", "syllabus3610")
@@ -547,13 +627,16 @@ def csi3610(site: Site) -> Course:
     c.banned = banned_words(off)
 
     # lectures
+    c.load_videos("3610")
+    c.load_pictures("3610")
     site.file(f"{c.root}/assets/presentation_tools.js", TEACH / "tools" / "lib" / "presentation_tools.js")
     for folder in sorted((src / "01_Lectures").glob("L[0-9][0-9]")):
         key = folder.name
         data = json.loads((folder / "slides_content.json").read_text(encoding="utf-8"))
         lesson = c.lessons[key] = Lesson(key, data["title"], f"Lecture {int(key[1:])}", count=len(data["slides"]))
         out = f"{c.root}/lectures/{key}/"
-        site.copy(out + "slides.html", folder / "SlideViewer.html", deck=f"{c.folder}/{key}", edit=lambda t, d=data: embed_slides(t, d))
+        site.copy(out + "slides.html", folder / "SlideViewer.html", deck=f"{c.folder}/{key}", tries=c.on_slides(key, [s.get("title", "") for s in data["slides"]]),
+                  edit=lambda t, d=data: embed_slides(t, d))
         back = f"{lesson.label}: {lesson.title}"
         names = dict(PAGES_3610) | {"handout.html": ""}
         for path in sorted(folder.iterdir()):
@@ -611,7 +694,6 @@ def csi3610(site: Site) -> Course:
     for x in c.lessons.values():
         if not x.meetings:
             x.note = "extra lecture for self-study, not on the schedule"
-    c.load_videos("3610")
     final = off["final_date"]
     c.end_rows = [(final, f"<strong>Final exam</strong> (cumulative), in person, {esc(off['final_starts'])}, 90 minutes", [(study + "#final", "Study guide and practice exams")])]
     c.last_cards = [(final.isoformat(), f'<p class="when"><strong>Final exam</strong> {long_day(final)}, {esc(off["final_starts"])}</p><h2>Final exam</h2><p>Cumulative, in person, closed book, 90 minutes. Room: see Moodle.</p>'
@@ -630,6 +712,7 @@ def csi3610(site: Site) -> Course:
     project_3610(c)
     study_3610(c, midterm)
     c.video_page(list(c.lessons.values()))
+    c.picture_page(list(c.lessons.values()))
     return c
 
 
@@ -809,7 +892,9 @@ def ai(site: Site) -> Course:
     oak = src / "editions" / "oakland"
     c = Course(site, "csi4130-5130", "CSI 4130/5130", "Artificial Intelligence", src,
                [("index.html", "All classes"), ("schedule/index.html", "Schedule"), ("lectures/index.html", "Lectures"), ("assignments/index.html", "Assignments"),
-                ("project/index.html", "Project"), ("videos/index.html", "Videos"), ("syllabus/index.html", "Syllabus")])
+                ("project/index.html", "Project"), ("videos/index.html", "Videos"), ("pictures/index.html", "Interactive"), ("syllabus/index.html", "Syllabus")])
+    c.load_videos("ai")
+    c.load_pictures("ai")
     c.handout_label, c.about = "All slides on one page", {}
     c.reading_text = reading_ai
     build = load(oak / "syllabus" / "build.py", "syllabusai")
@@ -894,7 +979,6 @@ def ai(site: Site) -> Course:
         c.meetings.append(m)
     need(not due, f"AI: milestones on days without class: {sorted(due)}")
     two_parts(c)
-    c.load_videos("ai")
     final, final_time = off["final_exam_date"], off["final_exam_time"]
     c.end_rows = [(final, f"Final-exam slot, {esc(final_time)}: project presentations, if needed. <span class=\"due-word\">Due at the start of the slot:</span> project report and repository", [("~/project/index.html", "Project page")])]
     c.last_cards = [(final.isoformat(), f'<p class="when"><strong>Final-exam slot</strong> {long_day(final)}, {esc(final_time)}</p><h2>Project presentations, if needed</h2><p class="due"><span class="due-word">Due at the start of the slot:</span> final report, repository, video link and contribution statements. There is no written final exam.</p>'
@@ -908,6 +992,7 @@ def ai(site: Site) -> Course:
     syllabus_ai(c, build, schedule, dates, computed, oak)
     project_ai(c, build, milestones, oak)
     c.video_page(order)
+    c.picture_page(order)
     return c
 
 
@@ -929,8 +1014,9 @@ def module_ai(c, folder, deck):
     x = Lesson(key, re.search(r"^@title (.*)$", md, re.M)[1].strip())
     out = f"{c.root}/lectures/{key}/"
     path = folder / f"{deck}.html"
-    c.site.copy(out + "slides.html", path, deck=f"{c.folder}/{key}")
-    x.count = len(re.findall(r"^# ", re.sub(r"^```.*?^```", "", md, flags=re.M | re.S), re.M))
+    titles = re.findall(r"^# (.*)$", re.sub(r"^```.*?^```", "", md, flags=re.M | re.S), re.M)
+    c.site.copy(out + "slides.html", path, deck=f"{c.folder}/{key}", tries=c.on_slides(key, titles))
+    x.count = len(titles)
     x.handout = f"~/lectures/{key}/slides.html?handout"
     for path in sorted((folder / "demos").glob("*.html")) if (folder / "demos").is_dir() else []:
         c.site.copy(out + "demos/" + path.name, path, "../index.html")
@@ -1061,7 +1147,7 @@ def main() -> int:
                                     "files": dict(sorted(site.records.items()))}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     for c in courses:
         mine = {n: d for n, d in site.files.items() if n.startswith(c.root + "/")}
-        print(f"{c.code}: {len(c.meetings)} meetings, {len(c.lessons)} lectures, {len(c.works)} assignments, {sum(map(len, c.videos.values()))} videos, "
+        print(f"{c.code}: {len(c.meetings)} meetings, {len(c.lessons)} lectures, {len(c.works)} assignments, {sum(map(len, c.videos.values()))} videos, {sum(p.home for x in c.pictures.values() for p in x)} interactive pictures, "
               f"{len(mine)} files, {sum(map(len, mine.values())) / 1e6:.1f} MB")
     print(f"{changed} files changed, {len(gone)} removed, {len(set(site.files) - set(old))} new since the last import. Now run tools/build.py.")
     return 0

@@ -21,7 +21,7 @@ Each term has its own folder (`2026-fall`), so past terms stay online at permane
 
 ## Winter 2027: CSI 3610 and CSI 4130/5130
 
-These two sites are made from the course folders `3610/` and `ai/` in the instructor's teaching folder (`$TEACH_DIR`; default `workspace/teach` in the home folder), and the short videos listed in `videos/_out/index.json` there. After a correction in a course folder, or when new videos are ready:
+These two sites are made from the course folders `3610/` and `ai/` in the instructor's teaching folder (`$TEACH_DIR`; default `workspace/teach` in the home folder), and the short videos and interactive pictures listed in `videos/_out/index.json` and `videos/_out/pictures.json` there. After a correction in a course folder, or when new videos are ready:
 
 ```
 .venv/bin/python tools/import_winter2027.py && .venv/bin/python tools/build.py
@@ -38,6 +38,7 @@ In class, open the course home (`/csi3610/` or `/csi4130-5130/`). The card at th
 |---|---|
 | Start slides (Enter or click) | opens the slides full screen |
 | Q | goes back: from a demo to the slides, from the slides to the page |
+| V, I | plays the short video, or opens the interactive picture, of this slide, when the slide has one (buttons at the bottom left) |
 | F | full screen on and off |
 
 "Continue at slide n" appears after slides were left in the middle. It is stored in that browser only. `?date=2027-02-08` after the address of a course home shows the card as on that day.
@@ -58,7 +59,7 @@ Setup once: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
    - nothing instructor-only is on the Winter 2027 pages: by file name, by digest, and by the words of every solution, key, quiz, exam and note (needs the course folders and `pdftotext`; skipped with a message otherwise);
    - the class days, assignment dates and quiz days are those of the course folders;
    - the Java in every deck is quoted verbatim, and every package compiles with `-Xlint:all -Werror` and passes its `Checks`.
-3. `.venv/bin/python tools/browser_check.py` loads every page and deck of Fall 2026 at a laptop and a phone size. `.venv/bin/python tools/check_winter2027.py` opens every Winter 2027 page at 1440x900 and 390x844 and from a folder without a server, starts the slides of every lecture from its button, draws every slide, plays the videos, and tries the home card on every class day (about 40 seconds).
+3. `.venv/bin/python tools/browser_check.py` loads every page and deck of Fall 2026 at a laptop and a phone size. `.venv/bin/python tools/check_winter2027.py` opens every Winter 2027 page at 1440x900 and 390x844 and from a folder without a server, starts the slides of every lecture from its button, draws every slide, starts the videos and opens the interactive pictures of every lecture page, opens each picture from its slide, and tries the home card on every class day (about 40 seconds).
 4. `.venv/bin/python tools/check_slides.py --root docs docs/csi3620/2026-fall/slides/*.html` renders every slide at projector and phone size.
 
 On a Mac left idle, headless Chrome can stall; run the browser checks under `caffeinate -dimsu`.

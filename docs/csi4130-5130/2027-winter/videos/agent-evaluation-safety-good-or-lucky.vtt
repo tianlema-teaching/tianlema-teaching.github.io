@@ -1,0 +1,103 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.020
+An agent books meetings for you.
+
+00:00:02.060 --> 00:00:06.380
+In ten tests, it was right nine times.
+
+00:00:06.420 --> 00:00:07.440
+Would you let it work alone?
+
+00:00:07.480 --> 00:00:09.700
+Or was it just lucky?
+
+00:00:09.740 --> 00:00:14.380
+The same agent can succeed in one run, and fail in the next one.
+
+00:00:14.420 --> 00:00:17.560
+Behind the score, there is a number that we cannot see:
+
+00:00:17.600 --> 00:00:20.240
+how often it is right in the long run.
+
+00:00:20.280 --> 00:00:23.186
+Ten tests are only a short look at this number.
+
+00:00:23.226 --> 00:00:28.066
+Let us take an agent that is really right in only seven of ten runs.
+
+00:00:28.106 --> 00:00:29.886
+Test it ten times.
+
+00:00:29.926 --> 00:00:32.866
+And again, with ten new runs.
+
+00:00:32.906 --> 00:00:34.586
+The score changes every time.
+
+00:00:34.626 --> 00:00:35.846
+Now repeat this one thousand times, and count the scores.
+
+00:00:40.299 --> 00:00:41.459
+Look at this side.
+
+00:00:41.499 --> 00:00:43.479
+Nine or ten of ten.
+
+00:00:43.519 --> 00:00:47.079
+The weaker agent gets there in about one of seven tries.
+
+00:00:47.119 --> 00:00:50.141
+So nine of ten can easily be luck.
+
+00:00:50.181 --> 00:00:53.921
+Here is a better agent, right in nine of ten runs.
+
+00:00:53.961 --> 00:00:56.501
+The two hills lie on top of each other.
+
+00:00:56.541 --> 00:01:00.578
+With ten tests, we often cannot tell the two agents apart.
+
+00:01:00.618 --> 00:01:02.658
+So we take more tests.
+
+00:01:02.698 --> 00:01:06.378
+With one hundred, the hills get narrow, and move apart.
+
+00:01:06.418 --> 00:01:10.381
+Now the weaker agent practically never reaches ninety of one hundred.
+
+00:01:10.421 --> 00:01:11.541
+How wide is such a hill?
+
+00:01:11.581 --> 00:01:13.361
+The standard error tells us.
+
+00:01:13.401 --> 00:01:18.841
+It is the square root of p, times one minus p, divided by the number of tests.
+
+00:01:18.881 --> 00:01:21.721
+For ninety of one hundred, it is three percent.
+
+00:01:21.761 --> 00:01:28.251
+The true number usually lies within two of these steps, here between eighty-four and ninety-six
+
+00:01:28.291 --> 00:01:29.468
+percent.
+
+00:01:29.508 --> 00:01:34.348
+With four times as many tests, the margin gets only half as wide.
+
+00:01:34.388 --> 00:01:40.466
+So always say how many tests there were, and how large the margin is.
+
+00:01:40.506 --> 00:01:42.406
+A score is only a sample.
+
+00:01:42.446 --> 00:01:44.486
+Few tests, much luck.
+
+00:01:44.526 --> 00:01:48.046
+More tests bring you closer to the truth.

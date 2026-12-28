@@ -1,0 +1,118 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.240
+Here are one thousand payments.
+
+00:00:02.280 --> 00:00:07.340
+Fifty-two of them are fraud, and we want a program that finds them.
+
+00:00:07.380 --> 00:00:09.500
+Here is a very lazy one.
+
+00:00:09.540 --> 00:00:11.560
+It always answers: no fraud.
+
+00:00:11.600 --> 00:00:15.520
+And it is right for almost ninety-five percent of the payments.
+
+00:00:15.560 --> 00:00:17.789
+But it finds nothing.
+
+00:00:17.829 --> 00:00:19.209
+Now we train a real one.
+
+00:00:19.249 --> 00:00:21.409
+It is right for ninety-seven percent.
+
+00:00:21.449 --> 00:00:25.909
+That sounds good, but only a little better than doing nothing.
+
+00:00:25.949 --> 00:00:29.907
+So this number, the accuracy, hides something.
+
+00:00:29.947 --> 00:00:33.267
+Let us sort the payments by what the program says.
+
+00:00:33.307 --> 00:00:37.287
+On the left, it says yes, this is fraud.
+
+00:00:37.327 --> 00:00:39.907
+On the right, it says no.
+
+00:00:39.947 --> 00:00:43.387
+Twenty-six frauds are found, and twenty-six are missed.
+
+00:00:43.427 --> 00:00:46.267
+Three honest payments get a false alarm.
+
+00:00:46.307 --> 00:00:50.986
+And nine hundred and forty-five are left alone, as they should be.
+
+00:00:51.026 --> 00:00:53.546
+Now we ask two better questions.
+
+00:00:53.586 --> 00:00:56.766
+First: how many of the frauds did we find?
+
+00:00:56.806 --> 00:00:59.066
+Twenty-six out of fifty-two.
+
+00:00:59.106 --> 00:01:00.786
+That is one half.
+
+00:01:00.826 --> 00:01:03.263
+This number is called recall.
+
+00:01:03.303 --> 00:01:08.403
+Second: when the program says yes, how often is it right?
+
+00:01:08.443 --> 00:01:11.223
+Twenty-six out of twenty-nine, about ninety percent.
+
+00:01:11.263 --> 00:01:13.623
+This number is called precision.
+
+00:01:13.663 --> 00:01:16.443
+And look: the large group is in neither of them.
+
+00:01:16.483 --> 00:01:18.906
+So it can no longer hide the mistakes.
+
+00:01:18.946 --> 00:01:24.446
+The program gives every payment a score, and says yes from one half on.
+
+00:01:24.486 --> 00:01:28.666
+What if it says yes much earlier, from zero point one?
+
+00:01:28.706 --> 00:01:31.126
+Now it finds forty-seven of the fifty-two.
+
+00:01:31.166 --> 00:01:37.742
+But it also raises thirty-eight false alarms, so precision falls to fifty-five percent.
+
+00:01:37.782 --> 00:01:42.002
+And if it must be very sure, from zero point nine?
+
+00:01:42.042 --> 00:01:46.722
+Then every yes is right, but it finds only twelve.
+
+00:01:46.762 --> 00:01:49.522
+More of one usually means less of the other.
+
+00:01:49.562 --> 00:01:55.059
+What is better depends on the price of a miss, and the price of a false alarm.
+
+00:01:55.099 --> 00:01:59.839
+When something is rare, do not trust the accuracy alone.
+
+00:01:59.879 --> 00:02:01.339
+Ask how many you have found.
+
+00:02:01.379 --> 00:02:03.419
+That is recall.
+
+00:02:03.459 --> 00:02:06.139
+And ask how often a yes is right.
+
+00:02:06.179 --> 00:02:08.799
+That is precision.

@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.220
+How long does this program take?
+
+00:00:03.260 --> 00:00:04.820
+We could run it with a clock.
+
+00:00:04.860 --> 00:00:08.680
+But another computer gives another time.
+
+00:00:08.720 --> 00:00:11.340
+So we count steps instead.
+
+00:00:11.380 --> 00:00:14.440
+And for that, we do not have to run anything.
+
+00:00:14.480 --> 00:00:17.068
+We only have to read the loops.
+
+00:00:17.108 --> 00:00:18.208
+Here is one loop.
+
+00:00:18.248 --> 00:00:21.268
+i goes from zero up to n minus one.
+
+00:00:21.308 --> 00:00:26.228
+Every turn does one step, and every step becomes one dot.
+
+00:00:26.268 --> 00:00:29.968
+For n equal to eight, that is a row of eight dots.
+
+00:00:30.008 --> 00:00:31.757
+The cost is n.
+
+00:00:31.797 --> 00:00:34.197
+Now put a loop inside a loop.
+
+00:00:34.237 --> 00:00:39.817
+For the first value of i, the inner loop runs through all its n values.
+
+00:00:39.857 --> 00:00:41.977
+That is one full row.
+
+00:00:42.017 --> 00:00:46.537
+Then i goes up by one, and a whole row comes again.
+
+00:00:46.577 --> 00:00:48.857
+n rows with n dots make a square.
+
+00:00:48.897 --> 00:00:51.714
+The cost is n times n.
+
+00:00:51.754 --> 00:00:53.754
+Here the inner loop stops at i.
+
+00:00:53.794 --> 00:00:59.274
+In the first turn, i is zero, and the inner loop does nothing.
+
+00:00:59.314 --> 00:01:03.794
+Then it does one step, then two, and at last seven.
+
+00:01:03.834 --> 00:01:08.734
+The dots make a triangle: twenty-eight, a little less than half of the square.
+
+00:01:08.774 --> 00:01:12.241
+But half of n squared still grows like n squared.
+
+00:01:12.281 --> 00:01:15.021
+These two loops stand one after the other.
+
+00:01:15.061 --> 00:01:17.361
+The first one does its n steps.
+
+00:01:17.401 --> 00:01:20.841
+When it is finished, the second one does its n steps.
+
+00:01:20.881 --> 00:01:23.301
+n plus n is two n.
+
+00:01:23.341 --> 00:01:27.320
+The two is only a constant, so the cost grows like n.
+
+00:01:27.360 --> 00:01:28.880
+This loop is different.
+
+00:01:28.920 --> 00:01:31.800
+i starts at one, and every turn doubles it.
+
+00:01:31.840 --> 00:01:33.920
+One, two, four.
+
+00:01:33.960 --> 00:01:37.520
+Now i is eight, and eight is not less than n.
+
+00:01:37.560 --> 00:01:41.040
+So the loop stops, after only three turns.
+
+00:01:41.080 --> 00:01:44.520
+For n equal to one hundred, it stops after seven.
+
+00:01:44.560 --> 00:01:47.361
+The number of doublings is called log n.
+
+00:01:47.401 --> 00:01:48.641
+Now read this one.
+
+00:01:48.681 --> 00:01:51.001
+The outer loop runs n times.
+
+00:01:51.041 --> 00:01:55.741
+Inside, a loop doubles, so it does log n turns.
+
+00:01:55.781 --> 00:01:59.121
+One stands inside the other, so we multiply.
+
+00:01:59.161 --> 00:02:02.201
+The cost is n times log n.
+
+00:02:02.241 --> 00:02:06.114
+For n equal to eight, that is eight rows of three.
+
+00:02:06.154 --> 00:02:08.114
+So look at how the loops stand.
+
+00:02:08.154 --> 00:02:10.494
+One after the other: add.
+
+00:02:10.534 --> 00:02:13.094
+One inside the other: multiply.
+
+00:02:13.134 --> 00:02:18.434
+And if the loop variable doubles, count only log n turns.

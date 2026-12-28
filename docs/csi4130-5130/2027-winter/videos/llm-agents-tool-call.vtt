@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.260
+Please renew my library book, "Dune".
+
+00:00:03.300 --> 00:00:05.820
+A language model cannot press the button.
+
+00:00:05.860 --> 00:00:07.540
+It can only write text.
+
+00:00:07.580 --> 00:00:09.260
+So we agree on a form.
+
+00:00:09.300 --> 00:00:12.428
+The model fills it in, and a program does the work.
+
+00:00:12.468 --> 00:00:14.448
+This is how a tool looks to the model.
+
+00:00:14.488 --> 00:00:16.128
+It is a short text.
+
+00:00:16.168 --> 00:00:18.208
+It has a name, renew.
+
+00:00:18.248 --> 00:00:20.988
+It has a sentence that says what it does.
+
+00:00:21.028 --> 00:00:23.068
+And it has a list of inputs.
+
+00:00:23.108 --> 00:00:27.588
+Here, there is only one, the title, and it must be text.
+
+00:00:27.628 --> 00:00:29.328
+Now the model writes a call.
+
+00:00:29.368 --> 00:00:34.048
+First the name of the tool, then the inputs, in a fixed format.
+
+00:00:34.088 --> 00:00:35.708
+So far, nothing has happened.
+
+00:00:35.748 --> 00:00:37.783
+This is only text.
+
+00:00:37.823 --> 00:00:39.983
+The program does not trust the form.
+
+00:00:40.023 --> 00:00:41.423
+It checks it first.
+
+00:00:41.463 --> 00:00:43.423
+Is there a tool with this name?
+
+00:00:43.463 --> 00:00:44.483
+Yes.
+
+00:00:44.523 --> 00:00:45.923
+Is there a title?
+
+00:00:45.963 --> 00:00:46.743
+No.
+
+00:00:46.783 --> 00:00:48.523
+The model wrote "book" instead.
+
+00:00:48.563 --> 00:00:50.423
+So nothing runs.
+
+00:00:50.463 --> 00:00:55.825
+The program sends back an error: the title is missing, and "book" is unknown.
+
+00:00:55.865 --> 00:00:58.905
+The model reads the error, and tries again.
+
+00:00:58.945 --> 00:01:02.325
+Now the form is right, but the title is wrong.
+
+00:01:02.365 --> 00:01:03.945
+One letter is missing.
+
+00:01:03.985 --> 00:01:06.725
+The error says which books there are.
+
+00:01:06.765 --> 00:01:09.943
+A good error tells the model what is allowed.
+
+00:01:09.983 --> 00:01:12.023
+The third call passes every check.
+
+00:01:12.063 --> 00:01:16.963
+Only now, the program runs, and the loan really changes.
+
+00:01:17.003 --> 00:01:19.043
+The result goes back as text: due on the twenty-eighth.
+
+00:01:19.083 --> 00:01:20.303
+So the model can answer you.
+
+00:01:22.976 --> 00:01:25.296
+Can we avoid broken forms?
+
+00:01:25.336 --> 00:01:27.556
+Yes, while the model is writing.
+
+00:01:27.596 --> 00:01:30.296
+Here, the next piece must be a number.
+
+00:01:30.336 --> 00:01:34.796
+We forbid all pieces that do not fit, and scale up the others.
+
+00:01:34.836 --> 00:01:36.256
+This makes the form right.
+
+00:01:36.296 --> 00:01:39.464
+But the number in it can still be wrong.
+
+00:01:39.504 --> 00:01:41.744
+The model only fills in a form.
+
+00:01:41.784 --> 00:01:43.824
+The program checks it, and carries it out.
+
+00:01:43.864 --> 00:01:48.884
+And every result goes back as text, also an error.

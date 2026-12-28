@@ -1,0 +1,109 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.780
+Here is a network with ten layers.
+
+00:00:02.820 --> 00:00:06.680
+Numbers go in on the left, and a guess comes out on the right.
+
+00:00:06.720 --> 00:00:09.560
+The guess is a little wrong.
+
+00:00:09.600 --> 00:00:14.660
+To learn, the network sends the error back, from layer to layer.
+
+00:00:14.700 --> 00:00:19.868
+Every layer needs this signal, to know how to change its weights.
+
+00:00:19.908 --> 00:00:23.768
+On its way back, the signal is multiplied by a number at every layer.
+
+00:00:23.808 --> 00:00:27.248
+This number comes from the curve inside the layer.
+
+00:00:27.288 --> 00:00:29.288
+Here it is a sigmoid.
+
+00:00:29.328 --> 00:00:33.348
+It turns any number into one between zero and one.
+
+00:00:33.388 --> 00:00:37.408
+Its slope decides how much of the signal gets through.
+
+00:00:37.448 --> 00:00:40.956
+Even at the steepest place, that is only one quarter.
+
+00:00:40.996 --> 00:00:43.316
+Now let the signal start with one.
+
+00:00:43.356 --> 00:00:47.096
+After one layer, at most one quarter is left.
+
+00:00:47.136 --> 00:00:49.736
+After two layers, one sixteenth.
+
+00:00:49.776 --> 00:00:52.316
+After five, less than one thousandth.
+
+00:00:52.356 --> 00:00:55.476
+And after ten layers, about one millionth.
+
+00:00:55.669 --> 00:00:56.669
+What does this mean?
+
+00:00:56.709 --> 00:00:59.389
+Here is the same signal in its true size.
+
+00:00:59.429 --> 00:01:05.109
+The last layers learn, but the first ones hardly move, because almost nothing reaches them.
+
+00:01:05.149 --> 00:01:07.549
+This is called the vanishing gradient.
+
+00:01:07.589 --> 00:01:11.989
+For a long time, it made deep networks hard to train.
+
+00:01:12.029 --> 00:01:13.529
+What can we do?
+
+00:01:13.569 --> 00:01:14.989
+We take another curve.
+
+00:01:15.029 --> 00:01:20.169
+It turns negative numbers into zero, and leaves positive numbers as they are.
+
+00:01:20.209 --> 00:01:24.789
+So for a positive number, its slope is exactly one.
+
+00:01:24.829 --> 00:01:29.509
+One times one, ten times, is still one.
+
+00:01:29.549 --> 00:01:32.909
+The signal reaches the first layer in full strength.
+
+00:01:32.949 --> 00:01:36.469
+But the signal is also multiplied by the weights.
+
+00:01:36.509 --> 00:01:42.269
+If every weight is one half, only one thousandth is left after ten layers.
+
+00:01:42.309 --> 00:01:46.869
+If every weight is two, the signal grows a thousand times.
+
+00:01:46.909 --> 00:01:48.389
+It explodes.
+
+00:01:48.429 --> 00:01:51.409
+So the weights must start at the right size.
+
+00:01:51.449 --> 00:01:55.670
+The more inputs a unit has, the smaller each weight must be.
+
+00:01:55.710 --> 00:02:00.050
+On its way back, the signal is multiplied at every layer.
+
+00:02:00.090 --> 00:02:03.590
+After many small numbers, almost nothing arrives.
+
+00:02:03.630 --> 00:02:07.010
+Slopes of one, and weights of the right size, keep it alive.

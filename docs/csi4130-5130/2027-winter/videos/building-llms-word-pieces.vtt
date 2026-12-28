@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.080
+A language model works with numbers, not with letters.
+
+00:00:04.120 --> 00:00:08.560
+So the text is cut into pieces, and every piece gets a number.
+
+00:00:08.600 --> 00:00:10.480
+Should a piece be a whole word?
+
+00:00:10.520 --> 00:00:15.220
+Then there are too many, and a new word has no number.
+
+00:00:15.260 --> 00:00:17.040
+Should it be a single letter?
+
+00:00:17.080 --> 00:00:19.800
+Then every text gets very long.
+
+00:00:19.840 --> 00:00:22.016
+The answer lies in between.
+
+00:00:22.056 --> 00:00:24.596
+Here is a very small collection of words.
+
+00:00:24.636 --> 00:00:30.816
+"Tea" appears five times, "team" four times, and so on.
+
+00:00:30.856 --> 00:00:33.104
+We begin with single letters.
+
+00:00:33.144 --> 00:00:35.944
+Now count all pairs of neighbors.
+
+00:00:35.984 --> 00:00:41.084
+The pair e a is in every word, sixteen times in total.
+
+00:00:41.124 --> 00:00:43.184
+No other pair is as frequent.
+
+00:00:43.224 --> 00:00:45.424
+So we glue the two letters together.
+
+00:00:45.464 --> 00:00:47.864
+From now on, they are one piece.
+
+00:00:47.904 --> 00:00:49.204
+Then we do the same again.
+
+00:00:49.244 --> 00:00:53.764
+The most frequent pair is now t and e a, twelve times.
+
+00:00:53.804 --> 00:00:55.284
+It becomes "tea".
+
+00:00:55.324 --> 00:00:58.204
+Next, "tea" and m, seven times.
+
+00:00:58.244 --> 00:00:59.924
+It becomes "team".
+
+00:00:59.964 --> 00:01:02.824
+And then e a and t, four times.
+
+00:01:02.864 --> 00:01:04.703
+It becomes "eat".
+
+00:01:04.743 --> 00:01:07.823
+Every step adds one new piece to the list.
+
+00:01:07.863 --> 00:01:09.883
+We stop when the list is long enough.
+
+00:01:09.923 --> 00:01:13.683
+For a large model, that can be a hundred thousand pieces.
+
+00:01:13.723 --> 00:01:16.903
+This method is called byte pair encoding.
+
+00:01:16.943 --> 00:01:19.763
+Now take a word that was never in the text.
+
+00:01:19.803 --> 00:01:20.823
+"Eats".
+
+00:01:20.863 --> 00:01:23.483
+We apply the same steps in the same order.
+
+00:01:23.523 --> 00:01:25.703
+It becomes "eat", and s.
+
+00:01:25.743 --> 00:01:30.763
+And "seam" becomes s, e a, m.
+
+00:01:30.803 --> 00:01:33.183
+So there is no unknown word.
+
+00:01:33.223 --> 00:01:36.858
+In the worst case, it is cut into its letters.
+
+00:01:36.898 --> 00:01:40.558
+This also explains a strange weakness.
+
+00:01:40.598 --> 00:01:43.978
+For "team", the model does not see four letters.
+
+00:01:44.018 --> 00:01:45.918
+It sees one number.
+
+00:01:45.958 --> 00:01:51.298
+So when we ask how many letters a word has, the question is harder than it looks.
+
+00:01:51.338 --> 00:01:53.678
+Frequent parts become one piece.
+
+00:01:53.718 --> 00:01:56.918
+Rare words are built from several pieces.
+
+00:01:56.958 --> 00:02:00.098
+And the model only sees the numbers.

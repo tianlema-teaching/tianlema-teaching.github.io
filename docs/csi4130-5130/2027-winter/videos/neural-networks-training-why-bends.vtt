@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:05.240
+Here are four points, two blue ones and two white ones.
+
+00:00:05.280 --> 00:00:08.800
+Can you draw one straight line, with the blue points on one side,
+
+00:00:08.840 --> 00:00:11.100
+and the white points on the other?
+
+00:00:11.140 --> 00:00:14.080
+Turn it, or move it, as you like.
+
+00:00:14.120 --> 00:00:16.588
+Three out of four is the best you can get.
+
+00:00:16.628 --> 00:00:17.848
+So let us add layers.
+
+00:00:17.888 --> 00:00:22.248
+A layer multiplies its input by a weight, and adds a number,
+
+00:00:22.288 --> 00:00:23.868
+the bias.
+
+00:00:23.908 --> 00:00:26.388
+Draw the result, and you get a line.
+
+00:00:26.428 --> 00:00:32.076
+The next layer takes this result, multiplies it, and adds a number again.
+
+00:00:32.116 --> 00:00:34.856
+Three times the first result, minus two.
+
+00:00:34.896 --> 00:00:37.156
+That is six x plus one.
+
+00:00:37.196 --> 00:00:39.356
+Again, one straight line.
+
+00:00:39.396 --> 00:00:42.256
+And it would be the same with a hundred layers.
+
+00:00:42.296 --> 00:00:46.603
+So without something new, more layers bring nothing.
+
+00:00:46.643 --> 00:00:48.203
+The new thing is very small.
+
+00:00:48.243 --> 00:00:51.203
+After the layer, we apply a simple rule.
+
+00:00:51.243 --> 00:00:53.403
+A negative number becomes zero.
+
+00:00:53.443 --> 00:00:56.103
+A positive number stays as it is.
+
+00:00:56.143 --> 00:00:59.103
+Now the line has a corner, a bend.
+
+00:00:59.143 --> 00:01:02.623
+This rule is called a rectified linear unit.
+
+00:01:03.153 --> 00:01:05.153
+Now we take two such units.
+
+00:01:05.193 --> 00:01:09.093
+The first one is zero, until the input gets positive.
+
+00:01:09.133 --> 00:01:10.653
+Then it climbs.
+
+00:01:10.693 --> 00:01:13.513
+The second one starts later, at one.
+
+00:01:13.553 --> 00:01:17.613
+Take the first one, minus two times the second.
+
+00:01:17.653 --> 00:01:19.733
+The result goes up, and down again.
+
+00:01:19.773 --> 00:01:22.432
+No straight line can do that.
+
+00:01:22.472 --> 00:01:26.212
+Now let the input be the sum of the two coordinates.
+
+00:01:26.252 --> 00:01:29.132
+The blue points have the sums zero and two.
+
+00:01:29.172 --> 00:01:31.732
+Both white points have the sum one.
+
+00:01:31.772 --> 00:01:35.992
+So the network gives one for white, and zero for blue.
+
+00:01:36.032 --> 00:01:40.432
+Back in the square, the white points now lie in a band of their own.
+
+00:01:40.472 --> 00:01:42.067
+All four are right.
+
+00:01:42.107 --> 00:01:44.747
+More hidden units give more bends.
+
+00:01:44.787 --> 00:01:46.487
+Here is a smooth wave.
+
+00:01:46.527 --> 00:01:50.647
+Three bends follow it roughly, and twelve follow it closely.
+
+00:01:50.687 --> 00:01:54.647
+In a real network, nobody places the bends by hand.
+
+00:01:54.687 --> 00:01:57.068
+Training moves them to where they help.
+
+00:01:57.108 --> 00:02:00.948
+Without bends, many layers are still one line.
+
+00:02:00.988 --> 00:02:07.328
+With a bend after every hidden layer, the layers can do more together than one alone.
+
+00:02:07.368 --> 00:02:12.008
+And with enough bends, a network can follow almost any shape.

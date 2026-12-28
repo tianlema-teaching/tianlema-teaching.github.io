@@ -346,6 +346,22 @@ class SiteTests(unittest.TestCase):
                     queue += [os.path.normpath(Path(name).parent / unquote(urlsplit(h).path)) for h in page(name).links + page(name).loads if urlsplit(h).path]
             with self.subTest(site=site): self.assertEqual({n for n in FILES if n.startswith(site)} - seen, set())
 
+    def test_every_film_and_picture_is_offered_on_a_slide(self):
+        for site in SITES:
+            root = DOCS / site
+            pictures = {p.name for p in (root / "pictures").glob("*.html")} - {"index.html"}
+            films = {p.name for p in (root / "videos").glob("*.html")} - {"index.html"}
+            on_pages, on_slides = set(), {"I": set(), "V": set()}
+            for name in root.glob("lectures/*/index.html"): on_pages |= set(re.findall(r'href="[./]*/pictures/([\w-]+\.html)" data-stage', name.read_text(encoding="utf-8")))
+            for name in root.glob("lectures/*/slides.html"):
+                if m := re.search(r'data-tries="([^"]*)"', name.read_text(encoding="utf-8")):
+                    for number, href, _, letter in json.loads(html.unescape(m[1])):
+                        self.assertTrue((name.parent / href.split("?")[0]).resolve().is_file(), href)
+                        on_slides[letter].add(href.split("?")[0].split("/")[-1])
+            self.assertEqual(on_pages, pictures)
+            self.assertEqual(on_slides["I"], pictures, "every picture is offered on a slide")
+            self.assertEqual(on_slides["V"], films, "every film is offered on a slide")
+
     def test_size_limits_of_github_pages(self):
         sizes = {p: p.stat().st_size for p in DOCS.rglob("*") if p.is_file()}
         self.assertLess(sum(sizes.values()), 900_000_000)

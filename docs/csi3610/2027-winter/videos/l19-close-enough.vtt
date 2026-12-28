@@ -1,0 +1,124 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.920
+Here is a small town with nine crossings and thirteen streets.
+
+00:00:04.960 --> 00:00:08.420
+A guard at a crossing sees every street that meets there.
+
+00:00:08.460 --> 00:00:11.640
+Every street needs a guard at one of its ends.
+
+00:00:11.680 --> 00:00:13.720
+How few guards are enough?
+
+00:00:13.760 --> 00:00:18.480
+In a graph, a crossing is a vertex and a street is an edge.
+
+00:00:18.520 --> 00:00:22.747
+The guards are a vertex cover, and we look for the smallest one.
+
+00:00:22.787 --> 00:00:25.687
+We could try every set of crossings.
+
+00:00:25.727 --> 00:00:29.907
+For nine crossings, there are five hundred and twelve sets.
+
+00:00:29.947 --> 00:00:34.567
+For one hundred crossings, that is a number with thirty-one digits.
+
+00:00:34.607 --> 00:00:42.387
+The problem is NP-hard, so we do not expect a fast method that always finds the best answer.
+
+00:00:42.427 --> 00:00:44.787
+We look for one that is close enough.
+
+00:00:44.827 --> 00:00:46.327
+Here is a simple rule.
+
+00:00:46.367 --> 00:00:49.627
+Pick any street that nobody sees yet.
+
+00:00:49.667 --> 00:00:52.007
+Put a guard at both of its ends.
+
+00:00:52.047 --> 00:00:55.127
+Now every street at these two crossings is seen.
+
+00:00:55.167 --> 00:00:59.395
+Then pick the next street that nobody sees, and do it again.
+
+00:00:59.435 --> 00:01:04.175
+The second street gets two guards, and so does the third.
+
+00:01:04.215 --> 00:01:06.535
+Now every street is seen.
+
+00:01:06.575 --> 00:01:08.835
+We used six guards.
+
+00:01:08.875 --> 00:01:11.115
+But two guards for one street?
+
+00:01:11.155 --> 00:01:12.955
+That looks like a waste.
+
+00:01:12.995 --> 00:01:15.833
+How far are we from the best answer?
+
+00:01:15.873 --> 00:01:18.053
+We do not know the best answer.
+
+00:01:18.093 --> 00:01:21.613
+But we can say something about it.
+
+00:01:21.653 --> 00:01:24.913
+Look only at the streets that we picked.
+
+00:01:24.953 --> 00:01:27.493
+No two of them share a crossing.
+
+00:01:27.533 --> 00:01:32.873
+Each one needs a guard, and no guard can see two of them.
+
+00:01:32.913 --> 00:01:38.672
+So every answer, even the best one, needs at least three guards.
+
+00:01:38.712 --> 00:01:42.092
+We used two guards for each picked street.
+
+00:01:42.132 --> 00:01:44.232
+The best answer uses at least one.
+
+00:01:44.272 --> 00:01:48.772
+So we never use more than twice the best number, in any town.
+
+00:01:48.812 --> 00:01:53.032
+In this town, we can still try every set.
+
+00:01:53.072 --> 00:01:56.072
+The best answer is four guards.
+
+00:01:56.112 --> 00:01:57.749
+We used six.
+
+00:01:57.789 --> 00:02:01.689
+A method like this is called an approximation algorithm.
+
+00:02:01.729 --> 00:02:05.729
+It is fast, because it looks at each street only once.
+
+00:02:05.769 --> 00:02:11.289
+And it comes with a proof: at most twice as many guards as the smallest cover,
+
+00:02:11.329 --> 00:02:14.267
+even when nobody knows the smallest.
+
+00:02:14.307 --> 00:02:18.067
+So when the best answer is out of reach, be close enough.
+
+00:02:18.107 --> 00:02:21.287
+Find something that every answer must pay for.
+
+00:02:21.327 --> 00:02:25.147
+Then show that you pay at most twice as much.

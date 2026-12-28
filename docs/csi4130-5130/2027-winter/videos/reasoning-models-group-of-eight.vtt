@@ -1,0 +1,115 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.660
+A language model gets the same problem eight times.
+
+00:00:03.700 --> 00:00:07.760
+Because it picks its words by chance, the answers differ.
+
+00:00:07.800 --> 00:00:11.140
+A small program checks the last number of each one.
+
+00:00:11.180 --> 00:00:14.659
+Two answers are right, and six are wrong.
+
+00:00:14.699 --> 00:00:17.319
+We could simply push up every right answer.
+
+00:00:17.359 --> 00:00:21.059
+But then an easy problem counts as much as a hard one,
+
+00:00:21.099 --> 00:00:23.719
+and a wrong answer teaches nothing.
+
+00:00:23.759 --> 00:00:26.339
+We need to know what we could expect.
+
+00:00:26.379 --> 00:00:28.530
+Was this answer better than usual?
+
+00:00:28.570 --> 00:00:32.730
+Often, a second network predicts this, the critic.
+
+00:00:32.770 --> 00:00:38.170
+But for a language model, the critic is usually as large as the model itself.
+
+00:00:38.210 --> 00:00:39.670
+There is a cheaper way.
+
+00:00:39.710 --> 00:00:42.330
+We have eight answers to the same problem.
+
+00:00:42.370 --> 00:00:45.530
+So the average of the group tells us what to expect.
+
+00:00:45.570 --> 00:00:48.290
+Here, the average is one quarter.
+
+00:00:48.330 --> 00:00:50.870
+A right answer is three quarters above it.
+
+00:00:50.910 --> 00:00:53.610
+A wrong one is one quarter below it.
+
+00:00:53.650 --> 00:00:57.450
+Two strong pushes up, and six weak pushes down.
+
+00:00:57.490 --> 00:00:59.257
+Together, they are zero.
+
+00:00:59.297 --> 00:01:03.557
+Then we divide by the spread of the group, the standard deviation.
+
+00:01:03.597 --> 00:01:07.097
+So the pushes have a similar size for every problem.
+
+00:01:07.137 --> 00:01:13.622
+Here, a right answer gets plus one point seven, and a wrong one minus zero point six.
+
+00:01:13.662 --> 00:01:15.142
+Now take a harder problem.
+
+00:01:15.182 --> 00:01:17.542
+Only one answer of eight is right.
+
+00:01:17.582 --> 00:01:19.962
+It gets a push of two point six.
+
+00:01:20.002 --> 00:01:22.762
+A rare success counts a lot.
+
+00:01:22.802 --> 00:01:25.482
+On an easy problem, seven are right.
+
+00:01:25.522 --> 00:01:30.942
+Each of them gets only a small push, but the one mistake is pushed down hard.
+
+00:01:30.982 --> 00:01:34.619
+And if all eight are equal, nobody gets a push.
+
+00:01:34.659 --> 00:01:38.259
+Every word of an answer gets the push of its answer.
+
+00:01:38.299 --> 00:01:40.179
+Then comes the next group of eight.
+
+00:01:40.219 --> 00:01:43.679
+Here are twenty small models that learn in this way.
+
+00:01:43.719 --> 00:01:46.899
+In the beginning, one answer of eight is right.
+
+00:01:46.939 --> 00:01:50.652
+Step by step, it becomes almost every one.
+
+00:01:50.692 --> 00:01:52.092
+Ask several times.
+
+00:01:52.132 --> 00:01:53.852
+Compare inside the group.
+
+00:01:53.892 --> 00:01:55.692
+And push the better ones.
+
+00:01:55.732 --> 00:01:58.372
+This is group relative policy optimization.

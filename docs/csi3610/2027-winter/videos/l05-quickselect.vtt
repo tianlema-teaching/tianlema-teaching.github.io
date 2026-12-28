@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.220
+Here are six numbers.
+
+00:00:02.260 --> 00:00:04.200
+Which one is the fourth smallest?
+
+00:00:04.240 --> 00:00:07.480
+We could sort them all, and take the number at place four.
+
+00:00:07.520 --> 00:00:09.080
+But that is too much work.
+
+00:00:09.120 --> 00:00:13.227
+We want one number, and nobody asked for the order of the others.
+
+00:00:13.267 --> 00:00:17.427
+So let us do only one step of quicksort, the partition.
+
+00:00:17.467 --> 00:00:20.787
+The pivot is the last number, the five.
+
+00:00:20.827 --> 00:00:25.887
+Numbers that are at most five go to its left, and larger numbers go to its right.
+
+00:00:25.927 --> 00:00:28.487
+The five lands at place three.
+
+00:00:28.527 --> 00:00:32.474
+In the sorted list, it would stand exactly there.
+
+00:00:32.514 --> 00:00:34.254
+This place tells us a lot.
+
+00:00:34.294 --> 00:00:36.354
+The five is the third smallest.
+
+00:00:36.394 --> 00:00:38.314
+We want the fourth smallest.
+
+00:00:38.354 --> 00:00:40.174
+So it must be on the right side.
+
+00:00:40.214 --> 00:00:42.734
+Nothing on the left side can be the answer.
+
+00:00:42.774 --> 00:00:45.310
+We never look at it again.
+
+00:00:45.350 --> 00:00:48.310
+Now we ask the same question about the right side.
+
+00:00:48.350 --> 00:00:53.350
+The places keep their numbers, so we still look for place four.
+
+00:00:53.390 --> 00:00:56.970
+Again, the last number is the pivot: the six.
+
+00:00:57.010 --> 00:01:00.130
+Here, no number is smaller.
+
+00:01:00.170 --> 00:01:03.030
+So the six trades places with the seven.
+
+00:01:03.070 --> 00:01:05.230
+It lands at place four.
+
+00:01:05.270 --> 00:01:07.747
+The fourth smallest number is six.
+
+00:01:07.787 --> 00:01:13.567
+So after every split, we compare two places: q, where the pivot landed,
+
+00:01:13.607 --> 00:01:15.407
+and k, the one we want.
+
+00:01:15.447 --> 00:01:18.187
+If they are equal, we are done.
+
+00:01:18.227 --> 00:01:21.147
+If q is larger than k, we go left.
+
+00:01:21.187 --> 00:01:24.627
+If q is smaller than k, we go right.
+
+00:01:24.667 --> 00:01:27.151
+We never go both ways.
+
+00:01:27.191 --> 00:01:28.971
+What does that save?
+
+00:01:29.011 --> 00:01:33.731
+Quicksort works on both sides, so every level costs about n steps.
+
+00:01:33.771 --> 00:01:36.811
+Quickselect keeps only one side.
+
+00:01:36.851 --> 00:01:42.351
+With good pivots, it pays n, then a half, then a quarter, and so on.
+
+00:01:42.391 --> 00:01:44.531
+Put these pieces in one line.
+
+00:01:44.571 --> 00:01:47.908
+Together, they are always shorter than two n.
+
+00:01:47.948 --> 00:01:49.648
+But a pivot can be bad.
+
+00:01:49.688 --> 00:01:54.368
+If it is always the largest number, every split removes only one item.
+
+00:01:54.408 --> 00:01:56.128
+Then we are back at n squared.
+
+00:01:56.168 --> 00:01:58.148
+So we choose the pivot at random.
+
+00:01:58.188 --> 00:02:02.428
+Then the expected time, the average over our random choices,
+
+00:02:02.468 --> 00:02:05.222
+is big O of n.
+
+00:02:05.262 --> 00:02:05.962
+So remember.
+
+00:02:06.002 --> 00:02:07.802
+Split around a pivot.
+
+00:02:07.842 --> 00:02:09.982
+Its place tells you which side to keep.
+
+00:02:10.022 --> 00:02:13.462
+Then forget the other side, and ask again.

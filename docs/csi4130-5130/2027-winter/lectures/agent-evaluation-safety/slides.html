@@ -7,7 +7,7 @@
 <title>Agents You Can Trust</title>
 <style>
 html,body{height:100%;margin:0}
-/* slides v2.7.0 — a lightweight, dependency-free presentation engine. MIT. */
+/* slides v2.8.0 — a lightweight, dependency-free presentation engine. MIT. */
 /* ── Tokens: everything visual is a variable. Override them on .sv (or a parent) to restyle a deck. ── */
 .sv{
   --paper:#fbfbf9; --ink:#1b1d20; --ink-2:#4a4e54; --mist:#7b8087;
@@ -114,8 +114,8 @@ html,body{height:100%;margin:0}
 .sv a.demo{display:inline-flex;align-items:center;gap:.45em;border:1.5px solid var(--accent);border-radius:999px;padding:.3em 1em;font-size:.85em;font-weight:500;color:var(--accent-ink)}
 .sv a.demo:hover{background:var(--accent-tint)}
 
-/* ── Html fragments and frames: data-step elements wait at opacity 0; a frame alone on a slide takes the room, and without a title the whole stage ── */
-.sv .raw [data-step]{opacity:0;transition:opacity .35s var(--ease)}.sv .raw [data-step].on{opacity:1}
+/* ── Html fragments, table rows and frames: data-step elements wait at opacity 0; a frame alone on a slide takes the room, and without a title the whole stage ── */
+.sv :is(.raw,.tbl) [data-step]{opacity:0;transition:opacity .35s var(--ease)}.sv :is(.raw,.tbl) [data-step].on{opacity:1}
 .sv .fig.emb{display:flex;flex-direction:column;height:62cqh}
 .sv .item:only-child>.fig.emb{height:70cqh}
 .sv .items:first-child>.item:only-child>.fig.emb{height:78cqh}
@@ -285,7 +285,7 @@ html,body{height:100%;margin:0}
 .sv.sv-scroll .ovl{position:fixed}
 .sv.sv-scroll .toast{position:fixed}
 /* "Everything revealed": scroll mode, the presenter's next-slide preview, print. */
-.sv.sv-scroll .item,.sv .pvBox .item,.sv .pvBox .raw [data-step]{opacity:1!important;visibility:visible!important;transform:none!important}
+.sv.sv-scroll .item,.sv .pvBox .item,.sv .pvBox :is(.raw,.tbl) [data-step]{opacity:1!important;visibility:visible!important;transform:none!important}
 .sv.sv-scroll .dg .nd,.sv.sv-scroll .dg .ed path,.sv.sv-scroll .dg .ed .ah,.sv.sv-scroll .dg .ed text,.sv.sv-scroll .dg .grp,.sv.sv-scroll .ch .sr .ln,.sv.sv-scroll .ch .sr .pt,.sv.sv-scroll .ch .sr .lg,
 .sv .pvBox .dg .nd,.sv .pvBox .dg .ed path,.sv .pvBox .dg .ed .ah,.sv .pvBox .dg .ed text,.sv .pvBox .dg .grp,.sv .pvBox .ch .sr .ln,.sv .pvBox .ch .sr .pt,.sv .pvBox .ch .sr .lg{opacity:1!important;transform:none!important;stroke-dashoffset:0!important}
 .sv.sv-scroll .ch .sr .bar,.sv .pvBox .ch .sr .bar{transform:none!important}
@@ -296,7 +296,7 @@ html,body{height:100%;margin:0}
   .sv .slide{max-height:none!important;overflow:visible!important;break-after:page;animation:none!important;padding:40px 40px 0!important;min-height:0!important;border:0!important}
   .sv .code,.sv .algo{max-height:none;overflow:visible}
   .sv .code pre,.sv .algo{white-space:pre-wrap;overflow-wrap:anywhere}
-  .sv .item,.sv .raw [data-step]{opacity:1!important;visibility:visible!important;transform:none!important}
+  .sv .item,.sv :is(.raw,.tbl) [data-step]{opacity:1!important;visibility:visible!important;transform:none!important}
   .sv .dg .nd,.sv .dg .ed path,.sv .dg .ed .ah,.sv .dg .ed text,.sv .dg .grp,.sv .ch .sr .ln,.sv .ch .sr .pt,.sv .ch .sr .lg{opacity:1!important;transform:none!important;stroke-dashoffset:0!important}
   .sv .ch .sr .bar{transform:none!important}
 }
@@ -909,7 +909,7 @@ $\textsf{the fraction of the ways to pick } k \textsf{ runs in which all } k \te
 
 ---
 # How sure?
-## Few runs give a wide margin: report it.
+## Few runs give a wide margin, and only a rough one: report it.
 
 $$\textsf{standard error} = \sqrt{\frac{p\,(1-p)}{n}}$$
 
@@ -924,6 +924,7 @@ $p\ \textsf{the measured pass rate} \qquad n\ \textsf{runs} \qquad \textsf{about
 | 25 | 0.1 |
 | 100 | 0.05 |
 | 400 | 0.025 |
+
 ---
 @look statement
 # Report honestly
@@ -1280,6 +1281,7 @@ model:  Dana asks to meet Tue 11:30; a sale ends Friday.
 - and drops it before the model reads it
 - it catches most attacks
 - is most enough?
+
 ---
 @look number
 # A filter
@@ -1312,6 +1314,7 @@ model:  Dana asks to meet Tue 11:30; a sale ends Friday.
 - it fixes every call: here, read_inbox
 - the mail is read; its text fills the summary
 - read text cannot add a call
+
 ---
 # Four designs
 
@@ -1359,7 +1362,7 @@ model:  Dana asks to meet Tue 11:30; a sale ends Friday.
 
 </script>
 <script>
-/* slides v2.7.0 — a lightweight, dependency-free presentation engine. MIT. */
+/* slides v2.8.0 — a lightweight, dependency-free presentation engine. MIT. */
 (function (global) {
 'use strict';
 
@@ -1721,8 +1724,12 @@ register('video', {
 register('demo', {
   render: it => { const f = it.file || it.url || ''; const icon = /\.ipynb$/.test(f) ? '📓' : /\.html?$/.test(f) ? '🚀' : '📄'; return `<a class="demo" href="${esc(ctx.resolve(f))}" target="_blank" rel="noopener">${icon} ${esc(it.label || f.split('/').pop())}</a>`; }
 });
+// A table steps like an html fragment: the header on arrival, then one body row per step (`@reveal none`: whole).
+const th = it => it.headers?.length ? 1 : 0;
 register('table', {
-  render: it => `<div class="tblw"><table class="tbl">${it.headers?.length ? `<thead><tr>${it.headers.map(h => `<th>${inline(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>${(it.rows || []).map(r => `<tr>${[].concat(r).map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>${cap(it.caption)}</div>`
+  render: it => `<div class="tblw"><table class="tbl">${th(it) ? `<thead><tr>${it.headers.map(h => `<th>${inline(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>${(it.rows || []).map((r, k) => `<tr data-step="${k + th(it)}">${[].concat(r).map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>${cap(it.caption)}</div>`,
+  steps: it => (it.rows || []).length + th(it),
+  show: svgShow
 });
 
 
@@ -2947,7 +2954,7 @@ class Viewer {
    <div data-slides="lecture.md" data-mode="scroll"></div> is mounted automatically on DOMContentLoaded. */
 const instances = [];
 const Slides = {
-  version: '2.7.0',
+  version: '2.8.0',
   defaults: DEFAULTS, REVEAL_MODES, Blocks, Viewer, instances,
   register, inline, stampCue, clearCues, parseCues, parseVTT, parseQuiz, mediaOf, embedMedia, bundleHTML,
   parse: parseDeck, parseMarkdown, parseJSON, parseDiagram, renderDiagram, parseChart, renderChart,
@@ -2986,6 +2993,6 @@ if (typeof module === 'object' && module.exports) module.exports = Slides;
   window.viewer = Slides.mount(document.body, opt);
 })();
 </script>
-<script src="../../../../course-page.js" data-back="index.html" data-deck="csi4130-5130/agent-evaluation-safety"></script>
+<script src="../../../../course-page.js" data-back="index.html" data-deck="csi4130-5130/agent-evaluation-safety" data-tries="[[19, &quot;../../pictures/agent-evaluation-safety-sure-or-lucky.html&quot;, &quot;Better, or just lucky?&quot;, &quot;I&quot;], [19, &quot;../../videos/agent-evaluation-safety-good-or-lucky.html?embed&amp;autoplay&amp;stage&quot;, &quot;Good, or lucky?&quot;, &quot;V&quot;], [55, &quot;../../pictures/agent-evaluation-safety-three-doors.html&quot;, &quot;Three doors: when can a planted line leak?&quot;, &quot;I&quot;], [59, &quot;../../videos/agent-evaluation-safety-prompt-injection.html?embed&amp;autoplay&amp;stage&quot;, &quot;The planted line&quot;, &quot;V&quot;], [61, &quot;../../pictures/agent-evaluation-safety-three-doors.html&quot;, &quot;Three doors: when can a planted line leak?&quot;, &quot;I&quot;]]"></script>
 </body>
 </html>

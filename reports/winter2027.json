@@ -1,9 +1,10 @@
 {
  "status": "pass",
- "checks": 1209,
- "pages": 313,
+ "checks": 1671,
+ "pages": 411,
  "lectures_started": 46,
- "seconds": 45,
+ "seconds": 89,
+ "chrome_restarts": 8,
  "course_files_wider_than_a_phone": [
   "csi3610/2027-winter/lectures/L01/efficiency_demo.html",
   "csi3610/2027-winter/lectures/L02/handout.html",
@@ -36,11 +37,7 @@
   "csi3610/2027-winter/lectures/L23/handout.html",
   "csi3610/2027-winter/lectures/L23/worked_examples.html",
   "csi3610/2027-winter/lectures/L24/handout.html",
-  "csi3610/2027-winter/study/final-practice-exam-1.html",
-  "csi3610/2027-winter/study/final-practice-exam-2.html",
   "csi3610/2027-winter/study/final-study-guide.html",
-  "csi3610/2027-winter/study/midterm-practice-exam-1.html",
-  "csi3610/2027-winter/study/midterm-practice-exam-2.html",
   "csi3610/2027-winter/study/midterm-study-guide.html"
  ],
  "errors": []

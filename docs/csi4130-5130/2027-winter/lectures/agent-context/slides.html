@@ -1153,11 +1153,10 @@ ret[Retrieval|fetch what helps] -> !ctx[Context|keep it lean] -> mem[Memory|acro
 ```algorithm
 PREPARE(window h, budget B tokens)
   if tokens(h) ≤ B: return h
-  replace old tool results by stubs
-  if tokens(h) ≤ B: return h
+  m ← h with old tool results as stubs
+  if tokens(m) ≤ B: return m
   s ← MODEL("summarize: goal, limits, decisions")
-  h ← prefix + request + s + last 2 steps whole
-  return h
+  return prefix + request + s + last 2 steps of h
 ```
 
 ---
@@ -3012,6 +3011,6 @@ if (typeof module === 'object' && module.exports) module.exports = Slides;
   window.viewer = Slides.mount(document.body, opt);
 })();
 </script>
-<script src="../../../../course-page.js" data-back="index.html" data-deck="csi4130-5130/agent-context"></script>
+<script src="../../../../course-page.js" data-back="index.html" data-deck="csi4130-5130/agent-context" data-tries="[[20, &quot;../../pictures/agent-context-nearest-page.html&quot;, &quot;Find the pages that point the same way&quot;, &quot;I&quot;], [20, &quot;../../videos/agent-context-retrieval.html?embed&amp;autoplay&amp;stage&quot;, &quot;Find the right page, then answer&quot;, &quot;V&quot;], [26, &quot;../../pictures/agent-context-nearest-page.html&quot;, &quot;Find the pages that point the same way&quot;, &quot;I&quot;], [36, &quot;../../pictures/agent-context-full-window.html&quot;, &quot;The window is full: what does the model forget?&quot;, &quot;I&quot;], [41, &quot;../../pictures/agent-context-full-window.html&quot;, &quot;The window is full: what does the model forget?&quot;, &quot;I&quot;]]"></script>
 </body>
 </html>

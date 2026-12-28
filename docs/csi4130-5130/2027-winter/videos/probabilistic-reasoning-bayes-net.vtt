@@ -1,0 +1,112 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.360
+In the morning, the grass is wet.
+
+00:00:02.400 --> 00:00:03.880
+It may have rained.
+
+00:00:03.920 --> 00:00:07.040
+Or somebody had the sprinkler on.
+
+00:00:07.080 --> 00:00:08.160
+Was it the sprinkler?
+
+00:00:08.200 --> 00:00:11.866
+To find out, we draw a picture of the causes.
+
+00:00:11.906 --> 00:00:13.726
+Clouds make rain more likely.
+
+00:00:13.766 --> 00:00:17.246
+And on cloudy days, the sprinkler is used less.
+
+00:00:17.286 --> 00:00:20.846
+The sprinkler and the rain both make the grass wet.
+
+00:00:20.886 --> 00:00:24.326
+Every arrow goes from a cause to its effect.
+
+00:00:24.366 --> 00:00:27.271
+This picture is called a Bayesian network.
+
+00:00:27.311 --> 00:00:28.991
+Every node has a small table.
+
+00:00:29.031 --> 00:00:30.691
+Half of all days are cloudy.
+
+00:00:30.731 --> 00:00:33.771
+The sprinkler is on for ten percent of the cloudy days,
+
+00:00:33.811 --> 00:00:35.471
+and for half of the others.
+
+00:00:35.511 --> 00:00:40.411
+It rains on eighty percent of the cloudy days, and on twenty percent of the others.
+
+00:00:40.451 --> 00:00:44.347
+And the grass depends on both of its causes.
+
+00:00:44.387 --> 00:00:46.587
+That is nine numbers in all.
+
+00:00:46.627 --> 00:00:51.907
+Without arrows, we would need a number for every combination, sixteen of them.
+
+00:00:51.947 --> 00:00:53.767
+That does not sound like much.
+
+00:00:53.807 --> 00:00:59.667
+But with thirty yes-or-no questions, there are more than one billion combinations.
+
+00:00:59.707 --> 00:01:05.825
+With at most three causes for each node, the tables need at most two hundred and forty numbers.
+
+00:01:05.865 --> 00:01:07.525
+Now we can ask questions.
+
+00:01:07.565 --> 00:01:11.565
+Before we look outside, the chance that the sprinkler was on is thirty percent.
+
+00:01:11.605 --> 00:01:14.181
+The chance of rain is fifty.
+
+00:01:14.221 --> 00:01:15.941
+Now we see the wet grass.
+
+00:01:15.981 --> 00:01:20.661
+What we see changes what we believe about the causes, against the arrows.
+
+00:01:20.701 --> 00:01:22.281
+Both become more likely.
+
+00:01:22.321 --> 00:01:26.041
+The sprinkler goes up, from thirty to forty-three percent,
+
+00:01:26.081 --> 00:01:29.161
+and rain goes up to seventy-one.
+
+00:01:29.220 --> 00:01:31.260
+Then we hear that it has rained.
+
+00:01:31.300 --> 00:01:34.300
+Now the sprinkler falls to nineteen percent.
+
+00:01:34.340 --> 00:01:35.520
+Nobody has touched it.
+
+00:01:35.560 --> 00:01:41.460
+But the rain already explains the wet grass, so there is less reason to think of the sprinkler.
+
+00:01:41.500 --> 00:01:44.660
+This is called explaining away.
+
+00:01:44.700 --> 00:01:48.440
+Draw an arrow from every cause to its effect.
+
+00:01:48.480 --> 00:01:52.740
+Then each node needs only a small table.
+
+00:01:52.780 --> 00:01:56.440
+And when you learn that one cause is true, the other one becomes less likely.

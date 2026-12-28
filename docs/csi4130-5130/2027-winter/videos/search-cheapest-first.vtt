@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.900
+We want the cheapest way from S to G.
+
+00:00:02.940 --> 00:00:05.580
+The number on each road is its length.
+
+00:00:05.620 --> 00:00:08.660
+Breadth-first search finds the way with the fewest roads.
+
+00:00:08.700 --> 00:00:10.280
+It goes over U.
+
+00:00:10.320 --> 00:00:12.860
+But this way costs fifteen.
+
+00:00:12.900 --> 00:00:15.980
+Here is a way with three roads, and it costs only ten.
+
+00:00:16.020 --> 00:00:17.937
+How can a search find it?
+
+00:00:17.977 --> 00:00:20.397
+Let us put the towns on a ruler.
+
+00:00:20.437 --> 00:00:24.057
+The place of a town shows what we have paid to get there.
+
+00:00:24.097 --> 00:00:27.577
+S is the start, so it stands at zero.
+
+00:00:27.617 --> 00:00:29.957
+The towns that wait here are the frontier.
+
+00:00:29.997 --> 00:00:35.377
+And there is only one rule: always take the town furthest to the left.
+
+00:00:35.417 --> 00:00:37.251
+It is the cheapest one.
+
+00:00:37.291 --> 00:00:38.311
+We take S.
+
+00:00:38.351 --> 00:00:43.091
+Its roads lead to P, at two, and to U, at seven.
+
+00:00:43.131 --> 00:00:45.291
+P is cheaper, so we take it.
+
+00:00:45.331 --> 00:00:49.791
+Behind it is Q, at two plus four, six.
+
+00:00:49.831 --> 00:00:53.071
+And R, at two plus six, eight.
+
+00:00:53.111 --> 00:00:58.091
+P also has a road to U, but this way costs seven, too.
+
+00:00:58.131 --> 00:01:00.166
+So nothing changes.
+
+00:01:00.206 --> 00:01:03.846
+Q is next, and now we see the goal, at ten.
+
+00:01:03.886 --> 00:01:04.766
+Are we done?
+
+00:01:04.806 --> 00:01:05.886
+Not yet.
+
+00:01:05.926 --> 00:01:09.366
+U and R are cheaper, and there may be a shorter way behind them.
+
+00:01:09.406 --> 00:01:11.766
+So we take U, and then R.
+
+00:01:11.806 --> 00:01:13.086
+They offer nothing better.
+
+00:01:13.126 --> 00:01:15.786
+Now the goal is the cheapest, and we take it.
+
+00:01:15.826 --> 00:01:17.495
+The answer is ten.
+
+00:01:17.535 --> 00:01:19.075
+Is it really important to wait?
+
+00:01:19.115 --> 00:01:21.135
+Let us make one road longer.
+
+00:01:21.175 --> 00:01:24.615
+From P to Q, it is now six.
+
+00:01:24.655 --> 00:01:26.835
+This time, U comes before Q.
+
+00:01:26.875 --> 00:01:29.935
+Behind U, we see the goal, at fifteen.
+
+00:01:29.975 --> 00:01:33.293
+If we stopped here, the answer would be wrong.
+
+00:01:33.333 --> 00:01:36.293
+But Q is still waiting, at eight.
+
+00:01:36.333 --> 00:01:41.173
+From Q, the goal costs only twelve, so it moves to the left.
+
+00:01:41.213 --> 00:01:45.891
+R offers nothing new, and now we take the goal.
+
+00:01:45.931 --> 00:01:47.331
+Look at the run once more.
+
+00:01:47.371 --> 00:01:51.011
+The place where we take a town only moves to the right.
+
+00:01:51.051 --> 00:01:54.871
+That is because every road adds something to the cost.
+
+00:01:54.911 --> 00:01:57.471
+No new town can land on the left.
+
+00:01:57.511 --> 00:02:02.494
+So when we take the goal, every cheaper way has already been tried.
+
+00:02:02.534 --> 00:02:04.994
+This is uniform-cost search.
+
+00:02:05.034 --> 00:02:07.354
+Always take out the cheapest town that is waiting.
+
+00:02:07.394 --> 00:02:12.254
+And stop when you take the goal out, not when you first see it.

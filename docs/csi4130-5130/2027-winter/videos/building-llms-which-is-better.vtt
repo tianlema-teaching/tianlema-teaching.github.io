@@ -1,0 +1,109 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:01.900
+How do I boil an egg?
+
+00:00:01.940 --> 00:00:04.380
+A language model gives two answers.
+
+00:00:04.420 --> 00:00:06.880
+The first one tells you what to do.
+
+00:00:06.920 --> 00:00:10.460
+The second one says that many people like eggs.
+
+00:00:10.500 --> 00:00:12.980
+You know at once which one is better.
+
+00:00:13.020 --> 00:00:15.147
+But how can the model learn that?
+
+00:00:15.187 --> 00:00:18.147
+We could ask people for points, from one to ten.
+
+00:00:18.187 --> 00:00:22.467
+But one person gives a seven, and another one gives a four,
+
+00:00:22.507 --> 00:00:24.127
+for the same answer.
+
+00:00:24.167 --> 00:00:26.907
+Choosing the better one of two is much easier.
+
+00:00:26.947 --> 00:00:33.909
+So we collect many pairs, always one chosen answer and one rejected answer.
+
+00:00:33.949 --> 00:00:36.529
+Now a second model learns to give scores.
+
+00:00:36.569 --> 00:00:39.469
+It is called the reward model.
+
+00:00:39.509 --> 00:00:43.229
+It reads the question and one answer, and gives one number.
+
+00:00:43.269 --> 00:00:45.249
+Nobody tells it the right number.
+
+00:00:45.289 --> 00:00:49.548
+It only has to put the chosen answer above the rejected one.
+
+00:00:49.588 --> 00:00:52.828
+What counts is the gap between the two scores.
+
+00:00:52.868 --> 00:00:58.868
+This curve turns the gap into a chance, the chance that people choose the first answer.
+
+00:00:58.908 --> 00:01:01.848
+No gap means one half, like a coin.
+
+00:01:01.888 --> 00:01:07.026
+If the chosen answer is ahead by two, the chance is eighty-eight percent.
+
+00:01:07.066 --> 00:01:10.326
+At the start, the scores are often wrong.
+
+00:01:10.366 --> 00:01:14.586
+Here, the rejected answer is ahead by one.
+
+00:01:14.626 --> 00:01:20.226
+So the model gives only twenty-seven percent to the choice that people really made.
+
+00:01:20.266 --> 00:01:25.566
+Every learning step pushes the chosen score up, and the other one down.
+
+00:01:25.606 --> 00:01:29.229
+After twenty steps, the chance is over ninety percent.
+
+00:01:29.269 --> 00:01:35.129
+After many thousands of pairs, the reward model can score answers that no person has read.
+
+00:01:35.169 --> 00:01:39.229
+Now the language model writes its own answers, gets a score for each,
+
+00:01:39.269 --> 00:01:41.869
+and learns to write better ones.
+
+00:01:41.909 --> 00:01:45.184
+This is reinforcement learning from human feedback.
+
+00:01:45.224 --> 00:01:46.004
+But be careful.
+
+00:01:46.044 --> 00:01:49.944
+The reward model only imitates people, and it can be fooled.
+
+00:01:49.984 --> 00:01:53.964
+If we push too hard, the scores rise, but the answers get worse.
+
+00:01:54.004 --> 00:01:58.502
+So we also keep the model close to the place where it started.
+
+00:01:58.542 --> 00:02:00.442
+Comparing is easier than scoring.
+
+00:02:00.482 --> 00:02:02.642
+Many choices become a score.
+
+00:02:02.682 --> 00:02:06.022
+And the score teaches the language model.

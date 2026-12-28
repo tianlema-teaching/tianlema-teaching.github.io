@@ -6,7 +6,9 @@ Slides: on every lecture page the "Start slides" button is clicked (web and file
 the page in full screen, show the number of slides the page names, move with the arrow key, and one press of Q must
 return to the page. On both course homes this is repeated for every class of the term with ?date=. Every slide of the
 CSI 3610 viewer is drawn once, and every AI deck is also opened as one page. Videos: every poster on a lecture page is
-clicked and its player must load in place.
+clicked and its player must run in place. Interactive pictures: each one of a lecture page is opened, one step must
+change it, and Q must return; on slides that offer a film or a picture, the key V or I
+must open it and Q must return to the slide.
 
 Usage: .venv/bin/python tools/check_winter2027.py [--jobs 8] [--only TEXT]     Report: reports/winter2027.json
 On an idle Mac run it under `caffeinate -dimsu`.
@@ -67,6 +69,11 @@ def jobs_list(only: str) -> list[dict]:
             jobs += [{"name": name, "kind": "page", "where": w, "size": "laptop", "do": "start"} for w in ("web", "disk")]
         if re.search(r"/lectures/[^/]+/index\.html$", name) and "data-video=" in (DOCS / name).read_text(encoding="utf-8"):
             jobs += [{"name": name, "kind": "page", "where": w, "size": s, "do": "videos"} for w, s in (("web", "laptop"), ("disk", "laptop"), ("web", "phone"))]
+        text = (DOCS / name).read_text(encoding="utf-8") if "/lectures/" in name else ""
+        if 'id="pictures"' in text:
+            jobs += [{"name": name, "kind": "page", "where": w, "size": s, "do": "pictures"} for w, s in (("web", "laptop"), ("disk", "laptop"), ("web", "phone"))]
+        if "data-tries=" in text:
+            jobs.append({"name": re.sub(r"slides\.html$", "index.html", name), "kind": "page", "where": "web", "size": "laptop", "do": "tries"})
         if name.endswith("/2027-winter/index.html"):
             jobs += [{"name": name, "kind": "page", "where": w, "size": s, "do": "classes"} for w, s in (("web", "laptop"), ("disk", "laptop"), ("web", "phone"))]
     if "index.html" in only or not only:
@@ -101,33 +108,111 @@ def start_and_return(page, button, expected, problems, full=True):
         if page.evaluate("!!document.fullscreenElement"): problems.append("still in full screen after Q")
 
 
-def run(jobs, base, report):
-    """One worker: one browser with one tab per size, used again for every page. On a Mac without an active display,
+def ready(frame, page, what, problems):
+    """The player of a video or picture is running: it has drawn something and shows no message."""
+    for _ in range(240):
+        try:
+            if frame.evaluate(what): break
+        except Exception: pass                                           # the frame is still loading
+        page.wait_for_timeout(50)
+    else: problems.append("does not start: " + frame.url.split("/")[-1][:60]); return False
+    if text := frame.evaluate("document.getElementById('problem')?.textContent || ''"): problems.append("message: " + text[:120])
+    return True
+
+
+def play_videos(page, problems):
+    for i in range(page.locator("button[data-video]").count()):
+        button = page.locator("button[data-video]").first
+        title = button.get_attribute("data-name")
+        button.scroll_into_view_if_needed(); button.click()
+        frame = page.locator(".video-frame iframe").nth(i).element_handle().content_frame()
+        if ready(frame, page, "typeof index === 'number' && index > 3", problems):
+            frame.evaluate("document.getElementById('play').textContent.match(/pause/i) && document.getElementById('play').click()")
+        if problems: problems[-1] = f"{title}: {problems[-1]}"; return
+
+
+def use_picture(page, frame, problems):
+    if not ready(frame, page, "!!window.picture", problems): return
+    before = frame.evaluate("JSON.stringify(picture.get())")
+    steps = frame.evaluate("picture.seen.steps")
+    if steps:
+        frame.evaluate("document.activeElement && document.activeElement.blur()"); page.keyboard.press("ArrowRight")
+        for _ in range(60):
+            if frame.evaluate("JSON.stringify(picture.get())") != before: break
+            page.wait_for_timeout(50)
+        else: problems.append("a step changes nothing")
+    if not frame.evaluate("document.getElementById('note').textContent.length > 10"): problems.append("no sentence under the picture")
+    if frame.evaluate("document.documentElement.scrollWidth > innerWidth + 1"): problems.append("the picture scrolls sideways")
+
+
+def open_pictures(page, job, problems):
+    links = page.locator(".pictures h3 a[data-stage]")
+    for i in range(links.count()):
+        title = links.nth(i).inner_text(); links.nth(i).click()
+        page.wait_for_selector(".stage iframe", timeout=5000)
+        use_picture(page, page.query_selector(".stage iframe").content_frame(), problems)
+        if job["size"] == "phone": page.locator(".stage .back").click()
+        else: page.keyboard.press("q")
+        try: page.wait_for_selector(".stage", state="detached", timeout=3000)
+        except Exception: problems.append("does not return to the page")
+        if problems: problems[-1] = f"{title}: {problems[-1]}"; return
+
+
+def tries_on_slides(page, problems):
+    page.locator("a.btn.primary.big").click(); page.wait_for_selector(".stage iframe", timeout=5000)
+    slides = page.query_selector(".stage iframe").content_frame()
+    if not ready(slides, page, "(" + SLIDES + ")()?.[0] > 0", problems): return
+    for number, _, title, letter in slides.evaluate("JSON.parse(document.querySelector('script[data-tries]').dataset.tries)"):
+        for _ in range(40):                                              # a slide that is still moving in does not listen
+            slides.evaluate("n => typeof navigateTo === 'function' ? navigateTo(n - 1) : viewer.go(n - 1)", number)
+            page.wait_for_timeout(100)
+            if slides.evaluate(SLIDES)[1] == number - 1: break
+        page.wait_for_timeout(400)
+        if f"{'Watch' if letter == 'V' else 'Try it'}: {title}" not in slides.evaluate("[...document.querySelectorAll('.course-try a')].map(a => a.textContent)"): problems.append(f"slide {number} does not offer {title}"); return
+        page.keyboard.press(letter.lower()); page.wait_for_timeout(100)
+        frames = page.query_selector_all(".stage iframe")
+        if len(frames) != 2: problems.append(f"slide {number}: the key {letter} does not open {title}"); return
+        ready(frames[1].content_frame(), page, "!!window.picture" if letter == "I" else "typeof index === 'number' && index > 3", problems)
+        page.keyboard.press("q"); page.wait_for_timeout(100)
+        if len(page.query_selector_all(".stage iframe")) != 1 or slides.evaluate(SLIDES)[1] != number - 1: problems.append(f"slide {number}: Q does not return to the slide"); return
+
+
+def run(line, base, report):
+    """One worker takes the next job from the line until none is left: one browser with one tab per size, used again for every page. On a Mac without an active display,
     Chrome quits when a tab is closed and may hang when it is told to close. So the worker writes its results and ends
     at once; Chrome ends with it."""
     from playwright.sync_api import sync_playwright
     out, problems = [], []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=CHROME, args=CHROME_ARGS)
         tabs = {}
         def guard(route):
             url = urlsplit(route.request.url)
             if url.scheme in ("http", "https", "ws", "wss") and url.hostname != "127.0.0.1":
                 problems.append("request to another host: " + route.request.url[:160]); return route.abort()
             return route.continue_()
-        for size, (w, h) in SIZES.items():
-            page = tabs[size] = browser.new_context(viewport={"width": w, "height": h}, has_touch=size == "phone", is_mobile=size == "phone").new_page()
-            page.on("pageerror", lambda e: problems.append("page error: " + str(e)[:200]))
-            page.on("console", lambda m: m.type == "error" and problems.append("console: " + m.text[:200]))
-            page.on("requestfailed", lambda r: "ERR_ABORTED" not in (r.failure or "") and problems.append(f"failed: {r.url[-120:]} {r.failure}"))
-            page.on("response", lambda r: r.status >= 400 and problems.append(f"HTTP {r.status}: {r.url[-120:]}"))
-            page.route("**/*", guard)
-        for job in jobs:
-            page, began = tabs[job["size"]], time.time()
-            problems.clear()
-            note = check(page, job, (base if job["where"] == "web" else DOCS.as_uri()) + "/" + job["name"], problems)
-            page.goto("about:blank")
+        def start():
+            browser = pw.chromium.launch(executable_path=CHROME, args=CHROME_ARGS)
+            for size, (w, h) in SIZES.items():
+                page = tabs[size] = browser.new_context(viewport={"width": w, "height": h}, has_touch=size == "phone", is_mobile=size == "phone").new_page()
+                page.on("pageerror", lambda e: problems.append("page error: " + str(e)[:200]))
+                page.on("console", lambda m: m.type == "error" and problems.append("console: " + m.text[:200]))
+                page.on("requestfailed", lambda r: "ERR_ABORTED" not in (r.failure or "") and problems.append(f"failed: {r.url[-120:]} {r.failure}"))
+                page.on("response", lambda r: r.status >= 400 and problems.append(f"HTTP {r.status}: {r.url[-120:]}"))
+                page.route("**/*", guard)
+        start()
+        restarts = 0
+        while (job := line.get()) is not None:
+            began = time.time()
+            for attempt in (1, 2):                                       # Chrome may die under load: start it again and repeat the page once
+                page = tabs[job["size"]]
+                problems.clear()
+                note = check(page, job, (base if job["where"] == "web" else DOCS.as_uri()) + "/" + job["name"], problems)
+                try: page.goto("about:blank"); break
+                except Exception:
+                    if attempt == 2: problems.append("Chrome died twice on this page")
+                    restarts += 1; start()
             out.append({**job, "seconds": round(time.time() - began, 1), "problems": sorted(set(problems)), **({"note": note} if note else {})})
+        if out: out[-1]["restarts"] = restarts
         Path(report).write_text(json.dumps(out), encoding="utf-8")
         os._exit(0)
 
@@ -168,6 +253,9 @@ def check(page, job, address, problems) -> str:
             if job["do"] == "start":
                 said = int(re.search(r"(\d+) slides\.", page.inner_text("main"))[1])
                 start_and_return(page, page.locator("a.btn.primary.big"), said, problems)
+            if job["do"] == "videos": play_videos(page, problems)
+            if job["do"] == "pictures": open_pictures(page, job, problems)
+            if job["do"] == "tries": tries_on_slides(page, problems)
     except Exception as error:
         problems.append("check stopped: " + str(error).splitlines()[0][:200])
     return note
@@ -181,10 +269,13 @@ def main(argv=None) -> int:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_address[1]}"
     jobs, began = jobs_list(args.only), time.time()
-    jobs.sort(key=lambda j: j["do"] != "classes")                       # the long ones first, spread over the workers
+    long = ["classes", "videos", "pictures", "tries"]                   # the long ones first, so that no worker is left alone with one
+    jobs.sort(key=lambda j: (long.index(j["do"]) if j["do"] in long else 9, "/lectures/" in j["name"]))
     with tempfile.TemporaryDirectory() as tmp:
-        parts = [(jobs[i::args.jobs], base, f"{tmp}/{i}.json") for i in range(args.jobs)]
-        workers = [multiprocessing.get_context("spawn").Process(target=run, args=part) for part in parts]
+        many = multiprocessing.get_context("spawn"); line = many.Queue()
+        for job in jobs + [None] * args.jobs: line.put(job)
+        parts = [(line, base, f"{tmp}/{i}.json") for i in range(args.jobs)]
+        workers = [many.Process(target=run, args=part) for part in parts]
         for w in workers: w.start()
         for w in workers: w.join()
         results = [r for *_, report in parts if Path(report).is_file() for r in json.loads(Path(report).read_text(encoding="utf-8"))]
@@ -193,7 +284,7 @@ def main(argv=None) -> int:
     if len(results) != len(jobs): errors.append({"name": "(all)", "problems": [f"only {len(results)} of {len(jobs)} checks ran"]})
     wide = sorted({r["name"] for r in results if r.get("note")})
     summary = {"status": "fail" if errors else "pass", "checks": len(results), "pages": len({r["name"] for r in results}),
-               "lectures_started": len({r["name"] for r in results if r["do"] == "start"}), "seconds": round(time.time() - began),
+               "lectures_started": len({r["name"] for r in results if r["do"] == "start"}), "seconds": round(time.time() - began), "chrome_restarts": sum(r.get("restarts", 0) for r in results),
                "course_files_wider_than_a_phone": wide, "errors": errors}
     if not args.only:
         (ROOT / "reports").mkdir(exist_ok=True)

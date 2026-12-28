@@ -1,0 +1,106 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.060
+Dog bites man.
+
+00:00:02.100 --> 00:00:03.680
+That is not news.
+
+00:00:03.720 --> 00:00:05.040
+Man bites dog.
+
+00:00:05.080 --> 00:00:06.320
+That is news.
+
+00:00:06.360 --> 00:00:09.780
+The words are the same, only their order is different.
+
+00:00:09.820 --> 00:00:12.021
+Does attention see the difference?
+
+00:00:12.061 --> 00:00:14.321
+Let us ask the word "bites".
+
+00:00:14.361 --> 00:00:19.021
+It compares itself with every word, and gives each one a weight.
+
+00:00:19.061 --> 00:00:23.161
+Then it takes a part of every list, and adds the parts.
+
+00:00:23.201 --> 00:00:25.201
+Now we swap dog and man.
+
+00:00:25.241 --> 00:00:27.001
+The weights move with the words.
+
+00:00:27.041 --> 00:00:32.708
+And the sum is the same as before, because a sum does not care about the order.
+
+00:00:32.748 --> 00:00:35.868
+So the place of a word must get into its numbers.
+
+00:00:35.908 --> 00:00:37.408
+Think of clocks.
+
+00:00:37.448 --> 00:00:42.408
+One hand turns fast, the next one slower, and the last ones hardly move.
+
+00:00:42.448 --> 00:00:45.528
+Together, the hands tell you the time.
+
+00:00:45.568 --> 00:00:50.408
+In the same way, every place in a text gets its own pattern of numbers,
+
+00:00:50.448 --> 00:00:53.556
+from fast waves and slow waves.
+
+00:00:53.596 --> 00:00:57.476
+We simply add the pattern of the place to the numbers of the word.
+
+00:00:57.516 --> 00:01:01.636
+Now a dog in front is not the same list as a dog at the end.
+
+00:01:01.676 --> 00:01:05.756
+So "bites" gets different numbers in the two sentences.
+
+00:01:05.796 --> 00:01:09.596
+But often, the place itself is not important.
+
+00:01:09.636 --> 00:01:13.016
+What matters is how far apart two words are.
+
+00:01:13.056 --> 00:01:17.636
+And two words with one word between them should look the same at the beginning of a text,
+
+00:01:17.676 --> 00:01:19.553
+and much later.
+
+00:01:19.593 --> 00:01:24.173
+So there is a second idea: do not add, but turn.
+
+00:01:24.213 --> 00:01:30.553
+Every query and every key is an arrow, and it is turned a little more at every place.
+
+00:01:30.593 --> 00:01:34.313
+The score depends on the angle between the two arrows.
+
+00:01:34.353 --> 00:01:37.493
+Now move both words ten places on.
+
+00:01:37.533 --> 00:01:41.673
+Both arrows turn by the same amount, so the angle stays the same,
+
+00:01:41.713 --> 00:01:43.773
+and the score too.
+
+00:01:43.813 --> 00:01:46.800
+This is called rotary position embedding.
+
+00:01:46.840 --> 00:01:48.820
+Attention alone does not see the order.
+
+00:01:48.860 --> 00:01:51.960
+We can add a pattern for every place.
+
+00:01:52.000 --> 00:01:56.860
+Or we turn the arrows, so that the score sees the distance.

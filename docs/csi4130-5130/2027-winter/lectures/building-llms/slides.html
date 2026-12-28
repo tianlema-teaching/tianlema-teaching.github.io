@@ -822,6 +822,7 @@ pre[Pretraining|predict text] -> sft[SFT|supervised fine-tuning] -> rl[RL|reinfo
 | text | The capital of France is Paris. |
 | tokens | The · capital · of · France · is · Paris · . |
 | a token | a word, a piece of a word, or a symbol |
+| found by | joining the most frequent pair of pieces, again and again |
 | vocabulary | all tokens the model knows, e.g. 100,000 |
 
 ---
@@ -2909,6 +2910,6 @@ if (typeof module === 'object' && module.exports) module.exports = Slides;
   window.viewer = Slides.mount(document.body, opt);
 })();
 </script>
-<script src="../../../../course-page.js" data-back="index.html" data-deck="csi4130-5130/building-llms"></script>
+<script src="../../../../course-page.js" data-back="index.html" data-deck="csi4130-5130/building-llms" data-tries="[[7, &quot;../../pictures/building-llms-word-pieces.html&quot;, &quot;How a text is cut into tokens&quot;, &quot;I&quot;], [7, &quot;../../videos/building-llms-word-pieces.html?embed&amp;autoplay&amp;stage&quot;, &quot;How text is cut into pieces&quot;, &quot;V&quot;], [11, &quot;../../pictures/building-llms-pick-the-next-word.html&quot;, &quot;Pick the next word&quot;, &quot;I&quot;], [25, &quot;../../videos/building-llms-next-token.html?embed&amp;autoplay&amp;stage&quot;, &quot;Predict the next token&quot;, &quot;V&quot;], [38, &quot;../../videos/building-llms-which-is-better.html?embed&amp;autoplay&amp;stage&quot;, &quot;Two answers, one choice&quot;, &quot;V&quot;]]"></script>
 </body>
 </html>

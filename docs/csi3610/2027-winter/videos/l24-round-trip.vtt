@@ -1,0 +1,118 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:01.880
+Here are eight cities.
+
+00:00:01.920 --> 00:00:06.440
+We start at one of them, visit all the others, and come back.
+
+00:00:06.480 --> 00:00:08.000
+Which order is the shortest?
+
+00:00:08.040 --> 00:00:11.460
+There are five thousand and forty orders to try.
+
+00:00:11.500 --> 00:00:15.220
+For twenty cities, that number has eighteen digits.
+
+00:00:15.260 --> 00:00:19.787
+And nobody knows a fast method that always finds the shortest trip.
+
+00:00:19.827 --> 00:00:21.447
+So we ask for less.
+
+00:00:21.487 --> 00:00:23.887
+The trip does not have to be the shortest.
+
+00:00:23.927 --> 00:00:29.667
+But we want a promise: it is never more than twice as long as the best one.
+
+00:00:29.707 --> 00:00:33.916
+How can we promise that, if we do not know the best one?
+
+00:00:33.956 --> 00:00:37.076
+First, answer an easier question.
+
+00:00:37.116 --> 00:00:41.296
+Which roads connect all the cities, with the smallest total length?
+
+00:00:41.336 --> 00:00:45.296
+This is a minimum spanning tree, and we can find it fast.
+
+00:00:45.336 --> 00:00:49.083
+This tree has length two hundred and fifteen.
+
+00:00:49.123 --> 00:00:50.903
+Now comes the key step.
+
+00:00:50.943 --> 00:00:54.883
+Think of the best round trip, even if nobody has found it.
+
+00:00:54.923 --> 00:00:56.403
+Take away one road.
+
+00:00:56.443 --> 00:01:01.163
+What is left still connects all the cities, so it is a spanning tree.
+
+00:01:01.203 --> 00:01:03.463
+And our tree is the shortest one.
+
+00:01:03.503 --> 00:01:06.724
+So the best trip is longer than our tree.
+
+00:01:06.764 --> 00:01:08.344
+Now walk around the tree.
+
+00:01:08.384 --> 00:01:11.344
+Follow every road out, and later follow it back.
+
+00:01:11.384 --> 00:01:13.944
+We see every city, and we come home.
+
+00:01:13.984 --> 00:01:16.784
+Every road is used exactly twice.
+
+00:01:16.824 --> 00:01:20.041
+So this walk is twice as long as the tree.
+
+00:01:20.081 --> 00:01:22.621
+But we pass some cities again and again.
+
+00:01:22.661 --> 00:01:28.321
+So skip every city that we have already seen, and go straight to the next new one.
+
+00:01:28.361 --> 00:01:31.881
+On a map, the straight way is never longer than a detour.
+
+00:01:31.921 --> 00:01:34.965
+So the short cuts can only help.
+
+00:01:35.005 --> 00:01:35.845
+Put it together.
+
+00:01:35.885 --> 00:01:38.485
+Our trip is at most twice the tree.
+
+00:01:38.525 --> 00:01:41.685
+And the tree is shorter than the best trip.
+
+00:01:41.725 --> 00:01:45.145
+So our trip is less than twice as long as the best one,
+
+00:01:45.185 --> 00:01:46.805
+on every map.
+
+00:01:46.845 --> 00:01:53.319
+Here, it is three hundred and forty-six, and the best is two hundred and eighty-four.
+
+00:01:53.359 --> 00:01:56.519
+We did not need the best trip to make this promise.
+
+00:01:56.559 --> 00:02:00.959
+We found something easy that is always shorter: the tree.
+
+00:02:00.999 --> 00:02:03.579
+Then we compared our trip with the tree.
+
+00:02:03.619 --> 00:02:07.779
+This is how many approximation algorithms are proved.
