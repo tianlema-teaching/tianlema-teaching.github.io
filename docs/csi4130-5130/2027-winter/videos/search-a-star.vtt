@@ -1,0 +1,151 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.840
+We want the cheapest road from S to G.
+
+00:00:02.880 --> 00:00:05.700
+The number on each road is its cost.
+
+00:00:05.740 --> 00:00:07.960
+We can look at only one town at a time.
+
+00:00:08.000 --> 00:00:10.504
+Which town should we look at next?
+
+00:00:10.544 --> 00:00:11.624
+A guess can help.
+
+00:00:11.664 --> 00:00:14.584
+For every town, we measure the straight line to the goal,
+
+00:00:14.624 --> 00:00:16.344
+and round it down.
+
+00:00:16.384 --> 00:00:18.244
+No road can be shorter than that.
+
+00:00:18.284 --> 00:00:23.564
+From R, the straight line is a little more than seven, so the guess is seven.
+
+00:00:23.604 --> 00:00:26.524
+A guess like this is called a heuristic.
+
+00:00:26.564 --> 00:00:28.951
+We write it as h.
+
+00:00:28.991 --> 00:00:31.451
+But the guess is only half of the story.
+
+00:00:31.491 --> 00:00:35.451
+The other half is what we have already paid to reach this town.
+
+00:00:35.491 --> 00:00:37.811
+We call that g.
+
+00:00:37.851 --> 00:00:41.011
+The method called A star adds the two.
+
+00:00:41.051 --> 00:00:43.331
+The sum is called f.
+
+00:00:43.371 --> 00:00:48.035
+And the rule is short: always take the town with the smallest f.
+
+00:00:48.075 --> 00:00:50.415
+We start at S, and look at its neighbors.
+
+00:00:50.455 --> 00:00:53.275
+P has cost two, plus a guess of eight.
+
+00:00:53.315 --> 00:00:54.835
+That is ten.
+
+00:00:54.875 --> 00:00:57.535
+U has cost seven, plus a guess of five.
+
+00:00:57.575 --> 00:00:58.795
+That is twelve.
+
+00:00:58.835 --> 00:01:01.415
+Both now wait in a list, the frontier.
+
+00:01:01.455 --> 00:01:04.055
+Ten is smaller, so we take P.
+
+00:01:04.095 --> 00:01:08.175
+Behind it is Q, with six plus four, again ten.
+
+00:01:08.215 --> 00:01:12.231
+And R, with eight plus seven, fifteen.
+
+00:01:12.271 --> 00:01:13.411
+We take Q.
+
+00:01:13.451 --> 00:01:16.291
+Behind it is the goal, with ten plus zero.
+
+00:01:16.331 --> 00:01:21.431
+Ten is the smallest sum in the frontier, so we take the goal,
+
+00:01:21.471 --> 00:01:22.891
+and we are done.
+
+00:01:22.931 --> 00:01:24.978
+The road costs ten.
+
+00:01:25.018 --> 00:01:27.171
+U and R are still waiting.
+
+00:01:27.211 --> 00:01:29.548
+A star never had to look behind them.
+
+00:01:29.588 --> 00:01:32.948
+How can we be sure that no cheaper road is left?
+
+00:01:32.988 --> 00:01:34.008
+Look at U.
+
+00:01:34.048 --> 00:01:38.948
+The guess is never too high, so the real cost through U is at least twelve.
+
+00:01:38.988 --> 00:01:41.208
+And we already have ten.
+
+00:01:41.248 --> 00:01:46.368
+A guess that is never higher than the true cost is called admissible.
+
+00:01:46.408 --> 00:01:49.836
+That is why A star can stop so early.
+
+00:01:49.876 --> 00:01:51.956
+What happens when the guess is too high?
+
+00:01:51.996 --> 00:01:53.796
+Let us double every guess.
+
+00:01:53.836 --> 00:01:56.056
+Now P looks expensive.
+
+00:01:56.096 --> 00:01:58.336
+Two plus sixteen is eighteen.
+
+00:01:58.376 --> 00:02:01.096
+U has seven plus ten, seventeen.
+
+00:02:01.136 --> 00:02:05.396
+So we take U first, and behind it is the goal, with fifteen.
+
+00:02:05.436 --> 00:02:09.136
+Fifteen is the smallest sum, so the search stops.
+
+00:02:09.176 --> 00:02:12.033
+It has missed the road that costs ten.
+
+00:02:12.073 --> 00:02:17.373
+A star adds what you have paid, and a guess of what is left.
+
+00:02:17.413 --> 00:02:19.653
+It always takes the smallest sum.
+
+00:02:19.693 --> 00:02:26.493
+And as long as the guess is never too high, the road it finds is the cheapest.

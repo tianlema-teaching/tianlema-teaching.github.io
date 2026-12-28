@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:05.640
+In the game of Go, a player can choose from about two hundred and fifty moves.
+
+00:00:05.680 --> 00:00:11.000
+So just three moves can be played in more than fifteen million ways.
+
+00:00:11.040 --> 00:00:14.960
+And in the middle of a game, it is hard to say who is winning.
+
+00:00:15.000 --> 00:00:18.101
+So how can a program find a good move?
+
+00:00:18.141 --> 00:00:19.961
+Here is a surprising idea.
+
+00:00:20.001 --> 00:00:23.581
+From this position, play random moves until the game ends,
+
+00:00:23.621 --> 00:00:25.441
+and see who wins.
+
+00:00:25.481 --> 00:00:27.381
+This is called a playout.
+
+00:00:27.421 --> 00:00:29.901
+One playout tells you almost nothing.
+
+00:00:29.941 --> 00:00:34.021
+But many playouts together show which side has better chances.
+
+00:00:34.061 --> 00:00:38.709
+Methods that use random samples are called Monte Carlo methods.
+
+00:00:38.749 --> 00:00:40.629
+Now we build a small tree.
+
+00:00:40.669 --> 00:00:46.689
+It is the turn of player X, who has three moves: A, B and C.
+
+00:00:46.729 --> 00:00:48.769
+We start with one playout for each.
+
+00:00:48.809 --> 00:00:51.169
+X wins only with B.
+
+00:00:51.209 --> 00:00:54.529
+Every node keeps two numbers: wins, and visits.
+
+00:00:54.569 --> 00:00:57.628
+The wins count for the player who made the move.
+
+00:00:57.668 --> 00:00:59.828
+Then four steps repeat.
+
+00:00:59.868 --> 00:01:01.828
+Step one: select.
+
+00:01:01.868 --> 00:01:04.008
+Go to the child with the best score.
+
+00:01:04.048 --> 00:01:09.588
+The score is the share of wins, plus a bonus for moves that were rarely tried.
+
+00:01:09.628 --> 00:01:12.225
+Here, B has the best score.
+
+00:01:12.265 --> 00:01:14.105
+Step two: expand.
+
+00:01:14.145 --> 00:01:16.485
+Add one new move below B.
+
+00:01:16.525 --> 00:01:19.385
+This is an answer of player O.
+
+00:01:19.425 --> 00:01:21.465
+Step three: play out.
+
+00:01:21.505 --> 00:01:24.665
+Random moves, until the game ends.
+
+00:01:24.705 --> 00:01:26.965
+This time, X wins.
+
+00:01:27.005 --> 00:01:28.465
+Step four: update.
+
+00:01:28.505 --> 00:01:31.685
+B gets one more win and one more visit.
+
+00:01:31.725 --> 00:01:36.429
+The new node gets a visit, but no win, because O made that move.
+
+00:01:36.469 --> 00:01:38.529
+Then the next round begins.
+
+00:01:38.569 --> 00:01:42.689
+Good moves are visited more and more often, so we learn more about them.
+
+00:01:42.729 --> 00:01:46.569
+But when a move is left alone, its bonus slowly grows.
+
+00:01:46.609 --> 00:01:48.950
+So it is not forgotten.
+
+00:01:48.990 --> 00:01:51.870
+After three hundred rounds, the picture is clear.
+
+00:01:51.910 --> 00:01:53.790
+Most of the visits went to B.
+
+00:01:53.830 --> 00:01:57.310
+So we play B, the move with the most visits.
+
+00:01:57.350 --> 00:01:59.350
+This is Monte Carlo tree search.
+
+00:01:59.390 --> 00:02:04.950
+Select, expand, play out, update, again and again.
+
+00:02:04.990 --> 00:02:07.630
+It does not need an expert who judges a position.
+
+00:02:07.670 --> 00:02:11.130
+It only needs the rules of the game.

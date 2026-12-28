@@ -1,0 +1,142 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.760
+A guard works in a building without windows.
+
+00:00:02.800 --> 00:00:04.380
+Is it raining outside?
+
+00:00:04.420 --> 00:00:05.720
+He cannot see it.
+
+00:00:05.760 --> 00:00:10.640
+But every morning, the director comes in, and sometimes she carries an umbrella.
+
+00:00:10.680 --> 00:00:11.900
+That is a clue, but not a proof.
+
+00:00:14.696 --> 00:00:17.036
+So the guard keeps a belief.
+
+00:00:17.076 --> 00:00:20.356
+One number for rain, and one for dry weather.
+
+00:00:20.396 --> 00:00:23.396
+Together, they always make one hundred percent.
+
+00:00:23.436 --> 00:00:25.696
+At the start he knows nothing.
+
+00:00:25.736 --> 00:00:27.516
+So it is fifty, fifty.
+
+00:00:27.625 --> 00:00:28.925
+He knows two things.
+
+00:00:28.965 --> 00:00:31.585
+First, the weather likes to stay the same.
+
+00:00:31.625 --> 00:00:35.165
+After a rainy day, the chance of rain is seventy percent.
+
+00:00:35.205 --> 00:00:38.445
+After a dry day, it is only thirty percent.
+
+00:00:38.485 --> 00:00:40.925
+Second, the umbrella.
+
+00:00:40.965 --> 00:00:43.645
+The director carries it on ninety percent of the rainy days,
+
+00:00:43.685 --> 00:00:44.905
+and on twenty percent of the dry days.
+
+00:00:47.103 --> 00:00:49.003
+Every day has two steps.
+
+00:00:49.043 --> 00:00:50.783
+Step one: predict.
+
+00:00:50.823 --> 00:00:52.423
+The weather may have changed overnight.
+
+00:00:52.463 --> 00:00:56.023
+But fifty, fifty stays fifty, fifty.
+
+00:00:56.063 --> 00:00:57.923
+Step two: update.
+
+00:00:57.963 --> 00:00:59.443
+She has an umbrella.
+
+00:00:59.483 --> 00:01:02.983
+Multiply each belief by the chance of seeing an umbrella.
+
+00:01:03.023 --> 00:01:06.823
+Then scale both, until they make one hundred percent again.
+
+00:01:06.863 --> 00:01:09.258
+Rain is now at eighty-two percent.
+
+00:01:09.298 --> 00:01:09.978
+Day two.
+
+00:01:10.018 --> 00:01:11.478
+First, predict.
+
+00:01:11.518 --> 00:01:15.938
+Some of the rain may have stopped, and some of the dry weather may have turned to rain.
+
+00:01:15.978 --> 00:01:18.778
+The belief in rain falls to sixty-three percent.
+
+00:01:18.818 --> 00:01:22.538
+The guard is less sure, just because time has passed.
+
+00:01:22.578 --> 00:01:23.818
+Then, update.
+
+00:01:23.858 --> 00:01:25.218
+An umbrella again.
+
+00:01:25.258 --> 00:01:27.758
+Rain goes up to eighty-eight percent.
+
+00:01:27.891 --> 00:01:28.311
+Day three.
+
+00:01:28.351 --> 00:01:30.071
+Predict: sixty-five percent.
+
+00:01:30.111 --> 00:01:32.711
+But today, there is no umbrella.
+
+00:01:32.751 --> 00:01:36.191
+On a rainy day, that happens only one time in ten.
+
+00:01:36.231 --> 00:01:40.050
+So the belief in rain falls to nineteen percent.
+
+00:01:40.090 --> 00:01:44.150
+The guard does not have to remember all the old days.
+
+00:01:44.190 --> 00:01:47.710
+Everything he has learned from them is in today's belief.
+
+00:01:47.750 --> 00:01:51.910
+A robot can use the same two steps to find out where it is,
+
+00:01:51.950 --> 00:01:54.160
+even when its sensors are noisy.
+
+00:01:54.200 --> 00:01:56.000
+This is called filtering.
+
+00:01:56.040 --> 00:02:00.000
+Predict: move the belief one step forward in time.
+
+00:02:00.040 --> 00:02:02.420
+Update: correct it with what you see.
+
+00:02:02.460 --> 00:02:05.420
+And tomorrow, start again from there.

@@ -1,0 +1,151 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.140
+Here is a small world with two rooms, A and B.
+
+00:00:04.180 --> 00:00:05.100
+Both rooms are dirty.
+
+00:00:05.140 --> 00:00:07.380
+And here is a cleaning robot.
+
+00:00:07.420 --> 00:00:10.747
+What should it do first, and what should it do after that?
+
+00:00:10.787 --> 00:00:12.767
+The robot has sensors.
+
+00:00:12.807 --> 00:00:16.687
+They tell it which room it is in, and whether this room is dirty.
+
+00:00:16.727 --> 00:00:19.827
+What the sensors report is called a percept.
+
+00:00:19.867 --> 00:00:21.367
+Then the robot acts.
+
+00:00:21.407 --> 00:00:26.384
+It can suck up the dirt, move right, move left, or do nothing.
+
+00:00:26.424 --> 00:00:31.404
+Anything that perceives and acts like this is called an agent.
+
+00:00:31.444 --> 00:00:34.324
+Everything around it is its environment.
+
+00:00:34.364 --> 00:00:38.424
+The agent needs a rule that turns percepts into actions.
+
+00:00:38.464 --> 00:00:41.135
+But which rule is a good one?
+
+00:00:41.175 --> 00:00:46.175
+We cannot answer that, until we say what success is.
+
+00:00:46.215 --> 00:00:48.355
+So we keep score.
+
+00:00:48.395 --> 00:00:51.715
+After every step, each clean room gives one point.
+
+00:00:51.755 --> 00:00:54.515
+And every move costs one point.
+
+00:00:54.555 --> 00:00:57.175
+This is called the performance measure.
+
+00:00:57.215 --> 00:00:59.315
+The first robot has a simple rule.
+
+00:00:59.355 --> 00:01:01.615
+If the room is dirty, clean it.
+
+00:01:01.655 --> 00:01:03.895
+If not, go to the other room.
+
+00:01:03.935 --> 00:01:05.235
+It cleans A.
+
+00:01:05.275 --> 00:01:06.595
+It moves right.
+
+00:01:06.635 --> 00:01:08.035
+It cleans B.
+
+00:01:08.075 --> 00:01:12.255
+Now everything is clean, but the robot does not know that.
+
+00:01:12.295 --> 00:01:17.675
+It moves left and right, again and again, and every move costs a point.
+
+00:01:17.715 --> 00:01:21.218
+After ten steps, its score is ten.
+
+00:01:21.258 --> 00:01:25.298
+The second robot also remembers which rooms it has seen clean.
+
+00:01:25.338 --> 00:01:27.438
+The first three steps are the same.
+
+00:01:27.478 --> 00:01:30.078
+Then it sees that B is clean.
+
+00:01:30.118 --> 00:01:32.338
+And it remembers that A is clean, too.
+
+00:01:32.378 --> 00:01:35.998
+So it does nothing, and pays for no more moves.
+
+00:01:36.038 --> 00:01:39.817
+After ten steps, its score is seventeen.
+
+00:01:39.857 --> 00:01:41.137
+So this is the idea.
+
+00:01:41.177 --> 00:01:45.817
+A rational agent chooses the action with the best expected score,
+
+00:01:45.857 --> 00:01:47.857
+given what it has perceived so far.
+
+00:01:47.897 --> 00:01:50.177
+The score tells it what is good.
+
+00:01:50.217 --> 00:01:53.226
+The percepts tell it where it stands.
+
+00:01:53.266 --> 00:01:55.706
+Suppose new dirt falls into room A.
+
+00:01:55.746 --> 00:02:01.286
+The robot in room B cannot see it, and nobody told it that this can happen.
+
+00:02:01.326 --> 00:02:05.186
+So doing nothing is still the rational choice.
+
+00:02:05.226 --> 00:02:08.394
+Rational does not mean all-knowing.
+
+00:02:08.434 --> 00:02:11.274
+The same picture fits many other agents.
+
+00:02:11.314 --> 00:02:16.054
+A thermostat reads the temperature, and turns the heater on or off.
+
+00:02:16.094 --> 00:02:19.674
+A spam filter reads an email, and picks a folder.
+
+00:02:19.714 --> 00:02:25.073
+A self-driving car watches the road, and steers, brakes or speeds up.
+
+00:02:25.113 --> 00:02:28.613
+An agent turns percepts into actions.
+
+00:02:28.653 --> 00:02:31.033
+First, decide how to keep score.
+
+00:02:31.073 --> 00:02:34.713
+Then the rational action is the one with the best expected score,
+
+00:02:34.753 --> 00:02:37.533
+given what the agent knows.

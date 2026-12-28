@@ -1,0 +1,145 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:01.960
+This robot has a job.
+
+00:00:02.000 --> 00:00:04.200
+The parcel must go to the lab.
+
+00:00:04.240 --> 00:00:08.320
+But the door to the lab is locked, and the key is in the store.
+
+00:00:08.360 --> 00:00:11.861
+What should the robot do, and in which order?
+
+00:00:11.901 --> 00:00:14.801
+First, we write down what is true now.
+
+00:00:14.841 --> 00:00:16.501
+The robot is at the dock.
+
+00:00:16.541 --> 00:00:18.321
+The parcel is at the dock.
+
+00:00:18.361 --> 00:00:20.181
+The key is in the store.
+
+00:00:20.221 --> 00:00:21.141
+The door is locked.
+
+00:00:21.181 --> 00:00:23.481
+And the robot's hand is empty.
+
+00:00:23.521 --> 00:00:26.481
+Everything that is not on the list is false.
+
+00:00:26.521 --> 00:00:28.821
+This list is called a state.
+
+00:00:28.861 --> 00:00:32.949
+The goal is a fact, too: the parcel is in the lab.
+
+00:00:32.989 --> 00:00:34.689
+An action has three parts.
+
+00:00:34.729 --> 00:00:38.909
+What it needs, what it adds, and what it deletes.
+
+00:00:38.949 --> 00:00:40.149
+Here is pick up.
+
+00:00:40.189 --> 00:00:44.949
+It needs the robot and the parcel in the same room, and an empty hand.
+
+00:00:44.989 --> 00:00:48.769
+Then it adds a new fact: the robot holds the parcel.
+
+00:00:48.809 --> 00:00:50.749
+And it deletes two.
+
+00:00:50.789 --> 00:00:55.702
+The parcel is no longer at the dock, and the hand is no longer empty.
+
+00:00:55.742 --> 00:00:58.522
+So the facts decide what is possible.
+
+00:00:58.562 --> 00:01:04.902
+To enter the lab, the robot must stand in the hall, and the door must be open.
+
+00:01:04.942 --> 00:01:06.862
+Both are false now.
+
+00:01:06.902 --> 00:01:11.082
+At the start, only two actions are possible: pick up the parcel,
+
+00:01:11.122 --> 00:01:13.111
+or go to the hall.
+
+00:01:13.151 --> 00:01:15.011
+How do we find the right order?
+
+00:01:15.051 --> 00:01:15.771
+We search.
+
+00:01:15.811 --> 00:01:19.811
+Try every possible action, and write down the new state.
+
+00:01:19.851 --> 00:01:22.511
+Then do the same from each new state.
+
+00:01:22.551 --> 00:01:26.551
+In this small world, the robot can reach forty-four states.
+
+00:01:26.591 --> 00:01:29.638
+The shortest way to the goal takes eight actions.
+
+00:01:29.678 --> 00:01:31.258
+Pick up the parcel.
+
+00:01:31.298 --> 00:01:33.398
+Go to the hall, and to the store.
+
+00:01:33.438 --> 00:01:34.478
+Take the key.
+
+00:01:34.518 --> 00:01:35.778
+Go back to the hall.
+
+00:01:35.818 --> 00:01:37.198
+Unlock the door.
+
+00:01:37.238 --> 00:01:37.878
+Go to the lab.
+
+00:01:37.918 --> 00:01:40.178
+And put the parcel down.
+
+00:01:40.218 --> 00:01:42.397
+Now the goal is on the list.
+
+00:01:42.437 --> 00:01:44.557
+Nobody told the robot this order.
+
+00:01:44.597 --> 00:01:46.217
+It follows from the facts.
+
+00:01:46.257 --> 00:01:47.937
+The lab needs an open door.
+
+00:01:47.977 --> 00:01:49.657
+The door needs the key.
+
+00:01:49.697 --> 00:01:51.637
+And the key is in the store.
+
+00:01:51.677 --> 00:01:57.553
+If the door is open from the start, the same search finds a plan with only four actions.
+
+00:01:57.593 --> 00:02:00.113
+To make a plan, you need three things.
+
+00:02:00.153 --> 00:02:06.253
+A start, a goal, and actions that say what they need and what they change.
+
+00:02:06.293 --> 00:02:09.273
+The right order comes out of the search.

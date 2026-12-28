@@ -1434,7 +1434,7 @@
   "csi4130-5130/2027-winter/index.html": {
    "kind": "page",
    "from": "ai/editions/oakland/syllabus/offering.toml",
-   "sha256": "2636a8d21c95359fc225c1ad27eb937db8ba3b560d8283c3d7523108a5666fba"
+   "sha256": "b0246ce033ffcd542fa2050df20caa476ede8aa73d820cc2000da7e94e485a45"
   },
   "csi4130-5130/2027-winter/lectures/adapting-llms/AdaptingLLMs.pptx": {
    "kind": "file",
@@ -1469,7 +1469,7 @@
   "csi4130-5130/2027-winter/lectures/adversarial-search/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "187a4a71e53f5afadf15f9ddb77481f7cfb9d6d90ab7569fa75bd594a8a12213"
+   "sha256": "a0b03bc65d55c8502974eabaf5ddf45fe96badfb33702d31ce9583c0bc3d014e"
   },
   "csi4130-5130/2027-winter/lectures/adversarial-search/slides.html": {
    "kind": "copy",
@@ -1584,7 +1584,7 @@
   "csi4130-5130/2027-winter/lectures/decisions/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "4c7c75320d4a0f28edbd16613aa44fc7923a7a6af59d54c89e02ab6d682a7957"
+   "sha256": "e99f5f8005a8aabdd69f25c58191ec2e2450030ca58785a00ea54ce291e30fbc"
   },
   "csi4130-5130/2027-winter/lectures/decisions/slides.html": {
    "kind": "copy",
@@ -1609,7 +1609,7 @@
   "csi4130-5130/2027-winter/lectures/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "6ee897111f1fc2f3a8d114bfba69841b966cfa592ece7bee7e5f6184f6d9150e"
+   "sha256": "1812cbca04cb26f87d3cfda2e0b558a00f35617e5806f7eba8a1ddb703935490"
   },
   "csi4130-5130/2027-winter/lectures/inference-serving/InferenceServing.pptx": {
    "kind": "file",
@@ -1634,7 +1634,7 @@
   "csi4130-5130/2027-winter/lectures/intro-ai/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "85a06ab2f58cdbe23ef7f11f1184d7c5d2c10ee0ded1e22982fa2de0ca0c8a2d"
+   "sha256": "f2b01766452c7c1c6ffa8dcc916790b879374044eacee65a7c31359c0c7ca442"
   },
   "csi4130-5130/2027-winter/lectures/intro-ai/slides.html": {
    "kind": "copy",
@@ -1649,7 +1649,7 @@
   "csi4130-5130/2027-winter/lectures/knowledge-planning/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "8ac2ee031d83174b3da69f36038b2b73bb58018db29926fde6dda226efde9262"
+   "sha256": "ba8a1ccbace61d74ebee4aca53dcfe99b486c5d82d2a142174d798f968f81d1b"
   },
   "csi4130-5130/2027-winter/lectures/knowledge-planning/slides.html": {
    "kind": "copy",
@@ -1764,7 +1764,7 @@
   "csi4130-5130/2027-winter/lectures/probabilistic-reasoning/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "9ea3185dd5c6b210d54625ffe1e472dad7a0c8b809aa7f8b43ae4dad8195054c"
+   "sha256": "b775cebdd513bf267f881c42998181fe16a947049c02e2bb47b38cfdb17a154d"
   },
   "csi4130-5130/2027-winter/lectures/probabilistic-reasoning/probabilistic_reasoning.ipynb": {
    "kind": "file",
@@ -1814,7 +1814,7 @@
   "csi4130-5130/2027-winter/lectures/search/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "22efb50aa4aba4228c39483c8b939ea5b784955c209e6100d4b949b570813b6a"
+   "sha256": "dda144b0dfecadb96b7d01ab1cef08501c83009b2cb894ccc485c22f76ec46bf"
   },
   "csi4130-5130/2027-winter/lectures/search/slides.html": {
    "kind": "copy",
@@ -1846,10 +1846,115 @@
    "from": "ai/editions/oakland/syllabus/syllabus.md",
    "sha256": "aa14b8059cfc186a3a1ca74dffe3f9f3fc94a3cf0cd851b82158144094e9217a"
   },
+  "csi4130-5130/2027-winter/videos/adversarial-search-alpha-beta.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/adversarial-search-alpha-beta/index.html",
+   "sha256": "8d014776db03bf02e0f491e1d04c86ae697db494e2aad808d5fe05ec756da9f2"
+  },
+  "csi4130-5130/2027-winter/videos/adversarial-search-alpha-beta.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/adversarial-search-alpha-beta/captions.vtt",
+   "sha256": "6aa38e3f182bf8070b3f3575dc05fd69f2de5e12790329910a77976402da4f4f"
+  },
+  "csi4130-5130/2027-winter/videos/adversarial-search-alpha-beta.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/adversarial-search-alpha-beta/poster.webp",
+   "sha256": "c9561015524a9b336c32541461cb1bc87a995dfcc33e37dd6a41f13f32931658"
+  },
+  "csi4130-5130/2027-winter/videos/adversarial-search-mcts.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/adversarial-search-mcts/index.html",
+   "sha256": "e5bef9b2ff76a49c25566bca9e12c1f53ef6c5b764e47647ccfa000c6e9154c5"
+  },
+  "csi4130-5130/2027-winter/videos/adversarial-search-mcts.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/adversarial-search-mcts/captions.vtt",
+   "sha256": "8d35c5d11b23d09ddb64179f5bcce4f659a70a346495f000f0b1cf0cf7c522dd"
+  },
+  "csi4130-5130/2027-winter/videos/adversarial-search-mcts.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/adversarial-search-mcts/poster.webp",
+   "sha256": "74100d40621e016480c53e874154473286e33b4e78df3cdb4ebac1481de1b190"
+  },
+  "csi4130-5130/2027-winter/videos/decisions-value-of-information.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/decisions-value-of-information/index.html",
+   "sha256": "9cc3c3631fcc7e268666846157f2f271e41be64061f3f01cc1c48828f12bec52"
+  },
+  "csi4130-5130/2027-winter/videos/decisions-value-of-information.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/decisions-value-of-information/captions.vtt",
+   "sha256": "d0f98582f850aa6fa160de9a407debfe372cc07d7b0ab96d8651cfa1571a9f15"
+  },
+  "csi4130-5130/2027-winter/videos/decisions-value-of-information.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/decisions-value-of-information/poster.webp",
+   "sha256": "f0f45e854346cb65058b401278fc9bfb89060be270db91f183f50201d815dca7"
+  },
   "csi4130-5130/2027-winter/videos/index.html": {
    "kind": "page",
    "from": "videos/_out/index.json",
-   "sha256": "e7714d3da88f3acca2a67c72ee79c81fade7f3f630059e81d8cb5d57014e93b1"
+   "sha256": "423095302da062b4476276c103d657681e8a4f84342d25f1b089300d32e57de7"
+  },
+  "csi4130-5130/2027-winter/videos/intro-ai-agents.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/intro-ai-agents/index.html",
+   "sha256": "2d88dda578101cf4e5fe016cbc23f5be48149c7a59722ee30c0bcd5aea518427"
+  },
+  "csi4130-5130/2027-winter/videos/intro-ai-agents.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/intro-ai-agents/captions.vtt",
+   "sha256": "83bca214382bf0def33a8450a199170dbbc8250282ac471a5220c3146fb342e9"
+  },
+  "csi4130-5130/2027-winter/videos/intro-ai-agents.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/intro-ai-agents/poster.webp",
+   "sha256": "2609c7a873e09a71cd0910e3c8e2e40097acc76358491976682c68b4282eb006"
+  },
+  "csi4130-5130/2027-winter/videos/knowledge-planning-planning.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/knowledge-planning-planning/index.html",
+   "sha256": "0b17dbd97382034852f4ad05ef32a1ac550402d918ea41fb9b0c5a08d9daa40d"
+  },
+  "csi4130-5130/2027-winter/videos/knowledge-planning-planning.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/knowledge-planning-planning/captions.vtt",
+   "sha256": "953dca7c4d2314508eaf558d8caf9d63b60cf6e1975664c4ccdbd6540b0174f0"
+  },
+  "csi4130-5130/2027-winter/videos/knowledge-planning-planning.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/knowledge-planning-planning/poster.webp",
+   "sha256": "915e0257d6c6be0152ff95952f7b54e6aeae12d26e5679271eb6d0e570cb0a1b"
+  },
+  "csi4130-5130/2027-winter/videos/probabilistic-reasoning-filtering.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/probabilistic-reasoning-filtering/index.html",
+   "sha256": "0f06cb9fd0a175f1d90585ea7f69ad3d13a9d682b782bb875ed12515855dc965"
+  },
+  "csi4130-5130/2027-winter/videos/probabilistic-reasoning-filtering.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/probabilistic-reasoning-filtering/captions.vtt",
+   "sha256": "3963bddc651ec82798d3ed04709b254859903dddee132b2784a86016b9cae5d5"
+  },
+  "csi4130-5130/2027-winter/videos/probabilistic-reasoning-filtering.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/probabilistic-reasoning-filtering/poster.webp",
+   "sha256": "5c5ebd2f0cb0a81ff4d4c4288ee0778b1c06c9ef1d9f2f4448f2bf31bdca6099"
+  },
+  "csi4130-5130/2027-winter/videos/search-a-star.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/search-a-star/index.html",
+   "sha256": "e63bd399a1ecaf2464098c1d58df3beebef1e9dc9c2e49701a35b9d13750a094"
+  },
+  "csi4130-5130/2027-winter/videos/search-a-star.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/search-a-star/captions.vtt",
+   "sha256": "63ea09d0a9b6b2637c5a70b7e49f6674290919c15c3d0a75e825dc5ca506de92"
+  },
+  "csi4130-5130/2027-winter/videos/search-a-star.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/search-a-star/poster.webp",
+   "sha256": "3eb1476701bab3fd9641f0187847c9e9219f1c37920244d1d49561b1fa2cefd1"
   },
   "csi4130-5130/2027-winter/videos/search-bfs-dfs.html": {
    "kind": "video",
