@@ -124,7 +124,7 @@
   "csi3610/2027-winter/index.html": {
    "kind": "page",
    "from": "3610/00_Syllabus/offering.toml",
-   "sha256": "10317eb75d527559d74289335171078f48c9033af576685c0eef4b44cfc6e21f"
+   "sha256": "17a8129d33798b046aa391302f761e3a224c84ce6da8ddbd076297632c205bf5"
   },
   "csi3610/2027-winter/lectures/L01/efficiency_demo.html": {
    "kind": "copy",
@@ -274,7 +274,7 @@
   "csi3610/2027-winter/lectures/L04/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "c829cc0d56ecc2d1067753c7ce0fa58fe3335f50852bd760d4393881e5afd6a3"
+   "sha256": "98033b917c51f0d0be83b12a84f797dc1e2cffa336e2379d59ba948ab5569102"
   },
   "csi3610/2027-winter/lectures/L04/master_theorem_demo.html": {
    "kind": "copy",
@@ -399,7 +399,7 @@
   "csi3610/2027-winter/lectures/L06/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "cf872e77fb01a5e52df30a1914397de2e06bc2d4626840e9f091dfda2aecfbad"
+   "sha256": "93f4c04131cb38e8f958f24f458cecd708e96811414ca5c0d39d692ca2f4b6f2"
   },
   "csi3610/2027-winter/lectures/L06/reading_practice.html": {
    "kind": "copy",
@@ -529,7 +529,7 @@
   "csi3610/2027-winter/lectures/L10/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "08bf5caf3ef0442de94b7ba8d39f26687873f241814c1ebef6d2042ae38d4409"
+   "sha256": "bf31c387eb63d99a4a0c478666b1976a99bb49301b658de565a9eaf5747a22b8"
   },
   "csi3610/2027-winter/lectures/L10/reading_practice.html": {
    "kind": "copy",
@@ -1049,7 +1049,7 @@
   "csi3610/2027-winter/videos/index.html": {
    "kind": "page",
    "from": "videos/_out/index.json",
-   "sha256": "d645df16e927f94dae47714e09d9487cafa7d7c057cb375cd8c1468d02be1c1e"
+   "sha256": "b4e6ca68341a9e6599907c1eaee11097a68606ec7b3d3e4f07cb648883fdaa18"
   },
   "csi3610/2027-winter/videos/l01-insertion-sort.html": {
    "kind": "video",
@@ -1659,7 +1659,7 @@
   "csi4130-5130/2027-winter/index.html": {
    "kind": "page",
    "from": "ai/editions/oakland/syllabus/offering.toml",
-   "sha256": "7c0710f12836758459a4edc277e699fd4d964c9c139e4d42bba89153984352b4"
+   "sha256": "630bd6de6267e0c0c29c45f75f778415d413824a10edd241f0da0bbb178dc6f5"
   },
   "csi4130-5130/2027-winter/lectures/adapting-llms/AdaptingLLMs.pptx": {
    "kind": "file",
@@ -1924,7 +1924,7 @@
   "csi4130-5130/2027-winter/lectures/mdps/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "99ba3b16d54a2b722155fd19fe736be1ef58e3c3c61a69fae1414df40f4a48aa"
+   "sha256": "c50494623c6534dafadea6cbed5eda6b2bd43954392b0f21abbc4c3684fb08d4"
   },
   "csi4130-5130/2027-winter/lectures/mdps/mdps.ipynb": {
    "kind": "file",
@@ -2039,7 +2039,7 @@
   "csi4130-5130/2027-winter/lectures/search/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "dda144b0dfecadb96b7d01ab1cef08501c83009b2cb894ccc485c22f76ec46bf"
+   "sha256": "52d40ecb6659f871bb9ef5a76ed5953ffe97e4e0309e12de90ff03b03944a4cd"
   },
   "csi4130-5130/2027-winter/lectures/search/slides.html": {
    "kind": "copy",
@@ -2209,7 +2209,7 @@
   "csi4130-5130/2027-winter/videos/index.html": {
    "kind": "page",
    "from": "videos/_out/index.json",
-   "sha256": "63775b7f79b6a3b9c7ab13313553dae2a1cc9ee491e06e9189c8b9d9bc6bd24a"
+   "sha256": "ff919a28edc40cbd644e5756229e1a625555dc3fbe1cb3aa9e1c3c56f967d3fb"
   },
   "csi4130-5130/2027-winter/videos/intro-ai-agents.html": {
    "kind": "video",

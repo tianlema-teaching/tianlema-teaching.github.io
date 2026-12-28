@@ -50,6 +50,7 @@ blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 4px solid var(--li
 
 /* Schedule table */
 .schedule td { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+.schedule .v { white-space: nowrap; }
 .schedule .n { color: var(--muted); width: 2.5rem; }
 .schedule .d { white-space: nowrap; width: 7rem; }
 .schedule .t { min-width: 17rem; }

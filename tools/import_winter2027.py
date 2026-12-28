@@ -378,7 +378,7 @@ class Course:
             todo = ([f'<div><span class="due-word">Due:</span> {x}</div>' for x in m.due] + [f"<div>Out: {x}</div>" for x in m.out]
                     + [f"<div>{x}</div>" for x in m.notes])
             rows.append(f'<tr data-date="{m.date.isoformat()}"><td class="n">{m.n}</td><td class="d">{day(m.date)}</td><td class="t">{topic}</td><td>{slides}</td>'
-                        + (f"<td>{cell}</td>" if videos else "")
+                        + (f"<td class=\"v\">{cell}</td>" if videos else "")
                         + f'<td class="l">{" &middot; ".join(f"<a href=\"{h}\">{l}</a>" for h, l in links)}</td><td class="o">{"".join(todo)}</td></tr>')
             prev = m.date
         for d, topic, links in self.end_rows:
