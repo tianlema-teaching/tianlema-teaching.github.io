@@ -75,6 +75,9 @@ def load(path: Path, name: str):
     return module
 
 
+TODAY = dt.date.fromisoformat(os.environ.get("SITE_DATE") or dt.date.today().isoformat())  # SITE_DATE=2027-02-17 tries a later day
+
+
 def day(d: dt.date) -> str:
     return f"{d:%a %b} {d.day}"
 
@@ -753,23 +756,33 @@ def project_3610(c):
     c.page("project/index.html", "Optional project", facts_list(facts) + body, c.site.source(path), active="project/index.html")
 
 
+def practice_from(exam: dt.date) -> dt.date:
+    """The practice exams of an exam go online one week before it. Until then they are nowhere in this public repository."""
+    return exam - dt.timedelta(days=7)
+
+
 def study_3610(c, midterm):
     exams = c.src / "04_Exams"
     body = '<nav class="toc" aria-label="On this page"><ul><li><a href="#midterm">Midterm</a></li><li><a href="#final">Final exam</a></li><li><a href="#reference">Reference pages</a></li><li><a href="#visual">Algorithm visualizations</a></li></ul></nav>\n'
-    for key, name, when in (("midterm", "Midterm", f"{long_day(midterm)}, during class"), ("final", "Final exam", f"{long_day(c.off['final_date'])}, {c.off['final_starts']}")):
-        items = []
+    for key, name, date, when in (("midterm", "Midterm", midterm, f"{long_day(midterm)}, during class"),
+                                  ("final", "Final exam", c.off["final_date"], f"{long_day(c.off['final_date'])}, {c.off['final_starts']}")):
+        items, waiting = [], []
         for path in sorted((exams / key / "student").glob("*.html"), key=lambda p: ("Study_Guide" not in p.name, p.name)):
             if FORBIDDEN.search(path.relative_to(TEACH).as_posix()):
                 continue
             label = re.sub(r"^CSI3610_(Midterm|Final)_", "", path.stem).replace("_", " ")
             label = label[0] + label[1:].lower()
             stem = f"{key}-{slug(label)}"
+            if "practice" in stem and TODAY < practice_from(date):
+                waiting.append(label)
+                continue
             c.site.copy(f"{c.root}/study/{stem}.html", path, "index.html", "Exams and study")
             c.site.file(f"{c.root}/study/{stem}.pdf", path.with_suffix(".pdf"))
             items.append(f'<a href="~/study/{stem}.html">{label}</a> (<a href="~/study/{stem}.pdf">PDF</a>)')
-        need(len(items) == 3, f"3610 {key}: expected a study guide and two practice exams")
+        need(len(items) + len(waiting) == 3 and len(waiting) in (0, 2), f"3610 {key}: expected a study guide and two practice exams")
         body += (f'<h2 id="{key}">{name}</h2>\n<p>{when}. In person, closed book, on paper, 90 minutes. The room is on Moodle.</p>\n' + c.folder_list(items)
-                 + "<p>Try the practice exams first. The solutions appear on Moodle.</p>\n")
+                 + (f"<p>Two practice exams appear here on {long_day(practice_from(date))}, one week before the exam.</p>\n" if waiting
+                    else "<p>Try the practice exams first. The solutions appear on Moodle.</p>\n"))
     items = []
     for file, stem, label in (("java_quickstart.html", "java-quickstart", "Java quick start: what you need for the programming assignments"),
                               ("notation_reference.html", "notation", "Notation sheet: the symbols of this course")):

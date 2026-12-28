@@ -273,6 +273,24 @@ class LeakTests(unittest.TestCase):
                 self.assertTrue(unexpected(copied(words_of([name]), students, {"lectures/L17/slides.html": "Hello " + middle})), name)
 
 
+class PracticeExamTests(unittest.TestCase):
+    """The practice exams of CSI 3610 go online one week before each exam, not earlier (the owner, 2026-12-27)."""
+    @WITH_COURSES
+    def test_practice_exams_wait_for_their_day(self):
+        text = (DOCS / SITES[0] / "study/index.html").read_text(encoding="utf-8")
+        for key, exam in (("midterm", dt.date(2027, 2, 24)), ("final", dt.date(2027, 4, 26))):
+            self.assertIn(f"{exam:%A, %B} {exam.day}", text, f"the {key} has moved: change this test and look at practice_from()")
+            if dt.date.today() >= exam - dt.timedelta(days=7):
+                continue
+            papers = [p for p in (TEACH / "3610/04_Exams" / key / "student").glob("*") if "practice" in p.name.lower() and p.is_file()]
+            self.assertTrue(papers)
+            digests = {hashlib.sha256(p.read_bytes()).hexdigest() for p in papers}
+            for path in DOCS.rglob("*"):
+                if path.is_file():
+                    self.assertFalse(f"{key}-practice" in path.name, f"{path} is online too early")
+                    self.assertFalse(path.suffix in (".pdf", ".html") and hashlib.sha256(path.read_bytes()).hexdigest() in digests, f"{path} is online too early")
+
+
 class SiteTests(unittest.TestCase):
     def test_every_imported_file_is_unchanged(self):
         on_disk = {p.relative_to(DOCS).as_posix() for s in SITES for p in (DOCS / s).rglob("*") if p.is_file()}

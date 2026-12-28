@@ -966,26 +966,6 @@
    "from": "3610/00_Syllabus/offering.toml",
    "sha256": "7bda63cbf39f4a90ea75111a6e874640b3414740acafa6b8a36562b412364071"
   },
-  "csi3610/2027-winter/study/final-practice-exam-1.html": {
-   "kind": "copy",
-   "from": "3610/04_Exams/final/student/CSI3610_Final_Practice_Exam_1.html",
-   "sha256": "22aecd956d82aa0c1e5c3eca07934e8bc775e77ecc654d69ffad1eafc2ad27a5"
-  },
-  "csi3610/2027-winter/study/final-practice-exam-1.pdf": {
-   "kind": "file",
-   "from": "3610/04_Exams/final/student/CSI3610_Final_Practice_Exam_1.pdf",
-   "sha256": "324f5d750eab2ba5ea54ad9620864f7fbc71b839231a7cae029420508e05ea71"
-  },
-  "csi3610/2027-winter/study/final-practice-exam-2.html": {
-   "kind": "copy",
-   "from": "3610/04_Exams/final/student/CSI3610_Final_Practice_Exam_2.html",
-   "sha256": "4cd26e6304624f51e4ff364d8e1a9588b53940d45007f8ef63b1142612d4b874"
-  },
-  "csi3610/2027-winter/study/final-practice-exam-2.pdf": {
-   "kind": "file",
-   "from": "3610/04_Exams/final/student/CSI3610_Final_Practice_Exam_2.pdf",
-   "sha256": "83ef2fbe05a9a7c019a2eb1ff1cce937e00ef8c474d43d26947cc35d80489e46"
-  },
   "csi3610/2027-winter/study/final-study-guide.html": {
    "kind": "copy",
    "from": "3610/04_Exams/final/student/CSI3610_Final_Study_Guide.html",
@@ -999,32 +979,12 @@
   "csi3610/2027-winter/study/index.html": {
    "kind": "page",
    "from": "3610/04_Exams",
-   "sha256": "acf33b7ef595feaf1b3be8dce77ead94b5290c1b775f8325d294e88eed21bc70"
+   "sha256": "baa12212bedfc51bf379961d10aa8ff7a47ad934a169872e674c3d0799a63724"
   },
   "csi3610/2027-winter/study/java-quickstart.html": {
    "kind": "copy",
    "from": "3610/00_Syllabus/java_quickstart.html",
    "sha256": "5d24d9d17b525faeaa96ad9243d66e2e0209cdb34a72c7989fb77204defd8308"
-  },
-  "csi3610/2027-winter/study/midterm-practice-exam-1.html": {
-   "kind": "copy",
-   "from": "3610/04_Exams/midterm/student/CSI3610_Midterm_Practice_Exam_1.html",
-   "sha256": "da8c90631e9a175effa1d57191ced479f7b8e5df2a8b896e7753c4b2b1b7a786"
-  },
-  "csi3610/2027-winter/study/midterm-practice-exam-1.pdf": {
-   "kind": "file",
-   "from": "3610/04_Exams/midterm/student/CSI3610_Midterm_Practice_Exam_1.pdf",
-   "sha256": "062283933015d6c7e849fa49421eb2b0d157ebe36ba8ead2ce35f15d2d4a8b22"
-  },
-  "csi3610/2027-winter/study/midterm-practice-exam-2.html": {
-   "kind": "copy",
-   "from": "3610/04_Exams/midterm/student/CSI3610_Midterm_Practice_Exam_2.html",
-   "sha256": "aad29d18e3aab82790919855fda67e3bd7379d2c7f01089398e87d905affc3f3"
-  },
-  "csi3610/2027-winter/study/midterm-practice-exam-2.pdf": {
-   "kind": "file",
-   "from": "3610/04_Exams/midterm/student/CSI3610_Midterm_Practice_Exam_2.pdf",
-   "sha256": "e2d8a247e72daf0b345438b93954910f90feea396ca44f9b06c5259c81b1b68b"
   },
   "csi3610/2027-winter/study/midterm-study-guide.html": {
    "kind": "copy",

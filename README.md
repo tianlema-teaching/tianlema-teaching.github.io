@@ -27,6 +27,9 @@ These two sites are made from the course folders `3610/` and `ai/` in the instru
 .venv/bin/python tools/import_winter2027.py && .venv/bin/python tools/build.py
 ```
 
+The practice exams of CSI 3610 are left out until one week before each exam: February 17 and April 19, 2027. On that day, or later, run
+the import and the build again and push. `SITE_DATE=2027-02-17` before the import shows the site as on that day (do not commit that).
+
 The import only reads the course folders. It replaces rooms, meeting links and names of teaching assistants by "see Moodle", refuses instructor-only files, and stops with a message if a course file no longer has the form it expects.
 
 In class, open the course home (`/csi3610/` or `/csi4130-5130/`). The card at the top shows today's class, or the next one.
