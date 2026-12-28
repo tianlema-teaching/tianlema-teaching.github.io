@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:01.480
+Here is a graph.
+
+00:00:01.520 --> 00:00:05.920
+It has eight points, called vertices, and lines between them,
+
+00:00:05.960 --> 00:00:07.540
+called edges.
+
+00:00:07.580 --> 00:00:09.640
+We want to visit every vertex.
+
+00:00:09.680 --> 00:00:15.549
+There are two good ways to do it, and each one tells us something else about the graph.
+
+00:00:15.589 --> 00:00:18.429
+Breadth-first search moves like a wave.
+
+00:00:18.469 --> 00:00:19.449
+Start at A.
+
+00:00:19.489 --> 00:00:21.349
+Its distance is zero.
+
+00:00:21.389 --> 00:00:23.969
+The neighbors of A are one edge away.
+
+00:00:24.009 --> 00:00:25.869
+They are B and C.
+
+00:00:25.909 --> 00:00:29.849
+From there we reach D and E, at distance two.
+
+00:00:29.889 --> 00:00:32.389
+Then come F and G, at three.
+
+00:00:32.429 --> 00:00:35.023
+And at last, H, at four.
+
+00:00:35.063 --> 00:00:36.703
+The secret is the queue.
+
+00:00:36.743 --> 00:00:40.583
+New vertices wait in one line, and the oldest comes out first.
+
+00:00:40.623 --> 00:00:44.643
+So everything at distance one comes out before anything at distance two,
+
+00:00:44.683 --> 00:00:45.903
+and so on.
+
+00:00:45.943 --> 00:00:51.300
+That is why the first way we find to a vertex is always a shortest one.
+
+00:00:51.340 --> 00:00:54.840
+Depth-first search walks like a person in a maze.
+
+00:00:54.880 --> 00:00:57.760
+Go forward as long as you find something new.
+
+00:00:57.800 --> 00:01:00.040
+Go back only when you are stuck.
+
+00:01:00.080 --> 00:01:01.980
+And take a clock with you.
+
+00:01:02.020 --> 00:01:06.456
+It ticks once when a vertex starts, and once when it is finished.
+
+00:01:06.496 --> 00:01:07.876
+A starts at time one.
+
+00:01:07.916 --> 00:01:12.496
+Then B, then D, then C, E and G.
+
+00:01:12.536 --> 00:01:16.296
+G has no new neighbor, so it is finished, at time seven.
+
+00:01:16.336 --> 00:01:19.556
+We go back, and E and C are finished, too.
+
+00:01:19.596 --> 00:01:23.676
+But D still has a new neighbor, F, and then comes H.
+
+00:01:23.716 --> 00:01:26.556
+Now everything is found, and we go home.
+
+00:01:26.596 --> 00:01:29.608
+A finishes last, at time sixteen.
+
+00:01:29.648 --> 00:01:33.028
+Each bar goes from the start time to the finish time.
+
+00:01:33.068 --> 00:01:34.808
+Look at D and C.
+
+00:01:34.848 --> 00:01:39.968
+The bar of C lies inside the bar of D, because we found C from D,
+
+00:01:40.008 --> 00:01:42.048
+and came back to D later.
+
+00:01:42.088 --> 00:01:47.409
+So when a vertex finishes, everything that was found from it is already finished.
+
+00:01:47.449 --> 00:01:49.029
+But be careful.
+
+00:01:49.069 --> 00:01:52.649
+A and C are neighbors, only one edge apart.
+
+00:01:52.689 --> 00:01:57.449
+Depth-first search went from A to B, to D, and then to C.
+
+00:01:57.489 --> 00:01:58.569
+That is three edges.
+
+00:01:58.609 --> 00:02:01.848
+So it does not find shortest paths.
+
+00:02:01.888 --> 00:02:08.288
+Both searches look at every vertex and every edge, so both take big O of V plus E time.
+
+00:02:08.328 --> 00:02:12.968
+For distances, counted in edges, use breadth-first search.
+
+00:02:13.008 --> 00:02:16.828
+To know what is finished before what, use depth-first search.

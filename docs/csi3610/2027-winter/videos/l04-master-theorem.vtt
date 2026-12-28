@@ -7,16 +7,16 @@ Many algorithms cut a problem into smaller pieces, solve every piece in the same
 and put the answers together.
 
 00:00:08.600 --> 00:00:15.260
-Their time is written like this: T of n equals A times T of n over B,
+Their time is written like this: T of n equals a times T of n over b,
 
 00:00:15.300 --> 00:00:17.100
 plus f of n.
 
 00:00:17.580 --> 00:00:19.200
-A is the number of pieces.
+a is the number of pieces.
 
 00:00:19.240 --> 00:00:21.800
-Every piece is B times smaller.
+Every piece is b times smaller.
 
 00:00:21.840 --> 00:00:26.440
 And f of n is the work that is done here, to cut and to combine.
@@ -106,7 +106,7 @@ So we only compare two numbers: the work at the root, f of n,
 and the number of leaves.
 
 00:01:48.123 --> 00:01:50.723
-It is n to the power log base B of A.
+It is n to the power log base b of a.
 
 00:01:50.763 --> 00:01:54.703
 If the leaves win, the time grows like the number of leaves.

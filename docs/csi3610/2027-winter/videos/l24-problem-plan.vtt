@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.420
+Here is a problem that you may never have seen.
+
+00:00:03.460 --> 00:00:06.340
+These are the prices of a bike on eight days.
+
+00:00:06.380 --> 00:00:09.760
+Buy it on one day, and sell it on a later day.
+
+00:00:09.800 --> 00:00:11.720
+What is the largest profit?
+
+00:00:11.760 --> 00:00:13.800
+Do not write code yet.
+
+00:00:13.840 --> 00:00:15.309
+Follow a plan.
+
+00:00:15.349 --> 00:00:16.089
+Step one.
+
+00:00:16.129 --> 00:00:18.369
+Solve a small example by hand.
+
+00:00:18.409 --> 00:00:20.389
+The lowest price is two.
+
+00:00:20.429 --> 00:00:23.029
+The highest price is nine.
+
+00:00:23.069 --> 00:00:27.949
+But nine comes before two, and we cannot sell before we buy.
+
+00:00:27.989 --> 00:00:32.249
+The best way is to buy at four, and sell at eight.
+
+00:00:32.289 --> 00:00:33.929
+The profit is four.
+
+00:00:33.969 --> 00:00:36.876
+A small example shows us the traps.
+
+00:00:36.916 --> 00:00:37.656
+Step two.
+
+00:00:37.696 --> 00:00:40.996
+Find a method that is correct, even if it is slow.
+
+00:00:41.036 --> 00:00:46.356
+We try every pair of days: one to buy, and a later one to sell.
+
+00:00:46.396 --> 00:00:49.196
+For eight days, that makes twenty-eight pairs.
+
+00:00:49.236 --> 00:00:53.756
+For n days, it is about n squared, divided by two.
+
+00:00:53.796 --> 00:00:59.004
+It is slow, but now we can test every better idea against it.
+
+00:00:59.044 --> 00:00:59.784
+Step three.
+
+00:00:59.824 --> 00:01:01.484
+Look for wasted work.
+
+00:01:01.524 --> 00:01:06.484
+To sell on day six, we search all the days before it for the lowest price.
+
+00:01:06.524 --> 00:01:10.424
+To sell on day seven, we search the same days again.
+
+00:01:10.464 --> 00:01:13.293
+But only one day is new.
+
+00:01:13.333 --> 00:01:14.153
+Step four.
+
+00:01:14.193 --> 00:01:16.313
+Keep what you already know.
+
+00:01:16.353 --> 00:01:20.833
+We walk from left to right, and remember the lowest price so far.
+
+00:01:20.873 --> 00:01:24.693
+Every day we ask: what is the profit, if we sell today?
+
+00:01:24.733 --> 00:01:26.653
+And we keep the best one.
+
+00:01:26.693 --> 00:01:30.222
+After one walk, we have the same answer, four.
+
+00:01:30.262 --> 00:01:31.082
+Step five.
+
+00:01:31.122 --> 00:01:32.582
+Say why it is correct.
+
+00:01:32.622 --> 00:01:34.762
+The best trade sells on some day.
+
+00:01:34.802 --> 00:01:38.722
+For that day, the best price to buy is the lowest one before it.
+
+00:01:38.762 --> 00:01:40.922
+We know this price on every day.
+
+00:01:40.962 --> 00:01:43.550
+So we cannot miss the best trade.
+
+00:01:43.590 --> 00:01:44.430
+Step six.
+
+00:01:44.470 --> 00:01:45.250
+Count the cost.
+
+00:01:45.290 --> 00:01:48.330
+Every day needs the same small amount of work.
+
+00:01:48.370 --> 00:01:52.370
+So the time grows like n, and not like n squared.
+
+00:01:52.410 --> 00:01:58.559
+For one thousand days, that is one thousand steps, instead of about half a million pairs.
+
+00:01:58.599 --> 00:02:04.199
+Small example, brute force, wasted work, better idea, proof and cost.
+
+00:02:04.239 --> 00:02:08.099
+With this plan, you always know what to do next.

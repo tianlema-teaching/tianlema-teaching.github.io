@@ -1,0 +1,124 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:01.780
+Here are two examples.
+
+00:00:01.820 --> 00:00:04.600
+When x is one, y is three.
+
+00:00:04.640 --> 00:00:07.580
+When x is two, y is six.
+
+00:00:07.620 --> 00:00:12.020
+Our model is a line, y equals w times x.
+
+00:00:12.060 --> 00:00:15.300
+The number w sets how steep the line is.
+
+00:00:15.340 --> 00:00:18.267
+The computer has to find a good w.
+
+00:00:18.307 --> 00:00:21.787
+First, we measure how wrong a line is.
+
+00:00:21.827 --> 00:00:25.407
+Start with w equal to zero, a flat line.
+
+00:00:25.447 --> 00:00:29.507
+Take the distance from each point to the line, and square it.
+
+00:00:29.547 --> 00:00:32.327
+The average of these squares is called the loss.
+
+00:00:32.367 --> 00:00:35.275
+Here, it is twenty-two and a half.
+
+00:00:35.315 --> 00:00:37.175
+Every w has its own loss.
+
+00:00:37.215 --> 00:00:40.415
+Try them all, and you draw a valley.
+
+00:00:40.455 --> 00:00:45.235
+The lowest point, at w equal to three, is the best line.
+
+00:00:45.275 --> 00:00:47.435
+But the computer does not see this picture.
+
+00:00:47.475 --> 00:00:50.363
+It only knows the place where it stands.
+
+00:00:50.403 --> 00:00:54.363
+What it can compute is the slope of the loss, right here.
+
+00:00:54.403 --> 00:00:57.963
+The slope tells us which way the loss goes up, and how steeply.
+
+00:00:58.003 --> 00:01:00.303
+So we step the other way.
+
+00:01:00.343 --> 00:01:05.203
+The new w is the old w, minus alpha times the slope.
+
+00:01:05.243 --> 00:01:07.483
+Alpha sets the size of the step.
+
+00:01:07.523 --> 00:01:09.998
+It is called the learning rate.
+
+00:01:10.038 --> 00:01:12.118
+Let alpha be zero point one.
+
+00:01:12.158 --> 00:01:17.978
+The slope is minus fifteen, so w goes up by one point five.
+
+00:01:18.018 --> 00:01:23.118
+Here, the slope is half as steep, so the next step is half as long.
+
+00:01:23.158 --> 00:01:28.764
+The steps get shorter by themselves, because the valley gets flat near the bottom.
+
+00:01:28.804 --> 00:01:30.324
+But alpha must fit.
+
+00:01:30.364 --> 00:01:34.064
+With zero point zero one, every step is tiny.
+
+00:01:34.104 --> 00:01:38.491
+After ten steps, w is only one point two.
+
+00:01:38.531 --> 00:01:44.551
+With zero point four, each step jumps across the valley, and lands just as high on the other
+
+00:01:44.591 --> 00:01:45.671
+side.
+
+00:01:45.711 --> 00:01:47.571
+It never gets lower.
+
+00:01:47.611 --> 00:01:51.331
+With a little more, every jump lands higher than the last one.
+
+00:01:51.371 --> 00:01:53.331
+The loss explodes.
+
+00:01:53.371 --> 00:01:57.491
+A large model has not one such number, but millions.
+
+00:01:57.531 --> 00:01:59.531
+The rule stays the same.
+
+00:01:59.571 --> 00:02:04.962
+Every number gets its own slope, and all of them take a small step together.
+
+00:02:05.002 --> 00:02:07.022
+So remember three things.
+
+00:02:07.062 --> 00:02:08.562
+The slope gives the direction.
+
+00:02:08.602 --> 00:02:11.522
+The learning rate gives the size of the step.
+
+00:02:11.562 --> 00:02:15.282
+Repeat, and the loss goes down.

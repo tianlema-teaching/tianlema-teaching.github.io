@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.020
+Here are six numbers.
+
+00:00:02.060 --> 00:00:06.680
+Can you choose some of them, so that they add up to exactly eighty-two?
+
+00:00:06.720 --> 00:00:09.960
+Take a moment, and try.
+
+00:00:11.331 --> 00:00:13.311
+How would a computer find an answer?
+
+00:00:13.351 --> 00:00:15.451
+It can simply try every choice.
+
+00:00:15.491 --> 00:00:18.131
+Each number is either in or out.
+
+00:00:18.171 --> 00:00:24.251
+So we have two times two times two, and so on, six times.
+
+00:00:24.291 --> 00:00:27.579
+That makes sixty-four choices to try.
+
+00:00:27.619 --> 00:00:30.059
+Now a friend gives you an answer.
+
+00:00:30.099 --> 00:00:34.519
+Take twenty-one, twenty-seven and thirty-four.
+
+00:00:34.559 --> 00:00:37.879
+You add the three numbers, and you get eighty-two.
+
+00:00:37.919 --> 00:00:39.359
+The friend is right.
+
+00:00:39.399 --> 00:00:42.199
+You do not need to know how the friend found it.
+
+00:00:42.239 --> 00:00:44.414
+Checking took only a moment.
+
+00:00:44.454 --> 00:00:47.014
+With six numbers, both are easy.
+
+00:00:47.054 --> 00:00:48.794
+But let the list grow.
+
+00:00:48.834 --> 00:00:53.194
+Checking stays easy: for n numbers, we add at most n of them.
+
+00:00:53.234 --> 00:00:56.494
+But the number of choices doubles with every new number.
+
+00:00:56.534 --> 00:01:00.394
+For one hundred numbers, it is about a one with thirty zeros.
+
+00:01:00.434 --> 00:01:05.810
+Cleverer methods exist, but nobody knows one that is quick for every list.
+
+00:01:05.850 --> 00:01:07.630
+Two short names describe this.
+
+00:01:07.670 --> 00:01:10.970
+We look at questions with a yes or no answer.
+
+00:01:11.010 --> 00:01:14.890
+P is the class of questions that we can solve quickly.
+
+00:01:14.930 --> 00:01:22.170
+Quickly means in polynomial time: the number of steps grows at most like n to some fixed power,
+
+00:01:22.210 --> 00:01:24.730
+for example n squared.
+
+00:01:24.770 --> 00:01:30.550
+NP is the class of questions where every yes has a short proof that we can check quickly.
+
+00:01:30.590 --> 00:01:32.250
+Such a proof is called a certificate.
+
+00:01:32.290 --> 00:01:37.325
+For our puzzle, it is the list twenty-one, twenty-seven, thirty-four.
+
+00:01:37.365 --> 00:01:40.765
+Every question in P is also in NP.
+
+00:01:40.805 --> 00:01:44.465
+If we can solve it quickly, we need no certificate.
+
+00:01:44.505 --> 00:01:46.085
+We simply solve it ourselves.
+
+00:01:46.125 --> 00:01:48.545
+So NP does not mean hard.
+
+00:01:48.585 --> 00:01:51.516
+Easy questions are in NP too.
+
+00:01:51.556 --> 00:01:52.736
+Now the big question.
+
+00:01:52.776 --> 00:01:57.436
+If every yes is quick to check, is it also quick to find?
+
+00:01:57.476 --> 00:02:01.136
+In short: is P equal to NP?
+
+00:02:01.176 --> 00:02:04.216
+Most computer scientists believe that the answer is no.
+
+00:02:04.256 --> 00:02:06.268
+But nobody has proved it.
+
+00:02:06.308 --> 00:02:08.368
+Remember the two names.
+
+00:02:08.408 --> 00:02:10.948
+P means quick to solve.
+
+00:02:10.988 --> 00:02:16.088
+NP means quick to check, once somebody shows you the proof.
+
+00:02:16.128 --> 00:02:19.048
+Nobody knows if they are the same.

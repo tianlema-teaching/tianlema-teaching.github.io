@@ -1,0 +1,118 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.280
+Think of five places, and one-way streets between them.
+
+00:00:04.320 --> 00:00:07.440
+From A we can drive to B, and back to A.
+
+00:00:07.480 --> 00:00:10.260
+C and D can reach each other, too.
+
+00:00:10.300 --> 00:00:12.760
+But from E, there is no way back.
+
+00:00:12.800 --> 00:00:14.640
+So there are three groups.
+
+00:00:14.680 --> 00:00:18.140
+Inside a group, every place can reach every other.
+
+00:00:18.180 --> 00:00:21.068
+We call them strongly connected components.
+
+00:00:21.108 --> 00:00:24.088
+How can a program find these groups?
+
+00:00:24.128 --> 00:00:27.268
+A search from A does not stop at the end of its group.
+
+00:00:27.308 --> 00:00:30.608
+It runs on to C and D, and then to E.
+
+00:00:30.648 --> 00:00:33.436
+We need a search that cannot leave its group.
+
+00:00:33.476 --> 00:00:35.216
+The trick is to search twice.
+
+00:00:35.256 --> 00:00:40.896
+The first one is a depth-first search, and it writes down when each vertex starts and finishes.
+
+00:00:40.936 --> 00:00:46.276
+It goes in, from A to B, C, D and E.
+
+00:00:46.316 --> 00:00:48.016
+Then it comes back.
+
+00:00:48.056 --> 00:00:52.833
+E finishes first, and A finishes last, at time ten.
+
+00:00:52.873 --> 00:00:54.333
+Why do we want to know that?
+
+00:00:54.373 --> 00:00:58.653
+Vertex A had to wait for everything that it can reach.
+
+00:00:58.693 --> 00:01:04.793
+The vertex that finishes last is always in a group that no arrow enters from outside.
+
+00:01:04.833 --> 00:01:07.353
+Now turn every arrow around.
+
+00:01:07.393 --> 00:01:09.033
+The groups stay the same.
+
+00:01:09.073 --> 00:01:12.853
+If there was a way there and back, there still is one.
+
+00:01:12.893 --> 00:01:18.313
+But the arrow from B to C now points the other way, into the first group.
+
+00:01:18.353 --> 00:01:21.633
+So a search from A cannot get out.
+
+00:01:21.673 --> 00:01:25.373
+The second search starts at the vertex that finished last.
+
+00:01:25.413 --> 00:01:28.773
+From A, it reaches B, and nothing else.
+
+00:01:28.813 --> 00:01:30.473
+This is the first group.
+
+00:01:30.513 --> 00:01:33.393
+Of the others, C finished last.
+
+00:01:33.433 --> 00:01:35.853
+From C, it reaches D.
+
+00:01:35.893 --> 00:01:39.933
+The arrow to B leads to a group that is already done.
+
+00:01:39.973 --> 00:01:41.873
+This is the second group.
+
+00:01:41.913 --> 00:01:43.473
+Only E is left.
+
+00:01:43.513 --> 00:01:45.520
+This is the third group.
+
+00:01:45.560 --> 00:01:49.120
+Two searches, and every arrow is turned around once.
+
+00:01:49.160 --> 00:01:52.761
+So the whole method takes big O of V plus E time.
+
+00:01:52.801 --> 00:01:55.401
+Search once, and write down the finish times.
+
+00:01:55.441 --> 00:01:57.281
+Turn all the arrows around.
+
+00:01:57.321 --> 00:02:01.461
+Search again, and always start with the vertex that finished last.
+
+00:02:01.501 --> 00:02:04.981
+Each new start gives you one group.

@@ -1,9 +1,9 @@
 {
  "status": "pass",
- "checks": 1038,
- "pages": 281,
+ "checks": 1209,
+ "pages": 313,
  "lectures_started": 46,
- "seconds": 42,
+ "seconds": 45,
  "course_files_wider_than_a_phone": [
   "csi3610/2027-winter/lectures/L01/efficiency_demo.html",
   "csi3610/2027-winter/lectures/L02/handout.html",

@@ -1,0 +1,142 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:05.560
+We want to color this map with three colors: red, green and blue.
+
+00:00:05.600 --> 00:00:08.520
+Regions that touch must have different colors.
+
+00:00:08.560 --> 00:00:12.140
+There are seven hundred and twenty-nine ways to fill the map.
+
+00:00:12.180 --> 00:00:14.320
+Only six of them are right.
+
+00:00:14.360 --> 00:00:15.862
+How do we find one?
+
+00:00:15.902 --> 00:00:17.762
+Each region is a variable.
+
+00:00:17.802 --> 00:00:20.342
+That means, it needs a value.
+
+00:00:20.382 --> 00:00:23.242
+The colors that it may still take are its domain.
+
+00:00:23.282 --> 00:00:25.582
+At the start, that is all three.
+
+00:00:25.622 --> 00:00:30.182
+And each border is a constraint: different colors on its two sides.
+
+00:00:30.222 --> 00:00:34.262
+This is called a constraint satisfaction problem.
+
+00:00:34.821 --> 00:00:37.881
+The simplest method is called backtracking.
+
+00:00:37.921 --> 00:00:42.381
+Color one region after another, always with a color that fits.
+
+00:00:42.421 --> 00:00:45.821
+A, B, C, D, E.
+
+00:00:45.861 --> 00:00:48.481
+But at F, nothing fits.
+
+00:00:48.521 --> 00:00:51.981
+So we take back the last color, and try another one.
+
+00:00:52.021 --> 00:00:55.001
+We get stuck again, and again.
+
+00:00:55.041 --> 00:00:58.581
+Only after twelve colors do we take back the real mistake:
+
+00:00:58.621 --> 00:01:00.176
+green at B.
+
+00:01:00.216 --> 00:01:01.856
+Now a better way.
+
+00:01:01.896 --> 00:01:05.616
+After every color, cross out what is no longer possible.
+
+00:01:05.656 --> 00:01:07.156
+A is red.
+
+00:01:07.196 --> 00:01:10.816
+So its neighbors, E and F, cannot be red.
+
+00:01:10.856 --> 00:01:12.276
+B is green.
+
+00:01:12.316 --> 00:01:16.295
+So C, E and F cannot be green.
+
+00:01:16.335 --> 00:01:17.575
+Now look at E.
+
+00:01:17.615 --> 00:01:19.075
+Only blue is left.
+
+00:01:19.115 --> 00:01:20.995
+So E must be blue.
+
+00:01:21.035 --> 00:01:22.815
+But F touches E.
+
+00:01:22.855 --> 00:01:25.055
+So F loses blue, too.
+
+00:01:25.095 --> 00:01:27.575
+Now F has no color left.
+
+00:01:27.615 --> 00:01:32.094
+This is a dead end, and we see it after only two colors.
+
+00:01:32.134 --> 00:01:34.194
+Blue at B fails in the same way.
+
+00:01:34.234 --> 00:01:36.454
+So B becomes red.
+
+00:01:36.494 --> 00:01:41.014
+Now C, E and F have two colors each.
+
+00:01:41.054 --> 00:01:42.608
+That looks better.
+
+00:01:42.648 --> 00:01:44.148
+We make one more choice.
+
+00:01:44.188 --> 00:01:45.328
+C is green.
+
+00:01:45.368 --> 00:01:47.628
+Then F must be blue.
+
+00:01:47.668 --> 00:01:49.908
+Then E must be green.
+
+00:01:49.948 --> 00:01:52.128
+And D must be red.
+
+00:01:52.168 --> 00:01:56.241
+We chose one color, and the other three followed from it.
+
+00:01:56.281 --> 00:01:59.121
+This is called constraint propagation.
+
+00:01:59.161 --> 00:02:03.861
+On this map, backtracking alone tried thirty-one colors.
+
+00:02:03.901 --> 00:02:06.141
+With propagation, it was only eight.
+
+00:02:06.181 --> 00:02:10.301
+So cross out early, and follow the chain.
+
+00:02:10.341 --> 00:02:13.501
+Then you see a dead end before you walk into it.

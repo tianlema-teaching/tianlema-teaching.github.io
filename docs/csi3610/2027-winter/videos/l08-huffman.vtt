@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.580
+A file has one hundred letters, but only six different ones.
+
+00:00:04.620 --> 00:00:10.100
+The letter a appears forty-five times, and the letter f only five times.
+
+00:00:10.140 --> 00:00:15.420
+If every letter gets a code of three bits, the file needs three hundred bits.
+
+00:00:15.460 --> 00:00:16.740
+Can we do better?
+
+00:00:16.780 --> 00:00:19.980
+We can draw a code as a tree, with the letters at the ends.
+
+00:00:20.020 --> 00:00:22.780
+Left means zero, and right means one.
+
+00:00:22.820 --> 00:00:25.720
+So the way down to a letter is its code.
+
+00:00:25.760 --> 00:00:27.760
+A short way is a short code.
+
+00:00:27.800 --> 00:00:33.097
+So frequent letters should be near the top, and rare letters can be deep.
+
+00:00:33.137 --> 00:00:36.317
+Huffman's method builds such a tree from the bottom.
+
+00:00:36.357 --> 00:00:40.217
+Take the two rarest symbols, f and e, with five and nine.
+
+00:00:40.257 --> 00:00:42.257
+Join them under a new node.
+
+00:00:42.297 --> 00:00:44.697
+Together, they appear fourteen times.
+
+00:00:44.737 --> 00:00:48.504
+From now on, this pair counts as one symbol.
+
+00:00:48.544 --> 00:00:49.284
+Now repeat.
+
+00:00:49.324 --> 00:00:52.224
+The two smallest numbers are twelve and thirteen.
+
+00:00:52.264 --> 00:00:54.664
+Join them, and we get twenty-five.
+
+00:00:54.704 --> 00:00:57.144
+Then fourteen and sixteen give thirty.
+
+00:00:57.184 --> 00:00:59.304
+Twenty-five and thirty give fifty-five.
+
+00:00:59.344 --> 00:01:03.901
+And at last, forty-five and fifty-five give one hundred.
+
+00:01:03.941 --> 00:01:06.561
+Why always the two smallest?
+
+00:01:06.601 --> 00:01:10.601
+Each join pushes all the letters below it one level down.
+
+00:01:10.641 --> 00:01:13.101
+So each of them needs one more bit.
+
+00:01:13.141 --> 00:01:17.041
+That means the price of a join is exactly its number.
+
+00:01:17.081 --> 00:01:19.949
+So we take the cheapest join we can get.
+
+00:01:19.989 --> 00:01:22.189
+Now read the codes from the tree.
+
+00:01:22.229 --> 00:01:25.189
+The frequent letter a has only one bit.
+
+00:01:25.229 --> 00:01:28.709
+The rare letters e and f have four.
+
+00:01:28.749 --> 00:01:33.349
+Add the prices of all five joins, and we get two hundred and twenty-four bits,
+
+00:01:33.389 --> 00:01:35.267
+and not three hundred.
+
+00:01:35.307 --> 00:01:38.867
+The bits stand in one line, without separators.
+
+00:01:38.907 --> 00:01:42.447
+To read them, start at the top, and follow the bits.
+
+00:01:42.487 --> 00:01:44.907
+One, zero, zero.
+
+00:01:44.947 --> 00:01:47.947
+We are at a letter, c.
+
+00:01:47.987 --> 00:01:49.547
+Go back to the top.
+
+00:01:49.587 --> 00:01:50.647
+Zero.
+
+00:01:50.687 --> 00:01:52.267
+That is a.
+
+00:01:52.307 --> 00:01:54.207
+One, zero, one.
+
+00:01:54.247 --> 00:01:55.447
+That is b.
+
+00:01:55.487 --> 00:01:58.547
+No code is the beginning of another code.
+
+00:01:58.587 --> 00:02:01.226
+So we always know where a letter ends.
+
+00:02:01.266 --> 00:02:06.626
+Join the two rarest symbols, and repeat, until there is one tree.
+
+00:02:06.666 --> 00:02:11.286
+Rare letters end up deep, and frequent letters stay near the top.
+
+00:02:11.326 --> 00:02:16.826
+If each letter has its own code, no other tree needs fewer bits.

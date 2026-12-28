@@ -1,0 +1,115 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:05.800
+On the left, there is only noise: every pixel has a random gray.
+
+00:00:05.840 --> 00:00:08.160
+On the right, there is a picture.
+
+00:00:08.200 --> 00:00:11.260
+A program made the right one from the left one.
+
+00:00:11.300 --> 00:00:12.901
+How is that possible?
+
+00:00:12.941 --> 00:00:16.161
+Let us first go the other way, because that is easy.
+
+00:00:16.201 --> 00:00:19.001
+Take a picture, and mix in a little noise.
+
+00:00:19.041 --> 00:00:21.381
+Mix in more, and the picture fades.
+
+00:00:21.421 --> 00:00:24.061
+In the end, only noise is left.
+
+00:00:24.101 --> 00:00:26.060
+Nothing has to be learned for this.
+
+00:00:26.100 --> 00:00:29.980
+But it gives us exercises, as many as we like.
+
+00:00:30.020 --> 00:00:32.300
+Take a picture, and add some noise.
+
+00:00:32.340 --> 00:00:36.520
+Then ask a network: what did the clean picture look like?
+
+00:00:36.560 --> 00:00:41.060
+We know the answer, so we can measure the error, and the network can learn.
+
+00:00:41.100 --> 00:00:46.579
+The error is the average of the squared differences, pixel by pixel.
+
+00:00:46.619 --> 00:00:49.919
+Suppose that there are only four pictures in the world.
+
+00:00:49.959 --> 00:00:53.819
+A ring, a plus, a heart and an arrow.
+
+00:00:53.859 --> 00:00:56.399
+With little noise, the best guess is clear.
+
+00:00:56.439 --> 00:00:59.099
+But with a lot of noise, all four could fit.
+
+00:00:59.139 --> 00:01:02.947
+Then the best guess is their average, a gray blur.
+
+00:01:02.987 --> 00:01:05.407
+So we do not jump to the first guess.
+
+00:01:05.447 --> 00:01:07.627
+We walk back in small steps.
+
+00:01:07.667 --> 00:01:09.527
+Start with pure noise.
+
+00:01:09.567 --> 00:01:11.267
+Guess the clean picture.
+
+00:01:11.307 --> 00:01:16.387
+Move only a little toward this guess, and take away a little noise.
+
+00:01:16.427 --> 00:01:20.307
+Now the picture is easier to read, so the next guess is better.
+
+00:01:20.347 --> 00:01:23.950
+Again, and again, until the picture is clean.
+
+00:01:23.990 --> 00:01:27.270
+Start from other noise, and you can end at another picture.
+
+00:01:27.310 --> 00:01:30.550
+A real network learns from millions of pictures.
+
+00:01:30.590 --> 00:01:34.957
+It learns what pictures have in common, so it can also make new ones.
+
+00:01:34.997 --> 00:01:37.277
+How can we ask for something?
+
+00:01:37.317 --> 00:01:41.597
+During training, the network also reads a caption for every picture.
+
+00:01:41.637 --> 00:01:45.317
+So later, the word ring pulls every guess toward a ring.
+
+00:01:45.357 --> 00:01:48.277
+Without words, this noise became a heart.
+
+00:01:48.317 --> 00:01:51.724
+With the word, the same noise becomes a ring.
+
+00:01:51.764 --> 00:01:53.124
+Adding noise is easy.
+
+00:01:53.164 --> 00:01:56.664
+A network learns to undo a little of it.
+
+00:01:56.704 --> 00:02:00.084
+Repeat this many times, and noise becomes a picture.
+
+00:02:00.124 --> 00:02:01.344
+This is called diffusion.

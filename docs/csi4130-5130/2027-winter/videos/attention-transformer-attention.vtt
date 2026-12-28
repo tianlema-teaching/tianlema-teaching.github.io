@@ -1,0 +1,124 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.780
+The cat sat on the mat.
+
+00:00:02.820 --> 00:00:04.340
+It was tired.
+
+00:00:04.380 --> 00:00:05.620
+Who was tired?
+
+00:00:05.660 --> 00:00:08.100
+You know that this word means the cat.
+
+00:00:08.140 --> 00:00:10.580
+A language model has to find that out too.
+
+00:00:10.620 --> 00:00:14.240
+So the word "it" must look at the other words.
+
+00:00:14.280 --> 00:00:16.581
+This is called attention.
+
+00:00:16.621 --> 00:00:19.841
+To keep it small, we take only three of the words.
+
+00:00:19.881 --> 00:00:22.401
+The word "it" asks a question.
+
+00:00:22.441 --> 00:00:24.121
+This is its query.
+
+00:00:24.161 --> 00:00:27.181
+Every word has a label, its key.
+
+00:00:27.221 --> 00:00:31.481
+And every word has some content to hand over, its value.
+
+00:00:31.521 --> 00:00:36.064
+All of them are lists of numbers, and the model learns how to make them.
+
+00:00:36.104 --> 00:00:39.924
+In our small example, the first number stands for animal,
+
+00:00:39.964 --> 00:00:42.704
+and the second one for object.
+
+00:00:42.744 --> 00:00:46.104
+The query of "it" is two and zero.
+
+00:00:46.144 --> 00:00:48.164
+It is looking for an animal.
+
+00:00:48.204 --> 00:00:51.444
+The key of "cat" says animal.
+
+00:00:51.484 --> 00:00:54.684
+The key of "mat" says object.
+
+00:00:54.724 --> 00:00:56.499
+"It" has a little of both.
+
+00:00:56.539 --> 00:00:58.679
+Now we compare the query with every key.
+
+00:00:58.719 --> 00:01:01.739
+Multiply the numbers in pairs, and add.
+
+00:01:01.779 --> 00:01:05.999
+For "cat", two times two, plus zero, is four.
+
+00:01:06.039 --> 00:01:08.139
+For "mat", we get zero.
+
+00:01:08.179 --> 00:01:10.179
+For the word "it", two.
+
+00:01:10.219 --> 00:01:12.694
+A better match gives a higher score.
+
+00:01:12.734 --> 00:01:14.994
+Next, the scores become weights.
+
+00:01:15.034 --> 00:01:19.454
+We divide them by a fixed number, so that they do not get too large.
+
+00:01:19.494 --> 00:01:25.294
+Then a function called softmax makes them positive, and makes them add up to one.
+
+00:01:25.334 --> 00:01:28.491
+"Cat" gets about three quarters of the attention.
+
+00:01:28.531 --> 00:01:32.271
+Now take a part of every value, as much as its weight says,
+
+00:01:32.311 --> 00:01:34.211
+and add the parts.
+
+00:01:34.251 --> 00:01:37.751
+The result is a new list of numbers for the word "it".
+
+00:01:37.791 --> 00:01:39.671
+Most of it comes from "cat".
+
+00:01:39.711 --> 00:01:42.764
+So "it" now carries information about the cat.
+
+00:01:42.804 --> 00:01:45.064
+All the words do this at the same time.
+
+00:01:45.104 --> 00:01:49.504
+Each one asks its own question, and gets its own row of weights.
+
+00:01:49.544 --> 00:01:55.050
+In one line, compare queries with keys, apply softmax, and mix the values.
+
+00:01:55.090 --> 00:01:56.170
+The query asks.
+
+00:01:56.210 --> 00:01:59.150
+The keys decide how much to listen to each word.
+
+00:01:59.190 --> 00:02:02.090
+The values are what is heard.

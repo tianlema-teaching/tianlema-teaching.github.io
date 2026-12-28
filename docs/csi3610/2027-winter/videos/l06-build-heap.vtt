@@ -1,0 +1,151 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.100
+Here are fifteen numbers, and we want to make a heap.
+
+00:00:04.140 --> 00:00:09.000
+In a heap, every parent is at least as large as its children.
+
+00:00:09.040 --> 00:00:13.100
+But here, all the small numbers are above the large ones.
+
+00:00:13.140 --> 00:00:15.160
+This is the worst case.
+
+00:00:15.200 --> 00:00:16.986
+How many swaps do we need?
+
+00:00:17.026 --> 00:00:18.966
+We have one tool, heapify.
+
+00:00:19.006 --> 00:00:21.166
+It lets one value sink.
+
+00:00:21.206 --> 00:00:25.026
+It swaps the value with its larger child, again and again,
+
+00:00:25.066 --> 00:00:26.546
+until it fits.
+
+00:00:26.586 --> 00:00:32.546
+One value sinks at most log n levels, and there are n values.
+
+00:00:32.586 --> 00:00:35.186
+So we expect n log n swaps.
+
+00:00:35.226 --> 00:00:39.504
+That is not wrong, but it is much too high.
+
+00:00:39.544 --> 00:00:42.524
+Heapify needs two children that are already heaps.
+
+00:00:42.564 --> 00:00:44.484
+So we start at the bottom.
+
+00:00:44.524 --> 00:00:46.404
+These eight values are leaves.
+
+00:00:46.444 --> 00:00:50.404
+They have no children, so each one is already a small heap.
+
+00:00:50.444 --> 00:00:53.388
+More than half of the values cost nothing.
+
+00:00:53.428 --> 00:00:54.368
+Go up one row.
+
+00:00:54.408 --> 00:00:58.748
+Here are four values, and each can sink only one level.
+
+00:00:58.788 --> 00:01:01.548
+Swap, and swap, and swap, and swap.
+
+00:01:01.588 --> 00:01:03.836
+That makes four swaps.
+
+00:01:03.876 --> 00:01:06.376
+The next row has only two values.
+
+00:01:06.416 --> 00:01:08.776
+Each of them can sink two levels.
+
+00:01:08.816 --> 00:01:11.196
+Both go all the way down to the bottom.
+
+00:01:11.236 --> 00:01:13.884
+That is four swaps again.
+
+00:01:13.924 --> 00:01:15.944
+Last comes the value at the top.
+
+00:01:15.984 --> 00:01:19.204
+It is alone, and it can sink three levels.
+
+00:01:19.244 --> 00:01:22.884
+Three more swaps, and the whole tree is a heap.
+
+00:01:22.924 --> 00:01:25.084
+Now add them up.
+
+00:01:25.124 --> 00:01:29.404
+Zero plus four plus four plus three is eleven.
+
+00:01:29.444 --> 00:01:32.404
+So eleven swaps are enough for fifteen values.
+
+00:01:32.444 --> 00:01:36.664
+The first guess was fifteen times three, which is forty-five.
+
+00:01:36.704 --> 00:01:40.280
+Most values are near the bottom, and cannot sink far.
+
+00:01:40.320 --> 00:01:41.500
+Is that only luck?
+
+00:01:41.540 --> 00:01:42.320
+No.
+
+00:01:42.360 --> 00:01:48.500
+Draw a way down for each value: one step to the left, then always to the right,
+
+00:01:48.540 --> 00:01:50.340
+until the bottom.
+
+00:01:50.380 --> 00:01:54.240
+This way is as long as the value can sink.
+
+00:01:54.280 --> 00:01:56.800
+Now do it for all of them.
+
+00:01:56.840 --> 00:01:59.160
+No two ways share a line.
+
+00:01:59.200 --> 00:02:04.040
+And a tree with n values has only n minus one lines.
+
+00:02:04.080 --> 00:02:07.358
+So there are always fewer than n swaps.
+
+00:02:07.398 --> 00:02:11.478
+For one million values, we need fewer than one million swaps,
+
+00:02:11.518 --> 00:02:13.158
+and not nineteen million.
+
+00:02:13.198 --> 00:02:17.165
+So building a heap takes big O of n time.
+
+00:02:17.205 --> 00:02:18.465
+Remember the picture.
+
+00:02:18.505 --> 00:02:21.665
+About half of the values do not sink at all.
+
+00:02:21.705 --> 00:02:23.625
+A quarter sink one level at most.
+
+00:02:23.665 --> 00:02:27.465
+And only one value can sink all the way down.
+
+00:02:27.505 --> 00:02:32.505
+Many values do little work, and few values do much.

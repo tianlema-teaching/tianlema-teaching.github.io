@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.100
+Here are four towns, and five roads that we could build.
+
+00:00:04.140 --> 00:00:07.180
+The number, or weight, is the price of a road.
+
+00:00:07.220 --> 00:00:11.120
+We want to connect all the towns, for the lowest price.
+
+00:00:11.160 --> 00:00:15.700
+The best answer has no cycle, because when roads form a circle,
+
+00:00:15.740 --> 00:00:18.140
+one of them is not needed.
+
+00:00:18.180 --> 00:00:21.309
+This answer is called a minimum spanning tree.
+
+00:00:21.349 --> 00:00:23.849
+Now split the towns into two sides.
+
+00:00:23.889 --> 00:00:30.009
+A and B are on the left, and C and D are on the right.
+
+00:00:30.049 --> 00:00:31.609
+This is called a cut.
+
+00:00:31.649 --> 00:00:33.629
+Three edges cross the cut.
+
+00:00:33.669 --> 00:00:36.869
+Every tree needs at least one of them.
+
+00:00:36.909 --> 00:00:39.426
+Otherwise, the two sides are not connected.
+
+00:00:39.466 --> 00:00:43.206
+Look at the lightest edge that crosses, from B to C,
+
+00:00:43.246 --> 00:00:44.826
+with weight four.
+
+00:00:44.866 --> 00:00:48.126
+The cut property says that this edge is safe.
+
+00:00:48.166 --> 00:00:50.984
+There is a minimum spanning tree that uses it.
+
+00:00:51.024 --> 00:00:51.644
+Why?
+
+00:00:51.684 --> 00:00:54.384
+Take a tree that does not use this edge.
+
+00:00:54.424 --> 00:00:56.264
+This one costs ten.
+
+00:00:56.304 --> 00:00:59.284
+Now add the edge from B to C.
+
+00:00:59.324 --> 00:01:00.924
+This makes a cycle.
+
+00:01:00.964 --> 00:01:06.324
+The cycle crosses the cut on our edge, so it must come back on another edge.
+
+00:01:06.364 --> 00:01:07.584
+Remove that one.
+
+00:01:07.624 --> 00:01:12.298
+All the towns are still connected, and the tree costs only nine.
+
+00:01:12.338 --> 00:01:15.738
+Can this swap make a tree more expensive?
+
+00:01:15.778 --> 00:01:17.498
+No, never.
+
+00:01:17.538 --> 00:01:21.518
+Both edges cross the cut, and we put in the lightest one.
+
+00:01:21.558 --> 00:01:25.998
+So any tree without our edge can be changed into one that uses it,
+
+00:01:26.038 --> 00:01:28.186
+and is at least as good.
+
+00:01:28.226 --> 00:01:32.006
+Two famous algorithms use this fact at every step.
+
+00:01:32.046 --> 00:01:34.886
+Prim's algorithm grows one tree.
+
+00:01:34.926 --> 00:01:38.406
+The cut is between the tree and all the other towns.
+
+00:01:38.446 --> 00:01:39.726
+Start at A.
+
+00:01:39.766 --> 00:01:42.306
+The lightest edge is three.
+
+00:01:42.346 --> 00:01:43.766
+Then it is four.
+
+00:01:43.806 --> 00:01:45.832
+And then it is two.
+
+00:01:45.872 --> 00:01:48.832
+Kruskal's algorithm takes the edges from light to heavy,
+
+00:01:48.872 --> 00:01:52.332
+and skips an edge if its two ends are already connected.
+
+00:01:52.372 --> 00:01:55.872
+So it takes two, then three, then four.
+
+00:01:55.912 --> 00:01:59.192
+Here, the cut is around one group of connected towns.
+
+00:01:59.232 --> 00:02:03.638
+Both algorithms find the same tree, with cost nine.
+
+00:02:03.678 --> 00:02:06.858
+Choose a cut that no chosen edge crosses.
+
+00:02:06.898 --> 00:02:09.138
+The lightest edge across it is safe.
+
+00:02:09.178 --> 00:02:13.478
+Take it, and repeat, until everything is connected.

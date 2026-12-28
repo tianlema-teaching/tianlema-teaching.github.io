@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.780
+A program often needs the largest value first.
+
+00:00:03.820 --> 00:00:07.700
+Think of a list of tasks, where the most urgent one comes next.
+
+00:00:07.740 --> 00:00:11.080
+Sorting the whole list after every change is too much work.
+
+00:00:11.120 --> 00:00:16.188
+A heap keeps just enough order: the largest value is always on top.
+
+00:00:16.228 --> 00:00:19.308
+A heap is a binary tree with two rules.
+
+00:00:19.348 --> 00:00:20.548
+First, the shape.
+
+00:00:20.588 --> 00:00:24.668
+It is filled row by row, from left to right, without gaps.
+
+00:00:24.708 --> 00:00:26.568
+Second, the order.
+
+00:00:26.608 --> 00:00:29.808
+Every parent is at least as large as its children.
+
+00:00:29.848 --> 00:00:32.702
+There is no rule between left and right.
+
+00:00:32.742 --> 00:00:36.502
+Because there are no gaps, the tree needs no pointers.
+
+00:00:36.542 --> 00:00:39.962
+Write it down row by row, and it becomes an array.
+
+00:00:40.002 --> 00:00:41.902
+Count the positions from one.
+
+00:00:41.942 --> 00:00:47.482
+Then the children of position i are at two i, and two i plus one.
+
+00:00:47.522 --> 00:00:52.264
+The parent of i is at i divided by two, rounded down.
+
+00:00:52.304 --> 00:00:55.484
+Now take out the largest value, sixteen.
+
+00:00:55.524 --> 00:00:57.144
+The top is empty.
+
+00:00:57.184 --> 00:01:01.984
+The last value, four, moves there, so the shape is right again.
+
+00:01:02.024 --> 00:01:05.421
+But now the order is wrong, and only at the top.
+
+00:01:05.461 --> 00:01:07.141
+So we let four sink.
+
+00:01:07.181 --> 00:01:10.881
+Compare it with its two children, fourteen and ten.
+
+00:01:10.921 --> 00:01:13.261
+Fourteen is the largest of the three.
+
+00:01:13.301 --> 00:01:15.421
+Swap four and fourteen.
+
+00:01:15.461 --> 00:01:16.990
+Now the top is right.
+
+00:01:17.030 --> 00:01:18.750
+Why not swap with ten?
+
+00:01:18.790 --> 00:01:24.250
+Then ten would be the parent of fourteen, and the order would be wrong again.
+
+00:01:24.290 --> 00:01:26.948
+So always swap with the larger child.
+
+00:01:26.988 --> 00:01:29.828
+The same question comes back, one level lower.
+
+00:01:29.868 --> 00:01:31.628
+The children are eight and seven.
+
+00:01:31.668 --> 00:01:32.828
+Swap with eight.
+
+00:01:32.868 --> 00:01:34.888
+Now the children are two and one.
+
+00:01:34.928 --> 00:01:38.288
+Four is larger than both, so it stays.
+
+00:01:38.328 --> 00:01:40.338
+The whole tree is a heap again.
+
+00:01:40.378 --> 00:01:42.298
+This repair is called heapify.
+
+00:01:42.338 --> 00:01:47.098
+Find the largest of three values: the node and its two children.
+
+00:01:47.138 --> 00:01:51.018
+If a child is the largest, swap, and do the same one level lower.
+
+00:01:51.058 --> 00:01:52.278
+Otherwise, stop.
+
+00:01:53.291 --> 00:01:54.491
+How long does it take?
+
+00:01:54.531 --> 00:01:57.751
+At most one swap for each step down the tree.
+
+00:01:57.791 --> 00:02:03.831
+A heap with one million values has only twenty levels, so nineteen swaps are enough.
+
+00:02:03.871 --> 00:02:07.219
+That is big O of log n.
+
+00:02:07.259 --> 00:02:11.279
+A heap is a tree without gaps, kept in an array.
+
+00:02:11.319 --> 00:02:14.979
+Every parent is at least as large as its children.
+
+00:02:15.019 --> 00:02:20.159
+When one value is too small, it sinks, always toward the larger child,
+
+00:02:20.199 --> 00:02:22.419
+until it fits.

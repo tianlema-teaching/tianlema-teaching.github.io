@@ -1,0 +1,142 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:05.340
+A new problem, and three ways to attack it: greedy, dynamic programming,
+
+00:00:05.380 --> 00:00:07.180
+and divide and conquer.
+
+00:00:07.220 --> 00:00:08.620
+Which one fits?
+
+00:00:08.660 --> 00:00:11.133
+Three questions help us to decide.
+
+00:00:11.173 --> 00:00:11.973
+Question one.
+
+00:00:12.013 --> 00:00:16.753
+Can we build the answer from answers to smaller problems of the same kind?
+
+00:00:16.793 --> 00:00:18.113
+Take sorting.
+
+00:00:18.153 --> 00:00:21.053
+When both halves are sorted, we can merge them.
+
+00:00:21.093 --> 00:00:22.713
+So the answer is yes.
+
+00:00:22.753 --> 00:00:25.815
+All three methods need this yes.
+
+00:00:25.855 --> 00:00:26.895
+Question two.
+
+00:00:26.935 --> 00:00:30.235
+Is there one choice that is always safe?
+
+00:00:30.275 --> 00:00:32.975
+Here are six meetings, and only one room.
+
+00:00:33.015 --> 00:00:35.935
+We want as many meetings as possible.
+
+00:00:35.975 --> 00:00:41.875
+The meeting that ends first is a safe choice, because it leaves the most time for the others.
+
+00:00:41.915 --> 00:00:43.655
+So we take it, and go on.
+
+00:00:43.695 --> 00:00:45.355
+We never have to look back.
+
+00:00:45.395 --> 00:00:47.543
+This is a greedy algorithm.
+
+00:00:47.583 --> 00:00:48.943
+But be careful.
+
+00:00:48.983 --> 00:00:51.683
+A choice can look good, and still be wrong.
+
+00:00:51.723 --> 00:00:55.403
+Pay six with coins of one, three and four.
+
+00:00:55.443 --> 00:01:00.123
+Greedy takes the largest coin first: four, one and one.
+
+00:01:00.163 --> 00:01:02.043
+That makes three coins.
+
+00:01:02.083 --> 00:01:04.363
+But two coins of three are better.
+
+00:01:04.403 --> 00:01:07.745
+One small example is enough to rule greedy out.
+
+00:01:07.785 --> 00:01:11.105
+If no choice is safe, we have to try them all.
+
+00:01:11.145 --> 00:01:13.305
+Then comes question three.
+
+00:01:13.345 --> 00:01:15.905
+Do the same small problems come back?
+
+00:01:15.945 --> 00:01:19.985
+From six, one coin leads to five, three or two.
+
+00:01:20.025 --> 00:01:23.105
+Five leads to four, two or one.
+
+00:01:23.145 --> 00:01:24.385
+Now look at two.
+
+00:01:24.425 --> 00:01:26.325
+It is back already.
+
+00:01:26.365 --> 00:01:31.205
+So we solve every small problem once, and write the answer in a table.
+
+00:01:31.245 --> 00:01:34.183
+This is dynamic programming.
+
+00:01:34.223 --> 00:01:36.343
+And if nothing comes back?
+
+00:01:36.383 --> 00:01:40.963
+When we sort, the left half and the right half have no items in common.
+
+00:01:41.003 --> 00:01:42.883
+Each one is a new problem.
+
+00:01:42.923 --> 00:01:44.463
+We need no table.
+
+00:01:44.503 --> 00:01:47.903
+We split, solve both parts, and combine them.
+
+00:01:47.943 --> 00:01:50.391
+This is divide and conquer.
+
+00:01:50.431 --> 00:01:51.851
+So ask three questions.
+
+00:01:51.891 --> 00:01:54.211
+Do smaller answers build the big one?
+
+00:01:54.251 --> 00:01:56.391
+Is one choice always safe?
+
+00:01:56.431 --> 00:01:57.691
+Then be greedy.
+
+00:01:57.731 --> 00:01:59.791
+Do small problems come back?
+
+00:01:59.831 --> 00:02:01.331
+Then use a table.
+
+00:02:01.371 --> 00:02:04.711
+If not, divide and conquer.

@@ -16,7 +16,7 @@ This is not about clever programming.
 It is about counting.
 
 00:00:16.696 --> 00:00:19.976
-Take three items, A, B and C.
+Take three items, a, b and c.
 
 00:00:20.016 --> 00:00:22.416
 They can stand in six different orders.
@@ -31,7 +31,7 @@ answer.
 All it can do is ask questions.
 
 00:00:30.278 --> 00:00:32.458
-Is A at most B?
+Is a at most b?
 
 00:00:32.498 --> 00:00:34.258
 Yes or no.
@@ -64,7 +64,7 @@ Is two at most five?
 Yes.
 
 00:00:56.475 --> 00:01:02.055
-So the order is B, C, A: two, five, seven.
+So the order is b, c, a: two, five, seven.
 
 00:01:02.095 --> 00:01:05.582
 One run is one path from the root to a leaf.

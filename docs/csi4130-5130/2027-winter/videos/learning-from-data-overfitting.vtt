@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.080
+Here are twelve measurements.
+
+00:00:02.120 --> 00:00:06.220
+They come from a smooth wave, but each one is a little off,
+
+00:00:06.260 --> 00:00:07.540
+as real measurements are.
+
+00:00:07.580 --> 00:00:10.980
+These random errors are called noise.
+
+00:00:11.020 --> 00:00:15.067
+We hide the wave, and ask the computer to find it from the points.
+
+00:00:15.107 --> 00:00:17.127
+First, we fit a straight line.
+
+00:00:17.167 --> 00:00:20.107
+It cannot bend, so it misses the pattern.
+
+00:00:20.147 --> 00:00:24.667
+The error is the average of the squared distances from the points to the line.
+
+00:00:24.707 --> 00:00:28.507
+It is large, even though the computer has seen all these points.
+
+00:00:28.547 --> 00:00:30.827
+The model is too simple.
+
+00:00:30.867 --> 00:00:33.353
+This is called underfitting.
+
+00:00:33.393 --> 00:00:35.173
+So we allow a curve.
+
+00:00:35.213 --> 00:00:38.473
+The degree of a curve says how much it may bend.
+
+00:00:38.513 --> 00:00:43.080
+With degree three, it follows the wave, and the error drops.
+
+00:00:43.120 --> 00:00:44.780
+Why should we stop there?
+
+00:00:44.820 --> 00:00:49.240
+With degree nine, the curve bends until it meets almost every point.
+
+00:00:49.280 --> 00:00:51.440
+The error is close to zero.
+
+00:00:51.480 --> 00:00:53.197
+That looks like a success.
+
+00:00:53.237 --> 00:00:55.837
+But we already know these points.
+
+00:00:55.877 --> 00:00:57.997
+We want to predict new ones.
+
+00:00:58.037 --> 00:01:01.657
+So here are twelve new points from the same wave.
+
+00:01:01.697 --> 00:01:04.117
+The wild curve misses them badly.
+
+00:01:04.157 --> 00:01:08.857
+It has learned the noise, and the noise is different every time.
+
+00:01:08.897 --> 00:01:11.069
+This is called overfitting.
+
+00:01:11.109 --> 00:01:13.629
+Let us compare all degrees.
+
+00:01:13.669 --> 00:01:16.909
+The error on the old points is the training error.
+
+00:01:16.949 --> 00:01:19.009
+It only goes down.
+
+00:01:19.049 --> 00:01:22.649
+The error on the new points is the test error.
+
+00:01:22.689 --> 00:01:26.369
+It goes down first, and then up again.
+
+00:01:26.409 --> 00:01:30.869
+The best model is here, at the turn, and not at the end.
+
+00:01:30.909 --> 00:01:34.449
+To the left, a model is too simple for the pattern.
+
+00:01:34.489 --> 00:01:38.146
+To the right, it learns more and more noise.
+
+00:01:38.186 --> 00:01:41.486
+So do not choose a model by its training error.
+
+00:01:41.526 --> 00:01:45.466
+Keep some data aside, and choose the degree that works best there.
+
+00:01:45.506 --> 00:01:48.786
+Keep one more part for a final, honest score.
+
+00:01:48.826 --> 00:01:50.406
+More data helps too.
+
+00:01:50.446 --> 00:01:56.026
+With sixty points, even degree nine stays calm, because it can no longer chase every single
+
+00:01:56.066 --> 00:01:57.074
+point.
+
+00:01:57.114 --> 00:02:00.114
+A good fit to old data proves very little.
+
+00:02:00.154 --> 00:02:04.174
+Judge a model on data that it has not seen.

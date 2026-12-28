@@ -1,0 +1,109 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.960
+Here are eight islands, and we build one bridge after another.
+
+00:00:04.000 --> 00:00:09.040
+Again and again, we need the answer to one question.
+
+00:00:09.080 --> 00:00:11.660
+Are these two islands already connected?
+
+00:00:11.700 --> 00:00:15.420
+Kruskal's algorithm asks this for every edge.
+
+00:00:15.460 --> 00:00:17.947
+So the answer must come fast.
+
+00:00:17.987 --> 00:00:19.027
+Here is the idea.
+
+00:00:19.067 --> 00:00:22.187
+Every member of a group points to a parent.
+
+00:00:22.227 --> 00:00:26.747
+The one at the top is the root, and it stands for the whole group.
+
+00:00:26.787 --> 00:00:30.967
+To find the group of D, follow the pointers up to the root.
+
+00:00:31.007 --> 00:00:36.234
+Two members are in the same group exactly when they have the same root.
+
+00:00:36.274 --> 00:00:41.894
+To join two groups, find both roots, and let one root point to the other.
+
+00:00:41.934 --> 00:00:44.032
+Only one pointer changes.
+
+00:00:44.072 --> 00:00:46.252
+But there is a danger.
+
+00:00:46.292 --> 00:00:51.932
+If the old tree always hangs below a new item, we get a long chain.
+
+00:00:51.972 --> 00:00:56.392
+Then, to find the root of H, we have to walk through all the others.
+
+00:00:56.432 --> 00:00:59.872
+The first trick is to keep the taller tree on top.
+
+00:00:59.912 --> 00:01:04.372
+Then the shorter tree hangs below it, and the height does not grow.
+
+00:01:04.412 --> 00:01:08.632
+These are the same joins as before, but now the tree is flat.
+
+00:01:08.672 --> 00:01:11.719
+The number that we compare is called the rank.
+
+00:01:11.759 --> 00:01:15.819
+The height grows only when two trees of the same height are joined.
+
+00:01:15.859 --> 00:01:17.759
+Height one needs two items.
+
+00:01:17.799 --> 00:01:21.619
+Height two needs four, and height three needs eight.
+
+00:01:21.659 --> 00:01:25.442
+So with n items, the height is at most log n.
+
+00:01:25.482 --> 00:01:27.682
+The second trick works during a find.
+
+00:01:27.722 --> 00:01:29.522
+Look for the root of H.
+
+00:01:29.562 --> 00:01:32.602
+We go to G, to E, and to A.
+
+00:01:32.642 --> 00:01:34.402
+That is three steps.
+
+00:01:34.442 --> 00:01:39.282
+Now let every item on this way point directly to the root.
+
+00:01:39.322 --> 00:01:42.607
+The next time, one step is enough.
+
+00:01:42.647 --> 00:01:49.047
+With both tricks, over a long series of operations, the average cost is almost constant.
+
+00:01:49.087 --> 00:01:53.567
+The exact formula has a function that is called alpha of n.
+
+00:01:53.607 --> 00:01:58.253
+For every n that we will ever use, it is at most four.
+
+00:01:58.293 --> 00:02:01.453
+Every group is a tree, and its root is its name.
+
+00:02:01.493 --> 00:02:04.613
+When you join, keep the taller tree on top.
+
+00:02:04.653 --> 00:02:07.973
+When you find, point directly to the root.
+
+00:02:08.013 --> 00:02:12.573
+Then you know in almost no time if two things are connected.

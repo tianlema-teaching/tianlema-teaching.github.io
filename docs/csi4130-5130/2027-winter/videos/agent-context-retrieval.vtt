@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.420
+A customer asks: can I send my shoes back?
+
+00:00:03.460 --> 00:00:06.300
+A language model has read a lot of text.
+
+00:00:06.340 --> 00:00:09.040
+But it has never read the rules of this shop.
+
+00:00:09.080 --> 00:00:12.412
+If it answers anyway, it can only guess.
+
+00:00:12.452 --> 00:00:15.572
+The answer is on one of the pages of the shop.
+
+00:00:15.612 --> 00:00:20.812
+There may be thousands of pages, too many to read them all for every question.
+
+00:00:20.852 --> 00:00:24.892
+And searching for the same words does not help here.
+
+00:00:24.932 --> 00:00:27.552
+The customer says, send back.
+
+00:00:27.592 --> 00:00:32.112
+The page says, returns and refund.
+
+00:00:32.152 --> 00:00:35.498
+The words are different, but the meaning is close.
+
+00:00:35.538 --> 00:00:37.918
+So we compare meanings.
+
+00:00:37.958 --> 00:00:42.078
+A special model turns a text into a list of numbers.
+
+00:00:42.118 --> 00:00:44.378
+This list is called an embedding.
+
+00:00:44.418 --> 00:00:49.018
+If the list has two numbers, we can draw it as an arrow.
+
+00:00:49.058 --> 00:00:53.638
+Texts with a similar meaning get arrows that point almost the same way.
+
+00:00:53.678 --> 00:00:58.498
+Real lists are much longer, often hundreds or thousands of numbers,
+
+00:00:58.538 --> 00:01:01.226
+but the idea is the same.
+
+00:01:01.266 --> 00:01:02.346
+First we prepare.
+
+00:01:02.386 --> 00:01:07.566
+We cut the pages into short pieces, and turn every piece into an arrow.
+
+00:01:07.606 --> 00:01:09.546
+This one is about returns.
+
+00:01:09.586 --> 00:01:11.246
+This one is about shipping.
+
+00:01:11.286 --> 00:01:13.346
+And this one is about payment.
+
+00:01:13.386 --> 00:01:16.153
+We do this once, and store the arrows.
+
+00:01:16.193 --> 00:01:17.453
+Then a question comes in.
+
+00:01:17.493 --> 00:01:19.273
+It becomes an arrow too.
+
+00:01:19.313 --> 00:01:20.973
+Now we compare directions.
+
+00:01:21.013 --> 00:01:25.353
+The score is one, if two arrows point the same way, and zero,
+
+00:01:25.393 --> 00:01:27.013
+if they form a right angle.
+
+00:01:27.053 --> 00:01:30.193
+Returns gets zero point nine nine.
+
+00:01:30.233 --> 00:01:32.613
+Shipping gets zero point eight five.
+
+00:01:32.653 --> 00:01:36.114
+And payment gets zero point five seven.
+
+00:01:36.154 --> 00:01:37.454
+The highest score wins.
+
+00:01:37.494 --> 00:01:41.874
+The program puts this piece in front of the model, together with the question.
+
+00:01:41.914 --> 00:01:47.054
+Now the model can answer: yes, within thirty days, with a full refund.
+
+00:01:47.094 --> 00:01:49.954
+And it can say on which page it found this.
+
+00:01:49.994 --> 00:01:53.634
+The method is called retrieval augmented generation.
+
+00:01:53.674 --> 00:01:56.393
+First find, then write.
+
+00:01:56.433 --> 00:01:57.713
+It is not perfect.
+
+00:01:57.753 --> 00:02:02.373
+If the program finds the wrong page, the answer can be wrong too.
+
+00:02:02.413 --> 00:02:05.893
+And it may miss exact names or error codes.
+
+00:02:05.933 --> 00:02:09.710
+So good systems also search for the exact words.
+
+00:02:09.750 --> 00:02:13.710
+Turn every page into an arrow, and the question too.
+
+00:02:13.750 --> 00:02:15.910
+Take the pages that point the same way.
+
+00:02:15.950 --> 00:02:18.830
+Then answer from them.

@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:01.880
+Here are three buttons.
+
+00:00:01.920 --> 00:00:05.860
+Every press pays some points, but we do not know how many.
+
+00:00:05.900 --> 00:00:09.620
+Our policy says how likely we are to press each button.
+
+00:00:09.660 --> 00:00:12.349
+At first, all three have the same chance.
+
+00:00:12.389 --> 00:00:16.049
+We want many points, so we have to learn from trying.
+
+00:00:16.089 --> 00:00:17.929
+Press a button by chance.
+
+00:00:17.969 --> 00:00:19.309
+Look at the reward.
+
+00:00:19.349 --> 00:00:22.529
+If it was good, make this button more likely.
+
+00:00:22.569 --> 00:00:24.870
+That is the main idea.
+
+00:00:24.910 --> 00:00:28.250
+But how can we make a button more likely?
+
+00:00:28.290 --> 00:00:31.110
+Behind every bar, there is a score.
+
+00:00:31.150 --> 00:00:35.490
+A function called softmax turns the three scores into three chances,
+
+00:00:35.530 --> 00:00:37.430
+which add up to one.
+
+00:00:37.470 --> 00:00:41.910
+To push button C, we raise its score, and lower the others.
+
+00:00:41.950 --> 00:00:44.827
+How far we push depends on the reward.
+
+00:00:44.867 --> 00:00:45.947
+Now let us try.
+
+00:00:45.987 --> 00:00:49.007
+By chance, we press A, and we get one point.
+
+00:00:49.047 --> 00:00:53.647
+One is more than zero, so A goes up, from thirty-three to thirty-eight percent.
+
+00:00:53.687 --> 00:00:56.127
+But A is the worst button.
+
+00:00:56.167 --> 00:00:59.167
+B pays two, and C pays six.
+
+00:00:59.207 --> 00:01:04.225
+When all rewards are positive, every button that we press goes up.
+
+00:01:04.265 --> 00:01:06.045
+So we ask a better question.
+
+00:01:06.085 --> 00:01:10.445
+Not, was it good, but, was it better than usual?
+
+00:01:10.485 --> 00:01:12.905
+The average reward is three.
+
+00:01:12.945 --> 00:01:14.905
+This is called the baseline.
+
+00:01:14.945 --> 00:01:16.325
+Go back to the start.
+
+00:01:16.365 --> 00:01:18.705
+One minus three is minus two.
+
+00:01:18.745 --> 00:01:22.485
+So now, A goes down, to twenty-five percent.
+
+00:01:22.525 --> 00:01:23.725
+Then we press C.
+
+00:01:23.765 --> 00:01:30.592
+Six minus three is plus three, so C goes up, to fifty-one percent.
+
+00:01:30.632 --> 00:01:33.192
+Now we repeat this many times.
+
+00:01:33.232 --> 00:01:35.892
+Here are forty runs without a baseline.
+
+00:01:35.932 --> 00:01:40.472
+Most of them learn quickly, but some go the wrong way for a long time.
+
+00:01:40.512 --> 00:01:46.092
+With the average reward so far as the baseline, all forty find button C,
+
+00:01:46.132 --> 00:01:48.545
+and much more smoothly.
+
+00:01:48.585 --> 00:01:54.825
+A real task has many actions in a row, like a game, or a sentence written word by word.
+
+00:01:54.865 --> 00:01:56.645
+The rule stays the same.
+
+00:01:56.685 --> 00:02:00.896
+Every action is pushed by how much better the result was than expected.
+
+00:02:00.936 --> 00:02:01.956
+Try actions.
+
+00:02:01.996 --> 00:02:04.756
+Compare the reward with what is usual.
+
+00:02:04.796 --> 00:02:08.496
+Make the better ones more likely, and the worse ones less likely.
+
+00:02:08.536 --> 00:02:11.016
+This is the policy gradient.

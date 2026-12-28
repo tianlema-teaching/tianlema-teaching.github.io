@@ -1,0 +1,109 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:05.020
+A baker sells twelve loaves of bread a day, for three dollars each.
+
+00:00:05.060 --> 00:00:07.680
+How much does she earn in five days?
+
+00:00:07.720 --> 00:00:10.220
+A language model can answer at once.
+
+00:00:10.260 --> 00:00:15.139
+Then it must find the number in one single step, and it is easy to be wrong.
+
+00:00:15.179 --> 00:00:17.859
+But it can also write down its steps.
+
+00:00:17.899 --> 00:00:20.899
+Twelve times three is thirty-six.
+
+00:00:20.939 --> 00:00:23.799
+Thirty-six times five is one hundred eighty.
+
+00:00:23.839 --> 00:00:29.059
+Every step is easy, and each one can use what is already written.
+
+00:00:29.099 --> 00:00:33.898
+This is how a language model thinks: with more tokens before the answer.
+
+00:00:33.938 --> 00:00:36.138
+How does it learn to do that?
+
+00:00:36.178 --> 00:00:40.498
+People could write many solutions by hand, but that is slow.
+
+00:00:40.538 --> 00:00:44.758
+There is another way, because this answer can be checked.
+
+00:00:44.798 --> 00:00:48.746
+A small program compares the last number with the right one.
+
+00:00:48.786 --> 00:00:50.486
+So we let the model try.
+
+00:00:50.526 --> 00:00:53.286
+It writes four answers to the same problem.
+
+00:00:53.326 --> 00:00:55.826
+The program looks only at the final number.
+
+00:00:55.866 --> 00:01:00.315
+A right answer gets one point, and a wrong one gets zero.
+
+00:01:00.355 --> 00:01:02.695
+Now we compare each answer with its group.
+
+00:01:02.735 --> 00:01:04.855
+The average is one half.
+
+00:01:04.895 --> 00:01:09.035
+The right answers did better than that, so we make them more likely.
+
+00:01:09.075 --> 00:01:13.471
+The wrong ones did worse, so we make them less likely.
+
+00:01:13.511 --> 00:01:19.071
+Every token of an answer gets the same push, also the tokens of its thinking.
+
+00:01:19.111 --> 00:01:23.111
+So even a good step in a wrong answer is pushed down.
+
+00:01:23.151 --> 00:01:27.371
+But over many tries, good steps lead to right answers more often,
+
+00:01:27.411 --> 00:01:28.707
+so they win.
+
+00:01:28.747 --> 00:01:31.367
+We repeat this, with many problems.
+
+00:01:31.407 --> 00:01:35.067
+Writing down the steps leads to a right answer more often.
+
+00:01:35.107 --> 00:01:38.547
+So this habit grows, and more and more answers are right.
+
+00:01:38.587 --> 00:01:41.461
+Nobody had to write the thinking for the model.
+
+00:01:41.501 --> 00:01:46.541
+If all four answers are right, they are all just average, and nothing changes.
+
+00:01:46.581 --> 00:01:49.581
+If all four are wrong, it is the same.
+
+00:01:49.621 --> 00:01:52.921
+So the model learns from problems that it can solve sometimes,
+
+00:01:52.961 --> 00:01:54.770
+but not always.
+
+00:01:54.810 --> 00:01:56.970
+First think, in more tokens.
+
+00:01:57.010 --> 00:01:58.750
+Then check the final answer.
+
+00:01:58.790 --> 00:02:01.570
+And do more of what worked.

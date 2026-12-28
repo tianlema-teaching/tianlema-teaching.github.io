@@ -1,0 +1,124 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:01.920
+Getting dressed has rules.
+
+00:00:01.960 --> 00:00:05.100
+An arrow says what must come first.
+
+00:00:05.140 --> 00:00:09.120
+Pants come before shoes, and socks come before shoes.
+
+00:00:09.160 --> 00:00:12.900
+But shirt and socks do not care about each other.
+
+00:00:12.940 --> 00:00:18.440
+We want to put everything in one line, so that every arrow points forward.
+
+00:00:18.480 --> 00:00:21.132
+This is called a topological order.
+
+00:00:21.172 --> 00:00:22.472
+Here is the first method.
+
+00:00:22.512 --> 00:00:25.612
+For each item, count the arrows that come in.
+
+00:00:25.652 --> 00:00:28.172
+This number is called the in-degree.
+
+00:00:28.212 --> 00:00:30.452
+Zero means that it waits for nothing.
+
+00:00:30.492 --> 00:00:32.378
+So it can come first.
+
+00:00:32.418 --> 00:00:34.818
+Take undershorts, and remove its arrow.
+
+00:00:34.858 --> 00:00:37.298
+Now pants is at zero, too.
+
+00:00:37.338 --> 00:00:37.978
+Take socks.
+
+00:00:38.018 --> 00:00:40.658
+Shoes must still wait for pants.
+
+00:00:40.698 --> 00:00:42.898
+Take shirt, and belt is at zero.
+
+00:00:42.938 --> 00:00:47.198
+Then take pants, then belt, then shoes, and then jacket.
+
+00:00:47.238 --> 00:00:49.302
+Everything has found its place.
+
+00:00:49.342 --> 00:00:51.742
+What if the arrows go around in a circle?
+
+00:00:51.782 --> 00:00:53.482
+This is called a cycle.
+
+00:00:53.522 --> 00:00:56.682
+Suppose shoes must also come before undershorts.
+
+00:00:56.722 --> 00:01:02.362
+Then undershorts, pants and shoes wait for each other, and none of them ever gets to zero.
+
+00:01:02.402 --> 00:01:04.402
+The method stops too early.
+
+00:01:04.442 --> 00:01:07.110
+That is how we notice the cycle.
+
+00:01:07.150 --> 00:01:10.430
+The second method uses depth-first search.
+
+00:01:10.470 --> 00:01:14.690
+It follows the arrows as far as it can, and then it comes back.
+
+00:01:14.730 --> 00:01:17.730
+From shirt, it goes to belt and to jacket.
+
+00:01:17.770 --> 00:01:21.850
+So jacket is finished first, then belt, then shirt.
+
+00:01:21.890 --> 00:01:27.010
+From undershorts, shoes are finished first, then pants, then undershorts.
+
+00:01:27.050 --> 00:01:29.149
+Socks are finished last.
+
+00:01:29.189 --> 00:01:34.129
+Now look at any arrow, like the one from pants to shoes.
+
+00:01:34.169 --> 00:01:36.909
+The item at its tip is always finished earlier.
+
+00:01:36.949 --> 00:01:39.669
+So we fill the line from the back.
+
+00:01:39.709 --> 00:01:44.707
+What finishes first goes to the end, and every arrow points forward.
+
+00:01:44.747 --> 00:01:47.667
+The two lines are different, and both are right.
+
+00:01:47.707 --> 00:01:50.987
+Often there is more than one good order.
+
+00:01:51.027 --> 00:01:54.367
+Both methods look at each item and each arrow once.
+
+00:01:54.407 --> 00:01:57.867
+So the time is big O of V plus E.
+
+00:01:59.104 --> 00:02:01.964
+Without a cycle, there is always an order.
+
+00:02:02.004 --> 00:02:05.524
+Take what waits for nothing, remove its arrows, and repeat.
+
+00:02:05.564 --> 00:02:11.044
+Or use depth-first search, and read the finish order backward.

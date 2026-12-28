@@ -124,7 +124,7 @@
   "csi3610/2027-winter/index.html": {
    "kind": "page",
    "from": "3610/00_Syllabus/offering.toml",
-   "sha256": "561758196bcce3532742be3683ebcc020ddb539d11638f86154ec18345da7f0a"
+   "sha256": "10317eb75d527559d74289335171078f48c9033af576685c0eef4b44cfc6e21f"
   },
   "csi3610/2027-winter/lectures/L01/efficiency_demo.html": {
    "kind": "copy",
@@ -399,7 +399,7 @@
   "csi3610/2027-winter/lectures/L06/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "dcb4231ae3f5a79416630ddd636584b32c24cc5895e82e80a6225cb0bac82583"
+   "sha256": "cf872e77fb01a5e52df30a1914397de2e06bc2d4626840e9f091dfda2aecfbad"
   },
   "csi3610/2027-winter/lectures/L06/reading_practice.html": {
    "kind": "copy",
@@ -434,7 +434,7 @@
   "csi3610/2027-winter/lectures/L07/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "48b375b13bb040214f2c07de43425810885636ea1e25cb5a20fcac50311a31ec"
+   "sha256": "593d575f6d9162954d9638edfa146378594379721c377fa0a314b77f4a8b9ea3"
   },
   "csi3610/2027-winter/lectures/L07/knapsack_demo.html": {
    "kind": "copy",
@@ -469,7 +469,7 @@
   "csi3610/2027-winter/lectures/L08/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "8900f04490ee0a680b18a36f0b5e866a4a69e4d07a2c1c25c8aeb560f48acb38"
+   "sha256": "7b1d53ae86dc8babcf77d93eb2bc1907126b8be2df144c1c6940b7df4a645280"
   },
   "csi3610/2027-winter/lectures/L08/reading_practice.html": {
    "kind": "copy",
@@ -499,7 +499,7 @@
   "csi3610/2027-winter/lectures/L09/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "00c91b6b61cea62fea4e5c22dcd33106dde8b9858569c8fa5a47a8df3fc6a91a"
+   "sha256": "25f87fd806eee50502c8ca93dde709d7de30338e3f828701def80ada3b22d2cc"
   },
   "csi3610/2027-winter/lectures/L09/reading_practice.html": {
    "kind": "copy",
@@ -529,7 +529,7 @@
   "csi3610/2027-winter/lectures/L10/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "892d20f0dd884201868c740a52db187712c5c7306fdfdc553cd4dd9f6b8e8c79"
+   "sha256": "08bf5caf3ef0442de94b7ba8d39f26687873f241814c1ebef6d2042ae38d4409"
   },
   "csi3610/2027-winter/lectures/L10/reading_practice.html": {
    "kind": "copy",
@@ -564,7 +564,7 @@
   "csi3610/2027-winter/lectures/L11/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "1994e2bc73ba347025aa40600137781a4c3b8eabc8d33a536dcc3bd0ddfed0d2"
+   "sha256": "b0114555a99099db9e13a0c18fd509f9376374da9f9a08515f4d11a2ea585303"
   },
   "csi3610/2027-winter/lectures/L11/kruskal_demo.html": {
    "kind": "copy",
@@ -754,7 +754,7 @@
   "csi3610/2027-winter/lectures/L16/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "23ff2eb63e8fccfc4814617363337bf0c1b8d085736b65d3bd0983de4cd41c36"
+   "sha256": "5294c92ec32428e0ad39854f4abaf0c654a6328af00e575e39a57c9fcf05c945"
   },
   "csi3610/2027-winter/lectures/L16/p_vs_np_demo.html": {
    "kind": "copy",
@@ -784,7 +784,7 @@
   "csi3610/2027-winter/lectures/L17/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "521d3ab824bddcc99aa9c218f40aeaadc097fd30be140ba7aafcba9871b572a0"
+   "sha256": "cbd6bee6de5ff283a9ef95c5751fdaaccedb56f85d9c908c5d1da8fa31d6bd72"
   },
   "csi3610/2027-winter/lectures/L17/reading_practice.html": {
    "kind": "copy",
@@ -814,7 +814,7 @@
   "csi3610/2027-winter/lectures/L18/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "688409ee7b501246c5e66848b8b3f66fb60f019017e0fbf559637f26eaccbd42"
+   "sha256": "570273da8ac863dcf8d7ff093452d617d2228a64acfdbb61b438327e107e4199"
   },
   "csi3610/2027-winter/lectures/L18/npc_reduction_demo.html": {
    "kind": "copy",
@@ -849,7 +849,7 @@
   "csi3610/2027-winter/lectures/L19/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "795b093bfdfc681735375a0872339cbe444f495c3227988e7f66262cd9b030ff"
+   "sha256": "a8e00566e6791d8da23441864bdda2553543e0585735b9aede3629fcdb088fde"
   },
   "csi3610/2027-winter/lectures/L19/reading_practice.html": {
    "kind": "copy",
@@ -919,7 +919,7 @@
   "csi3610/2027-winter/lectures/L23/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "ca9aae948313b0d495f980e3c4fb4e7076a7d2c303357534f4238db7f5b6f75c"
+   "sha256": "481b687d16fcb816162b0b829b3e1f40fe43e165f0fb91638ffd5177152296f6"
   },
   "csi3610/2027-winter/lectures/L23/slides.html": {
    "kind": "copy",
@@ -939,7 +939,7 @@
   "csi3610/2027-winter/lectures/L24/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "08508c585f0f23f3484e4fe94b8053e2d2cb3925a50bcbee262f18d1db798dcc"
+   "sha256": "30e187ee73e210035a4bf33a37bc695ae2e53459296d9b52e1bc05919b27feb6"
   },
   "csi3610/2027-winter/lectures/L24/slides.html": {
    "kind": "copy",
@@ -954,7 +954,7 @@
   "csi3610/2027-winter/lectures/index.html": {
    "kind": "page",
    "from": "3610/01_Lectures",
-   "sha256": "720672be8d5a464d6296346ca456a560f871dc3b0abf3fe128e42a56502375af"
+   "sha256": "820d260d300d1187a21d938116681dc4e88629c161f17307c0f709dd2e54e6fa"
   },
   "csi3610/2027-winter/project/index.html": {
    "kind": "page",
@@ -1049,12 +1049,12 @@
   "csi3610/2027-winter/videos/index.html": {
    "kind": "page",
    "from": "videos/_out/index.json",
-   "sha256": "3dfb6613d9c9a862440318bc01e85f3bf05bf5da6bc4fa4b1601e0781e838c40"
+   "sha256": "d645df16e927f94dae47714e09d9487cafa7d7c057cb375cd8c1468d02be1c1e"
   },
   "csi3610/2027-winter/videos/l01-insertion-sort.html": {
    "kind": "video",
    "from": "videos/_out/3610/L01-insertion-sort/index.html",
-   "sha256": "ae8fa86c43adee4df1aa72574fd411594da8a895dbf902e2ffa8301b8de9ef9a"
+   "sha256": "d442b8fad13629719645167a958bd6c76a7fc9ae1c359e06ea37efa672a64b9d"
   },
   "csi3610/2027-winter/videos/l01-insertion-sort.vtt": {
    "kind": "video",
@@ -1064,27 +1064,27 @@
   "csi3610/2027-winter/videos/l01-insertion-sort.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L01-insertion-sort/poster.webp",
-   "sha256": "5269c675138adaffac54abf639551a941d15687d4e9642962c50681ad36d0624"
+   "sha256": "b8f46ae4aba6db22c928ab0e35ca6e65b699c5b793267650743dd1c80cf2a954"
   },
   "csi3610/2027-winter/videos/l02-big-o.html": {
    "kind": "video",
    "from": "videos/_out/3610/L02-big-o/index.html",
-   "sha256": "bdeb3cd935d93aa266b1de4f9e90efbb2d3ecc5676e2f5767f7e03b5c865ecea"
+   "sha256": "7175a553bb540657d994e34d7c2cdf0dbbddfa53511553b68affc1ff2d24c748"
   },
   "csi3610/2027-winter/videos/l02-big-o.vtt": {
    "kind": "video",
    "from": "videos/_out/3610/L02-big-o/captions.vtt",
-   "sha256": "ef60a11715d8b9389a086955b935a879b0d70ec5587115322edbd2bdfc9e54f0"
+   "sha256": "0a20087aaefd0edbf1704abda315425053c49dd17b873764ce3e26ad784a1821"
   },
   "csi3610/2027-winter/videos/l02-big-o.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L02-big-o/poster.webp",
-   "sha256": "871a770378c2ba6bd788d95a853f136231ee015d8292b746f1b954e95fb186b4"
+   "sha256": "fc99b21e5e28a588d5a0952da23498190ab9f72a9ef4a354fe202e4a34c2e115"
   },
   "csi3610/2027-winter/videos/l02-growth.html": {
    "kind": "video",
    "from": "videos/_out/3610/L02-growth/index.html",
-   "sha256": "58903d9e5dc74027cbe94dd3d9cbbb382c87b3a97ec7761c3274745453a378a0"
+   "sha256": "5d2d4e44cb64ff4848fed9f38f964fb99cd7307786b5fe65a673604fffb4110b"
   },
   "csi3610/2027-winter/videos/l02-growth.vtt": {
    "kind": "video",
@@ -1094,12 +1094,12 @@
   "csi3610/2027-winter/videos/l02-growth.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L02-growth/poster.webp",
-   "sha256": "e84cdefda7c8b256a0b96aedef3646af0234e3700680d44d6f75a2c8b4b99192"
+   "sha256": "b2776976e3cea72fa13584859ec9f74da6567426dd6aa6f1ef9316297d6ad5e2"
   },
   "csi3610/2027-winter/videos/l03-loop-invariant.html": {
    "kind": "video",
    "from": "videos/_out/3610/L03-loop-invariant/index.html",
-   "sha256": "ca67b1c9e8d73a5e44c1dcfaecafebc8d059c1f1e445944fc3358237c47a2604"
+   "sha256": "c3df562c6a18523170a36538dbc088cc310f9423252dcfc347469e17eca631d8"
   },
   "csi3610/2027-winter/videos/l03-loop-invariant.vtt": {
    "kind": "video",
@@ -1109,17 +1109,17 @@
   "csi3610/2027-winter/videos/l03-loop-invariant.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L03-loop-invariant/poster.webp",
-   "sha256": "e05ce7cfbbc9b6ae39e551181b4300ffc3284587c6a6fb87ccd985d6563c6f32"
+   "sha256": "dd4a93fb56538249a000d9c3119d3f642e8d5bce25d3012123ad06c7d878bd5e"
   },
   "csi3610/2027-winter/videos/l04-master-theorem.html": {
    "kind": "video",
    "from": "videos/_out/3610/L04-master-theorem/index.html",
-   "sha256": "cfcdbd1aadf59842b417f32fb36965e8d61bc8b687885b58cc25f74d4a0e560d"
+   "sha256": "95c1125a35d875c33df13c52912514d161f9a625c582e7588ed1e0ab94e09664"
   },
   "csi3610/2027-winter/videos/l04-master-theorem.vtt": {
    "kind": "video",
    "from": "videos/_out/3610/L04-master-theorem/captions.vtt",
-   "sha256": "f89427c27d87f0a6b6d849904829084b122cc99988f0195b9677b6d5f4fa46db"
+   "sha256": "0cd5e8c733f8a76194c12681be37e32b3429fb380e5bb7045dcdd6e499863000"
   },
   "csi3610/2027-winter/videos/l04-master-theorem.webp": {
    "kind": "video",
@@ -1129,7 +1129,7 @@
   "csi3610/2027-winter/videos/l04-merge-sort.html": {
    "kind": "video",
    "from": "videos/_out/3610/L04-merge-sort/index.html",
-   "sha256": "7fb3b3b357790ed7e76d80ab3d42e8aff94db252c96e7c5a763c60f5a9bef571"
+   "sha256": "530d5c0c59cfc77bb8873786f9c6ee1fe46c52785e10a9f4cf9803cb4d4ad18f"
   },
   "csi3610/2027-winter/videos/l04-merge-sort.vtt": {
    "kind": "video",
@@ -1139,12 +1139,12 @@
   "csi3610/2027-winter/videos/l04-merge-sort.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L04-merge-sort/poster.webp",
-   "sha256": "fe075a04e7f61e9283961ee6968127e8224858bb065d50ffc9452be4009999ba"
+   "sha256": "a0186872dd76315ddbde1373e519d1ad30903acaa9ec45d8387acb1d0db92437"
   },
   "csi3610/2027-winter/videos/l05-partition.html": {
    "kind": "video",
    "from": "videos/_out/3610/L05-partition/index.html",
-   "sha256": "7dfaf861b5037b365ef7120cfe48acbaac03cb883e392c18223c86e961b8a236"
+   "sha256": "89c2fc83000d5c8ada564e46ab86c8dc6f422f75e95094072a971f264bf0e7da"
   },
   "csi3610/2027-winter/videos/l05-partition.vtt": {
    "kind": "video",
@@ -1154,12 +1154,12 @@
   "csi3610/2027-winter/videos/l05-partition.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L05-partition/poster.webp",
-   "sha256": "c15465acb9d3e6930c2cebda6a0b8ba68c1ad90538d984d91f8720dc30030db1"
+   "sha256": "26d9742a34533deaae9d02eb545e37f6a38aa367a5f48ac24a8d689042df6f70"
   },
   "csi3610/2027-winter/videos/l05-random-pivot.html": {
    "kind": "video",
    "from": "videos/_out/3610/L05-random-pivot/index.html",
-   "sha256": "7e570df4f8871df39b777cc06c185d8ede162efae2db60d521b2fd5beb378c92"
+   "sha256": "4e17138e485759acf88650cc4188250d5062b08049e25f629041cd130ead20b7"
   },
   "csi3610/2027-winter/videos/l05-random-pivot.vtt": {
    "kind": "video",
@@ -1169,27 +1169,162 @@
   "csi3610/2027-winter/videos/l05-random-pivot.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L05-random-pivot/poster.webp",
-   "sha256": "7784d7731ff9da59eb828d2a73e23ec806341eac4ef87ad178caa269224bfee2"
+   "sha256": "0cfac7f98d4fbb2e0929ef7ad51003c8c291b51184bed39d2406644b600d278e"
   },
   "csi3610/2027-winter/videos/l05-sorting-lower-bound.html": {
    "kind": "video",
    "from": "videos/_out/3610/L05-sorting-lower-bound/index.html",
-   "sha256": "ce395f3ac881e11f340d9f439dbdb45faf086a9bfd010a0ea53dd8b61fc2f690"
+   "sha256": "17c90b973317e384b23b6dbc913517cf25a233bae31d8cc96a200b51024b77b5"
   },
   "csi3610/2027-winter/videos/l05-sorting-lower-bound.vtt": {
    "kind": "video",
    "from": "videos/_out/3610/L05-sorting-lower-bound/captions.vtt",
-   "sha256": "c5cf63f038b5a5d51e1ef3e201c9e78207a6b7d937787788f12fca75c2baed43"
+   "sha256": "ad79a386df275b7ff800838e313c18aa334191a8f88337d5e951500cbacc3345"
   },
   "csi3610/2027-winter/videos/l05-sorting-lower-bound.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L05-sorting-lower-bound/poster.webp",
-   "sha256": "56904100675214954d4f59357412e66078b2172fd64cc8c9f58cf8afaddbe18d"
+   "sha256": "e7cfb462fe14ffe56f16a0e78c2dbdeb76bbb8c7d54e8004f663f8ee39b3d0c6"
+  },
+  "csi3610/2027-winter/videos/l06-build-heap.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L06-build-heap/index.html",
+   "sha256": "253c93b10b5894fa5693de99a1ec7693ccbd19f4d851750e36e6fe7eed78d522"
+  },
+  "csi3610/2027-winter/videos/l06-build-heap.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L06-build-heap/captions.vtt",
+   "sha256": "f337c3df40f9c97d531485ad34b29cc49fd4307b915b156bb29e528ffceddb85"
+  },
+  "csi3610/2027-winter/videos/l06-build-heap.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L06-build-heap/poster.webp",
+   "sha256": "a4f8a4aac8deef638c707134016aba7c2e370be166de60462b7365e1040d7e26"
+  },
+  "csi3610/2027-winter/videos/l06-heapify.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L06-heapify/index.html",
+   "sha256": "954d48b6090c7dd303d17560a9d06fa9e3b559819d275bc44755c2cc768b8146"
+  },
+  "csi3610/2027-winter/videos/l06-heapify.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L06-heapify/captions.vtt",
+   "sha256": "d72114e9b0928d8bec5d225695a52db4b1c59e1580489c18fb82d9dbc5961fdf"
+  },
+  "csi3610/2027-winter/videos/l06-heapify.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L06-heapify/poster.webp",
+   "sha256": "dc35900d4958d207dabeb544dfdb80ebeebb70412b60d400398b7567398c7191"
+  },
+  "csi3610/2027-winter/videos/l07-activity-selection.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L07-activity-selection/index.html",
+   "sha256": "85a4b836410a1311e42cfbc9c42b182663907125fe6cee029c0f034e245b860c"
+  },
+  "csi3610/2027-winter/videos/l07-activity-selection.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L07-activity-selection/captions.vtt",
+   "sha256": "1142f7eb16e8c9ebe260bb48cfdfc57869187f5a698ea538bc6843c8872bba0d"
+  },
+  "csi3610/2027-winter/videos/l07-activity-selection.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L07-activity-selection/poster.webp",
+   "sha256": "b5f6b230590a400fd1112063317b5173d2f93e2a548e71ca24dc8039ca46b9f7"
+  },
+  "csi3610/2027-winter/videos/l08-huffman.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L08-huffman/index.html",
+   "sha256": "af6b822e8d77d301423765eb15896f6cd80c960c89b490d4026e8f4e3b6e7f6c"
+  },
+  "csi3610/2027-winter/videos/l08-huffman.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L08-huffman/captions.vtt",
+   "sha256": "6a3382394a79a9e67e64bbf0ef7cf94ab7028d70ea4d3e5c79e8925df50f22c6"
+  },
+  "csi3610/2027-winter/videos/l08-huffman.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L08-huffman/poster.webp",
+   "sha256": "6ab43c4db93b4b600f71f2b336c0ec5ee437046e74e55b2cd6229fe8b093c206"
+  },
+  "csi3610/2027-winter/videos/l09-bfs-dfs.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L09-bfs-dfs/index.html",
+   "sha256": "903023a9d6b1e5f11ef1a3572fbe8f8fb9b5aa58f689acead702db0c868a5366"
+  },
+  "csi3610/2027-winter/videos/l09-bfs-dfs.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L09-bfs-dfs/captions.vtt",
+   "sha256": "010101ebba87a2bf297744d368e226a6064ca7f430d0597fb01e0e5c274cb9af"
+  },
+  "csi3610/2027-winter/videos/l09-bfs-dfs.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L09-bfs-dfs/poster.webp",
+   "sha256": "d30239dbd8bf818ddcf1f72bb3e1cd631ef21e9e082bef4bb1dae6d79224136b"
+  },
+  "csi3610/2027-winter/videos/l10-strong-components.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L10-strong-components/index.html",
+   "sha256": "17f4250632ffff2f7a485bd997a1797a54e332f035174fb625a9d7b2638ac572"
+  },
+  "csi3610/2027-winter/videos/l10-strong-components.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L10-strong-components/captions.vtt",
+   "sha256": "3324afbebfe5cf7049a158b8c8f24e52f44e4ead5729baec6155fd00435e0e6a"
+  },
+  "csi3610/2027-winter/videos/l10-strong-components.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L10-strong-components/poster.webp",
+   "sha256": "8754b845ea941134e5199b482b8c6eee00153dbd299751b139ed8b6fc83b6106"
+  },
+  "csi3610/2027-winter/videos/l10-topological-sort.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L10-topological-sort/index.html",
+   "sha256": "a889bdd4995c0ce427e28486d6e87310b4dde50c534c22b640df857067b7b0e3"
+  },
+  "csi3610/2027-winter/videos/l10-topological-sort.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L10-topological-sort/captions.vtt",
+   "sha256": "4300575d1fb50a4650edd9387eb7abe46b513e92b0f4d6d06cc9d38d10b43a9e"
+  },
+  "csi3610/2027-winter/videos/l10-topological-sort.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L10-topological-sort/poster.webp",
+   "sha256": "d530b80f84f86b9b6048a330a41a2039f8bb3357b53495e2ef897c5f143c20b5"
+  },
+  "csi3610/2027-winter/videos/l11-cut-property.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L11-cut-property/index.html",
+   "sha256": "66356a3ae178574fc5006fb01ad15b22bddde5ed91cc32ea18748dfe47852127"
+  },
+  "csi3610/2027-winter/videos/l11-cut-property.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L11-cut-property/captions.vtt",
+   "sha256": "23c844a7baef6c5a3f68e3c0dfb50617b17bb8822d5e0a21b83a7b8e0d89be88"
+  },
+  "csi3610/2027-winter/videos/l11-cut-property.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L11-cut-property/poster.webp",
+   "sha256": "40f9224becd3d42404d01c3c7667a0db32a01e4ec1f84dfb82b62d7f9e515040"
+  },
+  "csi3610/2027-winter/videos/l11-union-find.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L11-union-find/index.html",
+   "sha256": "68cee8278b0274bf789a5f8c71023db21ccd83a3bcb199cf88bdd8b5fe42faa1"
+  },
+  "csi3610/2027-winter/videos/l11-union-find.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L11-union-find/captions.vtt",
+   "sha256": "fd3157582873a87cfa8197d3205e215ff698ca2cd4a98a7328adb2b30bb6cf81"
+  },
+  "csi3610/2027-winter/videos/l11-union-find.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L11-union-find/poster.webp",
+   "sha256": "a4f3d0b482335f0ac132c855746436ee039429082b2bfbcb0d5acab35c88d7df"
   },
   "csi3610/2027-winter/videos/l12-dijkstra.html": {
    "kind": "video",
    "from": "videos/_out/3610/L12-dijkstra/index.html",
-   "sha256": "20c4d85bc0c167ebd103475a9cabcd04896faf6041ebbe1ff27b90f9beca5e84"
+   "sha256": "12f5798942544d570fdd5f61a2f2e863897721f5d8176e937c08b257d1498062"
   },
   "csi3610/2027-winter/videos/l12-dijkstra.vtt": {
    "kind": "video",
@@ -1199,12 +1334,12 @@
   "csi3610/2027-winter/videos/l12-dijkstra.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L12-dijkstra/poster.webp",
-   "sha256": "8bcef6dc1b70bb10e5a5065e6c1a673c1b90297bb60773af955ac41c24682b82"
+   "sha256": "9bddce8fa5a84e473864de7fc8a8608eefc844c756b0caa90c8d34b630fa3e89"
   },
   "csi3610/2027-winter/videos/l13-bellman-ford.html": {
    "kind": "video",
    "from": "videos/_out/3610/L13-bellman-ford/index.html",
-   "sha256": "031cf5d4865dc60091e7af2838c0852693382bb57f543cc552dd1e4a5c10e3aa"
+   "sha256": "6fc3a3ce28edfde5378597ba2a3224cf3dd1a0f1a90b001d352fc32d71ffede3"
   },
   "csi3610/2027-winter/videos/l13-bellman-ford.vtt": {
    "kind": "video",
@@ -1214,12 +1349,12 @@
   "csi3610/2027-winter/videos/l13-bellman-ford.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L13-bellman-ford/poster.webp",
-   "sha256": "e1ca90afc175de836599cd287e0db42f57983f4131f491e0ba0001a6a9796b93"
+   "sha256": "b3d593c4494ff9d6eba5466f841b9007279c939e91af5734573ac8a4b51132c5"
   },
   "csi3610/2027-winter/videos/l13-floyd-warshall.html": {
    "kind": "video",
    "from": "videos/_out/3610/L13-floyd-warshall/index.html",
-   "sha256": "c6af40b71488128530713192512cd878d1062dea0334c1cb335b35320a0cd08a"
+   "sha256": "bccf6e5033c03a7fb9d2dc74855c29e83ed68c86d52c933853fe8f9a7b9896e1"
   },
   "csi3610/2027-winter/videos/l13-floyd-warshall.vtt": {
    "kind": "video",
@@ -1229,12 +1364,12 @@
   "csi3610/2027-winter/videos/l13-floyd-warshall.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L13-floyd-warshall/poster.webp",
-   "sha256": "037b0d24750a345e1f070bf6f0313fd4b6fbbf1b7c7ccff1a9b369abfd5a3bf9"
+   "sha256": "d7e640fc3cc4ef66f95eea99e4b92e1c6239d6c7c973acf9773f6299ee7d4783"
   },
   "csi3610/2027-winter/videos/l14-memoization.html": {
    "kind": "video",
    "from": "videos/_out/3610/L14-memoization/index.html",
-   "sha256": "a555f216e5233a837a448106fa11fd72e44bd08bfba3e4a24f8e3823b66e2218"
+   "sha256": "ee9fb3c7f290864d6e9f3e00347d2b78066bbe33596d1ed88c9842ceb93a35b4"
   },
   "csi3610/2027-winter/videos/l14-memoization.vtt": {
    "kind": "video",
@@ -1244,12 +1379,12 @@
   "csi3610/2027-winter/videos/l14-memoization.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L14-memoization/poster.webp",
-   "sha256": "354be3d620451c4fcd14d805a4f60e811e282a8a10e98e2ddd2dc06b3ab94e49"
+   "sha256": "2a6ea15844b5d41939d10588e1a032d8b7397db34523e6e2e1550270e5f967d1"
   },
   "csi3610/2027-winter/videos/l14-rod-cutting.html": {
    "kind": "video",
    "from": "videos/_out/3610/L14-rod-cutting/index.html",
-   "sha256": "8c967ef856d4ff6778c00d379c3d9e4a5c00988ceef1b99b20a5ea8cf304b1cc"
+   "sha256": "10563059e0d73b5dcf1d9be0031c858546bb6b44e93eb7eb59c9d61bc51ab469"
   },
   "csi3610/2027-winter/videos/l14-rod-cutting.vtt": {
    "kind": "video",
@@ -1259,12 +1394,12 @@
   "csi3610/2027-winter/videos/l14-rod-cutting.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L14-rod-cutting/poster.webp",
-   "sha256": "128fced69180ce93923b10afae760e6dc956fbe0c555a1da75a257b5f8eb42a9"
+   "sha256": "e13db1cdc6200eb892ed945b38194aef532a3d0b97c7afe5739b91fc8e25c0cc"
   },
   "csi3610/2027-winter/videos/l15-knapsack.html": {
    "kind": "video",
    "from": "videos/_out/3610/L15-knapsack/index.html",
-   "sha256": "470670c2a9dfb13d2f4722079f7cf53cb5d822685dca7ed89db118aba1995ef2"
+   "sha256": "945466d76ad71959a4dc84e8a1901238f0ed890a5f6f0dfe5a074dc773b9d07e"
   },
   "csi3610/2027-winter/videos/l15-knapsack.vtt": {
    "kind": "video",
@@ -1274,12 +1409,12 @@
   "csi3610/2027-winter/videos/l15-knapsack.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L15-knapsack/poster.webp",
-   "sha256": "4ca7e1bef20feea52e6c2d48a7980b5c06467e898fecdebfe6ff1d4c669ad3e5"
+   "sha256": "92d666c265c70f5692523c315a92e3c3bd0d1b56a7342a9691ee4f2905834575"
   },
   "csi3610/2027-winter/videos/l15-lcs.html": {
    "kind": "video",
    "from": "videos/_out/3610/L15-lcs/index.html",
-   "sha256": "2ceb7fe78d4a2ffcc71daa2dc7c5de076e496e4e2571e77d46d3e9ccfdefa929"
+   "sha256": "d9d6d3846518aaf2d6e6b5c643c5174dad1f6403b722c9720db1149d3c45b93c"
   },
   "csi3610/2027-winter/videos/l15-lcs.vtt": {
    "kind": "video",
@@ -1289,12 +1424,72 @@
   "csi3610/2027-winter/videos/l15-lcs.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L15-lcs/poster.webp",
-   "sha256": "2a899c7a6a583369f973855b53813a2e745b6ab1d79bd50aa582734f39587239"
+   "sha256": "ffdfbbf857d7825833772cd2c7f4c6736aee4b622656201d9ab83beba036127e"
+  },
+  "csi3610/2027-winter/videos/l16-p-and-np.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L16-p-and-np/index.html",
+   "sha256": "688e48941aa0f8004424feddc6e576503bb37e5cce435cb53aa59d9ac51228b7"
+  },
+  "csi3610/2027-winter/videos/l16-p-and-np.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L16-p-and-np/captions.vtt",
+   "sha256": "5c3e866cd3662964d479b7be4c3db3c940ead33ba5f73736ce8e8b88df15abd9"
+  },
+  "csi3610/2027-winter/videos/l16-p-and-np.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L16-p-and-np/poster.webp",
+   "sha256": "2675ae18eefb06b8a4465e7aa83005d3f0189142077982216668d9c83bfdbabe"
+  },
+  "csi3610/2027-winter/videos/l17-reductions.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L17-reductions/index.html",
+   "sha256": "42756438219b71de176aa8a229297bf4f1b97a41461520aac635f7b2c38242cf"
+  },
+  "csi3610/2027-winter/videos/l17-reductions.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L17-reductions/captions.vtt",
+   "sha256": "2fb45ba150744d79677ee8896b54e8a6ca1658483e934f936b53ad8196b8e89f"
+  },
+  "csi3610/2027-winter/videos/l17-reductions.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L17-reductions/poster.webp",
+   "sha256": "54f3a5b1902496dc03212c473ad740fe548c46eb398acdfec1889a8733601c1b"
+  },
+  "csi3610/2027-winter/videos/l18-sat-to-clique.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L18-sat-to-clique/index.html",
+   "sha256": "4e03acf4d95df44ef2400ed6e65e747ec960477914b3a24aef38050ca5a53d49"
+  },
+  "csi3610/2027-winter/videos/l18-sat-to-clique.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L18-sat-to-clique/captions.vtt",
+   "sha256": "8710ab0aa477d56abf986955e0c80491c50b1abf468440e22ded987fda16520f"
+  },
+  "csi3610/2027-winter/videos/l18-sat-to-clique.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L18-sat-to-clique/poster.webp",
+   "sha256": "9162a122edf31168ba63c7871aa1bcdb93225d652522ff491df8216a876dcc31"
+  },
+  "csi3610/2027-winter/videos/l19-choose-paradigm.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L19-choose-paradigm/index.html",
+   "sha256": "3d66ad00f839c8b5dc2f0b987eba6059f1d5e6c0db882a670a5112edfc8a78af"
+  },
+  "csi3610/2027-winter/videos/l19-choose-paradigm.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L19-choose-paradigm/captions.vtt",
+   "sha256": "b9459215004ed6de83a495442cb99158da23b7a7cadfed1f70fa5eb1435eeec5"
+  },
+  "csi3610/2027-winter/videos/l19-choose-paradigm.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L19-choose-paradigm/poster.webp",
+   "sha256": "d7cb9feb307802f2fe6835917f6f45843c9fe9ea645643b6dc059a6f63de5547"
   },
   "csi3610/2027-winter/videos/l21-recurrence-pictures.html": {
    "kind": "video",
    "from": "videos/_out/3610/L21-recurrence-pictures/index.html",
-   "sha256": "266988d5099b7c7a2af8a03d4891ed043ad772d06f4c6f5f54b4359e604df949"
+   "sha256": "78053519b8a74a92b3e6a014b61246d987b5116325c3e695331d8b01f7788d50"
   },
   "csi3610/2027-winter/videos/l21-recurrence-pictures.vtt": {
    "kind": "video",
@@ -1304,12 +1499,12 @@
   "csi3610/2027-winter/videos/l21-recurrence-pictures.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L21-recurrence-pictures/poster.webp",
-   "sha256": "68d4d4908c0114d4c0604881cb9e486e1f6cf1b100636441ec81d992477dafdc"
+   "sha256": "546ba48ca5f2302b4ea5cf8328d34c09de26611ca82ce1e763761bfcf5dd41d0"
   },
   "csi3610/2027-winter/videos/l22-greedy-or-dp.html": {
    "kind": "video",
    "from": "videos/_out/3610/L22-greedy-or-dp/index.html",
-   "sha256": "f1ab5c14f6f74a59b7051e652d53fe7033c5606fbb55ee917939af6393ac5d54"
+   "sha256": "3856334d00d096317ab47d51f288c160c0001e4c2a499d15e86bdaa0de610e0d"
   },
   "csi3610/2027-winter/videos/l22-greedy-or-dp.vtt": {
    "kind": "video",
@@ -1319,7 +1514,37 @@
   "csi3610/2027-winter/videos/l22-greedy-or-dp.webp": {
    "kind": "video",
    "from": "videos/_out/3610/L22-greedy-or-dp/poster.webp",
-   "sha256": "874f89c41b58a03443235a0cb6357ce9f1ca3f20177e4435bf4616ec02e226f6"
+   "sha256": "658c24971241d7745a450360743468b91c8f3213541735e9a1ab9a7b6214d441"
+  },
+  "csi3610/2027-winter/videos/l23-min-cut.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L23-min-cut/index.html",
+   "sha256": "9dcd80dbf3216674674ec2379f1ef6b6d27cc748b8c584dfef5cac621bd06c2b"
+  },
+  "csi3610/2027-winter/videos/l23-min-cut.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L23-min-cut/captions.vtt",
+   "sha256": "72750e4c4172743be6ff97b4a7af13d07365c939f4e72e9b6f49c001651d02b9"
+  },
+  "csi3610/2027-winter/videos/l23-min-cut.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L23-min-cut/poster.webp",
+   "sha256": "dfa288c7a7feadd9c681c776273a43c33de7124aa137636db53d391ebdfb33e1"
+  },
+  "csi3610/2027-winter/videos/l24-problem-plan.html": {
+   "kind": "video",
+   "from": "videos/_out/3610/L24-problem-plan/index.html",
+   "sha256": "2fe2cc77f052325e7af0172c9c7ea1baf4c111c56ce8f343507767b4a40f26dc"
+  },
+  "csi3610/2027-winter/videos/l24-problem-plan.vtt": {
+   "kind": "video",
+   "from": "videos/_out/3610/L24-problem-plan/captions.vtt",
+   "sha256": "30056c82af575b869506ce50e2ab9c39424b12a8acd4b1c87715f91119cfe256"
+  },
+  "csi3610/2027-winter/videos/l24-problem-plan.webp": {
+   "kind": "video",
+   "from": "videos/_out/3610/L24-problem-plan/poster.webp",
+   "sha256": "7471b0b42530fe2da590ec4afd03e5099e869b951090a1acd63073397f26583c"
   },
   "csi4130-5130/2027-winter/assignments/decisions-under-uncertainty/decisions-under-uncertainty.pdf": {
    "kind": "file",
@@ -1434,7 +1659,7 @@
   "csi4130-5130/2027-winter/index.html": {
    "kind": "page",
    "from": "ai/editions/oakland/syllabus/offering.toml",
-   "sha256": "b0246ce033ffcd542fa2050df20caa476ede8aa73d820cc2000da7e94e485a45"
+   "sha256": "7c0710f12836758459a4edc277e699fd4d964c9c139e4d42bba89153984352b4"
   },
   "csi4130-5130/2027-winter/lectures/adapting-llms/AdaptingLLMs.pptx": {
    "kind": "file",
@@ -1484,7 +1709,7 @@
   "csi4130-5130/2027-winter/lectures/agent-context/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "3c7c7261b92fa6d3e5acd665a74b4abf2cd79d81c98597b44adcb800d14219dd"
+   "sha256": "153c4ba7b63fe47256c5361c4271e52a33ebb88d5c6043c50823688f32710ba6"
   },
   "csi4130-5130/2027-winter/lectures/agent-context/slides.html": {
    "kind": "copy",
@@ -1499,7 +1724,7 @@
   "csi4130-5130/2027-winter/lectures/agent-evaluation-safety/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "6d8527f9786f36341b56a8b84c511478e536c390122289db115e1ba3fcf1099a"
+   "sha256": "f728c8dde93637e675e2f1488cb9dacea9e66b412fdcf3e3c3d217b2887ca217"
   },
   "csi4130-5130/2027-winter/lectures/agent-evaluation-safety/slides.html": {
    "kind": "copy",
@@ -1529,7 +1754,7 @@
   "csi4130-5130/2027-winter/lectures/attention-transformer/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "01c87718e9e0c5c8d4b37ee352e6cd2043ffad9fb51ebc5d368ede108e03eca0"
+   "sha256": "fbb3bd93902e3c8667dcaf0bb9b832ab1a6d45c1dadf4e184b1e19b22efd9de1"
   },
   "csi4130-5130/2027-winter/lectures/attention-transformer/slides.html": {
    "kind": "copy",
@@ -1544,7 +1769,7 @@
   "csi4130-5130/2027-winter/lectures/building-llms/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "e553ae5e0d26a067e3638ef5d647df53525b2cf8f2b7d6d4e89754d3184fd02d"
+   "sha256": "f15be6326d115850df6e5d3f3ac18cf298c8d5314ff3fe7e3eb2cb3f65b7bd53"
   },
   "csi4130-5130/2027-winter/lectures/building-llms/slides.html": {
    "kind": "copy",
@@ -1559,7 +1784,7 @@
   "csi4130-5130/2027-winter/lectures/constraint-satisfaction/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "7548ad1604d82ebbfecf2ad1801126caf5b76845e7abfbe453a82a3adae267ef"
+   "sha256": "c469bd7333ca2f7ced558024a9e62663aef52232821cc6fdbf470f39cc4a130d"
   },
   "csi4130-5130/2027-winter/lectures/constraint-satisfaction/slides.html": {
    "kind": "copy",
@@ -1599,7 +1824,7 @@
   "csi4130-5130/2027-winter/lectures/image-generators/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "1548ed69252ab7893dd48e78d55de1ecee083a7892cba91fbd57fa4709df827e"
+   "sha256": "f59e5515b1d68c016fa7cbd7e3c5212e8e40f8732511fc1fde845b1c905b5d97"
   },
   "csi4130-5130/2027-winter/lectures/image-generators/slides.html": {
    "kind": "copy",
@@ -1609,7 +1834,7 @@
   "csi4130-5130/2027-winter/lectures/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "1812cbca04cb26f87d3cfda2e0b558a00f35617e5806f7eba8a1ddb703935490"
+   "sha256": "ba697ff1d06bdc6ba2129b5040c4d15430debf434bac7291f3eb3e0f39a35237"
   },
   "csi4130-5130/2027-winter/lectures/inference-serving/InferenceServing.pptx": {
    "kind": "file",
@@ -1664,7 +1889,7 @@
   "csi4130-5130/2027-winter/lectures/learning-from-data/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "e69e048b83efc4fffc419e80d3f0bc7f6b9a633ea39645bd16901883f130bdc4"
+   "sha256": "ac3a4a0a622fdadd5d5aa0d61b5f4041cdeee61867c2b8b42c3436704c148402"
   },
   "csi4130-5130/2027-winter/lectures/learning-from-data/slides.html": {
    "kind": "copy",
@@ -1679,7 +1904,7 @@
   "csi4130-5130/2027-winter/lectures/llm-agents/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "e98bc51b54c679a579782338494d82934b368f6b4c6a49724a271f391281bab1"
+   "sha256": "f89fc08ffa930f6b785401aeed8eb23bdb82e1e76b65b300bbdee9c54e1c742d"
   },
   "csi4130-5130/2027-winter/lectures/llm-agents/llm-agents.ipynb": {
    "kind": "file",
@@ -1699,7 +1924,7 @@
   "csi4130-5130/2027-winter/lectures/mdps/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "2aa497936ec8db5d5289365b6693ca21e3c16087ef3fa09a34fc3a59f77bebf6"
+   "sha256": "99ba3b16d54a2b722155fd19fe736be1ef58e3c3c61a69fae1414df40f4a48aa"
   },
   "csi4130-5130/2027-winter/lectures/mdps/mdps.ipynb": {
    "kind": "file",
@@ -1719,7 +1944,7 @@
   "csi4130-5130/2027-winter/lectures/neural-networks-training/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "0640bbbc5c981aad0e14b0febb53e724c0bd22a5caf26329806be34a751d7cb4"
+   "sha256": "fb8e54d7d6dd077c516f2bba98fdc1645feda7152b97c200c7dba10dfbc61fc5"
   },
   "csi4130-5130/2027-winter/lectures/neural-networks-training/slides.html": {
    "kind": "copy",
@@ -1734,7 +1959,7 @@
   "csi4130-5130/2027-winter/lectures/policy-gradients/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "a42ee6cb55216c93fdd25c8f57dc1bef460ad92c6d04dc86ecd71e24076774ef"
+   "sha256": "bf3c9c054cd863a1628d370a4fc13e5abae19ebb69b08df4f1c63736d70b4fb3"
   },
   "csi4130-5130/2027-winter/lectures/policy-gradients/slides.html": {
    "kind": "copy",
@@ -1764,7 +1989,7 @@
   "csi4130-5130/2027-winter/lectures/probabilistic-reasoning/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "b775cebdd513bf267f881c42998181fe16a947049c02e2bb47b38cfdb17a154d"
+   "sha256": "d502a7949f8a796480e42edc52d22a8016dbd1bda9ce13a0d3fe47a77b0aa4bd"
   },
   "csi4130-5130/2027-winter/lectures/probabilistic-reasoning/probabilistic_reasoning.ipynb": {
    "kind": "file",
@@ -1784,7 +2009,7 @@
   "csi4130-5130/2027-winter/lectures/reasoning-models/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "78d3ac1bce1988f580f0f1db5a67c9239364ae33bfce880a117ea7f505b9141a"
+   "sha256": "6a86caba23a5fb17ddcf1737a4acd69785f8acf40b30181b23fabe73ae9a8a1d"
   },
   "csi4130-5130/2027-winter/lectures/reasoning-models/slides.html": {
    "kind": "copy",
@@ -1799,7 +2024,7 @@
   "csi4130-5130/2027-winter/lectures/safety-alignment-society/index.html": {
    "kind": "page",
    "from": "ai/lectures",
-   "sha256": "8a991a36f50cd0b74735505582db145c88fd31973de8a46058faaa69ed134cc5"
+   "sha256": "bc5319474de1f369ce1559dc09458603d5114f9ca4d3d3d2e2a3af64fbf28a02"
   },
   "csi4130-5130/2027-winter/lectures/safety-alignment-society/slides.html": {
    "kind": "copy",
@@ -1849,7 +2074,7 @@
   "csi4130-5130/2027-winter/videos/adversarial-search-alpha-beta.html": {
    "kind": "video",
    "from": "videos/_out/ai/adversarial-search-alpha-beta/index.html",
-   "sha256": "8d014776db03bf02e0f491e1d04c86ae697db494e2aad808d5fe05ec756da9f2"
+   "sha256": "4130501bba6af2f88512a9b9daf625c457a919fbf485d347f793db377728b730"
   },
   "csi4130-5130/2027-winter/videos/adversarial-search-alpha-beta.vtt": {
    "kind": "video",
@@ -1859,12 +2084,12 @@
   "csi4130-5130/2027-winter/videos/adversarial-search-alpha-beta.webp": {
    "kind": "video",
    "from": "videos/_out/ai/adversarial-search-alpha-beta/poster.webp",
-   "sha256": "c9561015524a9b336c32541461cb1bc87a995dfcc33e37dd6a41f13f32931658"
+   "sha256": "9d2958ba5ec50bd6ae8ca0477809ba2314546afc673ae141768372dd97d7dd08"
   },
   "csi4130-5130/2027-winter/videos/adversarial-search-mcts.html": {
    "kind": "video",
    "from": "videos/_out/ai/adversarial-search-mcts/index.html",
-   "sha256": "e5bef9b2ff76a49c25566bca9e12c1f53ef6c5b764e47647ccfa000c6e9154c5"
+   "sha256": "a07d5bf27a7ff9685913135ba1a5cddf4897ac3a2b00e50bb45ed0855ee97e3e"
   },
   "csi4130-5130/2027-winter/videos/adversarial-search-mcts.vtt": {
    "kind": "video",
@@ -1874,12 +2099,87 @@
   "csi4130-5130/2027-winter/videos/adversarial-search-mcts.webp": {
    "kind": "video",
    "from": "videos/_out/ai/adversarial-search-mcts/poster.webp",
-   "sha256": "74100d40621e016480c53e874154473286e33b4e78df3cdb4ebac1481de1b190"
+   "sha256": "0a73d7a2a43dd145d9069daeed9638d79aa38ecba61d6b39aba0a914583dfb19"
+  },
+  "csi4130-5130/2027-winter/videos/agent-context-retrieval.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/agent-context-retrieval/index.html",
+   "sha256": "c4bbe4e0a142a660f95890675866a121df500aa93cac3bf868e330b70b1e0859"
+  },
+  "csi4130-5130/2027-winter/videos/agent-context-retrieval.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/agent-context-retrieval/captions.vtt",
+   "sha256": "9ee6992668a2700f9f72e19666ebc1dc2ea0b059355fd43f778dc609ad2e17cd"
+  },
+  "csi4130-5130/2027-winter/videos/agent-context-retrieval.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/agent-context-retrieval/poster.webp",
+   "sha256": "8ca61c962b4708d3e2d71bdec07875b82a1ec44dcf61b6182958ef3594c79690"
+  },
+  "csi4130-5130/2027-winter/videos/agent-evaluation-safety-prompt-injection.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/agent-evaluation-safety-prompt-injection/index.html",
+   "sha256": "a40456321b4e6da619a8c329f767ac38c9cc545a174375e73d6165cb462f80ea"
+  },
+  "csi4130-5130/2027-winter/videos/agent-evaluation-safety-prompt-injection.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/agent-evaluation-safety-prompt-injection/captions.vtt",
+   "sha256": "74af5f6a5dbdc71ab6423822f571efa249b155bc54a4e4f092188f1f3173a836"
+  },
+  "csi4130-5130/2027-winter/videos/agent-evaluation-safety-prompt-injection.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/agent-evaluation-safety-prompt-injection/poster.webp",
+   "sha256": "210347d1cb88f274f1798444b9114e16489b44b449adf0db6b579566a77343a1"
+  },
+  "csi4130-5130/2027-winter/videos/attention-transformer-attention.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/attention-transformer-attention/index.html",
+   "sha256": "af1bcc780ee5d742b9a5702ef5f3a61ebd1f8248eb8cc5f3ed62bd931fa00bdf"
+  },
+  "csi4130-5130/2027-winter/videos/attention-transformer-attention.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/attention-transformer-attention/captions.vtt",
+   "sha256": "f0d95dbb81e956c62218838cd63237f64a7bd553f92188704d8a344296c5a8d6"
+  },
+  "csi4130-5130/2027-winter/videos/attention-transformer-attention.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/attention-transformer-attention/poster.webp",
+   "sha256": "3d9504722e648af90c6fb8e90e6cf7e75fe01ca3169f00919c3647cfbce1c517"
+  },
+  "csi4130-5130/2027-winter/videos/building-llms-next-token.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/building-llms-next-token/index.html",
+   "sha256": "ec9e8133da0b2f43c599ddbaea22dff6bbc802294045054bb4ec51295342844c"
+  },
+  "csi4130-5130/2027-winter/videos/building-llms-next-token.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/building-llms-next-token/captions.vtt",
+   "sha256": "d1e1e6f2b71a9556528a6d6f73f3c11824aea2bf5c3e0a1ef9f7b9cc10a69ac0"
+  },
+  "csi4130-5130/2027-winter/videos/building-llms-next-token.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/building-llms-next-token/poster.webp",
+   "sha256": "6a5ea77e34115fcd7c3787b3049dd6639ee6d11be0cb4ca45c16b1de32f2ec02"
+  },
+  "csi4130-5130/2027-winter/videos/constraint-satisfaction-propagation.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/constraint-satisfaction-propagation/index.html",
+   "sha256": "31f3ef0ea74aec52a6cdd3fbb0b00df9252d6aa848253cb2c221ea49e9f62a78"
+  },
+  "csi4130-5130/2027-winter/videos/constraint-satisfaction-propagation.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/constraint-satisfaction-propagation/captions.vtt",
+   "sha256": "98713164d1d196012cdf11f2979dfdb7a8e94db17c2bc960070baacef1f74858"
+  },
+  "csi4130-5130/2027-winter/videos/constraint-satisfaction-propagation.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/constraint-satisfaction-propagation/poster.webp",
+   "sha256": "6c626545a9eb69efabb9e0a892234a3d568fdf3144dcf6f3118731b06c415fbf"
   },
   "csi4130-5130/2027-winter/videos/decisions-value-of-information.html": {
    "kind": "video",
    "from": "videos/_out/ai/decisions-value-of-information/index.html",
-   "sha256": "9cc3c3631fcc7e268666846157f2f271e41be64061f3f01cc1c48828f12bec52"
+   "sha256": "830603adc225ff7418eb4cb2f7ab01542d7e4b2be25eee7ac2afa2d7454d3ffb"
   },
   "csi4130-5130/2027-winter/videos/decisions-value-of-information.vtt": {
    "kind": "video",
@@ -1889,17 +2189,32 @@
   "csi4130-5130/2027-winter/videos/decisions-value-of-information.webp": {
    "kind": "video",
    "from": "videos/_out/ai/decisions-value-of-information/poster.webp",
-   "sha256": "f0f45e854346cb65058b401278fc9bfb89060be270db91f183f50201d815dca7"
+   "sha256": "b298f4aa71e6349e7f5f28497c86ee5d198e22e9a84763a1fa077de3c45380f3"
+  },
+  "csi4130-5130/2027-winter/videos/image-generators-diffusion.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/image-generators-diffusion/index.html",
+   "sha256": "00a6e67a0e23e420b2c1ad315f6decf6ba5268fef92728d6ad02c4d9c3e0ec84"
+  },
+  "csi4130-5130/2027-winter/videos/image-generators-diffusion.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/image-generators-diffusion/captions.vtt",
+   "sha256": "abd78e3497f4f18159181630db27f6e51bf6d9be6c721a85e24bb3060ca42999"
+  },
+  "csi4130-5130/2027-winter/videos/image-generators-diffusion.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/image-generators-diffusion/poster.webp",
+   "sha256": "b17fcc0fa8567692af9b78e0228bc20be28a23584a5dd9f0464141a75ebfa456"
   },
   "csi4130-5130/2027-winter/videos/index.html": {
    "kind": "page",
    "from": "videos/_out/index.json",
-   "sha256": "423095302da062b4476276c103d657681e8a4f84342d25f1b089300d32e57de7"
+   "sha256": "63775b7f79b6a3b9c7ab13313553dae2a1cc9ee491e06e9189c8b9d9bc6bd24a"
   },
   "csi4130-5130/2027-winter/videos/intro-ai-agents.html": {
    "kind": "video",
    "from": "videos/_out/ai/intro-ai-agents/index.html",
-   "sha256": "2d88dda578101cf4e5fe016cbc23f5be48149c7a59722ee30c0bcd5aea518427"
+   "sha256": "4ff1e62a7ccb43bb181bd809b6be7deb33bd31c7ba64a8cb39ce8d926f090e7d"
   },
   "csi4130-5130/2027-winter/videos/intro-ai-agents.vtt": {
    "kind": "video",
@@ -1914,7 +2229,7 @@
   "csi4130-5130/2027-winter/videos/knowledge-planning-planning.html": {
    "kind": "video",
    "from": "videos/_out/ai/knowledge-planning-planning/index.html",
-   "sha256": "0b17dbd97382034852f4ad05ef32a1ac550402d918ea41fb9b0c5a08d9daa40d"
+   "sha256": "57e3f6cdca16c04913c1f03a679c95c13169a376a470e28dfdde5e733fa0d0f5"
   },
   "csi4130-5130/2027-winter/videos/knowledge-planning-planning.vtt": {
    "kind": "video",
@@ -1924,12 +2239,147 @@
   "csi4130-5130/2027-winter/videos/knowledge-planning-planning.webp": {
    "kind": "video",
    "from": "videos/_out/ai/knowledge-planning-planning/poster.webp",
-   "sha256": "915e0257d6c6be0152ff95952f7b54e6aeae12d26e5679271eb6d0e570cb0a1b"
+   "sha256": "eb98a5c661b0ece071711224111e16e15d71741f52fcecac79114257331312b7"
+  },
+  "csi4130-5130/2027-winter/videos/learning-from-data-gradient-descent.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/learning-from-data-gradient-descent/index.html",
+   "sha256": "0e35d7141967247ef58caa50827ba2ac00b4ba60b6258ff9bfe6e5bff22bdbd2"
+  },
+  "csi4130-5130/2027-winter/videos/learning-from-data-gradient-descent.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/learning-from-data-gradient-descent/captions.vtt",
+   "sha256": "723d9dcbd4310eb0fc75204c7b2a94db97a58f73293646be5356700539f7cb85"
+  },
+  "csi4130-5130/2027-winter/videos/learning-from-data-gradient-descent.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/learning-from-data-gradient-descent/poster.webp",
+   "sha256": "bdff0016632ee6dca24b0f9cce9c7f00a995694d3b80198e1b6ea5cdc2b028d3"
+  },
+  "csi4130-5130/2027-winter/videos/learning-from-data-overfitting.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/learning-from-data-overfitting/index.html",
+   "sha256": "21946adf4b2335b9bc4283dc631e2f72f5c23cc83b08c57d62321f63ee172bc6"
+  },
+  "csi4130-5130/2027-winter/videos/learning-from-data-overfitting.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/learning-from-data-overfitting/captions.vtt",
+   "sha256": "8d192f69ef5339863cae88323c2f31d61889ee76856f4e3bb5fb4fc98ead35fc"
+  },
+  "csi4130-5130/2027-winter/videos/learning-from-data-overfitting.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/learning-from-data-overfitting/poster.webp",
+   "sha256": "0ad7ae7794f090b8d0ac704057cc757fac5ef552ffa286cfb869e38ea0ea329e"
+  },
+  "csi4130-5130/2027-winter/videos/llm-agents-agent-loop.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/llm-agents-agent-loop/index.html",
+   "sha256": "367dee7568287a23a803de2bbd8be3d4ce95e9f1d2bd4c0d616cd612223e3048"
+  },
+  "csi4130-5130/2027-winter/videos/llm-agents-agent-loop.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/llm-agents-agent-loop/captions.vtt",
+   "sha256": "e8fc04bcf7ce26fb9c12b91ebd78d826eb7e87d371bb607980a8b33ed696c761"
+  },
+  "csi4130-5130/2027-winter/videos/llm-agents-agent-loop.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/llm-agents-agent-loop/poster.webp",
+   "sha256": "5156b54cc672e839934c6120464bfc7940879c1e88a626d5e2d1766d3b05276c"
+  },
+  "csi4130-5130/2027-winter/videos/mdps-q-learning.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/mdps-q-learning/index.html",
+   "sha256": "ab038218d68c5d3fa7c4a6a6af43f19e57cddff9b30523b01f79db65b4236bf1"
+  },
+  "csi4130-5130/2027-winter/videos/mdps-q-learning.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/mdps-q-learning/captions.vtt",
+   "sha256": "0816e9323209a6e9025e19668c891a7e6e7e68f3a3412541a674269a3a2d1643"
+  },
+  "csi4130-5130/2027-winter/videos/mdps-q-learning.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/mdps-q-learning/poster.webp",
+   "sha256": "462883101113a42ff89c4bbbf8b6869b931a76a7b05e3c044468e8bdddea0805"
+  },
+  "csi4130-5130/2027-winter/videos/mdps-value-iteration.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/mdps-value-iteration/index.html",
+   "sha256": "895243072021a336b8efe55ee62cb950657231739959de13659fcff28d861546"
+  },
+  "csi4130-5130/2027-winter/videos/mdps-value-iteration.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/mdps-value-iteration/captions.vtt",
+   "sha256": "ea3e513a9a4cc46af33951d176227f9a1931d90511f2a0eaba773244c8c635cd"
+  },
+  "csi4130-5130/2027-winter/videos/mdps-value-iteration.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/mdps-value-iteration/poster.webp",
+   "sha256": "b3ab9f7f87044d5441e314fba8c37e664a00c19637cff43aa446c730d3ad3d06"
+  },
+  "csi4130-5130/2027-winter/videos/neural-networks-training-backprop.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/neural-networks-training-backprop/index.html",
+   "sha256": "bd8679d7b54069cd862f0b533eecca8b2e09c2f8c2e7fdd0f9ee6aeec66ba8d8"
+  },
+  "csi4130-5130/2027-winter/videos/neural-networks-training-backprop.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/neural-networks-training-backprop/captions.vtt",
+   "sha256": "80bded2453edd7dd9737c3c71af68f83a0a1eae6e51b58fa099d1f365ee08765"
+  },
+  "csi4130-5130/2027-winter/videos/neural-networks-training-backprop.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/neural-networks-training-backprop/poster.webp",
+   "sha256": "2b1edb27e424d86d002e72cc2a49d667c0f0072cfd4265180bfce2cedc79c601"
+  },
+  "csi4130-5130/2027-winter/videos/policy-gradients-policy-gradient.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/policy-gradients-policy-gradient/index.html",
+   "sha256": "83e16f0f44374c7ac51ed715eee7d73977aac7952be6b9ac04a0b70b9625b008"
+  },
+  "csi4130-5130/2027-winter/videos/policy-gradients-policy-gradient.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/policy-gradients-policy-gradient/captions.vtt",
+   "sha256": "8d4fef5e0fb89be0aa64994e7f00dfc2d86ce23eaa80323f255f833ab9a815f3"
+  },
+  "csi4130-5130/2027-winter/videos/policy-gradients-policy-gradient.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/policy-gradients-policy-gradient/poster.webp",
+   "sha256": "a9e87ce160144f33b6e8022b087866decad3ea6c0949c25b8d054835f5edc590"
+  },
+  "csi4130-5130/2027-winter/videos/policy-gradients-ppo.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/policy-gradients-ppo/index.html",
+   "sha256": "e0ae228297afe35190fc24483f9f886b913351fb06cb610e7f968a217ae0f12a"
+  },
+  "csi4130-5130/2027-winter/videos/policy-gradients-ppo.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/policy-gradients-ppo/captions.vtt",
+   "sha256": "5e41554285ae394471aeaa31a303b975b1ee9324b970df42bbd3167f6b99ea2d"
+  },
+  "csi4130-5130/2027-winter/videos/policy-gradients-ppo.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/policy-gradients-ppo/poster.webp",
+   "sha256": "be9631e2ca38791a527e430c1086b75c71b3a6da9c8c0ebf4ae656423ea58439"
+  },
+  "csi4130-5130/2027-winter/videos/probabilistic-reasoning-bayes-rule.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/probabilistic-reasoning-bayes-rule/index.html",
+   "sha256": "ee1cb594835c63b600359fa9d2b8291e7573d3110350c12028e1dc54ef22758e"
+  },
+  "csi4130-5130/2027-winter/videos/probabilistic-reasoning-bayes-rule.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/probabilistic-reasoning-bayes-rule/captions.vtt",
+   "sha256": "5fb7ab4124bfa9ddf230380efe72e2719dde86bbc82194c9b7806c5a13c7e415"
+  },
+  "csi4130-5130/2027-winter/videos/probabilistic-reasoning-bayes-rule.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/probabilistic-reasoning-bayes-rule/poster.webp",
+   "sha256": "8c63640daeb24b6adbe604ffaee4370382fd14bd15cfca42f68b5fd8d9048550"
   },
   "csi4130-5130/2027-winter/videos/probabilistic-reasoning-filtering.html": {
    "kind": "video",
    "from": "videos/_out/ai/probabilistic-reasoning-filtering/index.html",
-   "sha256": "0f06cb9fd0a175f1d90585ea7f69ad3d13a9d682b782bb875ed12515855dc965"
+   "sha256": "ebc25203c102f054f1e7251c69411b362d8e06f1565d9791d56d256ab7c70fc7"
   },
   "csi4130-5130/2027-winter/videos/probabilistic-reasoning-filtering.vtt": {
    "kind": "video",
@@ -1939,12 +2389,42 @@
   "csi4130-5130/2027-winter/videos/probabilistic-reasoning-filtering.webp": {
    "kind": "video",
    "from": "videos/_out/ai/probabilistic-reasoning-filtering/poster.webp",
-   "sha256": "5c5ebd2f0cb0a81ff4d4c4288ee0778b1c06c9ef1d9f2f4448f2bf31bdca6099"
+   "sha256": "3a3eeadae2f815af12ccd57088144f23fe8cd62ed1e9da02ccb292eb5295d679"
+  },
+  "csi4130-5130/2027-winter/videos/reasoning-models-reasoning.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/reasoning-models-reasoning/index.html",
+   "sha256": "dd1d299f16f831828d18e4fd8a5425ee82b9992c3b0f9abc0af63bfd337e5e6f"
+  },
+  "csi4130-5130/2027-winter/videos/reasoning-models-reasoning.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/reasoning-models-reasoning/captions.vtt",
+   "sha256": "fcf619a56c6d70bb6ff263e9625067b5626f446568165a5b054c5c34f49f8445"
+  },
+  "csi4130-5130/2027-winter/videos/reasoning-models-reasoning.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/reasoning-models-reasoning/poster.webp",
+   "sha256": "0d2b4db7d4ecd15596b81bdcc0452b5b109127b1b0eaffb78e71892f4cbacb4c"
+  },
+  "csi4130-5130/2027-winter/videos/safety-alignment-society-what-we-asked-for.html": {
+   "kind": "video",
+   "from": "videos/_out/ai/safety-alignment-society-what-we-asked-for/index.html",
+   "sha256": "fd1cf26f343378302453762767c6308852d2ef4b7f3715fa4fbe4d4966f007a1"
+  },
+  "csi4130-5130/2027-winter/videos/safety-alignment-society-what-we-asked-for.vtt": {
+   "kind": "video",
+   "from": "videos/_out/ai/safety-alignment-society-what-we-asked-for/captions.vtt",
+   "sha256": "a2486f57da25ed29ccebd682ac2c1d9f6a477f1f254e25a73659d7af577a58ff"
+  },
+  "csi4130-5130/2027-winter/videos/safety-alignment-society-what-we-asked-for.webp": {
+   "kind": "video",
+   "from": "videos/_out/ai/safety-alignment-society-what-we-asked-for/poster.webp",
+   "sha256": "f3ac9d864992f01e5f9cbd6558d3460793f1e7e43a13c4c7eb7485f549a95261"
   },
   "csi4130-5130/2027-winter/videos/search-a-star.html": {
    "kind": "video",
    "from": "videos/_out/ai/search-a-star/index.html",
-   "sha256": "e63bd399a1ecaf2464098c1d58df3beebef1e9dc9c2e49701a35b9d13750a094"
+   "sha256": "d773aee307ed4ebda48ee9d6aa9a2052c3d845af00cb741b7f38af50ec0dbcfa"
   },
   "csi4130-5130/2027-winter/videos/search-a-star.vtt": {
    "kind": "video",
@@ -1954,12 +2434,12 @@
   "csi4130-5130/2027-winter/videos/search-a-star.webp": {
    "kind": "video",
    "from": "videos/_out/ai/search-a-star/poster.webp",
-   "sha256": "3eb1476701bab3fd9641f0187847c9e9219f1c37920244d1d49561b1fa2cefd1"
+   "sha256": "059f14ca0bd653b0c9a8f7dac561a47cbf8f3b5ec6d1760140da77456b25a0dc"
   },
   "csi4130-5130/2027-winter/videos/search-bfs-dfs.html": {
    "kind": "video",
    "from": "videos/_out/ai/search-bfs-dfs/index.html",
-   "sha256": "9bc0b8588d6de3d5a8aa478256bd7c7fb3723843f4d77db0956ce607015beb6e"
+   "sha256": "2c795fa93b6a32d2da50cec6224af2c59670dde91e7d8a0598d8ea9b11451947"
   },
   "csi4130-5130/2027-winter/videos/search-bfs-dfs.vtt": {
    "kind": "video",
@@ -1969,7 +2449,7 @@
   "csi4130-5130/2027-winter/videos/search-bfs-dfs.webp": {
    "kind": "video",
    "from": "videos/_out/ai/search-bfs-dfs/poster.webp",
-   "sha256": "026cb4dc62ba51bef273ee555a5b997f61d1ce035556e90157caba596dc021eb"
+   "sha256": "ebe9e0636e03616257f5b88afbe396b0ac29cc4c17a60785c5d7263089bea11d"
   }
  }
 }

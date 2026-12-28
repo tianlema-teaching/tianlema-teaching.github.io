@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.560
+There is one room, and eight groups want to use it.
+
+00:00:04.600 --> 00:00:09.000
+Each bar is one activity, from its start to its finish.
+
+00:00:09.040 --> 00:00:13.420
+When two activities overlap, only one of them can have the room.
+
+00:00:13.460 --> 00:00:16.300
+We want as many activities as possible.
+
+00:00:16.340 --> 00:00:18.259
+Which ones do we choose?
+
+00:00:18.299 --> 00:00:23.379
+Let us choose one after another, by a simple rule.
+
+00:00:23.419 --> 00:00:26.819
+First idea: take the one that starts first.
+
+00:00:26.859 --> 00:00:30.199
+But it may hold the room for a long time.
+
+00:00:30.239 --> 00:00:31.979
+Here, we get only two.
+
+00:00:32.019 --> 00:00:35.299
+Second idea: take the shortest one.
+
+00:00:35.339 --> 00:00:39.507
+But one short activity in the middle can block two others.
+
+00:00:39.547 --> 00:00:40.747
+This rule works.
+
+00:00:40.787 --> 00:00:43.527
+Always take the activity that finishes first.
+
+00:00:43.567 --> 00:00:49.144
+Then the room is free again as early as possible, and the most time is left for the others.
+
+00:00:49.184 --> 00:00:52.844
+Sort the bars by finish time, and go down the list.
+
+00:00:52.884 --> 00:00:55.784
+Activity one finishes first, at four.
+
+00:00:55.824 --> 00:00:56.824
+Take it.
+
+00:00:56.864 --> 00:00:59.464
+Activity two starts at three.
+
+00:00:59.504 --> 00:01:01.964
+That is too early, so skip it.
+
+00:01:02.004 --> 00:01:05.784
+Activity three is too early, too.
+
+00:01:05.824 --> 00:01:08.584
+Activity four starts at five.
+
+00:01:08.624 --> 00:01:09.425
+Take it.
+
+00:01:09.465 --> 00:01:11.845
+Now the room is free from seven on.
+
+00:01:11.885 --> 00:01:16.545
+Activity five, activity six and activity seven start before seven.
+
+00:01:16.585 --> 00:01:17.465
+Skip them.
+
+00:01:17.505 --> 00:01:19.645
+Activity eight starts at eight.
+
+00:01:19.685 --> 00:01:20.445
+Take it.
+
+00:01:20.485 --> 00:01:22.585
+So we have three activities.
+
+00:01:22.625 --> 00:01:25.245
+Could a smarter plan fit more?
+
+00:01:25.285 --> 00:01:30.385
+Suppose a friend shows us a best plan that does not use activity one.
+
+00:01:30.425 --> 00:01:34.105
+It has the activities two, four and eight.
+
+00:01:34.145 --> 00:01:39.264
+Now take out the first activity of this plan, and put in activity one.
+
+00:01:39.304 --> 00:01:40.324
+Does it still fit?
+
+00:01:40.364 --> 00:01:41.144
+Yes.
+
+00:01:41.184 --> 00:01:44.544
+No activity finishes earlier than activity one.
+
+00:01:44.584 --> 00:01:47.864
+So all the later ones still find the room free.
+
+00:01:47.904 --> 00:01:50.384
+And the plan is as large as before.
+
+00:01:50.424 --> 00:01:55.380
+So there is always a best plan that begins with our choice.
+
+00:01:55.420 --> 00:01:58.980
+Now look at the activities that start when the first one is over.
+
+00:01:59.020 --> 00:02:02.140
+This is the same problem again, only smaller.
+
+00:02:02.180 --> 00:02:07.335
+So the same argument works for the second choice, and for every choice after that.
+
+00:02:07.375 --> 00:02:10.735
+Take the activity that finishes first, skip what overlaps with it,
+
+00:02:10.775 --> 00:02:11.915
+and repeat.
+
+00:02:11.955 --> 00:02:16.535
+Sorting takes n log n time, and then we go through the list once.
+
+00:02:16.575 --> 00:02:22.775
+The proof is an exchange: our choice can always replace the first choice of a best plan.

@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.060
+Here is a very small neural network.
+
+00:00:03.100 --> 00:00:06.760
+One input, two hidden units, and one output.
+
+00:00:06.800 --> 00:00:09.180
+The numbers on the lines are the weights.
+
+00:00:09.220 --> 00:00:14.178
+Learning means changing these four weights, so that the output gets closer to the truth.
+
+00:00:14.218 --> 00:00:15.478
+First, we go forward.
+
+00:00:15.518 --> 00:00:16.858
+The input is two.
+
+00:00:16.898 --> 00:00:18.698
+Two times one is two.
+
+00:00:18.738 --> 00:00:20.758
+Two times two is four.
+
+00:00:20.798 --> 00:00:24.138
+A hidden unit turns a negative value into zero.
+
+00:00:24.178 --> 00:00:27.718
+These two are positive, so they pass unchanged.
+
+00:00:27.758 --> 00:00:32.658
+The output is three times two, minus one times four.
+
+00:00:32.698 --> 00:00:34.706
+That is two.
+
+00:00:34.746 --> 00:00:36.226
+The truth is five.
+
+00:00:36.266 --> 00:00:38.546
+So the output is three too low.
+
+00:00:38.586 --> 00:00:41.726
+The loss is the square of this error, nine.
+
+00:00:41.766 --> 00:00:43.486
+Now, who is to blame?
+
+00:00:43.526 --> 00:00:45.305
+How should each weight change?
+
+00:00:45.345 --> 00:00:46.965
+We walk back from the loss.
+
+00:00:47.005 --> 00:00:48.685
+First, the output.
+
+00:00:48.725 --> 00:00:53.925
+The slope of a square is two times the error, so here it is minus six.
+
+00:00:53.965 --> 00:00:58.305
+Minus means that a higher output gives a lower loss.
+
+00:00:58.345 --> 00:00:59.545
+Now look at this weight.
+
+00:00:59.585 --> 00:01:01.685
+The value that comes in is two.
+
+00:01:01.725 --> 00:01:06.225
+So when the weight grows a little, the output grows two times as much.
+
+00:01:06.265 --> 00:01:08.505
+We multiply the two slopes.
+
+00:01:08.545 --> 00:01:12.385
+Minus six, times two, is minus twelve.
+
+00:01:12.425 --> 00:01:16.743
+This is the chain rule: multiply the slopes along the path.
+
+00:01:16.783 --> 00:01:20.643
+The weight below gets minus six times four, minus twenty-four.
+
+00:01:20.683 --> 00:01:23.723
+The hidden units get their share through the weights.
+
+00:01:23.763 --> 00:01:27.923
+The upper one gets minus six times three, minus eighteen.
+
+00:01:27.963 --> 00:01:33.500
+The lower one gets minus six times minus one, plus six.
+
+00:01:33.540 --> 00:01:35.500
+Now the first two weights are easy.
+
+00:01:35.540 --> 00:01:40.900
+Minus eighteen, times the input two, is minus thirty-six.
+
+00:01:40.940 --> 00:01:42.660
+Six times two is twelve.
+
+00:01:42.700 --> 00:01:48.180
+Every slope was computed once, and used again by the next layer.
+
+00:01:48.220 --> 00:01:52.415
+So one walk back is enough, even for millions of weights.
+
+00:01:52.455 --> 00:01:55.495
+Now each weight takes a small step against its slope.
+
+00:01:55.535 --> 00:01:57.415
+We go forward again.
+
+00:01:57.455 --> 00:02:04.207
+The output is now five point six, and the loss has dropped from nine to zero point four.
+
+00:02:04.247 --> 00:02:05.707
+Values flow forward.
+
+00:02:05.747 --> 00:02:10.407
+Blame flows backward, multiplied by one slope at every stop.
+
+00:02:10.447 --> 00:02:11.987
+Then all the weights move together.
+
+00:02:12.027 --> 00:02:14.987
+This is backpropagation.

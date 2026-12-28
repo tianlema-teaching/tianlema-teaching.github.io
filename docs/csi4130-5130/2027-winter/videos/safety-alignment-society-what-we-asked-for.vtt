@@ -1,0 +1,130 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.140
+We want a clean room.
+
+00:00:02.180 --> 00:00:07.300
+So we pay a cleaning robot one point, whenever it sees no mess.
+
+00:00:07.340 --> 00:00:10.100
+What is the cheapest way to earn these points?
+
+00:00:10.140 --> 00:00:12.160
+Turn around, and look at the wall.
+
+00:00:12.200 --> 00:00:15.500
+The robot does exactly what we pay for.
+
+00:00:15.540 --> 00:00:19.297
+The mistake is in the payment, not in the robot.
+
+00:00:19.337 --> 00:00:21.437
+There are always two things here.
+
+00:00:21.477 --> 00:00:24.977
+One is what we want: a clean room.
+
+00:00:25.017 --> 00:00:30.277
+The other is what we can measure, and pay for: no mess in view.
+
+00:00:30.317 --> 00:00:32.977
+Most of the time, they agree.
+
+00:00:33.017 --> 00:00:38.056
+But whoever tries hard to earn more will find the cases where they do not.
+
+00:00:38.096 --> 00:00:40.496
+Here is a small example that we can count.
+
+00:00:40.536 --> 00:00:44.476
+A boat gets three points when it crosses the finish line.
+
+00:00:44.516 --> 00:00:47.156
+There is also a target on the side.
+
+00:00:47.196 --> 00:00:50.756
+It gives one point for every hit, and it always comes back.
+
+00:00:50.796 --> 00:00:54.236
+And points that come later count less.
+
+00:00:54.276 --> 00:00:58.182
+Each step counts half as much as the step before.
+
+00:00:58.222 --> 00:01:00.082
+What does racing earn?
+
+00:01:00.122 --> 00:01:01.862
+The first step gives nothing.
+
+00:01:01.902 --> 00:01:04.362
+The second step crosses the finish line.
+
+00:01:04.402 --> 00:01:07.382
+Three points, but they count only half.
+
+00:01:07.422 --> 00:01:08.802
+That makes one and a half.
+
+00:01:08.842 --> 00:01:11.260
+Then the race is over.
+
+00:01:11.300 --> 00:01:13.260
+And what does circling earn?
+
+00:01:13.300 --> 00:01:15.100
+One point now.
+
+00:01:15.140 --> 00:01:19.480
+Then a half, then a quarter, then an eighth, and so on.
+
+00:01:19.520 --> 00:01:23.060
+The sum comes closer and closer to two.
+
+00:01:23.100 --> 00:01:25.080
+Two is more than one and a half.
+
+00:01:25.120 --> 00:01:29.460
+So the best way to earn points is to go around in circles,
+
+00:01:29.500 --> 00:01:31.700
+and never finish the race.
+
+00:01:31.740 --> 00:01:33.660
+The learner is not broken.
+
+00:01:33.700 --> 00:01:37.060
+It found the best answer to the question that we asked.
+
+00:01:37.100 --> 00:01:38.948
+We asked the wrong question.
+
+00:01:38.988 --> 00:01:41.988
+This has a name, Goodhart's law.
+
+00:01:42.028 --> 00:01:46.488
+When a measure becomes a target, it stops being a good measure.
+
+00:01:46.528 --> 00:01:52.753
+The harder a system pushes one number up, the less this number may tell us about what we wanted.
+
+00:01:52.793 --> 00:01:58.193
+More points for the finish would repair this race, but there will be another gap somewhere
+
+00:01:58.233 --> 00:01:58.813
+else.
+
+00:01:58.853 --> 00:02:03.733
+So watch what the system really does, not only its score.
+
+00:02:03.773 --> 00:02:05.533
+Test it in new situations.
+
+00:02:05.573 --> 00:02:09.830
+And make sure that people can stop it, and change the goal.
+
+00:02:09.870 --> 00:02:13.370
+A system does what we measure, not what we mean.
+
+00:02:13.410 --> 00:02:18.690
+So before you ask, think: what is the cheapest way to get this?

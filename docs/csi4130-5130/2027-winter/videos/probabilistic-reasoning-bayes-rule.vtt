@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.220
+Your medical test is positive.
+
+00:00:03.260 --> 00:00:06.120
+How likely is it that you are really sick?
+
+00:00:06.160 --> 00:00:07.760
+We know three things.
+
+00:00:07.800 --> 00:00:10.480
+One percent of all people have this disease.
+
+00:00:10.520 --> 00:00:13.380
+The test finds ninety percent of the sick people.
+
+00:00:13.420 --> 00:00:17.619
+And it gives a false alarm for nine percent of the healthy people.
+
+00:00:17.659 --> 00:00:20.379
+Many people answer: ninety percent.
+
+00:00:20.419 --> 00:00:23.779
+But that is far too high.
+
+00:00:23.819 --> 00:00:28.119
+Ninety percent is the chance of a positive test, if you are sick.
+
+00:00:28.159 --> 00:00:33.119
+We want the opposite: the chance that you are sick, if the test is positive.
+
+00:00:33.159 --> 00:00:36.210
+To see the difference, we count people.
+
+00:00:36.250 --> 00:00:38.170
+Here are one thousand people.
+
+00:00:38.210 --> 00:00:40.430
+One percent of them are sick.
+
+00:00:40.470 --> 00:00:41.470
+That is ten people.
+
+00:00:41.510 --> 00:00:42.730
+The other nine hundred and ninety are healthy.
+
+00:00:45.338 --> 00:00:47.738
+Now everybody takes the test.
+
+00:00:47.778 --> 00:00:51.578
+Of the ten sick people, nine get a positive result.
+
+00:00:51.618 --> 00:00:52.698
+One is missed.
+
+00:00:52.738 --> 00:00:55.738
+Of the healthy people, nine percent get a false alarm.
+
+00:00:55.778 --> 00:00:56.998
+That is about eighty-nine people.
+
+00:00:59.136 --> 00:01:02.876
+Now keep only the people with a positive result.
+
+00:01:02.916 --> 00:01:03.996
+There are ninety-eight.
+
+00:01:04.036 --> 00:01:06.576
+And only nine of them are sick.
+
+00:01:06.616 --> 00:01:12.336
+So the answer is nine out of ninety-eight, about nine percent.
+
+00:01:12.376 --> 00:01:18.088
+There are so many healthy people that even their few false alarms are the larger group.
+
+00:01:18.128 --> 00:01:21.528
+Bayes' rule is the same count, written as a formula.
+
+00:01:21.568 --> 00:01:24.088
+Start with how common the disease is.
+
+00:01:24.128 --> 00:01:25.688
+This is the prior.
+
+00:01:25.728 --> 00:01:28.588
+Multiply by how often the test finds it.
+
+00:01:28.628 --> 00:01:30.468
+This is the likelihood.
+
+00:01:30.508 --> 00:01:33.888
+Divide by all positive results, right or wrong.
+
+00:01:33.928 --> 00:01:38.524
+What you get is the posterior: your belief after the test.
+
+00:01:38.564 --> 00:01:40.224
+So is the test useless?
+
+00:01:40.264 --> 00:01:41.044
+No.
+
+00:01:41.084 --> 00:01:43.944
+It lifts the chance from one percent to nine.
+
+00:01:43.984 --> 00:01:48.084
+And if a second test makes its own, independent mistakes, a second positive result lifts it
+
+00:01:48.124 --> 00:01:49.344
+to about fifty percent.
+
+00:01:52.611 --> 00:01:55.431
+Do not ask only how good the test is.
+
+00:01:55.471 --> 00:01:58.411
+Ask also how rare the disease is.
+
+00:01:58.451 --> 00:02:01.511
+And when you are not sure, imagine one thousand people, and count.

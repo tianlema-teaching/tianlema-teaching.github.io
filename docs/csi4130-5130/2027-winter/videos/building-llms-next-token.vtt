@@ -1,0 +1,115 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:01.940
+The capital of France is.
+
+00:00:01.980 --> 00:00:04.380
+You can guess the next word.
+
+00:00:04.420 --> 00:00:07.400
+A language model learns exactly this game.
+
+00:00:07.440 --> 00:00:10.980
+It reads the beginning of a text, and guesses what comes next.
+
+00:00:11.020 --> 00:00:15.320
+It reads the text in small pieces, called tokens.
+
+00:00:15.360 --> 00:00:19.800
+A token is a word, a part of a word, or a sign.
+
+00:00:19.840 --> 00:00:22.360
+Every place in a text gives one exercise.
+
+00:00:22.400 --> 00:00:28.377
+And the text itself holds the answer, so nobody has to write it down.
+
+00:00:28.417 --> 00:00:30.897
+The model does not answer with one word.
+
+00:00:30.937 --> 00:00:34.137
+It gives a probability to every token that it knows.
+
+00:00:34.177 --> 00:00:37.777
+At first, Paris gets only twelve percent.
+
+00:00:37.817 --> 00:00:40.897
+The loss measures how bad this guess was.
+
+00:00:40.937 --> 00:00:44.581
+It is high when the right token had a low probability.
+
+00:00:44.621 --> 00:00:47.721
+Now training makes one small step.
+
+00:00:47.761 --> 00:00:51.081
+The right token goes up, and all the others go down.
+
+00:00:51.121 --> 00:00:56.136
+After many steps, Paris has ninety percent, and the loss is small.
+
+00:00:56.176 --> 00:00:58.136
+This sounds too simple.
+
+00:00:58.176 --> 00:01:00.776
+But to guess well, a model has to learn a lot.
+
+00:01:00.816 --> 00:01:02.156
+Here, it needs grammar.
+
+00:01:02.196 --> 00:01:03.956
+Here, it needs a fact.
+
+00:01:03.996 --> 00:01:06.636
+And here, it has to calculate.
+
+00:01:06.676 --> 00:01:10.456
+So it plays the game with trillions of tokens, from web pages,
+
+00:01:10.496 --> 00:01:12.021
+books and code.
+
+00:01:12.061 --> 00:01:13.881
+Now ask this model a question.
+
+00:01:13.921 --> 00:01:16.361
+What is the capital of France?
+
+00:01:16.401 --> 00:01:18.381
+It may go on with another question.
+
+00:01:18.421 --> 00:01:19.941
+That is not silly.
+
+00:01:19.981 --> 00:01:23.381
+It has seen many pages with lists of questions.
+
+00:01:23.421 --> 00:01:25.221
+It continues the text.
+
+00:01:25.261 --> 00:01:26.921
+It does not try to help you.
+
+00:01:27.615 --> 00:01:31.875
+So we train the same model again, now on conversations.
+
+00:01:31.915 --> 00:01:35.735
+Here is a question, and here is a good answer.
+
+00:01:35.775 --> 00:01:39.375
+The game is the same, guess the next token.
+
+00:01:39.415 --> 00:01:43.175
+But only the tokens of the answer count.
+
+00:01:43.215 --> 00:01:47.704
+After this training, a question is most likely followed by an answer.
+
+00:01:47.744 --> 00:01:50.404
+It is one game, played twice.
+
+00:01:50.444 --> 00:01:54.804
+First on a huge amount of text, to learn language and facts.
+
+00:01:54.844 --> 00:01:58.884
+Then on good answers, to learn how to help.

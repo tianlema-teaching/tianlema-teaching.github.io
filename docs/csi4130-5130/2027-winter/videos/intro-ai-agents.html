@@ -191,6 +191,14 @@ function render(i){
   el("time").textContent=(index/fps).toFixed(3)+" s  /  "+(spec.frames/fps).toFixed(3)+" s";
   onframe?.(index);
 }
+// The sound sets the time. When it stands still for 1.5 s (a computer whose sound output hangs), the film goes on without it.
+let silent=false,heard=-1,since=0;
+function stalled(now){
+  if(audio.currentTime!==heard){heard=audio.currentTime;since=now;return false}
+  if(now-since<1500)return false;
+  silent=true;audio.pause();origin=now-index/fps*1000/speed();
+  problem("No sound comes out of this computer, so the film goes on without it. Reload the page to try again.");return true;
+}
 function pause(){
   const restoreSize=playing&&!gpu&&view.width!==W;
   playing=false;cancelAnimationFrame(request);if(audio)audio.pause();el("play").textContent="Play";
@@ -202,9 +210,9 @@ function seek(i){
 }
 function tick(now){
   if(!playing)return;
-  const t=audio?audio.currentTime:(now-origin)/1000*speed();
+  const t=audio&&!silent&&!stalled(now)?audio.currentTime:(now-origin)/1000*speed();
   const f=Math.floor(t*fps);
-  if(f>end||audio?.ended){pause();render(end);return}
+  if(f>end||!silent&&audio?.ended){pause();render(end);return}
   if(f!==index)render(f);
   request=requestAnimationFrame(tick);
 }
@@ -212,9 +220,9 @@ async function play(){
   if(playing||!end)return;
   if(index===end)seek(0);
   playing=true;el("play").textContent="Pause";document.body.classList.add("started");
-  if(audio){
-    audio.currentTime=index/fps;
-    try{await audio.play()}catch(e){pause();problem(e);return}
+  if(audio&&!silent){
+    audio.currentTime=index/fps;heard=-1;
+    try{await Promise.race([audio.play(),new Promise(r=>setTimeout(r,1500))])}catch(e){pause();problem(e);return}
     if(!playing)return;
   }
   origin=performance.now()-index/fps*1000/speed();
@@ -398,7 +406,7 @@ function setup(){
   el("full").hidden=!document.fullscreenEnabled;
   el("start").onclick=e=>{e.stopPropagation();play()};el("stage").onclick=flip;
   el("desk").ontoggle=()=>document.body.classList.toggle("edit",el("desk").open);
-  el("speed").onchange=()=>{rate=Number(el("speed").value);if(audio)audio.playbackRate=rate;else if(playing){pause();play()}};
+  el("speed").onchange=()=>{rate=Number(el("speed").value);if(audio)audio.playbackRate=rate;if((!audio||silent)&&playing){pause();play()}};
   window.addEventListener("keydown",e=>{
     if(e.target.closest("input,select,summary")||e.altKey||e.ctrlKey||e.metaKey)return;
     const k=e.key.toLowerCase();

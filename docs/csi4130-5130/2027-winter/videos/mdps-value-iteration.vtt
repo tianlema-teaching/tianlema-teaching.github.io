@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.480
+A robot moves on this small map, one cell at a time.
+
+00:00:04.520 --> 00:00:07.980
+When it reaches the blue goal, it gets one point.
+
+00:00:08.020 --> 00:00:11.380
+When it falls into the red pit, it loses one.
+
+00:00:11.420 --> 00:00:12.940
+Both end the run.
+
+00:00:12.980 --> 00:00:15.320
+All other steps pay nothing.
+
+00:00:15.360 --> 00:00:16.897
+Which way should it go?
+
+00:00:16.937 --> 00:00:22.037
+Let us give every cell a value: the reward that the robot can still get from there,
+
+00:00:22.077 --> 00:00:24.937
+if it always makes the best move.
+
+00:00:24.977 --> 00:00:28.377
+A reward that comes one step later counts a little less,
+
+00:00:28.417 --> 00:00:30.157
+only ninety percent.
+
+00:00:30.197 --> 00:00:32.377
+This number is called gamma.
+
+00:00:32.417 --> 00:00:35.816
+So a short way is worth more than a long one.
+
+00:00:35.856 --> 00:00:39.816
+At first, we know nothing, so every value is zero.
+
+00:00:39.856 --> 00:00:43.856
+Take the cell next to the goal, and look at its four moves.
+
+00:00:43.896 --> 00:00:46.756
+The best one reaches the goal, and pays one point.
+
+00:00:46.796 --> 00:00:49.736
+So the value of this cell is one.
+
+00:00:49.776 --> 00:00:52.015
+Such an update is called a backup.
+
+00:00:52.055 --> 00:00:53.635
+Now the cell to the left.
+
+00:00:53.675 --> 00:00:56.075
+No move pays anything here.
+
+00:00:56.115 --> 00:00:59.195
+But one move leads to a cell that is worth one.
+
+00:00:59.235 --> 00:01:04.055
+That is one step later, so this cell is worth zero point nine.
+
+00:01:04.095 --> 00:01:07.169
+The cell below the first one gets the same.
+
+00:01:07.209 --> 00:01:09.649
+We do this for every cell.
+
+00:01:09.689 --> 00:01:11.429
+That is one sweep.
+
+00:01:11.469 --> 00:01:12.869
+Then we start again.
+
+00:01:12.909 --> 00:01:16.829
+With every sweep, the values spread one step further from the goal,
+
+00:01:16.869 --> 00:01:19.529
+and each step costs ten percent.
+
+00:01:19.569 --> 00:01:22.029
+After six sweeps, they reach the start.
+
+00:01:22.069 --> 00:01:25.765
+In the next sweep, nothing changes, so we are done.
+
+00:01:25.805 --> 00:01:28.505
+Now the way is easy to read.
+
+00:01:28.545 --> 00:01:33.885
+In every cell, take the best move, the one that gave the cell its value.
+
+00:01:33.925 --> 00:01:37.245
+If two moves are equally good, take either one.
+
+00:01:37.285 --> 00:01:41.365
+Step by step, the values lead the robot from the start to the goal,
+
+00:01:41.405 --> 00:01:42.924
+and around the pit.
+
+00:01:42.964 --> 00:01:44.764
+This is the rule that we used.
+
+00:01:44.804 --> 00:01:50.384
+The value of a cell is the best, over all moves, of the reward for this step,
+
+00:01:50.424 --> 00:01:54.124
+plus gamma times the value of the next cell.
+
+00:01:54.164 --> 00:01:59.845
+If a move can end in different cells, we take the average over them.
+
+00:01:59.885 --> 00:02:04.405
+The values flow back from the goal, one step in every sweep.
+
+00:02:04.445 --> 00:02:08.885
+And once we know the values, we know the best moves.
