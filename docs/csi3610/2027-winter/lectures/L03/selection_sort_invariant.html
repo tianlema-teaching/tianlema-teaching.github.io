@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selection Sort Invariant</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a1a2e;
+            margin: 0 0 10px 0;
+            font-size: 1.8em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            min-height: 50px;
+        }
+
+        .viz-area {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 220px;
+            margin-bottom: 15px;
+            gap: 6px;
+            padding: 20px 10px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .bar {
+            width: 45px;
+            background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+            border-radius: 6px 6px 0 0;
+            position: relative;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 8px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .bar.sorted {
+            background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
+        }
+
+        .bar.current-min {
+            background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+            box-shadow: 0 0 20px rgba(249, 115, 22, 0.5);
+        }
+
+        .bar.scanning {
+            background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+        }
+
+        .bar.swapping {
+            animation: pulse 0.3s ease-in-out;
+        }
+
+        @keyframes pulse {
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .bar .index {
+            position: absolute;
+            bottom: -22px;
+            font-size: 11px;
+            color: #64748b;
+            font-weight: normal;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .invariant-box {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border: 2px solid #10b981;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .invariant-box strong {
+            color: #047857;
+        }
+
+        .invariant-box .state {
+            margin-top: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .highlight {
+            color: #7c3aed;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔍 Selection Sort Invariant</h1>
+        <p class="subtitle">Find the minimum, swap it to the front</p>
+        <div class="status" id="status">Click "Next Step" to begin sorting.</div>
+
+        <div class="viz-area" id="viz"></div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(180deg, #4ade80, #22c55e);"></div> Sorted
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(180deg, #f97316, #ea580c);"></div> Current
+                Min
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(180deg, #60a5fa, #3b82f6);"></div> Scanning
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(180deg, #94a3b8, #64748b);"></div> Unsorted
+            </div>
+        </div>
+
+        <div class="invariant-box">
+            <strong>📐 Loop Invariant:</strong> At the start of iteration i, the subarray A[0...i-1] contains the i smallest
+            elements in sorted order.
+            <div class="state" id="inv-state">✓ Initial: No elements processed yet.</div>
+        </div>
+
+        <div class="controls">
+            <button onclick="reset()">🔄 Reset</button>
+            <button onclick="step()" id="btn-next">▶️ Next Step</button>
+            <button onclick="play()" id="btn-play">⏩ Auto Play</button>
+        </div>
+    </div>
+
+    <script>
+        const INITIAL_ARR = [64, 25, 12, 22, 11, 45, 33, 18];
+        let arr = [...INITIAL_ARR];
+        const MAX_H = 160;
+
+        let i = 0;           // outer loop index (sorted boundary)
+        let j = 0;           // inner loop index (scanning)
+        let minIdx = 0;      // index of current minimum
+        let phase = 'start'; // 'start', 'scan', 'found', 'swap', 'done'
+        let playInterval = null;
+
+        function render() {
+            const container = document.getElementById('viz');
+            container.innerHTML = '';
+            const maxVal = Math.max(...arr);
+
+            arr.forEach((val, idx) => {
+                const h = (val / maxVal) * MAX_H + 30;
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.height = `${h}px`;
+                bar.textContent = val;
+
+                if (idx < i) {
+                    bar.classList.add('sorted');
+                } else if (phase !== 'done') {
+                    if (idx === minIdx && phase !== 'start') bar.classList.add('current-min');
+                    else if (idx === j - 1 && idx > i && phase === 'scan') bar.classList.add('scanning');
+                }
+                if (phase === 'done') {
+                    bar.classList.add('sorted');
+                }
+
+                const idxLabel = document.createElement('span');
+                idxLabel.className = 'index';
+                idxLabel.textContent = idx;
+                bar.appendChild(idxLabel);
+
+                container.appendChild(bar);
+            });
+        }
+
+        function updateInvariant() {
+            const el = document.getElementById('inv-state');
+            if (phase === 'done') {
+                el.innerHTML = '✓ <span class="highlight">Complete!</span> Entire array is sorted.';
+            } else if (i === 0 && phase === 'start') {
+                el.innerHTML = '✓ Initial: No elements processed yet.';
+            } else {
+                el.innerHTML = `✓ A[0...${i - 1}] contains the <span class="highlight">${i} smallest</span> elements in sorted order.`;
+            }
+        }
+
+        function step() {
+            if (phase === 'done') return;
+            const status = document.getElementById('status');
+
+            if (phase === 'start') {
+                if (i >= arr.length - 1) {
+                    phase = 'done';
+                    status.innerHTML = '🎉 <b>Sorting complete!</b>';
+                    document.getElementById('btn-next').disabled = true;
+                    if (playInterval) clearInterval(playInterval);
+                } else {
+                    minIdx = i;
+                    j = i + 1;
+                    phase = 'scan';
+                    status.innerHTML = `Starting pass ${i + 1}: Looking for minimum in A[${i}...${arr.length - 1}]. Current min = <b>${arr[minIdx]}</b> at index ${minIdx}.`;
+                }
+            } else if (phase === 'scan') {
+                if (j < arr.length) {
+                    if (arr[j] < arr[minIdx]) {
+                        minIdx = j;
+                        status.innerHTML = `Found new minimum! <b>${arr[j]}</b> at index ${j} < previous min.`;
+                    } else {
+                        status.innerHTML = `Scanning index ${j}: ${arr[j]} ≥ current min ${arr[minIdx]}. Continue.`;
+                    }
+                    j++;
+                } else {
+                    phase = 'found';
+                    status.innerHTML = `Scan complete. Minimum is <b>${arr[minIdx]}</b> at index ${minIdx}.`;
+                }
+            } else if (phase === 'found') {
+                if (minIdx !== i) {
+                    status.innerHTML = `Swapping A[${i}]=${arr[i]} with A[${minIdx}]=${arr[minIdx]}.`;
+                    [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
+                    phase = 'swap';
+                } else {
+                    status.innerHTML = `Minimum already in place. No swap needed.`;
+                    i++;
+                    phase = 'start';
+                }
+            } else if (phase === 'swap') {
+                i++;
+                phase = 'start';
+                status.innerHTML = `Pass complete. A[0...${i - 1}] is now sorted.`;
+            }
+
+            render();
+            updateInvariant();
+        }
+
+        function reset() {
+            arr = [...INITIAL_ARR];
+            i = 0; j = 0; minIdx = 0;
+            phase = 'start';
+            document.getElementById('btn-next').disabled = false;
+            document.getElementById('status').textContent = 'Click "Next Step" to begin sorting.';
+            if (playInterval) { clearInterval(playInterval); playInterval = null; }
+            render();
+            updateInvariant();
+        }
+
+        function play() {
+            if (playInterval) { clearInterval(playInterval); playInterval = null; return; }
+            playInterval = setInterval(() => {
+                if (phase === 'done') { clearInterval(playInterval); playInterval = null; }
+                else step();
+            }, 700);
+        }
+
+        render();
+        updateInvariant();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

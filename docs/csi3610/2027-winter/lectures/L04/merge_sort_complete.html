@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge Sort Complete Visualization</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+        
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px;
+        }
+        
+        .viz-panel {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+        
+        /* Status bar */
+        .status-bar {
+            background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(139,92,246,0.2));
+            border: 1px solid rgba(96,165,250,0.3);
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            min-height: 60px;
+        }
+        
+        .status-phase {
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #60a5fa;
+            margin-bottom: 5px;
+        }
+        
+        .status-text {
+            font-size: 1.05em;
+            line-height: 1.4;
+        }
+        
+        /* Tree visualization */
+        .tree-container {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 400px;
+            overflow-x: auto;
+        }
+        
+        .tree-level {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .level-label {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.75em;
+            color: #64748b;
+            background: rgba(0,0,0,0.5);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        .level-cost {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8em;
+            color: #fbbf24;
+            background: rgba(251,191,36,0.1);
+            padding: 4px 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(251,191,36,0.3);
+        }
+        
+        .tree-nodes {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tree-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .node-array {
+            display: flex;
+            gap: 3px;
+            padding: 8px 12px;
+            background: rgba(100,116,139,0.3);
+            border-radius: 10px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .node-array.active {
+            border-color: #60a5fa;
+            background: rgba(59,130,246,0.2);
+            box-shadow: 0 0 20px rgba(59,130,246,0.3);
+        }
+        
+        .node-array.merging {
+            border-color: #a78bfa;
+            background: rgba(139,92,246,0.2);
+        }
+        
+        .node-array.done {
+            border-color: #4ade80;
+            background: rgba(74,222,128,0.15);
+        }
+        
+        .array-cell {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9em;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .array-cell.comparing {
+            background: #fbbf24;
+            color: #1e293b;
+            transform: scale(1.1);
+        }
+        
+        .array-cell.selected {
+            background: #4ade80;
+            color: #1e293b;
+        }
+        
+        .array-cell.sorted {
+            background: rgba(74,222,128,0.3);
+            color: #4ade80;
+        }
+        
+        /* Merge workspace */
+        .merge-workspace {
+            background: rgba(139,92,246,0.1);
+            border: 1px solid rgba(139,92,246,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .merge-workspace.visible {
+            display: block;
+        }
+        
+        .merge-title {
+            font-size: 0.9em;
+            color: #a78bfa;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .merge-arrays {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+        
+        .merge-array-container {
+            text-align: center;
+        }
+        
+        .merge-array-label {
+            font-size: 0.75em;
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+        
+        .merge-array {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .merge-cell {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .merge-cell.pointer {
+            box-shadow: 0 -3px 0 0 #60a5fa;
+        }
+        
+        .merge-cell.pointer::before {
+            content: '▲';
+            position: absolute;
+            bottom: -18px;
+            font-size: 0.7em;
+            color: #60a5fa;
+        }
+        
+        .merge-cell.used {
+            opacity: 0.3;
+        }
+        
+        .merge-cell.winner {
+            background: #4ade80;
+            color: #1e293b;
+            animation: pulse 0.3s ease;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+        
+        .result-array-container {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px dashed rgba(255,255,255,0.2);
+        }
+        
+        .result-array {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+        }
+        
+        .result-cell {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            border-radius: 6px;
+            background: rgba(74,222,128,0.2);
+            border: 2px dashed rgba(74,222,128,0.3);
+            color: #4ade80;
+            transition: all 0.3s ease;
+        }
+        
+        .result-cell.filled {
+            background: rgba(74,222,128,0.3);
+            border-style: solid;
+        }
+        
+        /* Side panel */
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .panel-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .panel-title {
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+        
+        /* Pseudocode */
+        .pseudocode {
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.8em;
+            line-height: 1.8;
+        }
+        
+        .code-line {
+            padding: 3px 8px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .code-line.active {
+            background: rgba(59,130,246,0.3);
+            color: #60a5fa;
+        }
+        
+        .code-line .keyword {
+            color: #c084fc;
+        }
+        
+        .code-line .func {
+            color: #60a5fa;
+        }
+        
+        .code-line .comment {
+            color: #64748b;
+        }
+        
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85em;
+        }
+        
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+        }
+        
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        button {
+            flex: 1;
+            min-width: 80px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(59,130,246,0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #e0e0e0;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.15);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* Complexity display */
+        .complexity-box {
+            background: linear-gradient(135deg, rgba(251,191,36,0.1), rgba(245,158,11,0.1));
+            border: 1px solid rgba(251,191,36,0.3);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .complexity-label {
+            font-size: 0.75em;
+            color: #fbbf24;
+            margin-bottom: 5px;
+        }
+        
+        .complexity-value {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1000px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .side-panel {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .panel-card {
+                flex: 1;
+                min-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="viz-panel">
+            <h1>🔀 Merge Sort: Complete Visualization</h1>
+            <p class="subtitle">See the full picture: divide, conquer, and merge step by step</p>
+            
+            <div class="status-bar">
+                <div class="status-phase" id="phase">Phase: Initialization</div>
+                <div class="status-text" id="status">Click "Next Step" to begin. Watch how Merge Sort recursively divides the array, then merges sorted pieces back together.</div>
+            </div>
+            
+            <div class="tree-container" id="treeContainer">
+                <!-- Tree will be rendered here -->
+            </div>
+            
+            <div class="merge-workspace" id="mergeWorkspace">
+                <div class="merge-title">🔧 Merge Operation in Progress</div>
+                <div class="merge-arrays">
+                    <div class="merge-array-container">
+                        <div class="merge-array-label">Left Array</div>
+                        <div class="merge-array" id="leftArray"></div>
+                    </div>
+                    <div class="merge-array-container">
+                        <div class="merge-array-label">Right Array</div>
+                        <div class="merge-array" id="rightArray"></div>
+                    </div>
+                </div>
+                <div class="result-array-container">
+                    <div class="merge-array-label">Result (Merged)</div>
+                    <div class="result-array" id="resultArray"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="side-panel">
+            <div class="panel-card">
+                <div class="panel-title">📝 Algorithm</div>
+                <div class="pseudocode">
+                    <div class="code-line" data-line="1"><span class="func">MergeSort</span>(A, p, r):</div>
+                    <div class="code-line" data-line="2">  <span class="keyword">if</span> p < r:</div>
+                    <div class="code-line" data-line="3">    q = (p + r) / 2</div>
+                    <div class="code-line" data-line="4">    <span class="func">MergeSort</span>(A, p, q)</div>
+                    <div class="code-line" data-line="5">    <span class="func">MergeSort</span>(A, q+1, r)</div>
+                    <div class="code-line" data-line="6">    <span class="func">Merge</span>(A, p, q, r)</div>
+                    <div class="code-line" data-line="7"></div>
+                    <div class="code-line" data-line="8"><span class="func">Merge</span>(L, R) → Result:</div>
+                    <div class="code-line" data-line="9">  <span class="comment">// Compare heads</span></div>
+                    <div class="code-line" data-line="10">  <span class="comment">// Pick smaller</span></div>
+                    <div class="code-line" data-line="11">  <span class="comment">// Add to result</span></div>
+                </div>
+            </div>
+            
+            <div class="panel-card">
+                <div class="panel-title">🎨 Legend</div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: rgba(100,116,139,0.3); border: 2px solid #64748b;"></div>
+                        <span>Unsorted</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: rgba(59,130,246,0.2); border: 2px solid #60a5fa;"></div>
+                        <span>Currently Processing</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: rgba(139,92,246,0.2); border: 2px solid #a78bfa;"></div>
+                        <span>Merging</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: rgba(74,222,128,0.15); border: 2px solid #4ade80;"></div>
+                        <span>Sorted</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel-card">
+                <div class="panel-title">⚡ Controls</div>
+                <div class="controls">
+                    <button class="btn-secondary" onclick="reset()">🔄 Reset</button>
+                    <button class="btn-primary" onclick="nextStep()" id="btnNext">▶️ Next</button>
+                    <button class="btn-secondary" onclick="autoPlay()" id="btnAuto">⏩ Auto</button>
+                </div>
+            </div>
+            
+            <div class="panel-card">
+                <div class="complexity-box">
+                    <div class="complexity-label">Time Complexity</div>
+                    <div class="complexity-value">O(n log n)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initial array
+        const INITIAL_ARRAY = [38, 27, 43, 3, 9, 82, 10, 15];
+        
+        // State
+        let steps = [];
+        let currentStep = 0;
+        let autoInterval = null;
+        let treeState = {};
+        
+        // Node ID counter
+        let nodeIdCounter = 0;
+        
+        // Generate tree structure
+        function buildTree(arr, level = 0, parentId = null, side = 'root') {
+            const nodeId = nodeIdCounter++;
+            const node = {
+                id: nodeId,
+                array: [...arr],
+                level: level,
+                parent: parentId,
+                side: side,
+                left: null,
+                right: null,
+                state: 'pending', // pending, dividing, base, merging, done
+                sorted: null
+            };
+            
+            if (arr.length > 1) {
+                const mid = Math.floor(arr.length / 2);
+                node.left = buildTree(arr.slice(0, mid), level + 1, nodeId, 'left');
+                node.right = buildTree(arr.slice(mid), level + 1, nodeId, 'right');
+            }
+            
+            return node;
+        }
+        
+        // Get all nodes at a level
+        function getNodesAtLevel(node, targetLevel, result = []) {
+            if (!node) return result;
+            if (node.level === targetLevel) {
+                result.push(node);
+            } else {
+                getNodesAtLevel(node.left, targetLevel, result);
+                getNodesAtLevel(node.right, targetLevel, result);
+            }
+            return result;
+        }
+        
+        // Get tree height
+        function getTreeHeight(node) {
+            if (!node) return 0;
+            return 1 + Math.max(getTreeHeight(node.left), getTreeHeight(node.right));
+        }
+        
+        // Find node by ID
+        function findNode(node, id) {
+            if (!node) return null;
+            if (node.id === id) return node;
+            return findNode(node.left, id) || findNode(node.right, id);
+        }
+        
+        // Generate all steps
+        function generateSteps() {
+            steps = [];
+            nodeIdCounter = 0;
+            const tree = buildTree(INITIAL_ARRAY);
+            treeState = JSON.parse(JSON.stringify(tree));
+            
+            // Step 0: Initial
+            steps.push({
+                type: 'init',
+                phase: 'Start',
+                status: 'This is our unsorted array. Merge Sort will divide it recursively until we have single elements, then merge them back in sorted order.',
+                tree: JSON.parse(JSON.stringify(treeState)),
+                codeLine: 1
+            });
+            
+            // Generate divide steps (recursive descent)
+            function divideStep(node) {
+                if (!node || node.array.length <= 1) {
+                    if (node) {
+                        node.state = 'base';
+                        steps.push({
+                            type: 'base',
+                            phase: 'Base Case',
+                            status: `Array [${node.array}] has only 1 element. It's already sorted! This is our base case.`,
+                            tree: JSON.parse(JSON.stringify(treeState)),
+                            activeNode: node.id,
+                            codeLine: 2
+                        });
+                    }
+                    return;
+                }
+                
+                // Show dividing
+                node.state = 'dividing';
+                const mid = Math.floor(node.array.length / 2);
+                steps.push({
+                    type: 'divide',
+                    phase: 'Divide',
+                    status: `Dividing [${node.array.join(', ')}] at midpoint. Left half: [${node.array.slice(0, mid).join(', ')}], Right half: [${node.array.slice(mid).join(', ')}]`,
+                    tree: JSON.parse(JSON.stringify(treeState)),
+                    activeNode: node.id,
+                    codeLine: 3
+                });
+                
+                // Recurse left
+                divideStep(node.left);
+                
+                // Recurse right
+                divideStep(node.right);
+                
+                // Merge step
+                if (node.left && node.right) {
+                    const leftArr = node.left.sorted || node.left.array;
+                    const rightArr = node.right.sorted || node.right.array;
+                    
+                    node.state = 'merging';
+                    steps.push({
+                        type: 'merge-start',
+                        phase: 'Combine',
+                        status: `Now merging [${leftArr.join(', ')}] and [${rightArr.join(', ')}]. We'll compare elements and pick the smaller one each time.`,
+                        tree: JSON.parse(JSON.stringify(treeState)),
+                        activeNode: node.id,
+                        leftArr: [...leftArr],
+                        rightArr: [...rightArr],
+                        codeLine: 6
+                    });
+                    
+                    // Simulate merge with steps
+                    const merged = [];
+                    let i = 0, j = 0;
+                    const leftCopy = [...leftArr];
+                    const rightCopy = [...rightArr];
+                    
+                    while (i < leftCopy.length && j < rightCopy.length) {
+                        const pickLeft = leftCopy[i] <= rightCopy[j];
+                        steps.push({
+                            type: 'merge-compare',
+                            phase: 'Combine',
+                            status: `Comparing ${leftCopy[i]} vs ${rightCopy[j]}. ${pickLeft ? leftCopy[i] + ' ≤ ' + rightCopy[j] + ', pick ' + leftCopy[i] + ' from left.' : rightCopy[j] + ' < ' + leftCopy[i] + ', pick ' + rightCopy[j] + ' from right.'}`,
+                            tree: JSON.parse(JSON.stringify(treeState)),
+                            activeNode: node.id,
+                            leftArr: [...leftCopy],
+                            rightArr: [...rightCopy],
+                            leftPtr: i,
+                            rightPtr: j,
+                            result: [...merged],
+                            pickLeft: pickLeft,
+                            codeLine: pickLeft ? 9 : 10
+                        });
+                        
+                        if (pickLeft) {
+                            merged.push(leftCopy[i]);
+                            i++;
+                        } else {
+                            merged.push(rightCopy[j]);
+                            j++;
+                        }
+                    }
+                    
+                    // Remaining elements
+                    while (i < leftCopy.length) {
+                        steps.push({
+                            type: 'merge-remaining',
+                            phase: 'Combine',
+                            status: `Right array exhausted. Adding remaining ${leftCopy[i]} from left.`,
+                            tree: JSON.parse(JSON.stringify(treeState)),
+                            activeNode: node.id,
+                            leftArr: [...leftCopy],
+                            rightArr: [...rightCopy],
+                            leftPtr: i,
+                            rightPtr: j,
+                            result: [...merged],
+                            pickLeft: true,
+                            codeLine: 11
+                        });
+                        merged.push(leftCopy[i]);
+                        i++;
+                    }
+                    
+                    while (j < rightCopy.length) {
+                        steps.push({
+                            type: 'merge-remaining',
+                            phase: 'Combine',
+                            status: `Left array exhausted. Adding remaining ${rightCopy[j]} from right.`,
+                            tree: JSON.parse(JSON.stringify(treeState)),
+                            activeNode: node.id,
+                            leftArr: [...leftCopy],
+                            rightArr: [...rightCopy],
+                            leftPtr: i,
+                            rightPtr: j,
+                            result: [...merged],
+                            pickLeft: false,
+                            codeLine: 11
+                        });
+                        merged.push(rightCopy[j]);
+                        j++;
+                    }
+                    
+                    // Mark as done
+                    node.sorted = merged;
+                    node.state = 'done';
+                    steps.push({
+                        type: 'merge-done',
+                        phase: 'Combine Complete',
+                        status: `Merge complete! Result: [${merged.join(', ')}]. This sorted subarray moves up the tree.`,
+                        tree: JSON.parse(JSON.stringify(treeState)),
+                        activeNode: node.id,
+                        result: merged,
+                        codeLine: 6
+                    });
+                }
+            }
+            
+            divideStep(treeState);
+            
+            // Final step
+            steps.push({
+                type: 'complete',
+                phase: 'Done! 🎉',
+                status: `Merge Sort complete! Final sorted array: [${treeState.sorted.join(', ')}]. Total time: O(n log n) because we have log(n) levels, each doing O(n) work.`,
+                tree: JSON.parse(JSON.stringify(treeState)),
+                codeLine: 1
+            });
+        }
+        
+        // Render tree
+        function renderTree(treeData, activeNodeId = null, step = null) {
+            const container = document.getElementById('treeContainer');
+            container.innerHTML = '';
+            
+            const height = getTreeHeight(treeData);
+            
+            for (let level = 0; level < height; level++) {
+                const nodes = getNodesAtLevel(treeData, level);
+                
+                const levelDiv = document.createElement('div');
+                levelDiv.className = 'tree-level';
+                
+                // Level label
+                const label = document.createElement('div');
+                label.className = 'level-label';
+                label.textContent = level === 0 ? 'Root' : `Level ${level}`;
+                levelDiv.appendChild(label);
+                
+                // Cost at this level
+                const cost = document.createElement('div');
+                cost.className = 'level-cost';
+                const n = INITIAL_ARRAY.length;
+                cost.textContent = `Cost: cn`;
+                levelDiv.appendChild(cost);
+                
+                // Nodes
+                const nodesDiv = document.createElement('div');
+                nodesDiv.className = 'tree-nodes';
+                
+                for (const node of nodes) {
+                    const nodeDiv = document.createElement('div');
+                    nodeDiv.className = 'tree-node';
+                    
+                    const arrayDiv = document.createElement('div');
+                    arrayDiv.className = 'node-array';
+                    
+                    if (node.id === activeNodeId) {
+                        arrayDiv.classList.add('active');
+                    }
+                    if (node.state === 'merging') {
+                        arrayDiv.classList.add('merging');
+                    }
+                    if (node.state === 'done' || node.state === 'base') {
+                        arrayDiv.classList.add('done');
+                    }
+                    
+                    const displayArray = node.sorted || node.array;
+                    for (const val of displayArray) {
+                        const cell = document.createElement('div');
+                        cell.className = 'array-cell';
+                        if (node.state === 'done' || node.state === 'base') {
+                            cell.classList.add('sorted');
+                        }
+                        cell.textContent = val;
+                        arrayDiv.appendChild(cell);
+                    }
+                    
+                    nodeDiv.appendChild(arrayDiv);
+                    nodesDiv.appendChild(nodeDiv);
+                }
+                
+                levelDiv.appendChild(nodesDiv);
+                container.appendChild(levelDiv);
+            }
+        }
+        
+        // Render merge workspace
+        function renderMergeWorkspace(step) {
+            const workspace = document.getElementById('mergeWorkspace');
+            const leftDiv = document.getElementById('leftArray');
+            const rightDiv = document.getElementById('rightArray');
+            const resultDiv = document.getElementById('resultArray');
+            
+            if (!step.leftArr && !step.result) {
+                workspace.classList.remove('visible');
+                return;
+            }
+            
+            workspace.classList.add('visible');
+            
+            // Render left array
+            leftDiv.innerHTML = '';
+            if (step.leftArr) {
+                step.leftArr.forEach((val, idx) => {
+                    const cell = document.createElement('div');
+                    cell.className = 'merge-cell';
+                    cell.textContent = val;
+                    if (step.leftPtr !== undefined && idx < step.leftPtr) {
+                        cell.classList.add('used');
+                    }
+                    if (step.leftPtr !== undefined && idx === step.leftPtr && step.pickLeft !== undefined) {
+                        cell.classList.add('pointer');
+                        if (step.pickLeft) cell.classList.add('winner');
+                    }
+                    leftDiv.appendChild(cell);
+                });
+            }
+            
+            // Render right array
+            rightDiv.innerHTML = '';
+            if (step.rightArr) {
+                step.rightArr.forEach((val, idx) => {
+                    const cell = document.createElement('div');
+                    cell.className = 'merge-cell';
+                    cell.textContent = val;
+                    if (step.rightPtr !== undefined && idx < step.rightPtr) {
+                        cell.classList.add('used');
+                    }
+                    if (step.rightPtr !== undefined && idx === step.rightPtr && step.pickLeft !== undefined) {
+                        cell.classList.add('pointer');
+                        if (!step.pickLeft) cell.classList.add('winner');
+                    }
+                    rightDiv.appendChild(cell);
+                });
+            }
+            
+            // Render result
+            resultDiv.innerHTML = '';
+            const totalSize = (step.leftArr?.length || 0) + (step.rightArr?.length || 0);
+            for (let i = 0; i < totalSize; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'result-cell';
+                if (step.result && i < step.result.length) {
+                    cell.textContent = step.result[i];
+                    cell.classList.add('filled');
+                }
+                resultDiv.appendChild(cell);
+            }
+        }
+        
+        // Highlight code line
+        function highlightCode(lineNum) {
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('active');
+            });
+            const line = document.querySelector(`.code-line[data-line="${lineNum}"]`);
+            if (line) line.classList.add('active');
+        }
+        
+        // Update display
+        function render() {
+            if (currentStep >= steps.length) {
+                document.getElementById('btnNext').disabled = true;
+                return;
+            }
+            
+            const step = steps[currentStep];
+            
+            document.getElementById('phase').textContent = `Phase: ${step.phase}`;
+            document.getElementById('status').textContent = step.status;
+            
+            renderTree(step.tree, step.activeNode, step);
+            
+            if (step.type.startsWith('merge-') && step.type !== 'merge-done') {
+                renderMergeWorkspace(step);
+            } else {
+                document.getElementById('mergeWorkspace').classList.remove('visible');
+            }
+            
+            highlightCode(step.codeLine);
+        }
+        
+        // Controls
+        function nextStep() {
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                render();
+            } else {
+                document.getElementById('btnNext').disabled = true;
+                if (autoInterval) {
+                    clearInterval(autoInterval);
+                    autoInterval = null;
+                    document.getElementById('btnAuto').textContent = '⏩ Auto';
+                }
+            }
+        }
+        
+        function reset() {
+            currentStep = 0;
+            document.getElementById('btnNext').disabled = false;
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+                document.getElementById('btnAuto').textContent = '⏩ Auto';
+            }
+            render();
+        }
+        
+        function autoPlay() {
+            if (autoInterval) {
+                clearInterval(autoInterval);
+                autoInterval = null;
+                document.getElementById('btnAuto').textContent = '⏩ Auto';
+            } else {
+                document.getElementById('btnAuto').textContent = '⏸️ Pause';
+                autoInterval = setInterval(() => {
+                    if (currentStep >= steps.length - 1) {
+                        clearInterval(autoInterval);
+                        autoInterval = null;
+                        document.getElementById('btnAuto').textContent = '⏩ Auto';
+                    } else {
+                        nextStep();
+                    }
+                }, 1200);
+            }
+        }
+        
+        // Initialize
+        generateSteps();
+        render();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

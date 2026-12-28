@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rod Cutting: Bottom-Up DP</title>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] }
+        };
+    </script>
+    <script defer src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e5e5e5;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #a5b4fc;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            min-height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .visualization {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .table-section {
+            text-align: center;
+        }
+
+        .table-section h3 {
+            color: #a5b4fc;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .dp-table {
+            display: inline-flex;
+            gap: 4px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .dp-cell {
+            width: 70px;
+            height: 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .dp-cell .label {
+            font-size: 0.65rem;
+            color: #9ca3af;
+        }
+
+        .dp-cell .value {
+            font-size: 1.1rem;
+        }
+
+        .dp-cell.empty {
+            background: rgba(107, 114, 128, 0.2);
+            color: #6b7280;
+        }
+
+        .dp-cell.current {
+            background: rgba(245, 158, 11, 0.35);
+            border-color: #f59e0b;
+            color: #fbbf24;
+        }
+
+        .dp-cell.comparing {
+            background: rgba(168, 85, 247, 0.3);
+            border-color: #a855f7;
+            color: #c084fc;
+        }
+
+        .dp-cell.filled {
+            background: rgba(34, 197, 94, 0.3);
+            border-color: #22c55e;
+            color: #4ade80;
+        }
+
+        .dp-cell.used {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+            color: #93c5fd;
+        }
+
+        .dp-cell.optimal {
+            background: rgba(236, 72, 153, 0.3);
+            border-color: #ec4899;
+            color: #f472b6;
+        }
+
+        .inner-info {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            text-align: center;
+            min-height: 40px;
+        }
+
+        .cut-result {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            text-align: center;
+        }
+
+        .cut-result h3 {
+            color: #a5b4fc;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .cut-pieces {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .piece {
+            padding: 6px 14px;
+            background: rgba(34, 197, 94, 0.3);
+            border: 1px solid #22c55e;
+            border-radius: 6px;
+            font-weight: 600;
+            color: #4ade80;
+        }
+
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn-reset {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-prev {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-next {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-auto {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-auto.playing {
+            background: #f59e0b;
+        }
+
+        .sidebar {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .sidebar h3 {
+            color: #a5b4fc;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .sidebar pre {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .highlight-line {
+            background: rgba(245, 158, 11, 0.2);
+            display: inline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Rod Cutting: Bottom-Up DP</h1>
+            <p class="subtitle">Filling the revenue table r[0..n] for optimal rod cutting</p>
+        </header>
+
+        <div class="status-bar" id="status">Click "Next Step" to begin the bottom-up computation</div>
+
+        <main class="visualization">
+            <div class="table-section">
+                <h3>Price Table p[i]</h3>
+                <div class="dp-table" id="price-table"></div>
+            </div>
+
+            <div class="table-section">
+                <h3>Revenue Table r[j] (being computed)</h3>
+                <div class="dp-table" id="revenue-table"></div>
+            </div>
+
+            <div class="table-section">
+                <h3>Best First Cut s[j]</h3>
+                <div class="dp-table" id="cut-table"></div>
+            </div>
+
+            <div class="inner-info" id="inner-info"></div>
+
+            <div class="cut-result" id="cut-result" style="display: none;">
+                <h3>Optimal Cuts for Rod of Length <span id="rod-length"></span></h3>
+                <div>Max Revenue: <strong id="max-revenue"></strong></div>
+                <div class="cut-pieces" id="cut-pieces"></div>
+            </div>
+        </main>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(245, 158, 11, 0.5)"></div>
+                <span>Current j</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(168, 85, 247, 0.5)"></div>
+                <span>Comparing (i, j−i)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(59, 130, 246, 0.5)"></div>
+                <span>Using r[j−i]</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(34, 197, 94, 0.5)"></div>
+                <span>Filled</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(236, 72, 153, 0.5)"></div>
+                <span>Optimal</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">Reset</button>
+            <button class="btn-prev" onclick="prevStep()">← Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nextStep()">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+        </div>
+
+        <aside class="sidebar">
+            <h3>Algorithm: Bottom-Up-Cut-Rod</h3>
+            <pre id="pseudocode">
+let r[0..n] be new array
+r[0] = 0
+for j = 1 to n
+  q = -∞
+  for i = 1 to j
+    if q < p[i] + r[j-i]
+      q = p[i] + r[j-i]
+      s[j] = i
+  r[j] = q
+return r[n]</pre>
+        </aside>
+    </div>
+
+    <script>
+        // Problem data
+        const prices = [0, 1, 5, 8, 9, 10, 17, 17, 20]; // p[0] unused, p[1..8]
+        const N = 8;
+
+        // States
+        let step = 0;
+        let history = [];
+        let autoPlay = false;
+        let autoInterval = null;
+
+        // DP state
+        let r, s, currentJ, currentI, bestQ, phase, done;
+        // phase: 'init', 'start_j', 'try_i', 'set_r', 'done'
+
+        function initState() {
+            r = new Array(N + 1).fill(null);
+            s = new Array(N + 1).fill(null);
+            r[0] = 0;
+            currentJ = 1;
+            currentI = 0;
+            bestQ = -Infinity;
+            phase = 'init';
+            done = false;
+        }
+
+        function cloneState() {
+            return {
+                r: [...r], s: [...s],
+                currentJ, currentI, bestQ, phase, done,
+                statusText: document.getElementById('status').textContent,
+                innerText: document.getElementById('inner-info').textContent
+            };
+        }
+
+        function restoreState(st) {
+            r = [...st.r]; s = [...st.s];
+            currentJ = st.currentJ; currentI = st.currentI;
+            bestQ = st.bestQ; phase = st.phase; done = st.done;
+            document.getElementById('status').textContent = st.statusText;
+            document.getElementById('inner-info').textContent = st.innerText;
+        }
+
+        function render() {
+            // Price table
+            const priceDiv = document.getElementById('price-table');
+            priceDiv.innerHTML = '';
+            for (let i = 1; i <= N; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'dp-cell filled';
+                if (phase === 'try_i' && i === currentI) cell.className = 'dp-cell comparing';
+                cell.innerHTML = `<span class="label">p[${i}]</span><span class="value">${prices[i]}</span>`;
+                priceDiv.appendChild(cell);
+            }
+
+            // Revenue table
+            const revDiv = document.getElementById('revenue-table');
+            revDiv.innerHTML = '';
+            for (let j = 0; j <= N; j++) {
+                const cell = document.createElement('div');
+                if (done && j === N) {
+                    cell.className = 'dp-cell optimal';
+                } else if (phase === 'try_i' && j === currentJ - currentI) {
+                    cell.className = 'dp-cell used';
+                } else if (j === currentJ && !done) {
+                    cell.className = 'dp-cell current';
+                } else if (r[j] !== null) {
+                    cell.className = 'dp-cell filled';
+                } else {
+                    cell.className = 'dp-cell empty';
+                }
+                cell.innerHTML = `<span class="label">r[${j}]</span><span class="value">${r[j] !== null ? r[j] : '?'}</span>`;
+                revDiv.appendChild(cell);
+            }
+
+            // Cut table
+            const cutDiv = document.getElementById('cut-table');
+            cutDiv.innerHTML = '';
+            for (let j = 1; j <= N; j++) {
+                const cell = document.createElement('div');
+                cell.className = s[j] !== null ? 'dp-cell filled' : 'dp-cell empty';
+                if (j === currentJ && !done) cell.className = 'dp-cell current';
+                cell.innerHTML = `<span class="label">s[${j}]</span><span class="value">${s[j] !== null ? s[j] : '?'}</span>`;
+                cutDiv.appendChild(cell);
+            }
+
+            document.getElementById('btn-next').disabled = done;
+
+            // Show cut result when done
+            if (done) {
+                const resultDiv = document.getElementById('cut-result');
+                resultDiv.style.display = 'block';
+                document.getElementById('rod-length').textContent = N;
+                document.getElementById('max-revenue').textContent = '$' + r[N];
+                const piecesDiv = document.getElementById('cut-pieces');
+                piecesDiv.innerHTML = '';
+                let remaining = N;
+                while (remaining > 0) {
+                    const piece = document.createElement('div');
+                    piece.className = 'piece';
+                    piece.textContent = `Length ${s[remaining]} ($${prices[s[remaining]]})`;
+                    piecesDiv.appendChild(piece);
+                    remaining -= s[remaining];
+                }
+            } else {
+                document.getElementById('cut-result').style.display = 'none';
+            }
+        }
+
+        function nextStep() {
+            if (done) return;
+            history.push(cloneState());
+            step++;
+
+            const statusEl = document.getElementById('status');
+            const innerEl = document.getElementById('inner-info');
+
+            if (phase === 'init') {
+                phase = 'start_j';
+                currentJ = 1;
+                bestQ = -Infinity;
+                currentI = 0;
+                statusEl.textContent = `Initialize: r[0] = 0. Start outer loop with j = 1`;
+                innerEl.textContent = `j = 1: q = -∞`;
+                render();
+                return;
+            }
+
+            if (phase === 'start_j') {
+                phase = 'try_i';
+                currentI = 1;
+                const val = prices[currentI] + r[currentJ - currentI];
+                statusEl.textContent = `j=${currentJ}, i=${currentI}: try p[${currentI}] + r[${currentJ - currentI}] = ${prices[currentI]} + ${r[currentJ - currentI]} = ${val}`;
+                if (val > bestQ) {
+                    bestQ = val;
+                    s[currentJ] = currentI;
+                    innerEl.textContent = `q = ${bestQ} (new best! cut at i=${currentI})`;
+                } else {
+                    innerEl.textContent = `${val} ≤ q=${bestQ}, no update`;
+                }
+                render();
+                return;
+            }
+
+            if (phase === 'try_i') {
+                currentI++;
+                if (currentI <= currentJ) {
+                    const val = prices[currentI] + r[currentJ - currentI];
+                    statusEl.textContent = `j=${currentJ}, i=${currentI}: try p[${currentI}] + r[${currentJ - currentI}] = ${prices[currentI]} + ${r[currentJ - currentI]} = ${val}`;
+                    if (val > bestQ) {
+                        bestQ = val;
+                        s[currentJ] = currentI;
+                        innerEl.textContent = `q = ${bestQ} (new best! cut at i=${currentI})`;
+                    } else {
+                        innerEl.textContent = `${val} ≤ q=${bestQ}, no update`;
+                    }
+                    render();
+                    return;
+                }
+
+                // Inner loop done, set r[j]
+                phase = 'set_r';
+                r[currentJ] = bestQ;
+                statusEl.textContent = `Inner loop done: r[${currentJ}] = ${bestQ}, best first cut s[${currentJ}] = ${s[currentJ]}`;
+                innerEl.textContent = '';
+
+                // Move to next j
+                currentJ++;
+                if (currentJ > N) {
+                    done = true;
+                    statusEl.textContent = `✅ Complete! r[${N}] = ${r[N]}. Optimal revenue is $${r[N]}`;
+                    stopAuto();
+                } else {
+                    phase = 'start_j';
+                    bestQ = -Infinity;
+                    currentI = 0;
+                }
+                render();
+                return;
+            }
+
+            if (phase === 'set_r') {
+                // Already handled above, but just in case
+                phase = 'start_j';
+                render();
+            }
+        }
+
+        function prevStep() {
+            if (history.length === 0) return;
+            step--;
+            restoreState(history.pop());
+            render();
+        }
+
+        function reset() {
+            initState();
+            history = [];
+            step = 0;
+            stopAuto();
+            document.getElementById('status').textContent = 'Click "Next Step" to begin the bottom-up computation';
+            document.getElementById('inner-info').textContent = '';
+            render();
+        }
+
+        function toggleAuto() {
+            autoPlay = !autoPlay;
+            const btn = document.getElementById('autoBtn');
+            if (autoPlay) {
+                btn.textContent = 'Pause';
+                btn.classList.add('playing');
+                autoInterval = setInterval(() => {
+                    if (done) { stopAuto(); }
+                    else nextStep();
+                }, 800);
+            } else {
+                stopAuto();
+            }
+        }
+
+        function stopAuto() {
+            autoPlay = false;
+            clearInterval(autoInterval);
+            autoInterval = null;
+            document.getElementById('autoBtn').textContent = 'Auto Play';
+            document.getElementById('autoBtn').classList.remove('playing');
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextStep();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevStep();
+            } else if (e.key === 'r' || e.key === 'R') {
+                reset();
+            } else if (e.key === 'a' || e.key === 'A') {
+                toggleAuto();
+            }
+        });
+
+        // Initialize
+        initState();
+        render();
+    </script>
+
+    <!-- Presentation tools (laser, spotlight, draw) -->
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

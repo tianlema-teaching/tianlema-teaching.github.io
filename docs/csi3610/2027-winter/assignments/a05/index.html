@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Assignment 5: Huffman Coding | CSI 3610, Winter 2027</title>
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../style.css">
+<link rel="stylesheet" href="../../../../course.css">
+
+<script src="../../../../vendor/mathjax-3.2.2/tex-svg.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<a class="brand" href="../../index.html">CSI 3610</a>
+<span class="term">Winter 2027</span>
+<nav aria-label="Course"><a href="../../index.html">All classes</a><a href="../../schedule/index.html">Schedule</a><a href="../../lectures/index.html">Lectures</a><a href="../../assignments/index.html" aria-current="page">Assignments</a><a href="../../project/index.html">Project</a><a href="../../study/index.html">Exams and study</a><a href="../../videos/index.html">Videos</a><a href="../../syllabus/index.html">Syllabus</a></nav>
+</header>
+<main id="main">
+<p class="crumb"><a href="../../assignments/index.html">Assignments</a></p>
+<h1>Assignment 5: Huffman Coding</h1>
+<dl class="facts"><dt>Due</dt><dd><strong>Wednesday, March 10, 11:59 pm</strong>, on Moodle</dd><dt>Out</dt><dd>Monday, February 15</dd><dt>Work</dt><dd>Java &middot; 100 points &middot; about 4 hours</dd><dt>Topics</dt><dd>greedy algorithms, priority queues, prefix codes</dd><dt>Lectures</dt><dd><a href="../../lectures/L08/index.html">Lecture 8: Huffman Coding</a></dd><dt>AI tools</dt><dd>see the <a href="../../syllabus/index.html#use-of-generative-ai">rules for homework</a></dd><dt>Download</dt><dd><a href="../../assignments/a05/A05_Huffman.zip" download>A05_Huffman.zip</a> (9 KB): this page, the starter code and the sample tests (11 files)</dd></dl>
+<div class="sheet">
+<section>
+<h2>Files</h2>
+<div class="table-wrap"><table>
+<tr><th>File</th><th>What it is</th><th>Submit?</th></tr>
+<tr><td><code>Main.java</code></td><td>starter code; complete the four methods marked TODO</td><td>yes</td></tr>
+<tr><td><code>README.txt</code></td><td>a form for the answers of Part 2</td><td>yes</td></tr>
+<tr><td><code>RunTests.java</code></td><td>runs the sample tests; do not change it</td><td>no</td></tr>
+<tr><td><code>testcases/</code></td><td>sample tests</td><td>no</td></tr>
+</table></div>
+<p>See the due date and the rules for AI tools on your course site.</p>
+</section>
+
+<section>
+<h2>Part 1: Program <span class="pts">80 points</span></h2>
+<p>Write Huffman's algorithm. The program reads one line of text, builds the Huffman code for its letters, encodes the text and compares the result with a fixed-length code.</p>
+<div class="table-wrap"><table>
+<tr><th>Method</th><th>What it does</th><th>Points</th></tr>
+<tr><td><code>countFrequencies</code></td><td>counts how often every letter occurs</td><td>16</td></tr>
+<tr><td><code>buildTree</code></td><td>one leaf per letter in a <code>PriorityQueue</code>; while there are at least two nodes, remove two and add their parent</td><td rowspan="2">30</td></tr>
+<tr><td><code>generateCodes</code></td><td>walks from the root to every leaf: left is 0, right is 1</td></tr>
+<tr><td><code>encode</code></td><td>replaces every letter by its code</td><td>32</td></tr>
+<tr><td></td><td>special case: empty line (the starter code already handles it)</td><td>2</td></tr>
+</table></div>
+<p>The methods depend on each other: write and test them in this order. <code>main</code>, the class <code>Node</code> and the printing are complete.</p>
+<h3>Rules for equal frequencies</h3>
+<p>Huffman's algorithm always removes the node with the <strong>smallest frequency</strong>. When frequencies are equal, there are several correct codes. To get the same code as the tests, everybody uses these rules. They are already in <code>Node.compareTo</code>:</p>
+<ol>
+<li>A leaf comes before an internal node.</li>
+<li>If both are leaves or both are internal nodes, the one with the letter that is earlier in the alphabet comes first. For an internal node, this is the smallest letter below it.</li>
+<li>The node that is removed <strong>first</strong> becomes the <strong>left</strong> child (0), the second one the right child (1).</li>
+</ol>
+<h3>Input</h3>
+<p>One line with lowercase letters a to z only, no spaces, at most 1,000 letters. The line can be empty.</p>
+<pre id="sample-in">banana</pre>
+<h3>Output</h3>
+<pre id="sample-out">Frequencies: a:3 b:1 n:2
+Codes:
+a: 0
+b: 10
+n: 11
+Encoded String: 100110110
+Total Bits (Huffman): 9
+Total Bits (Fixed 2-bit): 12
+Compression Ratio: 75.0%</pre>
+<div class="note"><p><strong>How this works for <code>banana</code>.</strong> The queue holds b:1, n:2, a:3. Remove b and n: b is the left child, n the right child, the parent has frequency 3. Now a:3 and the parent have the same frequency. Rule 1: the leaf a comes first, so a is the left child of the root (code 0) and the parent of b and n is the right child (codes 10 and 11).</p></div>
+<ul>
+<li>Letters are printed in alphabetical order.</li>
+<li>A fixed-length code for \(k\) different letters needs \(\lceil \log_2 k \rceil\) bits per letter, but at least 1.</li>
+<li>Compression ratio = Huffman bits / fixed-length bits, in percent, with one digit after the point. A smaller number is better.</li>
+<li>If the text has only one distinct letter, its code is <code>0</code>.</li>
+<li>If the line is empty, the only output is <code>Frequencies: (none)</code>.</li>
+</ul>
+</section>
+
+<section>
+<h2>Test your program</h2>
+<p>Keep <code>Main.java</code>, <code>RunTests.java</code> and the folder <code>testcases</code> together in one folder. Open a terminal in this folder:</p>
+<pre>javac Main.java RunTests.java
+java RunTests</pre>
+<p><code>RunTests</code> runs your program on every sample test and prints PASS or FAIL, with the first line that is different. (In an IDE: run the class <code>RunTests</code>.)</p>
+<p>To try your own input, run <code>java Main</code> and type the input.</p>
+<div class="note"><p>Your program is graded with <strong>more tests of the same kind</strong>: same format, other data, also small special cases. Every line is compared with the right output. Spaces at the end of a line do not matter; everything else must be exactly the same. One test may take at most 5 seconds.</p></div>
+<div class="warn"><p>A program that does not compile gets no points for the tests. Before you submit: compile, run <code>RunTests</code>, and check that the file is named <code>Main.java</code> and has no <code>package</code> line.</p></div>
+</section>
+
+<section>
+<h2>Part 2: Analysis (README.txt) <span class="pts">20 points</span></h2>
+<p>Write your answers into <code>README.txt</code>, two or three sentences for (b) and (c).</p>
+<ol class="abc">
+<li>(6 points) Run your program with the word <code>abracadabra</code>. Write down the total bits (Huffman), the total bits (fixed) and the compression ratio.</li>
+<li>(7 points) Why does Huffman coding usually need fewer bits than a fixed-length code?</li>
+<li>(7 points) For which texts does Huffman coding save nothing? Give an example of such a text.</li>
+</ol>
+</section>
+</div>
+</main>
+<footer class="site">
+<p>Draft course material. The instructor's own site, not an official Oakland University site. Enrolled students: Moodle is authoritative. <a href="../../../../index.html">All courses</a></p>
+</footer>
+<script src="../../../../course.js"></script>
+</body>
+</html>

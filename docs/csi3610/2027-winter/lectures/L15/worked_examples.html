@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Worked Examples - Knapsack and LCS</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1 { border-bottom: 3px solid #10b981; padding-bottom: 10px; color: #064e3b; }
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+        .example-title { font-size: 1.2em; font-weight: bold; color: #047857; }
+        .example-body { padding: 20px; }
+        .problem { margin-bottom: 15px; color: #1f2937; }
+        .solution { background: #f9fafb; padding: 15px; border-radius: 6px; border-left: 4px solid #10b981; }
+        .takeaway { margin-top: 15px; font-weight: 600; color: #064e3b; }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: center; }
+        th { background: #f5f5f5; }
+        td.l, th.l { text-align: left; }
+        td.hit { background: #d1fae5; font-weight: bold; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 15: Dynamic Programming: Classic Problems &amp; Patterns</a></nav>
+    <h1>Worked Examples: Knapsack and LCS</h1>
+    <p>Fill every table yourself on paper before you read the solution. The green cells show the way back.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: 0/1 Knapsack: table and items</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>The capacity is $W = 7$. The items (weight, value) are (1, 2), (3, 7), (4, 8), (5, 10). Find the best value and the items.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>$K[i][w]$ is the best value with items $1..i$ and capacity $w$. If item $i$ fits: $K[i][w] = \max(K[i-1][w],\ v_i + K[i-1][w - w_i])$. If not: copy the cell above.</p>
+                <table><tr><th class=l>items 1..i \ w</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><td class=l>0 (no items)</td><td class=hit>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td class=l>1 (w=1, v=2)</td><td class=hit>0</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td></tr><tr><td class=l>2 (w=3, v=7)</td><td>0</td><td>2</td><td>2</td><td class=hit>7</td><td>9</td><td>9</td><td>9</td><td>9</td></tr><tr><td class=l>3 (w=4, v=8)</td><td>0</td><td>2</td><td>2</td><td>7</td><td>9</td><td>10</td><td>10</td><td class=hit>15</td></tr><tr><td class=l>4 (w=5, v=10)</td><td>0</td><td>2</td><td>2</td><td>7</td><td>9</td><td>10</td><td>12</td><td class=hit>15</td></tr></table>
+                <p>Two cells in detail: $K[3][7]$: leave gives $K[2][7] = 9$, take gives $8 + K[2][3] = 8 + 7 = 15$, so 15. $K[4][7]$: leave gives 15, take gives $10 + K[3][2] = 10 + 2 = 12$, so 15.</p>
+                <p>Read back from $K[4][7] = 15$. The cell above is also 15: item 4 is not taken. $K[3][7] = 15 \neq 9$: take item 3, capacity $7 - 4 = 3$ is left. $K[2][3] = 7 \neq 2$: take item 2, capacity 0 is left. $K[1][0] = K[0][0]$: item 1 is not taken.</p>
+                <p>Answer: value <b>15</b> with items 2 and 3 (weight $3 + 4 = 7$).</p>
+            </div>
+            <div class="takeaway">Takeaway: Compare with the cell above. Same value: item not taken. Different value: item taken, go left by its weight.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: Greedy fails for 0/1 Knapsack</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Capacity 9. Items (weight, value): (7, 42), (5, 28), (4, 22). Compare greedy by value/weight with the best solution.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <table><tr><th class=l>item</th><th>weight</th><th>value</th><th>value / weight</th></tr><tr><td class=l>1</td><td>7</td><td>42</td><td>6.0</td></tr><tr><td class=l>2</td><td>5</td><td>28</td><td>5.6</td></tr><tr><td class=l>3</td><td>4</td><td>22</td><td>5.5</td></tr></table>
+                <p>Greedy takes item 1 (ratio 6). Only 2 units are left and nothing else fits. Value: 42.</p>
+                <p>Items 2 and 3 fill the knapsack exactly: $5 + 4 = 9$. Value: $28 + 22 =$ <b>50</b>.</p>
+                <p>In the fractional problem greedy may take 2/5 of item 2 to fill the hole. In the 0/1 problem the hole stays empty.</p>
+            </div>
+            <div class="takeaway">Takeaway: A good ratio does not help if the item leaves space that nothing can use.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: LCS: table and letters</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Find a longest common subsequence of X = SPARE and Y = PEAR.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>$C[i][j]$ is the LCS length of the first $i$ letters of X and the first $j$ letters of Y. Same letters: diagonal + 1. Different letters: the larger of up and left.</p>
+                <table><tr><th class=l></th><th>–</th><th>P</th><th>E</th><th>A</th><th>R</th></tr><tr><td class=l>–</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td class=l><b>S</b></td><td class=hit>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td class=l><b>P</b></td><td>0</td><td class=hit>1</td><td class=hit>1</td><td>1</td><td>1</td></tr><tr><td class=l><b>A</b></td><td>0</td><td>1</td><td>1</td><td class=hit>2</td><td>2</td></tr><tr><td class=l><b>R</b></td><td>0</td><td>1</td><td>1</td><td>2</td><td class=hit>3</td></tr><tr><td class=l><b>E</b></td><td>0</td><td>1</td><td>2</td><td>2</td><td class=hit>3</td></tr></table>
+                <p>Start in the last cell (5, 4). If up and left are equal, we go up:</p>
+                <ul><li>(5,4): E ≠ R, go up</li><li>(4,4): R = R, keep R, go diagonal</li><li>(3,3): A = A, keep A, go diagonal</li><li>(2,2): P ≠ E, go left</li><li>(2,1): P = P, keep P, go diagonal</li></ul>
+                <p>We found the letters from last to first: R, A, P. In the right order: <b>PAR</b>, length 3.</p>
+            </div>
+            <div class="takeaway">Takeaway: Only a diagonal step with equal letters gives a letter of the LCS.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: One row instead of a table: why backwards?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>There is one item: weight 2, value 3. The capacity is 6. We keep only one row $K[w]$ (all 0 at the start) and use $K[w] = \max(K[w],\ 3 + K[w-2])$. Compare $w = 2, 3, \ldots, 6$ with $w = 6, 5, \ldots, 2$.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <table><tr><th class=l>w</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr><tr><td class=l>start</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td class=l>w goes up</td><td>0</td><td>0</td><td>3</td><td>3</td><td>6</td><td>6</td><td>9</td></tr><tr><td class=l>w goes down</td><td>0</td><td>0</td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td></tr></table>
+                <p>When $w$ goes up, $K[4]$ uses $K[2] = 3$, and this cell has already used the item. The item is taken 2 times (value 6), and then 3 times (value 9). Wrong for 0/1 Knapsack.</p>
+                <p>When $w$ goes down, $K[w-2]$ still holds the old value (without the item). The item is taken at most once. The best value is 3 ✓</p>
+            </div>
+            <div class="takeaway">Takeaway: Backwards = every item at most once. Forwards = unlimited copies of every item.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: The same idea with TRUE and FALSE: Subset Sum</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>The numbers are 2, 5, 6. Is there a subset with sum exactly 8?</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>$S[i][t]$ is TRUE if some subset of the first $i$ numbers has sum $t$. Leave number $a_i$ or take it: $S[i][t] = S[i-1][t]$ or $S[i-1][t - a_i]$.</p>
+                <table><tr><th class=l>numbers \ t</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr><tr><td class=l>none</td><td class=hit>T</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td></tr><tr><td class=l>2</td><td>T</td><td>F</td><td class=hit>T</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td><td>F</td></tr><tr><td class=l>2, 5</td><td>T</td><td>F</td><td class=hit>T</td><td>F</td><td>F</td><td>T</td><td>F</td><td>T</td><td>F</td></tr><tr><td class=l>2, 5, 6</td><td>T</td><td>F</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td><td class=hit>T</td></tr></table>
+                <p>$S[3][8]$: leave gives $S[2][8] = F$. Take gives $S[2][2] = T$. So the answer is <b>YES</b>.</p>
+                <p>Read back: 6 is taken, 2 is left. $S[1][2] = T$, so 5 is not taken. Then 2 is taken. The subset is {2, 6}.</p>
+            </div>
+            <div class="takeaway">Takeaway: Knapsack asks for a maximum, Subset Sum asks YES or NO. The question "take it or leave it?" is the same.</div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

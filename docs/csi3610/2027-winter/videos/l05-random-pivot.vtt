@@ -1,0 +1,115 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.860
+Quicksort chooses one item, the pivot.
+
+00:00:03.900 --> 00:00:08.340
+Smaller items go to its left, and larger items go to its right.
+
+00:00:08.380 --> 00:00:11.680
+Then both sides are sorted in the same way.
+
+00:00:11.720 --> 00:00:13.100
+How fast is that?
+
+00:00:13.140 --> 00:00:15.702
+It depends on where the pivot lands.
+
+00:00:15.742 --> 00:00:17.162
+Take fifteen items.
+
+00:00:17.202 --> 00:00:20.982
+A good pivot lands in the middle, and leaves two sides of seven.
+
+00:00:21.022 --> 00:00:24.702
+Then come four pieces of three, and then single items.
+
+00:00:24.742 --> 00:00:27.502
+Four levels, and thirty-four comparisons.
+
+00:00:27.542 --> 00:00:32.309
+When every pivot is good, the time grows like n log n.
+
+00:00:32.349 --> 00:00:33.309
+Now the opposite.
+
+00:00:33.349 --> 00:00:37.609
+The list is already in order, and we always choose the last item.
+
+00:00:37.649 --> 00:00:38.969
+It is the largest one.
+
+00:00:39.009 --> 00:00:43.609
+So fourteen items go to the left, and none to the right.
+
+00:00:43.649 --> 00:00:46.929
+The next pivot is again the largest.
+
+00:00:46.969 --> 00:00:49.069
+Every level removes only one item.
+
+00:00:49.109 --> 00:00:53.369
+Fifteen levels, and one hundred and five comparisons.
+
+00:00:53.409 --> 00:00:55.864
+This grows like n squared.
+
+00:00:55.904 --> 00:00:57.364
+We cannot control the list.
+
+00:00:57.404 --> 00:00:59.344
+But we can control the pivot.
+
+00:00:59.384 --> 00:01:01.204
+So choose it at random.
+
+00:01:01.244 --> 00:01:04.264
+Some pivots are good, and some are bad.
+
+00:01:04.304 --> 00:01:08.364
+This run needs forty-five comparisons: close to the best case,
+
+00:01:08.404 --> 00:01:10.484
+and far from the worst.
+
+00:01:10.524 --> 00:01:14.004
+And if all the items are different, no list is bad anymore.
+
+00:01:14.044 --> 00:01:15.981
+There is only bad luck.
+
+00:01:16.021 --> 00:01:18.401
+How often do we have bad luck?
+
+00:01:18.441 --> 00:01:20.521
+Look at the middle half of the items.
+
+00:01:20.561 --> 00:01:25.321
+If the pivot is one of them, each side keeps at most three quarters of the items.
+
+00:01:25.361 --> 00:01:28.061
+That happens about every second time.
+
+00:01:28.101 --> 00:01:33.549
+A bad pivot in between costs one more level, but it cannot spoil the rest.
+
+00:01:33.589 --> 00:01:37.909
+Here are one thousand random runs, all on the same sorted list.
+
+00:01:37.949 --> 00:01:42.069
+Most of them need between forty and fifty-five comparisons.
+
+00:01:42.109 --> 00:01:45.029
+Not one is even near one hundred and five.
+
+00:01:45.069 --> 00:01:48.929
+The chance to hit that worst case is about one in eighty million.
+
+00:01:49.876 --> 00:01:53.076
+So a random pivot does not remove the worst case.
+
+00:01:53.116 --> 00:01:57.776
+But it makes the worst case very unlikely, for every list of different items.
+
+00:01:57.816 --> 00:02:02.636
+On average, quicksort takes n log n time.

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Reading &amp; Practice - Lecture 16</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .solution {
+            display: none;
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            color: blue;
+            text-decoration: underline;
+        }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: center; }
+        th { background: #f5f5f5; }
+        td.l, th.l { text-align: left; }
+        td.hit { background: #d1fae5; font-weight: bold; }
+    </style>
+    <script>
+        function toggle(id) {
+            var x = document.getElementById(id);
+            x.style.display = x.style.display === "block" ? "none" : "block";
+        }
+    </script>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 16: Introduction to Complexity Theory</a></nav>
+    <h1>Lecture 16: Reading &amp; Practice</h1>
+    <p>Topic: decision problems, the classes P and NP, certificates, EXP</p>
+
+    <h2>What to Read</h2>
+    <ul>
+        <li>CLRS, 4th edition, <b>Chapter 34: NP-Completeness</b>. Read the introduction and the parts about polynomial time and polynomial-time verification.</li>
+        <li>In the same chapter, look for the words <i>decision problem</i>, <i>encoding</i> (input length) and <i>certificate</i>. They are the important ones for this lecture.</li>
+        <li>Read the parts about reductions after the next lecture.</li>
+    </ul>
+
+    <h2>Practice Problems</h2>
+    <p>Try each problem first. Then click to open the short answer. The problems get harder from top to bottom.</p>
+
+    <div class="problem">
+        <h3>1. Make it a YES/NO question</h3>
+        <p>Write the decision version of: (a) minimum spanning tree, (b) longest common subsequence, (c) coloring a graph with few colors.</p>
+        <div class="show-btn" onclick="toggle('sol1')">Show / hide answer</div>
+        <div id="sol1" class="solution">
+            <p>(a) Is there a spanning tree with total weight at most $K$? (b) Is there a common subsequence of length at least $K$? (c) Can we color the graph with at most $K$ colors? Minimum problems get "at most", maximum problems get "at least".</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>2. What does NP mean?</h3>
+        <p>A friend says: "Sorting numbers is not in NP, because NP means not polynomial." Correct the two mistakes.</p>
+        <div class="show-btn" onclick="toggle('sol2')">Show / hide answer</div>
+        <div id="sol2" class="solution">
+            <p>NP does not mean "not polynomial". It means that YES answers can be checked in polynomial time (nondeterministic polynomial time). Also, everything that we can solve in polynomial time is in NP, for example "Is this array sorted?".</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>3. Polynomial or not?</h3>
+        <p>Which running times are polynomial in $n$: $n^{100}$, $2^{n/100}$, $n \log n$, $n^{\log n}$, $1000 n^3$?</p>
+        <div class="show-btn" onclick="toggle('sol3')">Show / hide answer</div>
+        <div id="sol3" class="solution">
+            <p>Polynomial: $n^{100}$, $n \log n$ (it is at most $n^2$), $1000n^3$. Not polynomial: $2^{n/100}$ and $n^{\log n}$ (the exponent grows).</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>4. A certificate for 3-SAT</h3>
+        <p>What is a certificate for 3-SAT? How long does it take to check it for a formula with $n$ variables and $m$ clauses?</p>
+        <div class="show-btn" onclick="toggle('sol4')">Show / hide answer</div>
+        <div id="sol4" class="solution">
+            <p>A TRUE/FALSE value for every variable. Look at each clause and check that one of its 3 literals is TRUE: $O(n + m)$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>5. Trial division</h3>
+        <p>To test if $M$ is prime, we divide by $2, 3, 4, \ldots, \sqrt{M}$. A student says: "$\sqrt{M}$ steps is less than linear, so it is polynomial." What is wrong?</p>
+        <div class="show-btn" onclick="toggle('sol5')">Show / hide answer</div>
+        <div id="sol5" class="solution">
+            <p>The input length is the number of bits $b \approx \log_2 M$, not $M$. $\sqrt{M} \approx 2^{b/2}$ is exponential in $b$. (There is another algorithm that really is polynomial, so testing primes is in P.)</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>6. What would a proof show?</h3>
+        <p>Suppose somebody proves that one problem in NP cannot be solved in polynomial time. What do we know about P and NP then?</p>
+        <div class="show-btn" onclick="toggle('sol6')">Show / hide answer</div>
+        <div id="sol6" class="solution">
+            <p>P ≠ NP: this problem is in NP but not in P.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>7. NO answers</h3>
+        <p>A formula is a <i>tautology</i> if it is TRUE for every assignment. Is there an obvious short certificate for "this formula is a tautology"? And for "it is <b>not</b> a tautology"?</p>
+        <div class="show-btn" onclick="toggle('sol7')">Show / hide answer</div>
+        <div id="sol7" class="solution">
+            <p>For "not a tautology": yes, one assignment that makes it FALSE. For "tautology" nobody knows a short certificate that always exists. We would have to speak about all $2^n$ assignments. This is the difference between NP and Co-NP.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>8. Combine two problems</h3>
+        <p>$A$ and $B$ are in NP. Problem $C$ asks: is $x$ a YES instance of $A$ <b>or</b> of $B$? Show that $C$ is in NP.</p>
+        <div class="show-btn" onclick="toggle('sol8')">Show / hide answer</div>
+        <div id="sol8" class="solution">
+            <p>The certificate for $C$ is one letter (A or B) and a certificate for that problem. The verifier of $C$ reads the letter and runs the verifier of $A$ or of $B$. This is polynomial, and it accepts some certificate exactly if $x$ is a YES instance of $A$ or of $B$.</p>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.040
+How far is it from every node to every other node?
+
+00:00:04.080 --> 00:00:06.040
+The answer is a table.
+
+00:00:06.080 --> 00:00:12.817
+For example, row two, column one, is the distance from node two to node one.
+
+00:00:12.857 --> 00:00:14.517
+We begin with what we can see.
+
+00:00:14.557 --> 00:00:18.277
+From a node to itself, the distance is zero.
+
+00:00:18.317 --> 00:00:20.557
+A direct edge gives its cost.
+
+00:00:20.597 --> 00:00:24.534
+And where there is no edge, we write infinity.
+
+00:00:24.574 --> 00:00:25.754
+Now comes the idea.
+
+00:00:25.794 --> 00:00:29.994
+We allow stops on the way, but only one new node at a time.
+
+00:00:30.034 --> 00:00:32.874
+First, a path may stop at node one.
+
+00:00:32.914 --> 00:00:35.074
+Then at one and two.
+
+00:00:35.114 --> 00:00:37.674
+Then at one, two and three.
+
+00:00:37.714 --> 00:00:42.492
+After that, every path is allowed, so the table is complete.
+
+00:00:42.532 --> 00:00:44.512
+Let k be the new stop.
+
+00:00:44.552 --> 00:00:49.512
+Then every pair, from i to j, asks one small question.
+
+00:00:49.552 --> 00:00:51.172
+Is the old way still the best?
+
+00:00:51.212 --> 00:00:56.872
+Or is it better to go from i to k, and then from k to j?
+
+00:00:56.912 --> 00:00:58.692
+We keep the smaller number.
+
+00:00:58.732 --> 00:01:00.412
+Now k is one.
+
+00:01:00.452 --> 00:01:02.812
+Look at the way from three to two.
+
+00:01:02.852 --> 00:01:04.912
+Until now, there was none.
+
+00:01:04.952 --> 00:01:09.072
+But through node one, it costs five plus three.
+
+00:01:09.112 --> 00:01:10.052
+That is eight.
+
+00:01:10.092 --> 00:01:13.927
+For all other pairs, the old number stays.
+
+00:01:13.967 --> 00:01:15.567
+Now k is two.
+
+00:01:15.607 --> 00:01:18.827
+From one to three, we can go through node two.
+
+00:01:18.867 --> 00:01:20.747
+Three plus two is five.
+
+00:01:20.787 --> 00:01:23.248
+The other numbers stay.
+
+00:01:23.288 --> 00:01:24.528
+Now k is three.
+
+00:01:24.568 --> 00:01:27.588
+From two to one, the direct edge costs eight.
+
+00:01:27.628 --> 00:01:32.108
+But through node three, it costs two plus five.
+
+00:01:32.148 --> 00:01:34.608
+Seven is smaller, so it replaces eight.
+
+00:01:34.648 --> 00:01:39.520
+Now all stops are allowed, and every number is a shortest distance.
+
+00:01:39.560 --> 00:01:42.560
+Why is it enough to add two numbers?
+
+00:01:42.600 --> 00:01:45.700
+Each part can be a long path with many stops.
+
+00:01:45.740 --> 00:01:47.720
+We do not have to look at them.
+
+00:01:47.760 --> 00:01:52.356
+The table already holds the best part, for all the stops allowed so far.
+
+00:01:52.396 --> 00:01:54.356
+The whole program is three loops.
+
+00:01:54.396 --> 00:02:01.156
+The new stop, k, must be the outer loop, because one stop has to be tried for all pairs before
+
+00:02:01.196 --> 00:02:02.776
+the next stop comes.
+
+00:02:02.816 --> 00:02:07.514
+Three loops with n turns each make n cubed steps.
+
+00:02:07.554 --> 00:02:08.554
+So remember.
+
+00:02:08.594 --> 00:02:11.134
+Allow one more stop at a time.
+
+00:02:11.174 --> 00:02:17.054
+And for every pair, keep the old way, or go through the new stop.

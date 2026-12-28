@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Huffman Coding - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 8: Huffman Coding</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Huffman Codes &amp; Data Compression</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Learning Goals</h1><ul><li>Understand prefix-free codes and their properties.</li><li>Learn Huffman's greedy algorithm for optimal codes.</li><li>Analyze correctness using Greedy Choice and Optimal Substructure.</li><li>Trace Huffman tree construction.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Data Compression</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>The Problem</h1><ul><li>We want to store a file with $N$ characters.</li><li>Standard ASCII: 8 bits per char.</li><li>Total size: $8N$ bits.</li><li>Can we do better if some chars are more frequent than others?</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Example</h1><ul><li>File: 'AAAAABBBCCD'</li><li>A: 5, B: 3, C: 2, D: 1.</li><li>Total chars: 11.</li><li>Fixed-length (2 bits needed for 4 symbols):</li><li>Cost: $11 \times 2 = 22$ bits.</li></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>Variable-Length Codes</h1><ul><li>Idea: Short codes for frequent chars.</li><li>A: 0 (1 bit)</li><li>B: 10 (2 bits)</li><li>C: 110 (3 bits)</li><li>D: 111 (3 bits)</li><li>Cost: $5(1) + 3(2) + 2(3) + 1(3) = 5 + 6 + 6 + 3 = 20$ bits.</li><li>Savings: 2 of 22 bits, about 9% (a small example to show the idea).</li></ul></div><div class="slide-container"><div class="slide-number">7</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Prefix Codes</h1></div></div><div class="slide-container"><div class="slide-number">8</div><h1>Ambiguity</h1><ul><li>If A=0, B=1, C=01...</li><li>String '01': Is it 'AB' or 'C'?</li><li>We need <strong>Prefix Codes</strong>.</li><li>Definition: No codeword is a prefix of another codeword.</li></ul></div><div class="slide-container"><div class="slide-number">9</div><h1>Binary Tree Representation</h1><ul><li>We can represent prefix codes as a Binary Tree.</li><li>Leaves = Characters.</li><li>Left edge = 0.</li><li>Right edge = 1.</li><li>Path from root to leaf = Code.</li></ul></div><div class="slide-container"><div class="slide-number">10</div><h1>Cost of Tree</h1><ul><li>For a tree $T$, cost $B(T) = \sum f(c) \times depth(c)$.</li><li>Where $f(c)$ is frequency.</li><li>Goal: Finding $T$ that minimizes $B(T)$.</li></ul></div><div class="slide-container"><div class="slide-number">11</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Huffman's Algorithm</h1></div></div><div class="slide-container"><div class="slide-number">12</div><h1>Greedy Intuition</h1><ul><li>High frequency chars should be near the root (short depth).</li><li>Low frequency chars should be deep.</li><li>Who should be deepest?</li><li>The two rarest characters!</li></ul></div><div class="slide-container"><div class="slide-number">13</div><h1>Huffman(C)</h1><div class="algorithm-block"><pre>n = |C|
+Q = C  // Min-Priority Queue keyed by frequency
+for i = 1 to n-1
+  z = Allocate-Node()
+  x = Extract-Min(Q)
+  y = Extract-Min(Q)
+  z.left = x
+  z.right = y
+  z.freq = x.freq + y.freq
+  Insert(Q, z)
+return Extract-Min(Q) // Root</pre></div></div><div class="slide-container"><div class="slide-number">14</div><h1>Step-by-Step Construction</h1><ul><li>Rule in this course: the first removed node goes left (0), the second goes right (1).</li><li>Ties: a leaf comes before an internal node, then alphabetical order (an internal node counts as its smallest letter).</li><li>Chars: a:45, b:13, c:12, d:16, e:9, f:5.</li><li>Q: [(f,5), (e,9), (c,12), (b,13), (d,16), (a,45)].</li><li>1. Extract f:5, e:9. Merge -&gt; Node(14).</li><li>Q: [(c,12), (b,13), <strong>(14)</strong>, (d,16), (a,45)].</li></ul></div><div class="slide-container"><div class="slide-number">15</div><h1>Step 2</h1><ul><li>Extract c:12, b:13. Merge -&gt; Node(25).</li><li>Q: [(14), (d,16), <strong>(25)</strong>, (a,45)].</li></ul></div><div class="slide-container"><div class="slide-number">16</div><h1>Step 3</h1><ul><li>Extract (14), d:16. Merge -&gt; Node(30).</li><li>Q: [(25), <strong>(30)</strong>, (a,45)].</li></ul></div><div class="slide-container"><div class="slide-number">17</div><h1>Step 4</h1><ul><li>Extract (25), (30). Merge -&gt; Node(55).</li><li>Q: [(a,45), <strong>(55)</strong>].</li></ul></div><div class="slide-container"><div class="slide-number">18</div><h1>Step 5</h1><ul><li>Extract a:45, (55). Merge -&gt; Root(100).</li><li>Done: 6 characters, 5 merges.</li></ul></div><div class="slide-container"><div class="slide-number">19</div><h1>Read the Codes and the Cost</h1><ul><li>Walk from the root to each leaf: left = 0, right = 1.</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Char</th><th>Frequency</th><th>Code</th><th>Length</th><th>Frequency × length</th></tr></thead><tbody><tr><td>a</td><td>45</td><td>0</td><td>1</td><td>45</td></tr><tr><td>b</td><td>13</td><td>101</td><td>3</td><td>39</td></tr><tr><td>c</td><td>12</td><td>100</td><td>3</td><td>36</td></tr><tr><td>d</td><td>16</td><td>111</td><td>3</td><td>48</td></tr><tr><td>e</td><td>9</td><td>1101</td><td>4</td><td>36</td></tr><tr><td>f</td><td>5</td><td>1100</td><td>4</td><td>20</td></tr></tbody></table></div><li>Total: 224 bits. Fixed-length codes need 3 bits × 100 = 300 bits. Quick check, add the merged nodes: $14 + 25 + 30 + 55 + 100 = 224$.</li></ul></div><div class="slide-container"><div class="slide-number">20</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Time Complexity</h1></div></div><div class="slide-container"><div class="slide-number">21</div><h1>Analysis</h1><ul><li>We perform $n-1$ merges.</li><li>Each step: 2 Extract-Min, 1 Insert.</li><li>Using a Binary Heap: $O(\log n)$ per op.</li><li>Total: $O(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Proof of Correctness</h1></div></div><div class="slide-container"><div class="slide-number">23</div><h1>Why Rare Characters Go Deep: an Example</h1><ul><li>A tree has x (frequency 2) at depth 1 and b (frequency 10) at depth 3.</li><li>These two leaves cost $2 \cdot 1 + 10 \cdot 3 = 32$ bits.</li><li>Swap them: x at depth 3, b at depth 1.</li><li>Now they cost $2 \cdot 3 + 10 \cdot 1 = 16$ bits. Nothing else in the tree changed.</li><li>Saved: $(10 - 2) \cdot (3 - 1) = 16$ bits.</li><li>Moving a rare character down and a frequent one up never costs more.</li></ul></div><div class="slide-container"><div class="slide-number">24</div><h1>Lemma 1: Interpretation</h1><ul><li><strong>Claim:</strong> in some optimal tree, the two rarest characters $x, y$ are siblings at the maximum depth.</li><li>Proof: take any optimal tree. At its maximum depth there are two sibling leaves $a, b$.</li><li>Name them so that $f(x) \le f(y)$ and $f(a) \le f(b)$.</li><li>Swap $x$ with $a$, and $y$ with $b$.</li><li>Since $f(x) \le f(a)$ and $f(y) \le f(b)$, the swaps do not increase the cost.</li><li>So the new tree is also optimal, and $x, y$ are siblings at the bottom.</li></ul></div><div class="slide-container"><div class="slide-number">25</div><h1>Lemma 2: Optimal Substructure</h1><ul><li>Merge $x, y$ into one node $z$ with $f(z) = f(x) + f(y)$. Call the smaller tree $T&#x27;$.</li><li>$B(T) = B(T&#x27;) + f(x) + f(y)$, because $x$ and $y$ sit one level below $z$.</li><li>The extra part $f(x) + f(y)$ is the same for every tree in which $x, y$ are siblings.</li><li>So an optimal tree for the smaller alphabet $C&#x27;$ gives an optimal tree for $C$.</li></ul></div><div class="slide-container"><div class="slide-number">26</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Properties</h1></div></div><div class="slide-container"><div class="slide-number">27</div><h1>Full Binary Tree</h1><ul><li>Every internal node has exactly 2 children.</li><li>An optimal prefix code is always a Full Tree.</li><li>Why? If a node had 1 child, we could replace the node with the child and shorten codes.</li></ul></div><div class="slide-container"><div class="slide-number">28</div><h1>Entropy</h1><ul><li>Let $p_i$ be the probability of character $i$. Shannon's entropy is $H = -\sum p_i \log_2 p_i$.</li><li>No code can use fewer than $H$ bits per character on average.</li><li>Huffman's average length $L$ is close to this limit: $H \le L &lt; H + 1$.</li><li>Huffman is optimal among codes that give each character its own codeword.</li></ul></div><div class="slide-container"><div class="slide-number">29</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Decoding</h1></div></div><div class="slide-container"><div class="slide-number">30</div><h1>How to Decode</h1><ul><li>Use the codes from the example: a=0, c=100, b=101, f=1100, e=1101, d=111.</li><li>Stream: 1011001...</li><li>Start at Root.</li><li>If 1: Go Right.</li><li>If 0: Go Left.</li><li>Leaf Reached? Output char, Reset to Root. Repeat.</li><li>Result: 101 → b, 100 → c, and the last 1 starts the next codeword.</li></ul></div><div class="slide-container"><div class="slide-number">31</div><h1>Encoding/Decoding Table</h1><ul><li>Need to store the tree or table in the file header.</li><li>Otherwise decoder doesn't know the mapping.</li><li>Overhead is small for large files.</li></ul></div><div class="slide-container"><div class="slide-number">32</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Practice Problems</h1></div></div><div class="slide-container"><div class="slide-number">33</div><h1>Fibonacci Frequencies</h1><ul><li>What if freqs are Fibonacci numbers: 1, 1, 2, 3, 5, 8...</li><li>Trace Huffman.</li><li>1,1 -&gt; 2.</li><li>2,2 -&gt; 4.</li><li>3,4 -&gt; 7.</li><li>5,7 -&gt; 12.</li><li>8,12 -&gt; 20.</li><li>Result: A comb-shaped tree. Deepest char gets $n-1$ bits.</li></ul></div><div class="slide-container"><div class="slide-number">34</div><h1>Wrap up</h1><ul><li>Huffman is the quintessential Greedy Algorithm.</li><li>Used in ZIP, JPEG, MP3.</li><li>Correctness proved via Exchange Argument.</li><li>Greedy is powerful!</li></ul></div><div class="slide-container"><div class="slide-number">35</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Common Pitfalls &amp; Anti-Patterns</h1></div></div><div class="slide-container"><div class="slide-number">36</div><h1>Watch Out For...</h1><ul><li>Forgetting that Huffman codes are <strong>prefix-free</strong> (no code is prefix of another).</li><li>Confusing code <strong>length</strong> with code <strong>value</strong> (length matters for cost).</li><li>Not using a <strong>min-heap</strong> (using max-heap gives wrong result).</li><li>Forgetting to store the tree/table with the encoded file.</li></ul></div><div class="slide-container"><div class="slide-number">37</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Interactive Demo</h1></div></div><div class="slide-container"><div class="slide-number">38</div><h1>Huffman Tree Builder</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="huffman_demo.html" target="_blank">huffman_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">39</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Interactive Practice</h1></div></div><div class="slide-container"><div class="slide-number">40</div><h1>Activity 1: Build Huffman Tree</h1><ul><li>❓ Problem:</li><li>Build a Huffman tree for: A:8, B:3, C:1, D:1, E:2</li><li style="list-style:none">&nbsp;</li><li>Take 3 minutes to trace the algorithm.</li></ul></div><div class="slide-container"><div class="slide-number">41</div><h1>Solution 1</h1><ul><li>💡 Answer:</li><li>Merge order: (C:1, D:1)→2, (E:2, node 2)→4, (B:3, node 4)→7, (node 7, A:8)→15.</li><li>In the second step E goes first: a leaf before an internal node.</li><li>Codes: A=1, B=00, E=010, C=0110, D=0111.</li><li>Total: $2 + 4 + 7 + 15 = 28$ bits.</li></ul></div><div class="slide-container"><div class="slide-number">42</div><h1>Activity 2: Calculate Expected Length</h1><ul><li>❓ Problem:</li><li>Given: A:50%, B:25%, C:15%, D:10%. What is the expected code length?</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">43</div><h1>Solution 2</h1><ul><li>💡 Answer:</li><li>A:1 bit, B:2 bits, C:3 bits, D:3 bits.</li><li>Expected = $0.5(1) + 0.25(2) + 0.15(3) + 0.1(3) = 1.75$ bits.</li></ul></div><div class="slide-container"><div class="slide-number">44</div><h1>Activity 3: Decode Huffman String</h1><ul><li>❓ Problem:</li><li>Given tree with A=0, B=10, C=11. Decode: 01011100</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">45</div><h1>Solution 3</h1><ul><li>💡 Answer:</li><li>0|10|11|10|0 → A B C B A</li></ul></div><div class="slide-container"><div class="slide-number">46</div><h1>Activity 4: Fixed vs Variable Comparison</h1><ul><li>❓ Problem:</li><li>5 chars with freqs 100, 50, 30, 15, 5. Fixed vs Huffman savings?</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">47</div><h1>Solution 4</h1><ul><li>💡 Answer:</li><li>Fixed: 3 bits × 200 = 600 bits.</li><li>Huffman: Merge 5+15→20, 20+30→50, 50+50→100, 100+100→200.</li><li>Cost: 100(1)+50(2)+30(3)+15(4)+5(4) = 370 bits.</li><li>Savings ≈ 38%.</li></ul></div><div class="slide-container"><div class="slide-number">48</div><h1>Lecture Summary</h1><ul><li><strong>Prefix codes</strong> ensure unambiguous decoding (no code is prefix of another).</li><li><strong>Huffman's algorithm</strong> greedily merges the two lowest-frequency nodes.</li><li>Time complexity: $O(n \log n)$ using a min-priority queue.</li><li><strong>Optimal</strong> when each character gets its own codeword (within 1 bit per character of the entropy).</li><li>Used in real-world compression: ZIP, JPEG, MP3.</li></ul></div><div class="slide-container"><div class="slide-number">49</div><h1>All Interactive Demos</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="huffman_demo.html" target="_blank">huffman_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">50</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

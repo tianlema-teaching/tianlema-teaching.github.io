@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Worked Examples - Heaps &amp; Priority Queues</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        h1 {
+            border-bottom: 3px solid #10b981;
+            padding-bottom: 10px;
+            color: #064e3b;
+        }
+
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+
+        .example-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #047857;
+        }
+
+        .example-body {
+            padding: 20px;
+        }
+
+        .problem {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .solution {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+
+        .step {
+            margin: 8px 0;
+            padding: 8px;
+            background: #fff;
+            border-radius: 4px;
+        }
+
+        code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        pre {
+            background: #f3f4f6;
+            padding: 10px 14px;
+            border-radius: 4px;
+            overflow-x: auto;
+            line-height: 1.45;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 10px 0;
+            background: #fff;
+        }
+
+        th,
+        td {
+            border: 1px solid #d1d5db;
+            padding: 5px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #ecfdf5;
+        }
+
+        .takeaway {
+            margin-top: 12px;
+            padding: 10px 15px;
+            background: #ecfdf5;
+            border-radius: 6px;
+        }
+    </style>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            options: { ignoreHtmlClass: 'no-math' }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 6: Heaps and Priority Queues</a></nav>
+    <h1>Worked Examples: Heaps &amp; Priority Queues</h1>
+    <p>Step-by-step traces of every heap operation.</p>
+    <p><em>Arrays are 1-indexed on this page: the children of $i$ are $2i$ and $2i+1$, the parent is $\lfloor i/2 \rfloor$.</em></p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: Is It a Max-Heap?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Is $A = [31, 22, 29, 15, 23, 18]$ a max-heap? If not, repair it with one swap.</div>
+            <div class="solution">
+                <div class="step">Check every parent, $i = 1$ to $\lfloor 6/2 \rfloor = 3$:</div>
+                <div class="step"><table>
+                    <tr><th>i</th><th>A[i]</th><th>Children</th><th>OK?</th></tr>
+                    <tr><td>1</td><td>31</td><td>22 and 29</td><td>yes</td></tr>
+                    <tr><td>2</td><td>22</td><td>15 and 23</td><td><strong>no</strong>, 23 &gt; 22</td></tr>
+                    <tr><td>3</td><td>29</td><td>18 (only one child)</td><td>yes</td></tr>
+                </table></div>
+                <div class="step"><strong>Not a heap.</strong> Swap $A[2]$ and $A[5]$: <code>[31, 23, 29, 15, 22, 18]</code>. Now all parents are at least as large as their children.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> only the parents $1..\lfloor n/2 \rfloor$ need a check. The rest are leaves.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: Max-Heapify</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Run Max-Heapify($A$, 1) on $A = [2, 19, 13, 17, 8, 11, 6, 5, 16]$. Both subtrees of the root are already heaps.</div>
+            <div class="solution">
+                <div class="step"><table>
+                    <tr><th>i</th><th>A[i]</th><th>Children</th><th>Swap with</th><th>Array</th></tr>
+                    <tr><td>1</td><td>2</td><td>19 and 13</td><td>19</td><td><code>[19, 2, 13, 17, 8, 11, 6, 5, 16]</code></td></tr>
+                    <tr><td>2</td><td>2</td><td>17 and 8</td><td>17</td><td><code>[19, 17, 13, 2, 8, 11, 6, 5, 16]</code></td></tr>
+                    <tr><td>4</td><td>2</td><td>5 and 16</td><td>16</td><td><code>[19, 17, 13, 16, 8, 11, 6, 5, 2]</code></td></tr>
+                    <tr><td>9</td><td>2</td><td>none</td><td></td><td>stop: 2 is in a leaf</td></tr>
+                </table></div>
+                <div class="step">The value 2 went from the root to a leaf: 3 swaps, and the height is $\lfloor \log 9 \rfloor = 3$. This is the worst case.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> always swap with the larger child, and follow the small value down.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: Build-Max-Heap</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Build a max-heap from $[5, 12, 3, 20, 9, 14, 7]$.</div>
+            <div class="solution">
+                <div class="step">Start at the last parent, $i = \lfloor 7/2 \rfloor = 3$, and go down to 1.</div>
+                <div class="step"><table>
+                    <tr><th>i</th><th>What happens</th><th>Array</th></tr>
+                    <tr><td>3</td><td>3 has children 14 and 7: swap with 14</td><td><code>[5, 12, 14, 20, 9, 3, 7]</code></td></tr>
+                    <tr><td>2</td><td>12 has children 20 and 9: swap with 20</td><td><code>[5, 20, 14, 12, 9, 3, 7]</code></td></tr>
+                    <tr><td>1</td><td>5 has children 20 and 14: swap with 20</td><td><code>[20, 5, 14, 12, 9, 3, 7]</code></td></tr>
+                    <tr><td>1, one level down</td><td>5 has children 12 and 9: swap with 12</td><td><code>[20, 12, 14, 5, 9, 3, 7]</code></td></tr>
+                </table></div>
+                <div class="step"><strong>Count:</strong> 4 swaps. The maximum for $n = 7$ is $2 \cdot 1 + 1 \cdot 2 = 4$: two nodes of height 1, one of height 2.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> go from bottom to top, so that both subtrees are heaps when you reach a node.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: Two Rounds of Heapsort</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Continue with the heap $[20, 12, 14, 5, 9, 3, 7]$. Show the first two rounds of Heapsort.</div>
+            <div class="solution">
+                <div class="step"><strong>Round 1:</strong> swap the root 20 with the last element 7, and make the heap one smaller: <code>[7, 12, 14, 5, 9, 3 | 20]</code>.</div>
+                <div class="step">Heapify the root: 7 has children 12 and 14, swap with 14. Then 7 has the child 3: stop. <code>[14, 12, 7, 5, 9, 3 | 20]</code></div>
+                <div class="step"><strong>Round 2:</strong> swap 14 with 3: <code>[3, 12, 7, 5, 9 | 14, 20]</code>. Heapify: swap 3 with 12, then with 9. <code>[12, 9, 7, 5, 3 | 14, 20]</code></div>
+                <div class="step">The part after the bar is sorted and never changes again. After 6 rounds the array is <code>[3, 5, 7, 9, 12, 14, 20]</code>.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> the largest remaining element is always at the root, so the sorted part grows from the right.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: Insert and Increase-Key</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Start with the heap $[20, 12, 14, 5, 9, 3, 7]$. (a) Insert 18. (b) Then change the key at index 6 from 3 to 25.</div>
+            <div class="solution">
+                <div class="step"><strong>(a)</strong> Put 18 at the end, index 8. Its parent is index 4 (value 5): swap. Parent index 2 (value 12): swap. Parent index 1 (value 20): stop.</div>
+                <div class="step">Heap: <code>[20, 18, 14, 12, 9, 3, 7, 5]</code></div>
+                <div class="step"><strong>(b)</strong> $A[6] = 25$. Its parent is index 3 (value 14): swap. Parent index 1 (value 20): swap. Now it is the root.</div>
+                <div class="step">Heap: <code>[25, 18, 20, 12, 9, 14, 7, 5]</code></div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> a new or larger key moves up: one comparison per level, $O(\log n)$.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 6: The 3 Largest Numbers of a Stream</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: The numbers 8, 3, 15, 6, 11, 9 arrive one after the other. Keep the 3 largest with a <strong>min</strong>-heap of size 3.</div>
+            <div class="solution">
+                <div class="step">The root of the min-heap is the smallest of the three numbers we keep. A new number must beat it.</div>
+                <div class="step"><table>
+                    <tr><th>Number</th><th>Compare with the root</th><th>We keep</th></tr>
+                    <tr><td>8, 3, 15</td><td>the heap is not full yet</td><td>3, 8, 15</td></tr>
+                    <tr><td>6</td><td>6 &gt; 3: replace 3</td><td>6, 8, 15</td></tr>
+                    <tr><td>11</td><td>11 &gt; 6: replace 6</td><td>8, 11, 15</td></tr>
+                    <tr><td>9</td><td>9 &gt; 8: replace 8</td><td>9, 11, 15</td></tr>
+                </table></div>
+                <div class="step"><strong>Time:</strong> $n$ numbers, each at most $O(\log k)$: total $O(n \log k)$. The memory is only $O(k)$.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> for the $k$ largest use a min-heap. It shows you which number to throw away next.</div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

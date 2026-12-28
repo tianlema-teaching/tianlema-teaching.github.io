@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reading &amp; Practice - Lecture 03: Correctness and Loop Invariants</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .solution {
+            display: none;
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 0;
+            font: inherit;
+            color: blue;
+            text-decoration: underline;
+        }
+
+        pre {
+            background: #f3f4f6;
+            padding: 10px 14px;
+            border-radius: 4px;
+            overflow-x: auto;
+            line-height: 1.45;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 10px 0;
+            background: #fff;
+        }
+
+        th,
+        td {
+            border: 1px solid #d1d5db;
+            padding: 5px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #ecfdf5;
+        }
+    </style>
+    <script>
+        function toggle(id, button) {
+            var x = document.getElementById(id);
+            var show = x.style.display !== "block";
+            x.style.display = show ? "block" : "none";
+            button.textContent = show ? "Hide Answer" : "Show Answer";
+        }
+    </script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            options: { ignoreHtmlClass: 'no-math' }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 3: Correctness of Algorithms</a></nav>
+    <h1>Lecture 03: Reading &amp; Practice</h1>
+    <h2>What to Read</h2>
+    <p>Textbook: <em>Introduction to Algorithms</em>, 4th edition (Cormen, Leiserson, Rivest, Stein).</p>
+    <ul>
+        <li>Section 2.1: insertion sort and its loop invariant</li>
+        <li>Section 2.2, Exercise 2.2-2: selection sort and its loop invariant</li>
+        <li>Section 2.3, Exercise 2.3-6: binary search</li>
+    </ul>
+    <h2>Practice Problems</h2>
+    <p>The problems get harder. Try each one on paper before you open the answer.</p>
+    <p><em>Arrays are 0-indexed on this page, $A[0..n-1]$, as in the lecture and in Java.</em></p>
+
+    <div class="problem">
+        <h3>1. Preconditions</h3>
+        <p>What is the precondition of (a) <code>squareRoot(x)</code> for real numbers, (b) binary search?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol1', this)">Show Answer</button>
+        <div id="sol1" class="solution">
+            <p>(a) $x \ge 0$. &nbsp;&nbsp; (b) The array must be sorted.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>2. Exact Loop Count</h3>
+        <p>How large is <code>count</code> at the end, as a formula in $n$? What is it for $n = 5$?</p>
+        <pre class="no-math">count = 0
+for i = 0 to n-1:
+    for j = 0 to i-1:
+        count = count + 1</pre>
+        <button type="button" class="show-btn" onclick="toggle('sol2', this)">Show Answer</button>
+        <div id="sol2" class="solution">
+            <p>$0 + 1 + 2 + \dots + (n-1) = \frac{n(n-1)}{2}$. For $n = 5$: <strong>10</strong>.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>3. State the Invariant</h3>
+        <p>Give the loop invariant.</p>
+        <pre class="no-math">p = 1
+for i = 0 to n-1:
+    p = p * A[i]
+return p</pre>
+        <button type="button" class="show-btn" onclick="toggle('sol3', this)">Show Answer</button>
+        <div id="sol3" class="solution">
+            <p>At the start of iteration $i$, <code>p</code> is the product of $A[0..i-1]$. The empty product is 1, which is why <code>p</code> starts at 1.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>4. Which Part Fails?</h3>
+        <p>A student writes the loop of Worked Example 1, but starts with <code>count = 1</code>. Which of the three parts of the proof fails?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol4', this)">Show Answer</button>
+        <div id="sol4" class="solution">
+            <p><strong>Initialization.</strong> Before the first iteration $A[0..-1]$ is empty, so <code>count</code> should be 0. Maintenance is still fine, so the result is always 1 too large.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>5. Linear Search</h3>
+        <p>Linear search looks at $A[0], A[1], \dots$ and returns $i$ as soon as $A[i] = x$. What is a useful invariant? What does it say if the loop runs to the end?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol5', this)">Show Answer</button>
+        <div id="sol5" class="solution">
+            <p>At the start of iteration $i$, $x$ is not in $A[0..i-1]$.</p>
+            <p>If the loop ends with $i = n$, then $x$ is not in $A[0..n-1]$, so returning -1 is correct.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>6. Bubble Sort</h3>
+        <p>Run two passes of bubble sort on $[5, 1, 4, 2, 3]$ (each pass compares neighbours from left to right and swaps them if they are in the wrong order). What does the invariant say after two passes?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol6', this)">Show Answer</button>
+        <div id="sol6" class="solution">
+            <p>Pass 1: $[1, 4, 2, 3, 5]$. &nbsp; Pass 2: $[1, 2, 3, 4, 5]$.</p>
+            <p>The invariant promises only that the last two elements, $[4, 5]$, are the two largest in sorted order. That the rest is sorted too is luck; the invariant does not claim it.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>7. True but Useless</h3>
+        <p>For the loop in Problem 3, is "$p$ is a number" an invariant? Is it a good one?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol7', this)">Show Answer</button>
+        <div id="sol7" class="solution">
+            <p>It is an invariant: it is true at the start of every iteration. But at the end it only says that $p$ is a number, not that $p$ is the product. A good invariant must give the result at termination.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>8. Challenge: What Does This Compute?</h3>
+        <p>$a$ and $b$ are positive integers. Trace it for $a = 13$, $b = 7$. Then find an invariant that contains $a$, $b$ and $r$.</p>
+        <pre class="no-math">r = 0
+while a &gt; 0:
+    if a is odd:
+        r = r + b
+    a = floor(a / 2)
+    b = 2 * b
+return r</pre>
+        <button type="button" class="show-btn" onclick="toggle('sol8', this)">Show Answer</button>
+        <div id="sol8" class="solution">
+            <table>
+                    <tr><th>a</th><th>b</th><th>r (at each test of the loop)</th></tr>
+                    <tr><td>13</td><td>7</td><td>0</td></tr>
+                    <tr><td>6</td><td>14</td><td>7</td></tr>
+                    <tr><td>3</td><td>28</td><td>7</td></tr>
+                    <tr><td>1</td><td>56</td><td>35</td></tr>
+                    <tr><td>0</td><td>112</td><td>91</td></tr>
+                </table>
+            <p>It returns $13 \cdot 7 = 91$. Invariant: $a \cdot b + r$ never changes. At the start it is $13 \cdot 7 + 0$.</p>
+            <p>At the end $a = 0$, so $r$ is the product of the two input numbers. The loop ends because $a$ gets smaller in every pass.</p>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

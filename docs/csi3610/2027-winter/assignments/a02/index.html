@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Assignment 2: Divide and Conquer | CSI 3610, Winter 2027</title>
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../style.css">
+<link rel="stylesheet" href="../../../../course.css">
+
+<script src="../../../../vendor/mathjax-3.2.2/tex-svg.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<a class="brand" href="../../index.html">CSI 3610</a>
+<span class="term">Winter 2027</span>
+<nav aria-label="Course"><a href="../../index.html">All classes</a><a href="../../schedule/index.html">Schedule</a><a href="../../lectures/index.html">Lectures</a><a href="../../assignments/index.html" aria-current="page">Assignments</a><a href="../../project/index.html">Project</a><a href="../../study/index.html">Exams and study</a><a href="../../videos/index.html">Videos</a><a href="../../syllabus/index.html">Syllabus</a></nav>
+</header>
+<main id="main">
+<p class="crumb"><a href="../../assignments/index.html">Assignments</a></p>
+<h1>Assignment 2: Divide and Conquer</h1>
+<dl class="facts"><dt>Due</dt><dd><strong>Monday, February 8, 11:59 pm</strong>, on Moodle</dd><dt>Out</dt><dd>Wednesday, January 27</dd><dt>Work</dt><dd>Written and Java &middot; 100 points &middot; about 4 hours</dd><dt>Topics</dt><dd>recurrences, the Master Theorem, merge sort, quicksort</dd><dt>Lectures</dt><dd><a href="../../lectures/L04/index.html">Lecture 4: Divide &amp; Conquer</a>, <a href="../../lectures/L05/index.html">Lecture 5: Quicksort &amp; Limits</a></dd><dt>AI tools</dt><dd>see the <a href="../../syllabus/index.html#use-of-generative-ai">rules for homework</a></dd><dt>Download</dt><dd><a href="../../assignments/a02/A02_DivideAndConquer.zip" download>A02_DivideAndConquer.zip</a> (9 KB): this page, the starter code and the sample tests (13 files)</dd></dl>
+<div class="sheet">
+<section>
+<h2>Files</h2>
+<div class="table-wrap"><table>
+<tr><th>File</th><th>What it is</th><th>Submit?</th></tr>
+<tr><td><code>Main.java</code></td><td>starter code; complete the four methods marked TODO</td><td>yes</td></tr>
+<tr><td><code>README.txt</code></td><td>a form for the answers of Part 3</td><td>yes</td></tr>
+<tr><td><code>A02_LastName_FirstName.pdf</code></td><td>your answers to Part 1 (typed, or handwritten and scanned)</td><td>yes</td></tr>
+<tr><td><code>RunTests.java</code></td><td>runs the sample tests; do not change it</td><td>no</td></tr>
+<tr><td><code>testcases/</code></td><td>sample tests, and the two inputs for Part 3</td><td>no</td></tr>
+</table></div>
+<p>See the due date and the rules for AI tools on your course site.</p>
+</section>
+
+<section>
+<h2>Part 1: Written problems <span class="pts">30 points</span></h2>
+<h3>Problem 1: Count by divide and conquer (15 points)</h3>
+<p>How often does the number <code>x</code> occur in an unsorted array <code>A[1..n]</code>? Solve this with divide and conquer: split the range into two halves, count in each half, combine the two results.</p>
+<ol class="abc">
+<li>(6 points) Write pseudocode for a recursive function <code>Count(A, left, right, x)</code>. Include the base case (one element).</li>
+<li>(3 points) Write the recurrence \(T(n) = \ldots\) for the running time. How many recursive calls are there, how large is each one, and how much work is done outside the calls?</li>
+<li>(4 points) Solve the recurrence with the Master Theorem. Name \(a\), \(b\), \(\log_b a\) and the case.</li>
+<li>(2 points) Is this asymptotically faster than a simple loop over the array? One sentence.</li>
+</ol>
+<h3>Problem 2: Merge sort and quicksort (15 points)</h3>
+<ol class="abc">
+<li>(4 points) Write the recurrence for the <strong>worst case</strong> of merge sort and its solution.</li>
+<li>(5 points) Write the recurrence for the <strong>worst case</strong> of quicksort and its solution. What does the partition look like in this case?</li>
+<li>(6 points) Quicksort is often preferred in practice although its worst case is slower. Give two reasons, with one sentence for each. (Think about extra memory, constant factors, the cache, and how likely the worst case is.)</li>
+</ol>
+</section>
+
+<section>
+<h2>Part 2: Program <span class="pts">50 points</span></h2>
+<p>Write merge sort and quicksort in <code>Main.java</code> and count their <strong>key comparisons</strong> (comparisons between two numbers of the array).</p>
+<ul>
+<li><strong>Merge sort:</strong> the middle is <code>q = (p + r) / 2</code>. Add 1 to <code>mergeComparisons</code> for every comparison of <code>L[i]</code> with <code>R[j]</code>. If <code>L[i] &lt;= R[j]</code>, take <code>L[i]</code>. Copying the numbers that are left over needs no comparison.</li>
+<li><strong>Quicksort:</strong> use the <strong>Hoare partition with the first element as pivot</strong> (not the Lomuto partition). Add 1 to <code>quickComparisons</code> for every comparison of an element with the pivot. The steps are in the comment above <code>partition</code> in the starter code. Follow them exactly, otherwise your count is different.</li>
+</ul>
+<h3>Input</h3>
+<p>Integers separated by spaces or line breaks, at most 1,000 numbers. There can be negative numbers, equal numbers, one number, or no number at all.</p>
+<pre id="sample-in">10 5 2 7 8 1 3</pre>
+<h3>Output</h3>
+<p>Four lines. <code>main</code> prints them for you.</p>
+<pre id="sample-out">MergeSort: 1 2 3 5 7 8 10
+MergeSort Comparisons: 14
+QuickSort: 1 2 3 5 7 8 10
+QuickSort Comparisons: 35</pre>
+<div class="note"><p><strong>Check your counting by hand</strong> with the input <code>3 2 1</code>.</p>
+<p>Merge sort: left half <code>3 2</code>, right half <code>1</code>. Merging <code>3</code> and <code>2</code>: 1 comparison. Merging <code>2 3</code> and <code>1</code>: 1 comparison (2 with 1), then 2 and 3 are copied. Total 2.</p>
+<p>Quicksort: the first partition (pivot 3) makes 5 comparisons, swaps 3 and 1, and returns index 1. The partition of <code>1 2</code> (pivot 1) makes 3 comparisons. Total 8.</p></div>
+<div class="table-wrap"><table>
+<tr><th>What the tests check</th><th>Points</th></tr>
+<tr><td>Merge sort: sorted output and number of comparisons</td><td>16</td></tr>
+<tr><td>Quicksort: sorted output and number of comparisons</td><td>32</td></tr>
+<tr><td>Special cases: one number, no numbers</td><td>2</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>Test your program</h2>
+<p>Keep <code>Main.java</code>, <code>RunTests.java</code> and the folder <code>testcases</code> together in one folder. Open a terminal in this folder:</p>
+<pre>javac Main.java RunTests.java
+java RunTests</pre>
+<p><code>RunTests</code> runs your program on every sample test and prints PASS or FAIL, with the first line that is different. (In an IDE: run the class <code>RunTests</code>.)</p>
+<p>To try your own input, run <code>java Main</code>, type the input, then press Ctrl+D (Mac, Linux) or Ctrl+Z and Enter (Windows).</p>
+<div class="note"><p>Your program is graded with <strong>more tests of the same kind</strong>: same format, other data, also small special cases. Every line is compared with the right output. Spaces at the end of a line do not matter; everything else must be exactly the same. One test may take at most 5 seconds.</p></div>
+<div class="warn"><p>A program that does not compile gets no points for the tests. Before you submit: compile, run <code>RunTests</code>, and check that the file is named <code>Main.java</code> and has no <code>package</code> line.</p></div>
+</section>
+
+<section>
+<h2>Part 3: Analysis (README.txt) <span class="pts">20 points</span></h2>
+<p>Write your answers into <code>README.txt</code>. The inputs are in the folder <code>testcases</code>: <code>sorted100.in</code> holds 1, 2, ..., 100 and <code>reversed100.in</code> holds 100, 99, ..., 1. Copy the numbers from the file and paste them as input.</p>
+<ol class="abc">
+<li>(8 points) Run your program on both inputs. Write down the four comparison counts.</li>
+<li>(7 points) Why does quicksort with the first element as pivot need \(\Theta(n^2)\) comparisons on these inputs? Describe the sizes of the two parts after each partition.</li>
+<li>(5 points) Why does merge sort stay at \(\Theta(n \log n)\) for every order of the input?</li>
+</ol>
+</section>
+</div>
+</main>
+<footer class="site">
+<p>Draft course material. The instructor's own site, not an official Oakland University site. Enrolled students: Moodle is authoritative. <a href="../../../../index.html">All courses</a></p>
+</footer>
+<script src="../../../../course.js"></script>
+</body>
+</html>

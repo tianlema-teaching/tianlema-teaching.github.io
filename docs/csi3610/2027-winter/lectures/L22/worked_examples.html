@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Worked Examples - Graphs and Dynamic Programming</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1 { border-bottom: 3px solid #10b981; padding-bottom: 10px; color: #064e3b; }
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+        .example-title { font-size: 1.2em; font-weight: bold; color: #047857; }
+        .example-body { padding: 20px; }
+        .problem { margin-bottom: 15px; color: #1f2937; }
+        .solution { background: #f9fafb; padding: 15px; border-radius: 6px; border-left: 4px solid #10b981; }
+        .takeaway { margin-top: 15px; font-weight: 600; color: #064e3b; }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: center; }
+        th { background: #f5f5f5; }
+        td.l, th.l { text-align: left; }
+        td.hit { background: #d1fae5; font-weight: bold; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 22: Problem-Solving Workshop II</a></nav>
+    <h1>Worked Examples: Graphs and Dynamic Programming</h1>
+    <p>Solve each problem on paper with a full table. Then compare step by step.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: DFS times, edge types and topological order</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Directed graph: A→B, A→C, B→D, C→D, C→E, D→F, E→B, E→F. Run DFS (alphabetical order, times start at 1). Classify every edge and give a topological order.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <table><tr><th class=l>vertex</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr><tr><td class=l>discovered</td><td>1</td><td>2</td><td>8</td><td>3</td><td>9</td><td>4</td></tr><tr><td class=l>finished</td><td>12</td><td>7</td><td>11</td><td>6</td><td>10</td><td>5</td></tr></table>
+                <p>DFS goes A, B, D, F, then back to A, then C, E.</p>
+                <table><tr><th class=l>edge</th><th>A→B</th><th>B→D</th><th>D→F</th><th>A→C</th><th>C→D</th><th>C→E</th><th>E→B</th><th>E→F</th></tr><tr><td class=l>type</td><td>tree</td><td>tree</td><td>tree</td><td>tree</td><td>cross</td><td>tree</td><td>cross</td><td>cross</td></tr></table>
+                <p>C→D: D is already finished and was discovered <b>before</b> C, so it is a cross edge. The same is true for E→B and E→F.</p>
+                <p>There is no back edge, so there is no cycle. Topological order = decreasing finish time: <b>A, C, E, B, D, F</b>. Every edge goes from left to right ✓</p>
+            </div>
+            <div class="takeaway">Takeaway: Back edge = cycle. No back edge = sort by finish time, largest first.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: Dijkstra with a table</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Directed edges: S→A 4, S→B 1, B→A 2, A→C 5, B→C 8, B→D 6, C→E 3, D→C 1, D→E 7. Find the shortest distances from S and the shortest path to E.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <table><tr><th>step</th><th>removed</th><th>d[S]</th><th>d[A]</th><th>d[B]</th><th>d[C]</th><th>d[D]</th><th>d[E]</th></tr><tr><td>start</td><td>–</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr><tr><td>1</td><td>S</td><td>0</td><td>4</td><td>1</td><td>∞</td><td>∞</td><td>∞</td></tr><tr><td>2</td><td>B</td><td>0</td><td>3</td><td>1</td><td>9</td><td>7</td><td>∞</td></tr><tr><td>3</td><td>A</td><td>0</td><td>3</td><td>1</td><td>8</td><td>7</td><td>∞</td></tr><tr><td>4</td><td>D</td><td>0</td><td>3</td><td>1</td><td>8</td><td>7</td><td>14</td></tr><tr><td>5</td><td>C</td><td>0</td><td>3</td><td>1</td><td>8</td><td>7</td><td>11</td></tr><tr><td>6</td><td>E</td><td>0</td><td>3</td><td>1</td><td>8</td><td>7</td><td>11</td></tr></table>
+                <p>The path to E: follow the predecessors back. S → B → A → C → E, length 11.</p>
+                <p>All weights are ≥ 0, so a removed vertex never gets a better distance.</p>
+            </div>
+            <div class="takeaway">Takeaway: Remove the smallest distance of all vertices that are left, not only of the neighbors.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: Bellman-Ford and a negative cycle</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Directed edges in this order: S→A 5, S→B 4, B→A −2, A→C 1, C→B 2. (a) Run Bellman-Ford from S. (b) Change C→B to 0. What happens now?</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>(a)</p>
+                <table><tr><th class=l></th><th>S</th><th>A</th><th>B</th><th>C</th></tr><tr><td class=l>start</td><td>0</td><td>∞</td><td>∞</td><td>∞</td></tr><tr><td class=l>after pass 1</td><td>0</td><td>2</td><td>4</td><td>3</td></tr><tr><td class=l>after pass 2</td><td>0</td><td>2</td><td>4</td><td>3</td></tr><tr><td class=l>after pass 3</td><td>0</td><td>2</td><td>4</td><td>3</td></tr></table>
+                <p>A fourth pass changes nothing, so the distances are final. The cycle A→C→B→A has weight $1 + 2 - 2 = 1 \gt 0$: no problem.</p>
+                <p>(b) Now the cycle has weight $1 + 0 - 2 = -1$.</p>
+                <table><tr><th class=l></th><th>S</th><th>A</th><th>B</th><th>C</th></tr><tr><td class=l>start</td><td>0</td><td>∞</td><td>∞</td><td>∞</td></tr><tr><td class=l>after pass 1</td><td>0</td><td>2</td><td>3</td><td>3</td></tr><tr><td class=l>after pass 2</td><td>0</td><td>1</td><td>2</td><td>2</td></tr><tr><td class=l>after pass 3</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td class=l>after pass 4</td><td>0</td><td>-1</td><td>0</td><td>0</td></tr></table>
+                <p>There are 4 vertices, so the normal passes are 1 to 3. Pass 4 still changes distances: <b>negative cycle</b>. Shortest distances do not exist, because every round makes the path shorter.</p>
+            </div>
+            <div class="takeaway">Takeaway: One extra pass is the test. Any change means: a negative cycle that S can reach.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: Coins: greedy or DP?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>The coins are 1, 5, 7. Pay the amount 10 with as few coins as possible.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>Greedy (largest first): 7 + 1 + 1 + 1, four coins.</p>
+                <p>DP: $D[a]$ is the smallest number of coins for amount $a$. $D[0] = 0$ and $D[a] = 1 + \min D[a - c]$ over all coins $c \le a$.</p>
+                <table><tr><th class=l>a</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr><tr><td class=l>D[a]</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>1</td><td>2</td><td>1</td><td>2</td><td>3</td><td>2</td></tr><tr><td class=l>best last coin</td><td>–</td><td>1</td><td>1</td><td>1</td><td>1</td><td>5</td><td>1, 5</td><td>7</td><td>1, 7</td><td>1, 7</td><td>5</td></tr></table>
+                <p>Read back: $D[10] = 2$ with last coin 5. Then $D[5] = 1$ with last coin 5. Answer: <b>5 + 5</b>.</p>
+            </div>
+            <div class="takeaway">Takeaway: DP asks: what was the last coin? Then it uses the best answer for the rest.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: Edit distance</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>How many single-letter changes (insert, delete, replace) turn LATE into PLANE?</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>$E[i][j]$ is the edit distance between the first $i$ letters of LATE and the first $j$ letters of PLANE. Same letters: copy the diagonal. Different: 1 + the smallest of diagonal (replace), up (delete), left (insert). Base: $E[i][0] = i$, $E[0][j] = j$.</p>
+                <table><tr><th class=l></th><th>–</th><th>P</th><th>L</th><th>A</th><th>N</th><th>E</th></tr><tr><td class=l>–</td><td class=hit>0</td><td class=hit>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><td class=l><b>L</b></td><td>1</td><td>1</td><td class=hit>1</td><td>2</td><td>3</td><td>4</td></tr><tr><td class=l><b>A</b></td><td>2</td><td>2</td><td>2</td><td class=hit>1</td><td>2</td><td>3</td></tr><tr><td class=l><b>T</b></td><td>3</td><td>3</td><td>3</td><td>2</td><td class=hit>2</td><td>3</td></tr><tr><td class=l><b>E</b></td><td>4</td><td>4</td><td>4</td><td>3</td><td>3</td><td class=hit>2</td></tr></table>
+                <p>The distance is <b>2</b>. Read back along the green cells: E = E, replace T by N, A = A, L = L, insert P in front.</p>
+            </div>
+            <div class="takeaway">Takeaway: Same table shape as LCS, but we count changes and take the minimum.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 6: Longest increasing subsequence</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Find a longest increasing subsequence of 4, 7, 2, 8, 5, 6, 9.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>$L[i]$ is the length of the longest increasing subsequence that <b>ends</b> at position $i$. $L[i] = 1 + \max L[j]$ over all $j \lt i$ with $a_j \lt a_i$ (1 if there is none).</p>
+                <table><tr><th class=l>i</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><td class=l>a<sub>i</sub></td><td>4</td><td>7</td><td>2</td><td>8</td><td>5</td><td>6</td><td>9</td></tr><tr><td class=l>L[i]</td><td>1</td><td>2</td><td>1</td><td>3</td><td>2</td><td>3</td><td>4</td></tr></table>
+                <p>The answer is the largest value in the row, 4. Going back from there: <b>4, 7, 8, 9</b>. Time $O(n^2)$.</p>
+            </div>
+            <div class="takeaway">Takeaway: Here the answer is the maximum of the whole row, which is not always the last cell.</div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

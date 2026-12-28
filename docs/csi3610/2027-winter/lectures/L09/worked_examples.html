@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worked Examples - Graphs, BFS and DFS</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        h1 {
+            border-bottom: 3px solid #10b981;
+            padding-bottom: 10px;
+            color: #064e3b;
+        }
+
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+
+        .example-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #047857;
+        }
+
+        .example-body {
+            padding: 20px;
+        }
+
+        .problem {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .solution {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 12px 0;
+            background: #ffffff;
+        }
+
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 5px 11px;
+            text-align: center;
+        }
+
+        th {
+            background: #ecfdf5;
+            color: #064e3b;
+        }
+
+        td.l { text-align: left; }
+        td.new { background: #fef9c3; font-weight: 600; }
+
+        pre {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px 14px;
+            overflow-x: auto;
+        }
+
+        svg.graph { display: block; margin: 10px 0; max-width: 100%; height: auto; }
+
+        .scroll { overflow-x: auto; }
+    </style>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 9: Graph Algorithms</a></nav>
+    <h1>Worked Examples: Graphs, BFS and DFS</h1>
+    <p>Neighbors are always visited in alphabetical order. DFS times start at 1.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: Two Ways to Store a Graph</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Directed graph with vertices P, Q, R, S and edges P→Q, P→R, R→Q, R→S, S→P. Write the adjacency list and the adjacency matrix. How many cells does each one use?</div>
+            <div class="solution">💡 Solution:
+                <div class="scroll"><table id="adjlist">
+                    <tr><th>Vertex</th><th>Adjacency list</th></tr>
+                    <tr><td>P</td><td>Q, R</td></tr>
+                    <tr><td>Q</td><td>(empty)</td></tr>
+                    <tr><td>R</td><td>Q, S</td></tr>
+                    <tr><td>S</td><td>P</td></tr>
+                </table></div>
+                <div class="scroll"><table id="adjmat">
+                    <tr><th>from \ to</th><th>P</th><th>Q</th><th>R</th><th>S</th></tr>
+                    <tr><td>P</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+                    <tr><td>Q</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+                    <tr><td>R</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+                    <tr><td>S</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+                </table></div>
+                <p>List: 4 list heads + 5 entries = 9 cells, in general |V| + |E|. Matrix: 4 · 4 = 16 cells, in general |V|².</p>
+                <p>Question "is there an edge R→S?": the matrix answers with one look. The list has to go through the neighbors of R.</p>
+                <p>Question "who are the neighbors of Q?": the list answers at once. The matrix has to go through a whole row.</p>
+                <p><strong>Takeaway:</strong> Few edges: use lists. Many edges, or many questions of the type "is there an edge?": use a matrix.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: BFS Trace with Queue, Distances and Parents</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Run BFS from A on this undirected graph. Give the distance of every vertex and a shortest path from A to H.
+                <svg class="graph" width="560" height="230" viewBox="0 0 560 230" role="img" aria-label="Graph with edges A-B, A-D, B-C, B-E, C-F, D-G, E-G, F-H, G-H"><line x1="77.0" y1="50.0" x2="171.0" y2="50.0" stroke="#6b7280" stroke-width="1.6"/><line x1="60.0" y1="67.0" x2="60.0" y2="151.0" stroke="#6b7280" stroke-width="1.6"/><line x1="207.0" y1="50.0" x2="301.0" y2="50.0" stroke="#6b7280" stroke-width="1.6"/><line x1="190.0" y1="67.0" x2="190.0" y2="111.0" stroke="#6b7280" stroke-width="1.6"/><line x1="337.0" y1="50.0" x2="431.0" y2="50.0" stroke="#6b7280" stroke-width="1.6"/><line x1="76.8" y1="172.7" x2="231.2" y2="197.0" stroke="#6b7280" stroke-width="1.6"/><line x1="201.1" y1="142.9" x2="237.6" y2="185.6" stroke="#6b7280" stroke-width="1.6"/><line x1="450.0" y1="67.0" x2="450.0" y2="151.0" stroke="#6b7280" stroke-width="1.6"/><line x1="266.8" y1="197.5" x2="431.2" y2="172.8" stroke="#6b7280" stroke-width="1.6"/><circle cx="60" cy="50" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="60" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">A</text><circle cx="190" cy="50" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="190" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">B</text><circle cx="320" cy="50" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="320" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">C</text><circle cx="60" cy="170" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="60" y="175" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">D</text><circle cx="190" cy="130" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="190" y="135" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">E</text><circle cx="450" cy="50" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="450" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">F</text><circle cx="250" cy="200" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="250" y="205" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">G</text><circle cx="450" cy="170" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="450" y="175" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">H</text></svg></div>
+            <div class="solution">💡 Solution:
+                <div class="scroll"><table id="bfs">
+                    <tr><th>Step</th><th>Dequeue</th><th>New vertices</th><th>Queue after the step</th></tr>
+                    <tr><td>1</td><td>A</td><td>B (d = 1), D (d = 1)</td><td>B, D</td></tr>
+                    <tr><td>2</td><td>B</td><td>C (d = 2), E (d = 2)</td><td>D, C, E</td></tr>
+                    <tr><td>3</td><td>D</td><td>G (d = 2)</td><td>C, E, G</td></tr>
+                    <tr><td>4</td><td>C</td><td>F (d = 3)</td><td>E, G, F</td></tr>
+                    <tr><td>5</td><td>E</td><td>none</td><td>G, F</td></tr>
+                    <tr><td>6</td><td>G</td><td>H (d = 3)</td><td>F, H</td></tr>
+                    <tr><td>7</td><td>F</td><td>none</td><td>H</td></tr>
+                    <tr><td>8</td><td>H</td><td>none</td><td>empty</td></tr>
+                </table></div>
+                <div class="scroll"><table id="dist">
+                    <tr><th>Vertex</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr>
+                    <tr><td>d</td><td>0</td><td>1</td><td>2</td><td>1</td><td>2</td><td>3</td><td>2</td><td>3</td></tr>
+                    <tr><td>π (parent)</td><td>–</td><td>A</td><td>B</td><td>A</td><td>B</td><td>C</td><td>D</td><td>G</td></tr>
+                </table></div>
+                <p>Shortest path to H: go back along the parents: H ← G ← D ← A. So the path is A, D, G, H with 3 edges.</p>
+                <p>The BFS tree (thick edges) contains one edge into every vertex except A:</p>
+                <svg class="graph" width="560" height="230" viewBox="0 0 560 230" role="img" aria-label="Graph with edges A-B, A-D, B-C, B-E, C-F, D-G, E-G, F-H, G-H"><line x1="77.0" y1="50.0" x2="171.0" y2="50.0" stroke="#059669" stroke-width="3.5"/><line x1="60.0" y1="67.0" x2="60.0" y2="151.0" stroke="#059669" stroke-width="3.5"/><line x1="207.0" y1="50.0" x2="301.0" y2="50.0" stroke="#059669" stroke-width="3.5"/><line x1="190.0" y1="67.0" x2="190.0" y2="111.0" stroke="#059669" stroke-width="3.5"/><line x1="337.0" y1="50.0" x2="431.0" y2="50.0" stroke="#059669" stroke-width="3.5"/><line x1="76.8" y1="172.7" x2="231.2" y2="197.0" stroke="#059669" stroke-width="3.5"/><line x1="201.1" y1="142.9" x2="237.6" y2="185.6" stroke="#6b7280" stroke-width="1.6"/><line x1="450.0" y1="67.0" x2="450.0" y2="151.0" stroke="#6b7280" stroke-width="1.6"/><line x1="266.8" y1="197.5" x2="431.2" y2="172.8" stroke="#059669" stroke-width="3.5"/><circle cx="60" cy="50" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="60" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">A</text><circle cx="190" cy="50" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="190" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">B</text><circle cx="320" cy="50" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="320" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">C</text><circle cx="60" cy="170" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="60" y="175" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">D</text><circle cx="190" cy="130" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="190" y="135" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">E</text><circle cx="450" cy="50" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="450" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">F</text><circle cx="250" cy="200" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="250" y="205" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">G</text><circle cx="450" cy="170" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="450" y="175" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">H</text></svg>
+                <p><strong>Takeaway:</strong> A vertex gets its distance when it enters the queue, and this value never changes.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: DFS Times and Edge Types</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Run DFS on this directed graph (start the outer loop in the order A, B, ..., G). Give discovery and finish times and the type of every edge.
+                <svg class="graph" width="560" height="230" viewBox="0 0 560 230" role="img" aria-label="Graph with edges A to C, A to D, A to E, B to A, B to D, C to D, D to F, E to C, F to C, G to B, G to E"><defs><marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs><line x1="187.0" y1="40.0" x2="281.0" y2="40.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr4)"/><line x1="186.4" y1="44.4" x2="411.7" y2="105.1" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr4)"/><line x1="175.0" y1="56.2" x2="204.4" y2="151.8" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr4)"/><line x1="74.3" y1="100.9" x2="154.0" y2="50.2" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr4)"/><line x1="77.0" y1="110.0" x2="411.0" y2="110.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr4)"/><line x1="315.0" y1="48.1" x2="413.3" y2="101.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr4)"/><line x1="417.4" y1="121.4" x2="344.1" y2="187.3" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr4)"/><line x1="219.7" y1="156.0" x2="289.2" y2="55.6" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr4)"/><line x1="326.9" y1="183.3" x2="303.5" y2="58.7" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr4)"/><line x1="84.6" y1="183.9" x2="66.0" y2="128.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr4)"/><line x1="106.5" y1="195.9" x2="191.6" y2="174.6" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr4)"/><circle cx="170" cy="40" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="170" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">A</text><circle cx="60" cy="110" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="60" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">B</text><circle cx="300" cy="40" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="300" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">C</text><circle cx="430" cy="110" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="430" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">D</text><circle cx="210" cy="170" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="210" y="175" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">E</text><circle cx="330" cy="200" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="330" y="205" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">F</text><circle cx="90" cy="200" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="90" y="205" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">G</text></svg></div>
+            <div class="solution">💡 Solution:
+                <p>Follow the clock:</p>
+                <div class="scroll"><table id="clock">
+                    <tr><th>Time</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+                    <tr><td>Event</td><td>discover A</td><td>discover C</td><td>discover D</td><td>discover F</td><td>finish F</td><td>finish D</td><td>finish C</td></tr>
+                </table></div>
+                <div class="scroll"><table id="clock2">
+                    <tr><th>Time</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th></tr>
+                    <tr><td>Event</td><td>discover E</td><td>finish E</td><td>finish A</td><td>discover B</td><td>finish B</td><td>discover G</td><td>finish G</td></tr>
+                </table></div>
+                <div class="scroll"><table id="times">
+                    <tr><th>Vertex</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr>
+                    <tr><td>d</td><td>1</td><td>11</td><td>2</td><td>3</td><td>8</td><td>4</td><td>13</td></tr>
+                    <tr><td>f</td><td>10</td><td>12</td><td>7</td><td>6</td><td>9</td><td>5</td><td>14</td></tr>
+                </table></div>
+                <div class="scroll"><table id="edges">
+                    <tr><th>Edge</th><th>End vertex is</th><th>Type</th></tr>
+                    <tr><td>A→C</td><td>white</td><td>Tree</td></tr>
+                    <tr><td>C→D</td><td>white</td><td>Tree</td></tr>
+                    <tr><td>D→F</td><td>white</td><td>Tree</td></tr>
+                    <tr><td>F→C</td><td>gray</td><td>Back</td></tr>
+                    <tr><td>A→D</td><td class="l">black, d[A] = 1 &lt; d[D] = 3</td><td>Forward</td></tr>
+                    <tr><td>A→E</td><td>white</td><td>Tree</td></tr>
+                    <tr><td>E→C</td><td class="l">black, d[E] = 8 &gt; d[C] = 2</td><td>Cross</td></tr>
+                    <tr><td>B→A</td><td class="l">black, d[B] = 11 &gt; d[A] = 1</td><td>Cross</td></tr>
+                    <tr><td>B→D</td><td class="l">black, d[B] = 11 &gt; d[D] = 3</td><td>Cross</td></tr>
+                    <tr><td>G→B</td><td class="l">black, d[G] = 13 &gt; d[B] = 11</td><td>Cross</td></tr>
+                    <tr><td>G→E</td><td class="l">black, d[G] = 13 &gt; d[E] = 8</td><td>Cross</td></tr>
+                </table></div>
+                <p>DFS starts three trees: from A, from B and from G. The back edge F→C shows a cycle: C→D→F→C.</p>
+                <p>The thick edges are the tree edges:</p>
+                <svg class="graph" width="560" height="230" viewBox="0 0 560 230" role="img" aria-label="Graph with edges A to C, A to D, A to E, B to A, B to D, C to D, D to F, E to C, F to C, G to B, G to E"><defs><marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs><line x1="187.0" y1="40.0" x2="281.0" y2="40.0" stroke="#059669" stroke-width="3.5" marker-end="url(#arr3)"/><line x1="186.4" y1="44.4" x2="411.7" y2="105.1" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr3)"/><line x1="175.0" y1="56.2" x2="204.4" y2="151.8" stroke="#059669" stroke-width="3.5" marker-end="url(#arr3)"/><line x1="74.3" y1="100.9" x2="154.0" y2="50.2" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr3)"/><line x1="77.0" y1="110.0" x2="411.0" y2="110.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr3)"/><line x1="315.0" y1="48.1" x2="413.3" y2="101.0" stroke="#059669" stroke-width="3.5" marker-end="url(#arr3)"/><line x1="417.4" y1="121.4" x2="344.1" y2="187.3" stroke="#059669" stroke-width="3.5" marker-end="url(#arr3)"/><line x1="219.7" y1="156.0" x2="289.2" y2="55.6" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr3)"/><line x1="326.9" y1="183.3" x2="303.5" y2="58.7" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr3)"/><line x1="84.6" y1="183.9" x2="66.0" y2="128.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr3)"/><line x1="106.5" y1="195.9" x2="191.6" y2="174.6" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr3)"/><circle cx="170" cy="40" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="170" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">A</text><circle cx="60" cy="110" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="60" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">B</text><circle cx="300" cy="40" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="300" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">C</text><circle cx="430" cy="110" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="430" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">D</text><circle cx="210" cy="170" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="210" y="175" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">E</text><circle cx="330" cy="200" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="330" y="205" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">F</text><circle cx="90" cy="200" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="90" y="205" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">G</text></svg>
+                <p><strong>Takeaway:</strong> White: tree edge. Gray: back edge. Black: compare the discovery times to tell forward from cross.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: Bipartite or Not?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Can the vertices be colored red and blue so that every edge has two different colors? (a) A–B, A–D, B–C, C–D, C–F, D–E, E–F. (b) The same graph with the extra edge B–E.</div>
+            <div class="solution">💡 Solution:
+                <p>BFS from A. Color the start red. Each new vertex gets the color its parent does not have.</p>
+                <div class="scroll"><table id="bip">
+                    <tr><th>Vertex</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+                    <tr><td>BFS distance</td><td>0</td><td>1</td><td>2</td><td>1</td><td>2</td><td>3</td></tr>
+                    <tr><td>Color</td><td>red</td><td>blue</td><td>red</td><td>blue</td><td>red</td><td>blue</td></tr>
+                </table></div>
+                <p>(a) Check all 7 edges: each one joins a red and a blue vertex. The graph is bipartite.</p>
+                <p>(b) BFS gives the same distances. The extra edge B–E joins blue and red as well. The graph is still bipartite!</p>
+                <p>Now add A–C instead: A and C are both red. The cycle A–B–C–A has 3 edges, an odd number. This graph is not bipartite.</p>
+                <p><strong>Takeaway:</strong> A graph is bipartite exactly when it has no cycle of odd length. BFS finds a proof for either answer.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: Shortest Way Through a Maze</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Rows of a maze (S start, E exit, # wall): <code>S . . #</code> / <code>. # . .</code> / <code>. . . #</code> / <code># . . E</code>. You may move up, down, left, right. How many moves are needed?</div>
+            <div class="solution">💡 Solution:
+                <p>Model: each free cell is a vertex. Neighboring free cells are joined by an edge. All moves cost the same, so BFS gives the smallest number of moves.</p>
+                <div class="scroll"><table id="maze">
+                    <tr><th></th><th>col 1</th><th>col 2</th><th>col 3</th><th>col 4</th></tr>
+                    <tr><td>row 1</td><td>0</td><td>1</td><td>2</td><td>#</td></tr>
+                    <tr><td>row 2</td><td>1</td><td>#</td><td>3</td><td>4</td></tr>
+                    <tr><td>row 3</td><td>2</td><td>3</td><td>4</td><td>#</td></tr>
+                    <tr><td>row 4</td><td>#</td><td>4</td><td>5</td><td>6</td></tr>
+                </table></div>
+                <p>The number in each cell is its BFS distance from S. The exit has distance 6.</p>
+                <p>There are 12 free cells, and each one has at most 4 neighbors. So BFS needs time proportional to the number of cells.</p>
+                <p><strong>Takeaway:</strong> Many puzzles become easy after one question: what are the vertices, and what are the edges?</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

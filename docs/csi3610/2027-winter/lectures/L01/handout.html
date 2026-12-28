@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Course Introduction &amp; Fundamentals - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 1: Course Introduction &amp; Fundamentals</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Design and Analysis of Algorithms</h1><h2>Introduction &amp; Fundamentals</h2></div></div><div class="slide-container"><div class="slide-number">2</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Introductions</h1></div></div><div class="slide-container"><div class="slide-number">3</div><h1>Who Can Help You</h1><ul><li>Names, contact information and office hours are in the syllabus and on Moodle.</li><li>Ask questions in class, in office hours, or in the course forum.</li><li>Ask early: one small gap now becomes a big gap later.</li></ul></div><div class="slide-container"><div class="slide-number">4</div><h1>Student Introductions</h1><ul><li>Who are you?</li><li>Name &amp; Major</li><li>Why are you taking this course?</li><li>One interesting fact / Favorite Algorithm?</li><li>Turn to your neighbor and introduce yourself!</li></ul></div><div class="slide-container"><div class="slide-number">5</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 1: Course Orientation</h1></div></div><div class="slide-container"><div class="slide-number">6</div><h1>Welcome to Design and Analysis of Algorithms</h1><ul><li>What is this course about?</li><li>Moving from 'programming' to 'algorithm design'</li><li>Correctness and Efficiency as primary goals</li></ul></div><div class="slide-container"><div class="slide-number">7</div><h1>Syllabus Highlights</h1><ul><li>Written and programming assignments, short quizzes, one midterm, one cumulative final</li><li>Java is the programming language; your program must run from the terminal</li><li>No special IDE is needed</li><li>Dates, points and policies: see the syllabus and Moodle</li></ul></div><div class="slide-container"><div class="slide-number">8</div><h1>Academic Integrity &amp; AI</h1><ul><li>You are responsible for everything you submit.</li><li>You must understand it, and be able to explain it in your own words.</li><li>When AI tools are allowed, and how to say that you used them: see the rules in the syllabus and on each assignment.</li></ul></div><div class="slide-container"><div class="slide-number">9</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 2: What is an Algorithm?</h1></div></div><div class="slide-container"><div class="slide-number">10</div><h1>Definition</h1><ul><li>An algorithm is a well-defined computational procedure.</li><li>Input: A value or set of values.</li><li>Output: A value or set of values.</li><li>Constraint: Must be finite and effective.</li></ul></div><div class="slide-container"><div class="slide-number">11</div><h1>The Sorting Problem</h1><ul><li><strong>Input:</strong> a sequence of $n$ numbers</li><li><strong>Output:</strong> the same numbers, ordered from smallest to largest</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Input</th><th>Output</th></tr></thead><tbody><tr><td>[7, 3, 9, 3]</td><td>[3, 3, 7, 9]</td></tr><tr><td>[1, 2, 3]</td><td>[1, 2, 3] (already sorted)</td></tr><tr><td>[4]</td><td>[4] (one element)</td></tr><tr><td>[ ]</td><td>[ ] (no elements)</td></tr></tbody></table><div class="caption">A correct sorting algorithm must handle every one of these.</div></div></ul></div><div class="slide-container"><div class="slide-number">12</div><h1>Example: Insertion Sort (Logical)</h1><div class="algorithm-block"><pre>Input: sequence of n numbers &lt;a1, a2, ..., an&gt;
+Output: the same numbers, reordered as &lt;b1, b2, ..., bn&gt; with b1 &lt;= b2 &lt;= ... &lt;= bn
+
+1. Take the second element as the key.
+2. Compare the key with the elements before it, from right to left.
+3. Shift each element greater than the key one place to the right.
+4. Put the key into the open place.
+5. Repeat with the third element, the fourth, ..., the last.</pre></div></div><div class="slide-container"><div class="slide-number">13</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Correctness vs. Efficiency</h1></div></div><div class="slide-container"><div class="slide-number">14</div><h1>Correctness</h1><ul><li>Does the algorithm solve the problem for ALL valid inputs?</li><li>Does it terminate?</li><li>Incorrect algorithms might loop forever or return wrong answers for edge cases.</li></ul></div><div class="slide-container"><div class="slide-number">15</div><h1>Efficiency</h1><ul><li>Time Complexity: How does runtime grow with input size?</li><li>Space Complexity: How much memory is needed?</li><li>We usually care about 'Worst Case' analysis.</li><li>Why? Reliability.</li></ul></div><div class="slide-container"><div class="slide-number">16</div><h1>Java Example: Linear Search</h1><div class="code-label">Linear Search</div><div class="code-block"><pre>public static int linearSearch(int[] arr, int target) {
+    for (int i = 0; i &lt; arr.length; i++) {
+        if (arr[i] == target) return i;
+    }
+    return -1;
+}</pre></div></div><div class="slide-container"><div class="slide-number">17</div><h1>Analyzing Linear Search</h1><ul><li>Best case: the target is at index 0 (1 comparison).</li><li>Worst case: the target is last, or not present ($n$ comparisons).</li><li>Example: $n = 1000$ gives between 1 and 1000 comparisons.</li><li>In the worst case, time grows linearly with $n$.</li></ul></div><div class="slide-container"><div class="slide-number">18</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Math Review</h1></div></div><div class="slide-container"><div class="slide-number">19</div><h1>Logarithms</h1><ul><li>In this course $\log n$ and $\lg n$ both mean <strong>base 2</strong>, unless another base is written.</li><li>Definition: $x = \lg n$ means $2^x = n$. Example: $\lg 8 = 3$ because $2^3 = 8$.</li><li>Meaning: how many times can you halve $n$ until you reach 1? $8 \to 4 \to 2 \to 1$: 3 times.</li><li>$\lg(ab) = \lg a + \lg b$</li><li>$\lg(a^b) = b \cdot \lg a$</li><li>Change of base: $\log_b a = \frac{\lg a}{\lg b}$. Example: $\log_4 64 = \frac{6}{2} = 3$</li></ul></div><div class="slide-container"><div class="slide-number">20</div><h1>Series &amp; Summations</h1><ul><li>Arithmetic series: $1 + 2 + \dots + n = \frac{n(n+1)}{2}$. Example: $1 + 2 + \dots + 10 = \frac{10 \cdot 11}{2} = 55$</li><li>Geometric series ($x \ne 1$): $1 + x + x^2 + \dots + x^n = \frac{x^{n+1} - 1}{x - 1}$. Example: $1 + 2 + 4 + 8 = \frac{2^4 - 1}{2 - 1} = 15$</li><li>Infinite geometric series ($|x| &lt; 1$): $1 + x + x^2 + \dots = \frac{1}{1-x}$. Example: $1 + \frac12 + \frac14 + \dots = 2$</li></ul></div><div class="slide-container"><div class="slide-number">21</div><h1>Floors and Ceilings</h1><ul><li>$\lfloor x \rfloor$: greatest integer $\le x$. Example: $\lfloor 3.5 \rfloor = 3$</li><li>$\lceil x \rceil$: smallest integer $\ge x$. Example: $\lceil 3.5 \rceil = 4$</li><li>Useful for splitting an odd-sized array: 7 elements split into $\lfloor 7/2 \rfloor = 3$ and $\lceil 7/2 \rceil = 4$.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Common Pitfalls &amp; Anti-Patterns</h1></div></div><div class="slide-container"><div class="slide-number">23</div><h1>Watch Out For...</h1><ul><li>Mixing up 0-based and 1-based indexing.</li><li>In this course, pseudocode uses <code>A[1..n]</code> (first element <code>A[1]</code>) unless a slide says otherwise. Java uses <code>arr[0]</code> to <code>arr[n-1]</code>.</li><li>Thinking that a faster computer fixes a bad algorithm.</li></ul></div><div class="slide-container"><div class="slide-number">24</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Interactive Practice</h1></div></div><div class="slide-container"><div class="slide-number">25</div><h1>Activity 1: Insertion Sort Trace</h1><ul><li>❓ Problem:</li><li>Sort A: [5, 2, 4, 6, 1, 3] using Insertion Sort.</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">26</div><h1>Solution 1</h1><ul><li>Sort A: [5, 2, 4, 6, 1, 3] using Insertion Sort.</li><li>Pass 1: [2, 5, 4, 6, 1, 3] (insert 2)</li><li>Pass 2: [2, 4, 5, 6, 1, 3] (insert 4)</li><li>Pass 3: [2, 4, 5, 6, 1, 3] (6 in place)</li><li>Pass 4: [1, 2, 4, 5, 6, 3] (insert 1)</li><li>Pass 5: [1, 2, 3, 4, 5, 6] (insert 3)</li></ul></div><div class="slide-container"><div class="slide-number">27</div><h1>Activity 2: Pseudocode Translation</h1><ul><li>❓ Problem:</li><li>Write pseudocode to find the minimum in an array <code>A[1..n]</code>, where $n \ge 1$.</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">28</div><h1>Solution 2</h1><div class="algorithm-block"><pre>min = A[1]
+for i = 2 to n:
+    if A[i] &lt; min:
+        min = A[i]
+return min</pre></div></div><div class="slide-container"><div class="slide-number">29</div><h1>Interactive: Insertion Sort</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="insertion_sort_demo.html" target="_blank">insertion_sort_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">30</div><h1>Interactive: Linear Search</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="linear_search_demo.html" target="_blank">linear_search_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">31</div><h1>Interactive: Why Efficiency Matters</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="efficiency_demo.html" target="_blank">efficiency_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">32</div><h1>Lecture Summary</h1><ul><li>An algorithm is a well-defined computational procedure.</li><li>We analyze correctness (does it work?) and efficiency (how fast?).</li><li>Insertion Sort: worst case grows like $n^2$, best case (already sorted) grows like $n$.</li><li>Next lecture: Asymptotic notation (Big-O, Omega, Theta).</li></ul></div><div class="slide-container"><div class="slide-number">33</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

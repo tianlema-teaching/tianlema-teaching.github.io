@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Huffman Tree Builder</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+            color: #e5e5e5;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #a5b4fc;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            min-height: 3rem;
+        }
+
+        .main-area {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tree-container {
+            flex: 2;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .sidebar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .queue-panel,
+        .codes-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .panel-title {
+            color: #a5b4fc;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .queue-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .queue-item {
+            background: #3b82f6;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .queue-item.merging {
+            background: #f59e0b;
+            animation: pulse 0.5s ease-in-out infinite;
+        }
+
+        .queue-item .char {
+            font-weight: bold;
+        }
+
+        .queue-item .freq {
+            opacity: 0.8;
+            font-size: 0.85rem;
+        }
+
+        .codes-list {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .code-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.3rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .code-entry:last-child {
+            border-bottom: none;
+        }
+
+        .code-char {
+            font-weight: bold;
+            color: #22c55e;
+        }
+
+        .code-bits {
+            color: #fbbf24;
+        }
+
+        /* Tree visualization */
+        .tree-svg {
+            width: 100%;
+            height: 350px;
+        }
+
+        .tree-node {
+            cursor: pointer;
+        }
+
+        .tree-node circle {
+            fill: #3b82f6;
+            stroke: #60a5fa;
+            stroke-width: 2;
+            transition: all 0.3s;
+        }
+
+        .tree-node.leaf circle {
+            fill: #22c55e;
+            stroke: #4ade80;
+        }
+
+        .tree-node.active circle {
+            fill: #f59e0b;
+            stroke: #fbbf24;
+            animation: nodePulse 0.5s ease-in-out infinite;
+        }
+
+        .tree-node text {
+            fill: white;
+            font-size: 12px;
+            font-weight: bold;
+            text-anchor: middle;
+            dominant-baseline: middle;
+        }
+
+        .tree-edge {
+            stroke: #6b7280;
+            stroke-width: 2;
+        }
+
+        .tree-edge.active {
+            stroke: #f59e0b;
+        }
+
+        .edge-label {
+            fill: #a5b4fc;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        @keyframes nodePulse {
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-prev {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-next {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-auto {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-auto.playing {
+            background: #f59e0b;
+        }
+
+        button:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🌳 Huffman Tree Builder</h1>
+            <p class="subtitle">Watch Huffman's greedy algorithm construct an optimal prefix code</p>
+        </header>
+
+        <div class="status-bar" id="status">
+            Click "Next Step" to begin building the Huffman tree
+        </div>
+
+        <div class="main-area">
+            <div class="tree-container">
+                <svg class="tree-svg" id="treeSvg"></svg>
+            </div>
+            <div class="sidebar">
+                <div class="queue-panel">
+                    <div class="panel-title">📋 Priority Queue (Min-Heap)</div>
+                    <div class="queue-items" id="queue"></div>
+                </div>
+                <div class="codes-panel">
+                    <div class="panel-title">📝 Generated Codes</div>
+                    <div class="codes-list" id="codes">
+                        <div style="color: #6b7280; font-style: italic;">Codes appear when tree is complete</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #22c55e"></div>
+                <span>Leaf (Character)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3b82f6"></div>
+                <span>Internal Node</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f59e0b"></div>
+                <span>Currently Merging</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">🔄 Reset</button>
+            <button class="btn-prev" onclick="prevStep()">← Previous</button>
+            <button class="btn-next" onclick="nextStep()" id="btnNext">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">▶️ Auto Play</button>
+        </div>
+    </div>
+
+    <script>
+        // Character frequencies (CLRS example)
+        const initialChars = [
+            { char: 'f', freq: 5 },
+            { char: 'e', freq: 9 },
+            { char: 'c', freq: 12 },
+            { char: 'b', freq: 13 },
+            { char: 'd', freq: 16 },
+            { char: 'a', freq: 45 }
+        ];
+
+        let nodes = [];
+        let queue = [];
+        let step = 0;
+        let steps = [];
+        let autoPlay = false;
+        let autoInterval = null;
+
+        // TreeNode class
+        class TreeNode {
+            constructor(char, freq, left = null, right = null) {
+                this.char = char;
+                this.freq = freq;
+                this.left = left;
+                this.right = right;
+                this.id = Math.random().toString(36).substr(2, 9);
+            }
+
+            isLeaf() {
+                return this.left === null && this.right === null;
+            }
+        }
+
+        // Generate all steps upfront
+        function generateSteps() {
+            steps = [];
+            let q = initialChars.map(c => new TreeNode(c.char, c.freq));
+            q.sort((a, b) => a.freq - b.freq);
+
+            steps.push({
+                type: 'init',
+                queue: q.map(n => ({ ...n })),
+                message: `Initialize priority queue with ${q.length} characters, sorted by frequency`,
+                tree: null,
+                merging: []
+            });
+
+            while (q.length > 1) {
+                const x = q.shift();
+                const y = q.shift();
+
+                steps.push({
+                    type: 'select',
+                    queue: q.map(n => ({ ...n })),
+                    message: `Extract two minimum: ${x.char || '☐'}:${x.freq} and ${y.char || '☐'}:${y.freq}`,
+                    merging: [x.id, y.id],
+                    x: { ...x },
+                    y: { ...y }
+                });
+
+                const merged = new TreeNode(null, x.freq + y.freq, x, y);
+                q.push(merged);
+                q.sort((a, b) => a.freq - b.freq);
+
+                steps.push({
+                    type: 'merge',
+                    queue: q.map(n => ({ ...n })),
+                    message: `Merge into internal node with frequency ${merged.freq}. Insert back into queue.`,
+                    tree: merged,
+                    newNode: merged.id
+                });
+            }
+
+            steps.push({
+                type: 'complete',
+                queue: [],
+                message: '✅ Huffman tree complete! The codes are now optimal.',
+                tree: q[0],
+                codes: getCodes(q[0])
+            });
+        }
+
+        // Get Huffman codes from tree
+        function getCodes(root, prefix = '', codes = {}) {
+            if (!root) return codes;
+            if (root.isLeaf()) {
+                codes[root.char] = prefix || '0';
+            }
+            getCodes(root.left, prefix + '0', codes);
+            getCodes(root.right, prefix + '1', codes);
+            return codes;
+        }
+
+        // Render current state
+        function render() {
+            if (step >= steps.length) return;
+
+            const currentStep = steps[step];
+            document.getElementById('status').textContent = currentStep.message;
+
+            renderQueue(currentStep);
+            renderTree(currentStep);
+            renderCodes(currentStep);
+
+            document.getElementById('btnNext').disabled = step >= steps.length - 1;
+        }
+
+        function renderQueue(stepData) {
+            const queueEl = document.getElementById('queue');
+
+            // Build queue items from current step's queue plus any being merged
+            let items = [];
+
+            if (stepData.type === 'select') {
+                items.push({ ...stepData.x, merging: true });
+                items.push({ ...stepData.y, merging: true });
+            }
+
+            stepData.queue.forEach(n => {
+                items.push({ char: n.char, freq: n.freq, merging: stepData.merging?.includes(n.id) });
+            });
+
+            items.sort((a, b) => a.freq - b.freq);
+
+            queueEl.innerHTML = items.map(item => `
+                <div class="queue-item ${item.merging ? 'merging' : ''}">
+                    <span class="char">${item.char || '☐'}</span>
+                    <span class="freq">:${item.freq}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderTree(stepData) {
+            const svg = document.getElementById('treeSvg');
+            svg.innerHTML = '';
+
+            // Find the current tree root by looking at most recent merge step
+            let treeRoot = null;
+            for (let i = step; i >= 0; i--) {
+                if (steps[i].tree) {
+                    treeRoot = steps[i].tree;
+                    break;
+                }
+            }
+
+            if (!treeRoot) {
+                // Show initial leaves
+                const leaves = initialChars.slice().sort((a, b) => a.freq - b.freq);
+                const width = svg.clientWidth || 600;
+                const startX = 50;
+                const spacing = (width - 100) / Math.max(leaves.length - 1, 1);
+
+                leaves.forEach((leaf, i) => {
+                    const x = startX + i * spacing;
+                    const y = 300;
+
+                    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                    g.setAttribute('class', 'tree-node leaf');
+                    g.setAttribute('transform', `translate(${x}, ${y})`);
+
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('r', 22);
+
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.textContent = `${leaf.char}:${leaf.freq}`;
+
+                    g.appendChild(circle);
+                    g.appendChild(text);
+                    svg.appendChild(g);
+                });
+                return;
+            }
+
+            // Calculate tree layout
+            const width = svg.clientWidth || 600;
+            const height = svg.clientHeight || 350;
+            const layout = calculateLayout(treeRoot, width, height);
+
+            // Draw edges first
+            drawEdges(svg, treeRoot, layout, stepData);
+
+            // Draw nodes
+            drawNodes(svg, treeRoot, layout, stepData);
+        }
+
+        function calculateLayout(root, width, height) {
+            const layout = {};
+            const levels = [];
+
+            // BFS to get levels
+            const queue = [{ node: root, level: 0 }];
+            while (queue.length > 0) {
+                const { node, level } = queue.shift();
+                if (!levels[level]) levels[level] = [];
+                levels[level].push(node);
+                if (node.left) queue.push({ node: node.left, level: level + 1 });
+                if (node.right) queue.push({ node: node.right, level: level + 1 });
+            }
+
+            const padding = 60;
+            const levelHeight = (height - padding * 2) / Math.max(levels.length - 1, 1);
+
+            // Position nodes
+            function position(node, level, left, right) {
+                const x = (left + right) / 2;
+                const y = padding + level * levelHeight;
+                layout[node.id] = { x, y };
+
+                if (node.left) position(node.left, level + 1, left, x);
+                if (node.right) position(node.right, level + 1, x, right);
+            }
+
+            position(root, 0, padding, width - padding);
+            return layout;
+        }
+
+        function drawEdges(svg, node, layout, stepData) {
+            if (!node || !layout[node.id]) return;
+
+            const pos = layout[node.id];
+
+            if (node.left && layout[node.left.id]) {
+                const childPos = layout[node.left.id];
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('class', 'tree-edge');
+                line.setAttribute('x1', pos.x);
+                line.setAttribute('y1', pos.y);
+                line.setAttribute('x2', childPos.x);
+                line.setAttribute('y2', childPos.y);
+                svg.appendChild(line);
+
+                // Edge label
+                const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                label.setAttribute('class', 'edge-label');
+                label.setAttribute('x', (pos.x + childPos.x) / 2 - 8);
+                label.setAttribute('y', (pos.y + childPos.y) / 2);
+                label.textContent = '0';
+                svg.appendChild(label);
+
+                drawEdges(svg, node.left, layout, stepData);
+            }
+
+            if (node.right && layout[node.right.id]) {
+                const childPos = layout[node.right.id];
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('class', 'tree-edge');
+                line.setAttribute('x1', pos.x);
+                line.setAttribute('y1', pos.y);
+                line.setAttribute('x2', childPos.x);
+                line.setAttribute('y2', childPos.y);
+                svg.appendChild(line);
+
+                const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                label.setAttribute('class', 'edge-label');
+                label.setAttribute('x', (pos.x + childPos.x) / 2 + 4);
+                label.setAttribute('y', (pos.y + childPos.y) / 2);
+                label.textContent = '1';
+                svg.appendChild(label);
+
+                drawEdges(svg, node.right, layout, stepData);
+            }
+        }
+
+        function drawNodes(svg, node, layout, stepData) {
+            if (!node || !layout[node.id]) return;
+
+            const pos = layout[node.id];
+            const isNew = stepData.newNode === node.id;
+
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            g.setAttribute('class', `tree-node ${node.isLeaf() ? 'leaf' : ''} ${isNew ? 'active' : ''}`);
+            g.setAttribute('transform', `translate(${pos.x}, ${pos.y})`);
+
+            const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            circle.setAttribute('r', 22);
+
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.textContent = node.char ? `${node.char}:${node.freq}` : node.freq;
+
+            g.appendChild(circle);
+            g.appendChild(text);
+            svg.appendChild(g);
+
+            if (node.left) drawNodes(svg, node.left, layout, stepData);
+            if (node.right) drawNodes(svg, node.right, layout, stepData);
+        }
+
+        function renderCodes(stepData) {
+            const codesEl = document.getElementById('codes');
+
+            if (stepData.codes) {
+                const sorted = Object.entries(stepData.codes).sort((a, b) => a[1].length - b[1].length);
+                codesEl.innerHTML = sorted.map(([char, code]) => `
+                    <div class="code-entry">
+                        <span class="code-char">${char}</span>
+                        <span class="code-bits">${code} (${code.length} bits)</span>
+                    </div>
+                `).join('');
+            } else {
+                codesEl.innerHTML = '<div style="color: #6b7280; font-style: italic;">Codes appear when tree is complete</div>';
+            }
+        }
+
+        function reset() {
+            step = 0;
+            stopAuto();
+            generateSteps();
+            render();
+        }
+
+        function prevStep() {
+            if (step > 0) {
+                step--;
+                render();
+            }
+        }
+
+        function nextStep() {
+            if (step < steps.length - 1) {
+                step++;
+                render();
+            } else {
+                stopAuto();
+            }
+        }
+
+        function toggleAuto() {
+            autoPlay = !autoPlay;
+            const btn = document.getElementById('autoBtn');
+            if (autoPlay) {
+                btn.textContent = '⏸️ Pause';
+                btn.classList.add('playing');
+                autoInterval = setInterval(() => {
+                    if (step >= steps.length - 1) {
+                        stopAuto();
+                    } else {
+                        nextStep();
+                    }
+                }, 1200);
+            } else {
+                stopAuto();
+            }
+        }
+
+        function stopAuto() {
+            autoPlay = false;
+            clearInterval(autoInterval);
+            document.getElementById('autoBtn').textContent = '▶️ Auto Play';
+            document.getElementById('autoBtn').classList.remove('playing');
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextStep();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevStep();
+            } else if (e.key === 'r' || e.key === 'R') {
+                reset();
+            } else if (e.key === 'a' || e.key === 'A') {
+                toggleAuto();
+            }
+        });
+
+        // Initialize
+        generateSteps();
+        render();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

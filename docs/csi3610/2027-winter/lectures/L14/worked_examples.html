@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Worked Examples - Dynamic Programming and Rod Cutting</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1 { border-bottom: 3px solid #10b981; padding-bottom: 10px; color: #064e3b; }
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+        .example-title { font-size: 1.2em; font-weight: bold; color: #047857; }
+        .example-body { padding: 20px; }
+        .problem { margin-bottom: 15px; color: #1f2937; }
+        .solution { background: #f9fafb; padding: 15px; border-radius: 6px; border-left: 4px solid #10b981; }
+        .takeaway { margin-top: 15px; font-weight: 600; color: #064e3b; }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: center; }
+        th { background: #f5f5f5; }
+        td.l, th.l { text-align: left; }
+        td.hit { background: #d1fae5; font-weight: bold; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 14: Introduction to Dynamic Programming</a></nav>
+    <h1>Worked Examples: Dynamic Programming and Rod Cutting</h1>
+    <p>Work through each problem on paper first. Then compare every step.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: How much work does the memo save?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Compute $F(7)$ with the recursion $F(n) = F(n-1) + F(n-2)$, $F(0) = 0$, $F(1) = 1$. How many function calls do we need (a) without a memo and (b) with a memo?</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>(a) Let $c(n)$ be the number of calls for $F(n)$, counting the call itself: $c(0) = c(1) = 1$ and $c(n) = 1 + c(n-1) + c(n-2)$.</p>
+                <table><tr><th class=l>n</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr><tr><td class=l>c(n)</td><td>1</td><td>1</td><td>3</td><td>5</td><td>9</td><td>15</td><td>25</td><td>41</td></tr><tr><td class=l>F(n)</td><td>0</td><td>1</td><td>1</td><td>2</td><td>3</td><td>5</td><td>8</td><td>13</td></tr></table>
+                <p>So $F(7)$ needs <b>41 calls</b>. The value $F(3)$ alone is computed 5 times.</p>
+                <p>(b) With a memo, each of $F(7), F(6), \ldots, F(2)$ does its work once and makes 2 calls. That is $1 + 2 \cdot 6 =$ <b>13 calls</b> (in general $2n - 1$).</p>
+                <p>Bottom-up is even simpler: fill $F(0), F(1), \ldots, F(7)$ from left to right. The answer is $F(7) = 13$.</p>
+            </div>
+            <div class="takeaway">Takeaway: Only 8 different subproblems exist. The plain recursion solves the same ones again and again.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: Rod cutting: the full table</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>A rod has length 6. A piece of length $i$ sells for $p_i$:</p>
+                <table><tr><th class=l>length i</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr><tr><td class=l>price p<sub>i</sub></td><td>2</td><td>5</td><td>7</td><td>8</td><td>13</td><td>14</td></tr></table>
+                <p>Find the best revenue and the pieces.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>Use $r_0 = 0$ and $r_j = \max_{1 \le i \le j} (p_i + r_{j-i})$. For each $j$ we try every first piece $i$. $s_j$ is the first $i$ that gives the best value.</p>
+                <table><tr><th>j</th><th class=l>first piece i: p<sub>i</sub> + r<sub>j−i</sub></th><th>r<sub>j</sub></th><th>s<sub>j</sub></th></tr><tr><td>1</td><td class=l>1: 2+0=<b>2</b></td><td>2</td><td>1</td></tr><tr><td>2</td><td class=l>1: 2+2=4, 2: 5+0=<b>5</b></td><td>5</td><td>2</td></tr><tr><td>3</td><td class=l>1: 2+5=<b>7</b>, 2: 5+2=<b>7</b>, 3: 7+0=<b>7</b></td><td>7</td><td>1</td></tr><tr><td>4</td><td class=l>1: 2+7=9, 2: 5+5=<b>10</b>, 3: 7+2=9, 4: 8+0=8</td><td>10</td><td>2</td></tr><tr><td>5</td><td class=l>1: 2+10=12, 2: 5+7=12, 3: 7+5=12, 4: 8+2=10, 5: 13+0=<b>13</b></td><td>13</td><td>5</td></tr><tr><td>6</td><td class=l>1: 2+13=<b>15</b>, 2: 5+10=<b>15</b>, 3: 7+7=14, 4: 8+5=13, 5: 13+2=<b>15</b>, 6: 14+0=14</td><td>15</td><td>1</td></tr></table>
+                <p>Best revenue: $r_6 = 15$.</p>
+                <p>Read the pieces back: $s_6 = 1$, so the first piece has length 1 and a rod of length 5 is left. $s_5 = 5$, so we sell the rest as one piece of length 5.</p>
+                <p>Check: $p_1 + p_5 = 2 + 13 = 15$ ✓. (There is a tie: 2 + 2 + 2 gives $5 + 5 + 5 = 15$ too.)</p>
+            </div>
+            <div class="takeaway">Takeaway: r gives the value, s gives the choice. To get the pieces, follow s until nothing is left.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: Why not simply take the best price per unit?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>A rod has length 4. Prices:</p>
+                <table><tr><th class=l>length i</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td class=l>price p<sub>i</sub></td><td>1</td><td>7</td><td>11</td><td>12</td></tr><tr><td class=l>price per unit</td><td>1.00</td><td>3.50</td><td>3.67</td><td>3.00</td></tr></table>
+                <p>Greedy idea: always cut the piece with the best price per unit that still fits. Is this optimal?</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>Greedy takes length 3 (3.67 per unit). Length 1 is left. Revenue: $11 + 1 = 12$.</p>
+                <p>DP tries every first piece:</p>
+                <table><tr><th>j</th><th class=l>first piece i: p<sub>i</sub> + r<sub>j−i</sub></th><th>r<sub>j</sub></th></tr><tr><td>1</td><td class=l>1: 1+0=<b>1</b></td><td>1</td></tr><tr><td>2</td><td class=l>1: 1+1=2, 2: 7+0=<b>7</b></td><td>7</td></tr><tr><td>3</td><td class=l>1: 1+7=8, 2: 7+1=8, 3: 11+0=<b>11</b></td><td>11</td></tr><tr><td>4</td><td class=l>1: 1+11=12, 2: 7+7=<b>14</b>, 3: 11+1=12, 4: 12+0=12</td><td>14</td></tr></table>
+                <p>The best revenue is $r_4 = 14$ with pieces 2 and 2. Greedy is <b>not optimal</b>.</p>
+            </div>
+            <div class="takeaway">Takeaway: The best piece now can leave a bad rest. DP looks at the piece and the rest together.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: A small change: every cut costs money</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Prices for lengths 1 to 4 are 3, 7, 9, 12. Every cut costs 2. Find the best profit for a rod of length 4.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>The subproblem stays the same: $r_j$ is the best profit for a rod of length $j$. Only the choice changes: a first piece $i &lt; j$ needs one cut, and $i = j$ needs no cut.</p>
+                <p>$$r_j = \max\left(p_j,\ \max_{1 \le i \lt j} (p_i + r_{j-i} - 2)\right)$$</p>
+                <table><tr><th>j</th><th class=l>options</th><th>r<sub>j</sub></th></tr><tr><td>1</td><td class=l>no cut: <b>3</b></td><td>3</td></tr><tr><td>2</td><td class=l>1: 3+3−2=4, no cut: <b>7</b></td><td>7</td></tr><tr><td>3</td><td class=l>1: 3+7−2=8, 2: 7+3−2=8, no cut: <b>9</b></td><td>9</td></tr><tr><td>4</td><td class=l>1: 3+9−2=10, 2: 7+7−2=<b>12</b>, 3: 9+3−2=10, no cut: <b>12</b></td><td>12</td></tr></table>
+                <p>Best profit: $12$. We get it without a cut, or with one cut into 2 + 2 ($7 + 7 - 2 = 12$). Without the cutting cost the best revenue would be $14$ (2 + 2).</p>
+            </div>
+            <div class="takeaway">Takeaway: Change the problem a little, and usually only one line of the recurrence changes.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: Counting with DP</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>A staircase has 6 steps. You go up 1 step or 3 steps at a time. In how many different ways can you reach the top?</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>Ask one question: how big is the <b>last</b> move? It is 1 (then we were on step $n-1$) or 3 (then we were on step $n-3$).</p>
+                <p>Let $w_n$ be the number of ways to reach step $n$: $w_n = w_{n-1} + w_{n-3}$, with $w_0 = w_1 = w_2 = 1$.</p>
+                <table><tr><th class=l>n</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr><tr><td class=l>w<sub>n</sub></td><td>1</td><td>1</td><td>1</td><td>2</td><td>3</td><td>4</td><td>6</td></tr></table>
+                <p>There are <b>6 ways</b>: 1+1+1+1+1+1, four ways with one 3 and three 1s, and 3+3.</p>
+            </div>
+            <div class="takeaway">Takeaway: DP also counts. Use + instead of max, and do not count the same way twice.</div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

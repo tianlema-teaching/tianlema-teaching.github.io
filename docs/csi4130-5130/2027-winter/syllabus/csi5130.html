@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Syllabus CSI 5130 | CSI 4130/5130, Winter 2027</title>
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="../../../course.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<a class="brand" href="../index.html">CSI 4130/5130</a>
+<span class="term">Winter 2027</span>
+<nav aria-label="Course"><a href="../index.html">All classes</a><a href="../schedule/index.html">Schedule</a><a href="../lectures/index.html">Lectures</a><a href="../assignments/index.html">Assignments</a><a href="../project/index.html">Project</a><a href="../videos/index.html">Videos</a><a href="../syllabus/index.html" aria-current="page">Syllabus</a></nav>
+</header>
+<main id="main">
+<h1>Syllabus CSI 5130</h1>
+<p>This is the syllabus for <strong>CSI 5130</strong> (graduate). Undergraduate students: open the <a href="../syllabus/index.html">CSI 4130 syllabus</a>. Names, addresses and rooms are on Moodle.</p>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#course-information">Course information</a></li><li><a href="#course-description">Course description</a></li><li><a href="#learning-outcomes">Learning outcomes</a></li><li><a href="#materials">Materials</a></li><li><a href="#assessments">Assessments</a></li><li><a href="#graduate-work">Graduate work</a></li><li><a href="#weekly-schedule">Weekly schedule</a></li><li><a href="#generative-ai">Generative AI</a></li><li><a href="#academic-conduct">Academic conduct</a></li><li><a href="#course-policies">Course policies</a></li><li><a href="#university-policies-and-support">University policies and support</a></li></ul></nav>
+<h2 id="course-information">Course information</h2>
+<p><strong>Course.</strong> CSI 5130 Artificial Intelligence, 4 credits, in person. Department of Computer Science and Engineering,
+School of Engineering and Computer Science, Oakland University.</p>
+<p><strong>Slash course.</strong> CSI 4130 (undergraduate) and CSI 5130 (graduate) meet together. Undergraduate students register for
+CSI 4130 and graduate students for CSI 5130. You cannot take one of the two after completing the other, and credit for
+CSI 4130 cannot count toward a graduate degree. This syllabus is for CSI 5130; the two syllabi differ in their
+outcomes, their work and their grading standard (see
+<em>Graduate work</em>).</p>
+<p><strong>Term and meetings.</strong> Winter 2027: classes run January 6 – April 20, 2027; our first meeting is Thursday, January 7; no class during the winter recess, February 28 – March 7. Tuesdays and Thursdays, 5:30–7:17 pm; room: see Moodle.</p>
+<p><strong>Final-exam slot.</strong> Tuesday, April 27, 2027, 7:00–10:00 pm, in our classroom. There is no written final exam. Project presentations take both meetings of
+Week 14 and, if needed, this slot; keep it free until the presentation order is posted on Moodle (by Week 12). The
+final report is due at the start of the slot.</p>
+<p><strong>Instructor.</strong> Dr. Tianle Ma, e-mail address on Moodle. Office hours: to be announced on Moodle. Email is usually answered within two
+working days.</p>
+<p><strong>Teaching assistant.</strong> Name, e-mail address and office hours on Moodle.</p>
+<p><strong>Moodle.</strong> Slides, notes, assignments, quizzes, submissions, grades and announcements. Ask questions about the
+material on the Moodle forum, where others can see the answer; write to the instructor by email from your OU account
+for personal matters.</p>
+<h2 id="course-description">Course description</h2>
+<p>From the Oakland University catalog:</p>
+<blockquote>
+<p>This course provides an introduction to the fundamental techniques of artificial intelligence for problem-solving
+and inference. Topics include uninformed and informed search, adversarial search, reasoning under uncertainty,
+knowledge representation, planning, and machine learning models. Individual or group projects on current
+applications in AI. Cross-listed with 4130.</p>
+</blockquote>
+<p><strong>Prerequisites:</strong> APM 2663 or equivalent.</p>
+<p><strong>What this course is about.</strong> This is a course on <em>intelligent agents</em>: how a system searches, reasons, plans,
+decides and learns from reward in order to act well. It runs from classical search and planning, through probabilistic
+reasoning and rational decisions, to reinforcement learning and today's agents built on large language models (LLMs).
+Machine learning and deep learning appear as tools an agent uses; for depth, take CSI 4170/5170 Machine Learning and
+CSI 4140/5140 Deep Learning and Applications.</p>
+<p><strong>What you need to know first.</strong> Programming in Python; probability (conditional probability, Bayes' rule,
+expectation); derivatives and the chain rule; vectors and matrices; graphs, priority queues and the analysis of
+algorithms. The assignments are Jupyter notebooks in Python with NumPy, Matplotlib and PyTorch.
+Graduate students also read research papers and design and analyze their own experiments.</p>
+<h2 id="learning-outcomes">Learning outcomes</h2>
+<p>The course has five official learning outcomes, O1–O5. The numbers in brackets link each to the student outcomes of
+the BS in Computer Science, which is accredited by ABET: <strong>1</strong> analyze a complex computing problem; <strong>2</strong> design,
+implement and evaluate a computing-based solution; <strong>5</strong> function effectively as a member or leader of a team;
+<strong>6</strong> apply computer science theory and software development fundamentals (the tag &quot;6(a)&quot; refers to outcome 6). The middle column says what you will be able to do; the right column says where you show it. A1–A7 are
+the seven assignments (see <em>Assessments</em>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>You show it when you can</th>
+<th>Assessed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>O1. Solve problems through search such as A* and game playing. [1, 2, 6(a)]</td>
+<td>formulate a problem as a state space, a constraint satisfaction problem or a planning problem; implement A* and decide whether a heuristic is admissible; choose moves with minimax, alpha-beta pruning or Monte Carlo tree search and compare them</td>
+<td>A1, A7; quizzes, Weeks 1–4; project</td>
+</tr>
+<tr>
+<td>O2. Understand the basic concepts and approaches about machine learning. [1,2]</td>
+<td>explain the training loop (model, loss, gradient, update) and detect overfitting with held-out data; build and pre-train a small transformer language model and interpret its loss; explain how an LLM is pre-trained, fine-tuned and trained from preferences</td>
+<td>A3, A7; quizzes, Weeks 7–8 and 10; project</td>
+</tr>
+<tr>
+<td>O3. Employ probabilistic reasoning techniques for decision making. [1, 2, 6(a)]</td>
+<td>compute a posterior with Bayes' rule and answer queries in a small Bayesian network or hidden Markov model; choose the action of maximum expected utility; compute the value of information; set a decision threshold from costs</td>
+<td>A2, A7; quizzes, Weeks 5–6</td>
+</tr>
+<tr>
+<td>O4. Understand the approaches of reinforcement learning. [1, 2]</td>
+<td>model a task as a Markov decision process and solve it by value iteration; implement temporal-difference learning and Q-learning and explain exploration; derive and implement the policy gradient with a baseline; explain how reinforcement learning trains reasoning models</td>
+<td>A4, A5, A7; quizzes, Weeks 8–11</td>
+</tr>
+<tr>
+<td>O5. Apply AI techniques to solve feasible real-world problems. [5, 6(a)]</td>
+<td>build an LLM agent with tools and measure its reliability, failures and security risks; design, build and evaluate an AI system against a baseline in a team, and present it</td>
+<td>A6; quizzes, Weeks 11–13; project</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Graduate outcomes.</strong> In addition, CSI 5130 students will be able to:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Graduate outcome</th>
+<th>You show it when you can</th>
+<th>Assessed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1. Analyze and critique recent AI research.</td>
+<td>state a paper's question, method and evidence; judge whether the evidence supports the claims; check one claim yourself</td>
+<td>paper study</td>
+</tr>
+<tr>
+<td>G2. Design and evaluate experiments beyond a given solution.</td>
+<td>derive a result, run an ablation (remove one part to see what it contributes) or a comparison with a published result, and report the uncertainty of your numbers</td>
+<td>Extension parts; project (extended scope)</td>
+</tr>
+<tr>
+<td>G3. Assess the risks of an AI system and the measures against them.</td>
+<td>identify how a system can fail or be misused (wrong answers, bias, privacy, prompt injection: instructions planted in the text an agent reads) and test a measure against it</td>
+<td>A6 Extension; project (responsible AI)</td>
+</tr>
+</tbody>
+</table></div>
+<p>If you are in the MS in Artificial Intelligence, these outcomes serve its program goals 1, 2 and 4.</p>
+<h2 id="materials">Materials</h2>
+<ul>
+<li><strong>Textbook (recommended).</strong> Stuart Russell and Peter Norvig, <em>Artificial Intelligence: A Modern Approach</em>, 4th
+edition, US edition (<a href="https://aima.cs.berkeley.edu/">https://aima.cs.berkeley.edu/</a>). The schedule uses its chapter numbers; the Global Edition
+numbers some chapters differently (its contents: <a href="https://aima.cs.berkeley.edu/global-index.html">https://aima.cs.berkeley.edu/global-index.html</a>).</li>
+<li><strong>Free online.</strong> Richard S. Sutton and Andrew G. Barto, <em>Reinforcement Learning: An Introduction</em>, 2nd edition, MIT
+Press, 2018; the full text is free at <a href="http://incompleteideas.net/book/the-book-2nd.html">http://incompleteideas.net/book/the-book-2nd.html</a>.</li>
+<li><strong>Course materials on Moodle.</strong> Slides for every meeting (a web page and a PowerPoint file), notes and self-check
+questions.</li>
+<li><strong>Computer.</strong> A laptop is enough for every assignment: Python 3 with NumPy, Matplotlib and PyTorch, in Jupyter notebooks (a free
+Google Colab account also works). The longest runs are in A3, which pre-trains a small language model: 10–40 minutes
+each on a laptop CPU, or a few minutes on a free Colab GPU. A6 does not need a paid model.</li>
+</ul>
+<h2 id="assessments">Assessments</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Assignments A1–A7, equal weight, A1–A6 each with its Extension part</td>
+<td>35 %</td>
+</tr>
+<tr>
+<td>Graduate paper study</td>
+<td>10 %</td>
+</tr>
+<tr>
+<td>Project: plan, midpoint check-in, presentation, final report and repository</td>
+<td>40 %</td>
+</tr>
+<tr>
+<td>Quizzes</td>
+<td>12 %</td>
+</tr>
+<tr>
+<td>Participation</td>
+<td>3 %</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>100 %</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="assignments">Assignments</h3>
+<p>Assignments are individual. Each is a Jupyter notebook with code to complete, checks you can run, and short
+written questions. Submit it on Moodle as the completed <code>.ipynb</code> file, run from top to bottom with all outputs
+visible. A1–A6 end with an &quot;AI use&quot; cell that names the AI tools you used and what for (or says &quot;none&quot;); A7, a
+short review, has no such cell: if you used an AI tool for it, say so in a line at the end.
+A1–A6 end with an <strong>Extension part</strong>, which CSI 5130 students must complete; it counts for 25 % of each assignment's
+grade (the column &quot;Extension&quot; below).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Assignment</th>
+<th>What you do</th>
+<th>Extension</th>
+<th>AI level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1 Search and games (Weeks 2–4)</td>
+<td>complete A* for route finding and compare it with weighted A*; solve a constraint satisfaction problem; complete minimax and Monte Carlo tree search for tic-tac-toe</td>
+<td>prove a heuristic admissible and consistent, or show that it is not; measure how the weight of weighted A* trades path cost against nodes expanded</td>
+<td>AI Planning</td>
+</tr>
+<tr>
+<td>A2 Decisions under uncertainty (Weeks 5–7)</td>
+<td>expected utility and the best action; Bayes' rule for a forecast; the value of information; a decision threshold from costs; risk and certainty equivalents</td>
+<td>add a human-review action to the fraud detector: derive the scores at which review pays, and measure the gain</td>
+<td>AI Planning</td>
+</tr>
+<tr>
+<td>A3 A tiny language model (Weeks 7–9)</td>
+<td>build a GPT-style (generative pre-trained transformer) model in PyTorch: tokenizer, causal attention, transformer blocks, training loop, text generation; pre-train it on short stories under a compute budget</td>
+<td>train on real web text and explain the gap, or replace learned positions with rotary position embeddings</td>
+<td>AI Planning</td>
+</tr>
+<tr>
+<td>A4 Markov decision processes (MDPs) and reinforcement learning (Weeks 9–10)</td>
+<td>the transition model, policy evaluation and value iteration; Monte Carlo and temporal-difference evaluation; Q-learning with exploration</td>
+<td>Q-learning from optimistic starting values: exploring without random moves, compared with ε-greedy</td>
+<td>AI Planning</td>
+</tr>
+<tr>
+<td>A5 Policy gradients (Weeks 10–12)</td>
+<td>the policy gradient on a two-armed bandit; REINFORCE (the basic policy-gradient algorithm) on CartPole (balancing a pole on a moving cart); reward-to-go and a learned baseline</td>
+<td>derive the best constant baseline and compare it exactly with the average reward</td>
+<td>AI Planning</td>
+</tr>
+<tr>
+<td>A6 Build and evaluate an LLM agent (Weeks 12–13)</td>
+<td>an agent loop with tools; success rates over many runs; error analysis; a test against prompt injection (instructions planted in the text an agent reads)</td>
+<td>a defense against the injection, with the attack success rate and the task success rate before and after</td>
+<td>AI Collaboration</td>
+</tr>
+<tr>
+<td>A7 Review: the four core skills (Weeks 12–14)</td>
+<td>a short review of four outcomes before the course evaluation, one or two lines of code per method: A*, minimax and Monte Carlo tree search; gradient descent, overfitting and k-nearest neighbors; Bayes' rule, expected utility and the value of information; value iteration, Q-learning and a policy gradient</td>
+<td>none: the same for both courses</td>
+<td>AI Planning</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Late work.</strong> Once per term you may take a 24-hour grace period on one of A1–A7: email the teaching assistant before
+the deadline; no reason is needed. Late points are then counted from the extended deadline. Otherwise late work
+loses 5 points (of 100) for each started 24-hour period after the deadline (8 hours late: −5; 32 hours late: −10); work
+10 or more days late receives 0. The same deduction, but not the grace period, applies to the project plan and midpoint check-in and to the paper study. The final report cannot be
+late, and presentation times cannot be moved, except for absences excused under the university policies below. For a
+serious illness or emergency, contact the instructor as soon as you can.</p>
+<h3 id="graduate-paper-study">Graduate paper study</h3>
+<p>Choose two recent research papers (from the list on Moodle, or others the instructor approves): one on search,
+planning, probabilistic reasoning or reinforcement learning, and one on LLM reasoning or LLM agents. Post both titles
+on Moodle by the end of Week 3.</p>
+<ul>
+<li><strong>First review</strong> (due Week 8): the first paper in about 2–3 pages: its question, method and evidence; whether the
+evidence supports the claims; what is missing; how it connects to the course.</li>
+<li><strong>Second review, claim check and recorded summary</strong> (due Week 12): the LLM paper reviewed the same way; a check of
+one claim in either paper (re-derive a result, re-run a small experiment, or test a stated limit) with what you
+found; a recorded summary of one paper of about 5 minutes.</li>
+</ul>
+<p>Upload the reviews as PDF files and the summary as a video file or link on Moodle. The paper study is graded on these
+criteria:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Understanding: question, method and evidence stated correctly</td>
+<td>30 %</td>
+</tr>
+<tr>
+<td>Critique: strengths, limits and missing evidence, argued from the paper</td>
+<td>30 %</td>
+</tr>
+<tr>
+<td>Your own check of one claim</td>
+<td>25 %</td>
+</tr>
+<tr>
+<td>Writing and the recorded summary</td>
+<td>15 %</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="project">Project</h3>
+<p>Build, evaluate and present an AI system for a real problem, in a team of two to four (working alone needs the
+instructor's permission). Post your team and track on Moodle by the end of Week 4. The full description (<em>AI Project:
+Build, Evaluate and Present an AI System</em>) is on Moodle; it lists five tracks, what every project must include (a
+baseline; an evaluation on unseen data with at least one ablation, that is, the system run without its key idea; a
+responsible-AI section; a reproducible repository; an AI-use statement) and how projects are judged. The repository can
+be public, or private and shared with the instructor and the teaching assistant; submit its link on Moodle with the
+plan, and later milestones are graded from the repository as committed at each deadline.</p>
+<p>Teams may mix CSI 4130 and CSI 5130 students. A team with a CSI 5130 member follows the project's <strong>Extended scope</strong>:
+a related-work review of at least five research papers, a comparison with a published method or reported result, an
+ablation of each main design choice, and a report in conference-paper format. Each member is graded to the standard of
+their own course.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Week</th>
+<th>Share of the course grade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repository and plan</td>
+<td>6</td>
+<td>4 %</td>
+</tr>
+<tr>
+<td>Midpoint check-in: a working baseline and a first result</td>
+<td>11</td>
+<td>6 %</td>
+</tr>
+<tr>
+<td>Presentation and demo</td>
+<td>14 (and the final-exam slot if needed)</td>
+<td>12 %</td>
+</tr>
+<tr>
+<td>Final report, repository, a link to a recorded video of the presentation, and each member's contribution statement</td>
+<td>start of the final-exam slot</td>
+<td>18 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>The plan and the midpoint check-in are graded for completeness against the project description. The presentation and
+the final report with its repository are each graded on these criteria; the shares are of that part's grade.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Problem and motivation</td>
+<td>10 %</td>
+</tr>
+<tr>
+<td>Technical quality and depth</td>
+<td>15 %</td>
+</tr>
+<tr>
+<td>Related work: at least five papers, and a comparison with a published method or result (graduate row)</td>
+<td>15 %</td>
+</tr>
+<tr>
+<td>Evaluation: held-out testing, a baseline, an ablation of each main design choice, uncertainty, failure analysis</td>
+<td>20 %</td>
+</tr>
+<tr>
+<td>Results and insight</td>
+<td>10 %</td>
+</tr>
+<tr>
+<td>Responsible AI</td>
+<td>10 %</td>
+</tr>
+<tr>
+<td>Communication: conference-format report, presentation, demo, a reproducible repository</td>
+<td>10 %</td>
+</tr>
+<tr>
+<td>Novelty and impact</td>
+<td>10 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every team member must make a significant, identifiable contribution, shown in the repository history and in the
+contribution statements; grades within a team can differ when contributions differ.</p>
+<h3 id="quizzes-and-participation">Quizzes and participation</h3>
+<p>Quizzes take about 10 minutes at the start of most meetings, on Moodle on your laptop or phone, closed book and
+without AI, and cover the topics finished since the previous quiz. Each counts for about 1 % of the course grade or less, and the two
+lowest scores are dropped, which covers an occasional illness or missed meeting. Participation is your written
+feedback on other teams' project presentations (a short form for each presentation session) and taking part in
+activities in class. A quiz or activity missed for an excused absence is not counted against you.</p>
+<p><strong>Questions about a grade.</strong> Write to the teaching assistant within one week of getting the grade and say what you think
+was missed. If you still disagree, write to the instructor.</p>
+<h3 id="grading-scale">Grading scale</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Letter</th>
+<th>Percent</th>
+<th>Letter</th>
+<th>Percent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>93 and above</td>
+<td>C</td>
+<td>73 to under 77</td>
+</tr>
+<tr>
+<td>A–</td>
+<td>90 to under 93</td>
+<td>C–</td>
+<td>70 to under 73</td>
+</tr>
+<tr>
+<td>B+</td>
+<td>87 to under 90</td>
+<td>D+</td>
+<td>67 to under 70</td>
+</tr>
+<tr>
+<td>B</td>
+<td>83 to under 87</td>
+<td>D</td>
+<td>60 to under 67</td>
+</tr>
+<tr>
+<td>B–</td>
+<td>80 to under 83</td>
+<td>F</td>
+<td>under 60</td>
+</tr>
+<tr>
+<td>C+</td>
+<td>77 to under 80</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Oakland University has no A+.
+A grade below C never counts toward a graduate degree. In the MS in Computer Science and the MS in Artificial
+Intelligence, B or better is satisfactory; a B– still earns credit, but no more than two grades of B– may count.</p>
+<h2 id="graduate-work">Graduate work</h2>
+<p>CSI 5130 asks for more depth and rigor than CSI 4130 and grades to a higher standard:</p>
+<ul>
+<li><strong>Extension parts</strong> in A1–A6 (derivations, analyses, experiments; see the table above), 25 % of each of these
+assignments' grade.</li>
+<li><strong>The paper study</strong> (10 % of the course grade).</li>
+<li><strong>The project's Extended scope</strong>, with its own rubric rows: related work and a comparison with published results,
+and an ablation of each main design choice.</li>
+<li><strong>A higher standard for written work</strong>: derivations where a result can be derived, and the uncertainty of every
+measured number (repeated runs or an error bar).</li>
+</ul>
+<h2 id="weekly-schedule">Weekly schedule</h2>
+<p>Readings are chapters of Russell and Norvig, <em>Artificial Intelligence: A Modern Approach</em>, 4th edition, US edition
+(AIMA), and of Sutton and Barto, <em>Reinforcement Learning: An Introduction</em>, 2nd edition (S&amp;B); meetings without a
+chapter are read from the course notes. Every meeting has slides, notes and self-check questions on Moodle. An
+assignment comes out at the first meeting of its &quot;out&quot; week and is due at 11:59 pm on the day of the second meeting of
+its &quot;due&quot; week; Moodle shows the exact deadlines.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Week</th>
+<th>Dates</th>
+<th>Meeting 1</th>
+<th>Meeting 2</th>
+<th>Out and due</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Thu Jan 7, Tue Jan 12</td>
+<td>Intelligent agents and environments (AIMA 1–2)</td>
+<td>Problem solving as search: uninformed search, iterative deepening (AIMA 3)</td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Thu Jan 14, Tue Jan 19</td>
+<td>Informed search: A* and heuristics; local search (AIMA 3–4)</td>
+<td>Constraint satisfaction (AIMA 6)</td>
+<td>A1 out: search and games</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Thu Jan 21, Tue Jan 26</td>
+<td>Adversarial search: minimax, alpha-beta pruning (AIMA 5)</td>
+<td>Monte Carlo tree search and self-play (AIMA 5)</td>
+<td>Paper study: two papers chosen (post them on Moodle)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Thu Jan 28, Tue Feb 2</td>
+<td>Logic and knowledge representation (AIMA 7, 10)</td>
+<td>Classical planning (AIMA 11)</td>
+<td>A1 due; project: team and track posted on Moodle</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Thu Feb 4, Tue Feb 9</td>
+<td>Probability, Bayes' rule, Bayesian networks (AIMA 12–13)</td>
+<td>Inference, and reasoning over time (AIMA 13–14)</td>
+<td>A2 out: decisions under uncertainty</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Thu Feb 11, Tue Feb 16</td>
+<td>Utility and rational decisions (AIMA 16)</td>
+<td>Decision networks and the value of information (AIMA 16)</td>
+<td>Project: repository and plan due</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Thu Feb 18, Tue Feb 23</td>
+<td>Learning from data (AIMA 19)</td>
+<td>Neural networks and how they are trained (AIMA 21)</td>
+<td>A2 due; A3 out: a tiny language model</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Thu Feb 25, Tue Mar 9 (winter recess between)</td>
+<td>Attention and the transformer (AIMA 24)</td>
+<td>Markov decision processes and value iteration (AIMA 17; S&amp;B 3–4)</td>
+<td>Paper study: first review due</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Thu Mar 11, Tue Mar 16</td>
+<td>Learning from reward: Monte Carlo, temporal-difference learning, Q-learning (AIMA 22; S&amp;B 5–6)</td>
+<td>Policy gradients and actor–critic methods (S&amp;B 13)</td>
+<td>A3 due; A4 out: Markov decision processes and reinforcement learning</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Thu Mar 18, Tue Mar 23</td>
+<td>Proximal policy optimization (PPO)</td>
+<td>How a large language model is built: pre-training, fine-tuning, learning from preferences</td>
+<td>A4 due; A5 out: policy gradients</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Thu Mar 25, Tue Mar 30</td>
+<td>Reasoning models: reinforcement learning with verifiable rewards, test-time compute</td>
+<td>LLM agents: the loop, tools, workflows, planning</td>
+<td>Project: midpoint check-in due (a baseline and a first result)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Thu Apr 1, Tue Apr 6</td>
+<td>What an agent knows: retrieval, context, memory, teams of agents</td>
+<td>Agents you can trust: evaluation, training, security</td>
+<td>A5 due; A6 out: build and evaluate an LLM agent; A7 out: review of the four core skills; paper study: second review, claim check and recorded summary due</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Thu Apr 8, Tue Apr 13</td>
+<td>AI safety, alignment and society (AIMA 27)</td>
+<td>Project workshop: bring your project</td>
+<td>A6 due</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Thu Apr 15, Tue Apr 20</td>
+<td>Project presentations</td>
+<td>Project presentations</td>
+<td>A7 due</td>
+</tr>
+<tr>
+<td>Final-exam week</td>
+<td>Tue Apr 27</td>
+<td>Project presentations, if needed (final-exam slot)</td>
+<td></td>
+<td>Project: final report and repository due at the start of the final-exam slot</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="generative-ai">Generative AI</h2>
+<p>Generative AI is part of what this course teaches, and you will build systems that use it. In your own work, use it
+only as each assessment allows, so that the work shows what <em>you</em> can do. The course uses Oakland University's
+assessment levels (<a href="https://www.oakland.edu/ai/faculty/">https://www.oakland.edu/ai/faculty/</a>):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Oakland University's definition</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No AI</td>
+<td>&quot;The assessment is completed entirely without AI assistance in a controlled environment …&quot;</td>
+<td>quizzes</td>
+</tr>
+<tr>
+<td>AI Planning</td>
+<td>&quot;AI may be used for pre-task activities such as brainstorming, outlining and initial research.&quot;</td>
+<td>A1–A5, A7, paper study</td>
+</tr>
+<tr>
+<td>AI Collaboration</td>
+<td>&quot;AI may be used to help complete the task, including idea generation, drafting, feedback and refinement.&quot;</td>
+<td>A6, project</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-each-level-means-here">What each level means here</h3>
+<ul>
+<li><strong>AI Planning.</strong> Allowed: asking an AI assistant to explain a concept, an algorithm from the slides, a library
+function or an error message, without pasting your code or the assignment's questions; spelling and grammar
+checkers. Not allowed: code, answers or text written by AI; having AI debug or rewrite your code; AI code completion
+in your editor or in Colab (turn it off).</li>
+<li><strong>AI Collaboration.</strong> You may use AI assistants to help write code and text. You must understand and be able to
+explain everything you submit, and you are responsible for its correctness.</li>
+<li><strong>Always.</strong> Say which AI tools you used and for what: the &quot;AI use&quot; cell in each assignment, a short note in each
+other submission, and the AI-use statement in the project report. Using AI beyond the level an assessment allows is
+unauthorized assistance and is handled as academic misconduct (next section).</li>
+</ul>
+<p>The OU Libraries AI Literacy microcourse (<a href="https://oakland.libguides.com/ailiteracy">https://oakland.libguides.com/ailiteracy</a>) is a good introduction to using
+these tools well.</p>
+<h2 id="academic-conduct">Academic conduct</h2>
+<p>Discuss ideas with classmates as much as you like, but write your own code and answers: do not use code or answers
+from other students, the internet or earlier terms, even with a citation, and do not share yours. In the project you
+may build on published code, models and data if you cite them. Cite every source you use, and stay within the AI level
+of each assessment. Every suspected case of misconduct is reported to the Dean of Students and decided under Oakland
+University's Academic Conduct Policy (<a href="https://www.oakland.edu/deanofstudents/student-code-of-conduct/academic-conduct/">https://www.oakland.edu/deanofstudents/student-code-of-conduct/academic-conduct/</a>).
+If you are found responsible, the course sanction is a grade of 0 on that assessment for a first case and a failing
+grade for the course for a second.</p>
+<p>Behavior in class and on campus follows the Student Code of Conduct
+(<a href="https://www.oakland.edu/deanofstudents/student-code-of-conduct/">https://www.oakland.edu/deanofstudents/student-code-of-conduct/</a>).</p>
+<h2 id="course-policies">Course policies</h2>
+<p><strong>Attendance.</strong> Come to every meeting: the quizzes and activities happen in class. Absences excused under the
+university's policies (below) never cost quiz or participation points.</p>
+<p><strong>Excused absences.</strong> The university's Excused Absence Policy covers university-sponsored activities. Tell the
+instructor before the absence and submit the
+<a href="https://www.oakland.edu/media/Oakland/Assets/Provost/files/Excused-Absence-Approval-Form---Fillable_Final.pdf">Excused Absence Approval Form</a>
+(on the policy page, <a href="https://www.oakland.edu/provost/administrative-policies/">https://www.oakland.edu/provost/administrative-policies/</a>); we will agree how you make up the
+work.</p>
+<p><strong>Bereavement.</strong> After a bereavement, request bereavement leave through the Dean of Students Office; the university's
+Bereavement Leave Policy for Students (on the same policy page) gives you the opportunity to earn equivalent credit for
+the work you missed.</p>
+<p><strong>Religious observances.</strong> Tell the instructor early in the term about any observance that conflicts with a meeting
+or a deadline; you can make up the work without penalty (Office of Title IX and Compliance guidelines,
+<a href="https://www.oakland.edu/title-ix-and-compliance/religious-accommodations/">https://www.oakland.edu/title-ix-and-compliance/religious-accommodations/</a>).</p>
+<p><strong>Falling behind.</strong> If you fall behind, the instructor may send an Academic Alert to your adviser, so that they can
+help.</p>
+<p><strong>Adding and dropping.</strong> University deadlines apply. Before you drop, read <a href="https://www.oakland.edu/registrar/registration/dropornot/">https://www.oakland.edu/registrar/registration/dropornot/</a>;
+drop through MySAIL.</p>
+<p><strong>Technology.</strong> Keep access to a working computer and internet connection, and save your work to a cloud service
+(for example OneDrive or Google Drive) so that a broken laptop does not cost you a deadline.</p>
+<p><strong>Changes.</strong> The schedule may change; changes are announced on Moodle.</p>
+<p><strong>Course evaluation.</strong> Near the end of the term, please fill in the anonymous course evaluation of the School of
+Engineering and Computer Science; instructors see the responses only after final grades are in.</p>
+<h2 id="university-policies-and-support">University policies and support</h2>
+<p><strong>Accommodations.</strong> &quot;Oakland University is committed to providing everyone the support and services needed to
+participate in their courses. Students with disabilities who may require special accommodations should make an
+appointment with campus Disability Support Services (DSS). If you qualify for accommodations because of a disability,
+please give me a letter from Disability Support Services as soon as possible (for exam accommodations, provide your
+letter at least one week prior to the exam) so that I can prepare accordingly. DSS determines accommodations based on
+documented disabilities.&quot; In this course the timed work is the in-class quizzes: give your letter at least one week
+before the first quiz you want accommodated. DSS: 202 Wilson Hall, (248) 370-3266,
+<a href="https://www.oakland.edu/dss/">https://www.oakland.edu/dss/</a>; DSS sends accommodation letters through its Accommodate system. Accommodations for
+pregnancy-related needs and for religious observances are arranged through the Office of Title IX and Compliance
+(<a href="https://www.oakland.edu/title-ix-and-compliance/accommodations/">https://www.oakland.edu/title-ix-and-compliance/accommodations/</a>).</p>
+<p><strong>Non-discrimination.</strong> Oakland University strives for a learning environment free from discrimination and
+harassment. If you experience discrimination by a faculty or staff member, contact the Office of Title IX and
+Compliance directly at (248) 370-2450; you can also talk to the instructor, your adviser or the
+Dean of Students, (248) 370-3352.</p>
+<p><strong>Sexual misconduct.</strong> Faculty must report information about sexual misconduct, harassment or relationship violence
+to the university's Title IX Coordinator (Office of Title IX and Compliance, (248) 370-2450). To talk to someone
+confidentially, contact the OU Counseling Center, (248) 370-3465, or HAVEN (off campus, 24/7), (248) 334-1274 or
+toll-free (877) 922-1274. More: <a href="https://www.oakland.edu/deanofstudents/sexual-assault-and-violence-initiative/students/">https://www.oakland.edu/deanofstudents/sexual-assault-and-violence-initiative/students/</a>.</p>
+<p><strong>Health and well-being.</strong> If you or someone you know feels overwhelmed or needs support: the OU Counseling Center,
+(248) 370-3465 (four free sessions, <a href="https://www.oakland.edu/oucc/">https://www.oakland.edu/oucc/</a>); Uwill, free 24/7 crisis line (833) 646-1526 and
+three free therapy sessions (<a href="https://www.oakland.edu/healthycampus/uwill/">https://www.oakland.edu/healthycampus/uwill/</a>); Common Ground, 24/7, call or text &quot;hello&quot;
+to 1-800-231-1127, or call, text or chat 988. Graham Health Center: (248) 370-2341, <a href="https://www.oakland.edu/ghc/">https://www.oakland.edu/ghc/</a>.</p>
+<p><strong>Emergencies.</strong> Register for emergency alerts at <a href="https://iam.oakland.edu/EmergencyNotification/">https://iam.oakland.edu/EmergencyNotification/</a>. In an emergency
+call the Oakland University Police Department: 911 from a campus phone, (248) 370-3331 from a cell phone (save this
+number), or text 67283 starting with &quot;OUPD&quot;. Emergency procedures: <a href="https://www.oakland.edu/police/emergency-management/">https://www.oakland.edu/police/emergency-management/</a>.</p>
+<p><strong>Support for learning.</strong> Academic Success Center (tutoring and study support, <a href="https://www.oakland.edu/asc/">https://www.oakland.edu/asc/</a>); Writing
+Center (<a href="https://www.oakland.edu/ouwc/">https://www.oakland.edu/ouwc/</a>); Career and Life Design Center (<a href="https://www.oakland.edu/cldc/">https://www.oakland.edu/cldc/</a>); Golden
+Grizzlies Pantry (<a href="https://www.oakland.edu/osi/pantry/">https://www.oakland.edu/osi/pantry/</a>).</p>
+<p><strong>Technology help.</strong> Moodle help (<a href="https://webapps.oakland.edu/esp/">https://webapps.oakland.edu/esp/</a>); the OU Technology Center, formerly the OU Help
+Desk (<a href="https://www.oakland.edu/uts/techcenter/">https://www.oakland.edu/uts/techcenter/</a>).</p>
+
+</main>
+<footer class="site">
+<p>Draft course material. The instructor's own site, not an official Oakland University site. Enrolled students: Moodle is authoritative. <a href="../../../index.html">All courses</a></p>
+</footer>
+<script src="../../../course.js"></script>
+</body>
+</html>

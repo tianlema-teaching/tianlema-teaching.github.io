@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Minimum Spanning Trees - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 11: Minimum Spanning Trees</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Prim's, Kruskal's, and the Cut Property</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Learning Goals</h1><ul><li>Understand the Minimum Spanning Tree problem.</li><li>Master Kruskal's algorithm with Union-Find.</li><li>Master Prim's algorithm with priority queues.</li><li>Learn the Cut Property and correctness proofs.</li><li>Understand the Union-Find data structure in detail.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Problem Definition</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>Spanning Tree</h1><ul><li>Given a <strong>connected</strong>, <strong>undirected</strong>, weighted graph $G = (V, E)$.</li><li>A <strong>Spanning Tree</strong> $T$ is a subset of $E$ that:</li><li>1. Touches all vertices $V$.</li><li>2. Is Connected.</li><li>3. Is Acyclic (Tree).</li><li>A spanning tree always has exactly $|V| - 1$ edges.</li><li>A graph can have many spanning trees.</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Minimum Spanning Tree (MST)</h1><ul><li>Cost of tree = sum of edge weights.</li><li>Goal: Find a spanning tree with <strong>minimum total cost</strong>.</li><li>Applications: Network design (Cable TV, Roads, Circuitry).</li><li>Key idea: Connect everyone as cheaply as possible.</li></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>Uniqueness</h1><ul><li>If all edge weights are <strong>distinct</strong>, the MST is <strong>unique</strong>.</li><li>If weights are not distinct, there may be multiple MSTs — but all share the same total cost.</li><li>Prerequisite: The graph must be connected. Otherwise, no spanning tree exists (we get a Minimum Spanning <strong>Forest</strong>).</li></ul></div><div class="slide-container"><div class="slide-number">7</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>The Cut Property</h1></div></div><div class="slide-container"><div class="slide-number">8</div><h1>Definition of a Cut</h1><ul><li>A <strong>Cut</strong> $(S, V \setminus S)$ partitions vertices into two non-empty sets.</li><li>An edge <strong>crosses</strong> the cut if one endpoint is in $S$ and the other in $V \setminus S$.</li><li>A cut <strong>respects</strong> a set of edges $A$ if no edge in $A$ crosses the cut.</li></ul></div><div class="slide-container"><div class="slide-number">9</div><h1>Example: One Cut, Three Crossing Edges</h1><ul><li>Vertices A, B, C, D. Cut: $S = \{A, B\}$ on one side, $\{C, D\}$ on the other.</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Edge</th><th>Weight</th><th>Crosses the cut?</th></tr></thead><tbody><tr><td>C—D</td><td>2</td><td>No</td></tr><tr><td>A—B</td><td>3</td><td>No</td></tr><tr><td>B—C</td><td>4</td><td><strong>Yes</strong> (lightest)</td></tr><tr><td>B—D</td><td>5</td><td>Yes</td></tr><tr><td>A—C</td><td>6</td><td>Yes</td></tr></tbody></table></div><li>Every spanning tree needs at least one crossing edge. The cheapest one, B—C (4), is called the <strong>light edge</strong>.</li><li>The MST is {C—D, A—B, B—C} with cost $2 + 3 + 4 = 9$, and it uses this edge.</li></ul></div><div class="slide-container"><div class="slide-number">10</div><h1>The Cut Property (Crucial)</h1><ul><li><strong>Theorem:</strong> For any cut, the minimum-weight edge crossing the cut belongs to some MST.</li><li><strong>Intuition:</strong> To connect $S$ and $V \setminus S$, we MUST pick at least one crossing edge. Be greedy — pick the cheapest.</li><li><strong>Form we use:</strong> if $A$ is part of some MST and the cut respects $A$, then $A$ plus the light edge is also part of some MST. The light edge is <strong>safe</strong>.</li><li>This property justifies both Prim's and Kruskal's algorithms.</li></ul></div><div class="slide-container"><div class="slide-number">11</div><h1>Proof Idea on the Example: Swap One Edge</h1><ul><li>Same graph and cut $\{A, B\} \mid \{C, D\}$. The light edge is B—C (4).</li><li>Take a spanning tree without it: {A—B 3, B—D 5, C—D 2}, cost 10.</li><li>Add B—C. Now there is a cycle: B—C—D—B.</li><li>The cycle goes over to the other side by B—C, so it must come back: by B—D (5).</li><li>Remove B—D. The tree is connected again and costs $10 + 4 - 5 = 9$.</li><li>The swap can never make the tree more expensive, because B—C is the lightest crossing edge.</li></ul></div><div class="slide-container"><div class="slide-number">12</div><h1>Proof of Cut Property</h1><ul><li>Let $T$ be an MST that does not contain the light edge $e$.</li><li>Adding $e$ to $T$ creates a cycle.</li><li>This cycle must cross the cut again via some other edge $e&#x27;$.</li><li>Remove $e&#x27;$. The result $T&#x27;$ is a spanning tree with $w(T&#x27;) = w(T) + w(e) - w(e&#x27;) \le w(T)$.</li><li>$T$ is an MST, so $T&#x27;$ cannot be cheaper. It has the same cost: $T&#x27;$ is an MST that contains $e$. <span style='color:green'>✓</span></li><li>If the cut respects $A$, then $e&#x27;$ is not in $A$, so no edge chosen earlier is lost.</li></ul></div><div class="slide-container"><div class="slide-number">13</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Generic Greedy MST</h1></div></div><div class="slide-container"><div class="slide-number">14</div><h1>Generic Algorithm</h1><ul><li>$A = \emptyset$.</li><li>While $A$ is not a spanning tree:</li><li>  Find a cut that <strong>respects</strong> $A$ (no edge in $A$ crosses it).</li><li>  Add the <strong>light edge</strong> (min-weight crossing edge) to $A$.</li><li>Return $A$.</li><li>Both Prim's and Kruskal's are instantiations of this framework.</li></ul></div><div class="slide-container"><div class="slide-number">15</div><h1>Two Instantiations</h1><ul><li>1. <strong>Prim's Algorithm</strong>: Cut separates "In Tree" from "Not In Tree". Grows one tree outward.</li><li>2. <strong>Kruskal's Algorithm</strong>: Cut separates one component of the forest from everything else. Merges components together.</li></ul></div><div class="slide-container"><div class="slide-number">16</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Kruskal's Algorithm</h1></div></div><div class="slide-container"><div class="slide-number">17</div><h1>Strategy</h1><ul><li>Sort all edges by weight (ascending).</li><li>Iterate through edges in order.</li><li>If edge $(u, v)$ connects two <strong>different</strong> components → <strong>Add</strong> it.</li><li>If $u$ and $v$ are already connected → <strong>Discard</strong> it (would create a cycle).</li><li>Stop when we have $|V| - 1$ edges.</li></ul></div><div class="slide-container"><div class="slide-number">18</div><h1>Kruskal(G)</h1><div class="algorithm-block"><pre>A = empty
+for each vertex v:
+    Make-Set(v)
+Sort edges E by weight ascending
+for each edge (u, v) in sorted E:
+    if Find-Set(u) != Find-Set(v):
+        A = A ∪ {(u, v)}
+        Union(u, v)
+return A</pre></div></div><div class="slide-container"><div class="slide-number">19</div><h1>Disjoint Set Union (DSU / Union-Find)</h1><ul><li>Data structure to track which component each vertex belongs to.</li><li><strong>Make-Set(x)</strong>: Create singleton set $\{x\}$.</li><li><strong>Find-Set(x)</strong>: Return representative of the set containing $x$.</li><li><strong>Union(x, y)</strong>: Merge the sets containing $x$ and $y$.</li><li>Optimizations: <strong>Path Compression</strong> + <strong>Union by Rank</strong>.</li><li>With both optimizations, $m$ operations run in $O(m \cdot \alpha(n))$ — nearly $O(m)$.</li></ul></div><div class="slide-container"><div class="slide-number">20</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Union-Find Deep Dive</h1></div></div><div class="slide-container"><div class="slide-number">21</div><h1>Union-Find: The Big Picture</h1><ul><li><strong>Problem:</strong> As Kruskal adds edges, how do we quickly check if two vertices are already connected?</li><li><strong>Answer:</strong> Union-Find — a data structure that tracks <strong>groups</strong> (connected components).</li><li>Think of it like tracking friend groups:</li><li>  <strong>Make-Set</strong>: Each person starts as their own group.</li><li>  <strong>Find</strong>: "What group is person $x$ in?"</li><li>  <strong>Union</strong>: "Merge the groups containing $x$ and $y$."</li><li>Kruskal calls Find before every edge, and Union every time an edge is accepted.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><h1>Representing Sets as Trees</h1><ul><li>Each set (component) is stored as a <strong>rooted tree</strong>.</li><li>Every element $x$ has a <strong>parent pointer</strong>: <code>parent[x]</code>.</li><li>The <strong>root</strong> of the tree is the <strong>representative</strong> of the set: <code>parent[root] = root</code>.</li><li>Example with set $\{A, B, C\}$:</li><li>  A is the root: <code>parent[A] = A</code></li><li>  B's parent is A: <code>parent[B] = A</code></li><li>  C's parent is A: <code>parent[C] = A</code></li><li>All elements in the same tree belong to the <strong>same set</strong>.</li></ul></div><div class="slide-container"><div class="slide-number">23</div><h1>Make-Set and Naive Find</h1><ul><li><strong>Make-Set(x):</strong> Simply set <code>parent[x] = x</code> and <code>rank[x] = 0</code>. Creates a single-node tree.</li><li><strong>Find-Set(x) — naive version:</strong> Follow parent pointers up until you reach the root.</li><li>  <code>while parent[x] ≠ x: x = parent[x]</code></li><li>  Return <code>x</code> (the root = representative).</li><li><strong>Problem:</strong> Without optimization, trees can become tall chains.</li><li>  Hang y's root under x's root: Union(C,D), Union(B,C), Union(A,B) → chain: D → C → B → A.</li><li>  Find(D) traverses 3 pointers — in general, $O(n)$ per operation!</li><li>We need two tricks to fix this...</li></ul></div><div class="slide-container"><div class="slide-number">24</div><h1>Trick 1: Path Compression</h1><ul><li><strong>Idea:</strong> During Find(x), make every node on the path point <strong>directly to the root</strong>.</li><li>Before Find(D) on chain D → C → B → A:</li><li>  <code>parent = {A:A, B:A, C:B, D:C}</code></li><li>After Find(D) with path compression:</li><li>  <code>parent = {A:A, B:A, C:A, D:A}</code></li><li>The tree becomes almost <strong>completely flat</strong> — future Finds are nearly instant!</li><li>Implementation: one line of recursion:</li><li>  <code>Find(x): if parent[x] ≠ x then parent[x] = Find(parent[x]). Return parent[x].</code></li></ul></div><div class="slide-container"><div class="slide-number">25</div><h1>Trick 2: Union by Rank</h1><ul><li><strong>Idea:</strong> When merging two trees, always attach the <strong>shorter</strong> tree under the <strong>taller</strong> one.</li><li>Each node has a <strong>rank</strong> — an upper bound on the height of its subtree.</li><li><strong>Union(x, y):</strong> Find roots $r_x$ and $r_y$.</li><li>  If <code>rank[r_x] &lt; rank[r_y]</code>: attach $r_x$ under $r_y$.</li><li>  If <code>rank[r_x] &gt; rank[r_y]</code>: attach $r_y$ under $r_x$.</li><li>  If <code>rank[r_x] = rank[r_y]</code>: pick either as root, increment its rank by 1.</li><li>This prevents chains from forming in the first place.</li><li>Without path compression, Union by Rank alone guarantees $O(\log n)$ per Find.</li></ul></div><div class="slide-container"><div class="slide-number">26</div><h1>Why Union by Rank Works: a Small Example</h1><ul><li>Merge the chain C → B → A (height 2) with the single node D.</li><li>D under A: the height stays 2. A under D: the height grows to 3.</li><li>So the taller tree must stay on top. The height grows only when both trees are equally tall.</li><li>Rank 0 has at least 1 node. Two trees of rank 0 give rank 1: at least 2 nodes. Two trees of rank 1 give rank 2: at least 4 nodes.</li><li>In general a root of rank $r$ has at least $2^r$ nodes in its tree.</li><li>With $n$ nodes: $2^r \le n$, so $r \le \log n$. Find needs at most $\log n$ steps.</li></ul></div><div class="slide-container"><div class="slide-number">27</div><h1>Both Tricks Together</h1><ul><li><strong>Path Compression</strong> + <strong>Union by Rank</strong> = <strong>near-constant time</strong> per operation.</li><li>Amortized cost: $O(\alpha(n))$ per operation.</li><li>$\alpha(n)$ is the <strong>inverse Ackermann function</strong>:</li><li>  $\alpha(n) \le 4$ for every $n$ that can occur in practice, even $n = 10^{80}$.</li><li>  In practice: <strong>treat it as $O(1)$</strong>.</li><li>For Kruskal's algorithm with $E$ edges:</li><li>  $2E$ Find operations + up to $V-1$ Union operations.</li><li>  Total DSU cost: $O(E \cdot \alpha(V)) \approx O(E)$.</li></ul></div><div class="slide-container"><div class="slide-number">28</div><h1>Union-Find Implementation</h1><div class="algorithm-block"><pre>Make-Set(x):
+    parent[x] = x
+    rank[x] = 0
+
+Find-Set(x):              // with path compression
+    if parent[x] ≠ x:
+        parent[x] = Find-Set(parent[x])
+    return parent[x]
+
+Union(x, y):              // with union by rank
+    rx = Find-Set(x)
+    ry = Find-Set(y)
+    if rx = ry: return     // already same set
+    if rank[rx] &lt; rank[ry]:
+        parent[rx] = ry
+    else if rank[rx] &gt; rank[ry]:
+        parent[ry] = rx
+    else:
+        parent[ry] = rx
+        rank[rx] = rank[rx] + 1</pre></div></div><div class="slide-container"><div class="slide-number">29</div><h1>Union-Find: Step-by-Step</h1><ul><li>Start: Make-Set for A, B, C, D. <code>parent = [A,B,C,D]</code>, <code>rank = [0,0,0,0]</code>.</li><li><strong>Union(A, B):</strong> roots A, B. Equal rank → attach B under A. <code>rank[A] = 1</code>.</li><li>  <code>parent = [A,A,C,D]</code>, <code>rank = [1,0,0,0]</code>.</li><li><strong>Union(C, D):</strong> roots C, D. Equal rank → attach D under C. <code>rank[C] = 1</code>.</li><li>  <code>parent = [A,A,C,C]</code>, <code>rank = [1,0,1,0]</code>.</li><li><strong>Union(B, D):</strong> Find(B) = A, Find(D) = C. Equal rank → attach C under A. <code>rank[A] = 2</code>.</li><li>  <code>parent = [A,A,A,C]</code>, <code>rank = [2,0,1,0]</code>.</li><li><strong>Find(D):</strong> path D → C → A. Path compression: <code>parent[D] = A</code>, <code>parent[C] = A</code>.</li><li>  <code>parent = [A,A,A,A]</code> — tree is now flat!</li></ul></div><div class="slide-container"><div class="slide-number">30</div><h1>Interactive: Union-Find</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="union_find_demo.html" target="_blank">union_find_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">31</div><h1>Kruskal's Analysis</h1><ul><li>Sorting edges: $O(E \log E)$.</li><li>DSU operations: $O(E) \cdot \alpha(V) \approx O(E)$.</li><li>Total: <strong>$O(E \log E) = O(E \log V)$</strong>.</li><li>(Since $E \le V^2$, we have $\log E \le 2 \log V = O(\log V)$.)</li></ul></div><div class="slide-container"><div class="slide-number">32</div><h1>Kruskal Trace</h1><ul><li>Edges: (A,B,1), (C,D,2), (A,C,4), (B,C,5).</li><li>Step 1: Pick (A,B,1). Components: {A,B}, {C}, {D}.</li><li>Step 2: Pick (C,D,2). Components: {A,B}, {C,D}.</li><li>Step 3: Pick (A,C,4). Merges {A,B} and {C,D}. Component: {A,B,C,D}.</li><li>Step 4: (B,C,5) — same component. <strong>Discard.</strong></li><li>MST edges: (A,B), (C,D), (A,C). Total cost: 1 + 2 + 4 = <strong>7</strong>.</li></ul></div><div class="slide-container"><div class="slide-number">33</div><h1>Interactive: Kruskal's Algorithm</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="kruskal_demo.html" target="_blank">kruskal_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">34</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Prim's Algorithm</h1></div></div><div class="slide-container"><div class="slide-number">35</div><h1>Strategy</h1><ul><li>Start from an arbitrary root vertex $r$.</li><li>Maintain set $S$ of vertices already in the tree.</li><li>At each step, add the <strong>minimum-weight edge</strong> connecting $S$ to $V \setminus S$.</li><li>Repeat until all vertices are in $S$.</li><li>Very similar in structure to Dijkstra's algorithm.</li></ul></div><div class="slide-container"><div class="slide-number">36</div><h1>Prim(G, r)</h1><div class="algorithm-block"><pre>for each u in V:
+    key[u] = ∞
+    π[u] = NIL
+key[r] = 0
+Q = V   // Min-priority queue keyed by key[]
+while Q is not empty:
+    u = Extract-Min(Q)
+    for each v in Adj[u]:
+        if v ∈ Q and w(u, v) &lt; key[v]:
+            π[v] = u
+            key[v] = w(u, v)   // Decrease-Key</pre></div></div><div class="slide-container"><div class="slide-number">37</div><h1>Prim's Key Concepts</h1><ul><li><strong>key[v]</strong>: Minimum weight of any edge connecting $v$ to the current tree.</li><li><strong>π[v]</strong>: The vertex in the tree that causes $v$'s key value (parent in MST).</li><li>When $u$ is extracted, edge $(\pi[u], u)$ is added to the MST.</li><li>Neighbors of $u$ may get cheaper connections — update their keys (relaxation).</li></ul></div><div class="slide-container"><div class="slide-number">38</div><h1>Prim's Analysis</h1><ul><li>Priority queue operations:</li><li>  $|V|$ Extract-Min operations.</li><li>  Up to $|E|$ Decrease-Key operations.</li><li>With <strong>Binary Heap</strong>: $O((V + E) \log V) = O(E \log V)$.</li><li>With <strong>Fibonacci Heap</strong>: $O(E + V \log V)$.</li><li>Identical complexity profile to Dijkstra's algorithm.</li></ul></div><div class="slide-container"><div class="slide-number">39</div><h1>Prim Trace</h1><ul><li>Graph: A—B (weight 1), A—C (weight 4), B—C (weight 2). Start at A.</li><li>Init Q: [(A, 0), (B, ∞), (C, ∞)].</li><li>Pop A. Update neighbors: key[B] = 1, key[C] = 4.</li><li>Q: [(B, 1), (C, 4)].</li><li>Pop B. Neighbor C has w(B,C) = 2 &lt; key[C] = 4. Update key[C] = 2, π[C] = B.</li><li>Q: [(C, 2)].</li><li>Pop C. Q empty. Done.</li><li>MST edges: (A, B) and (B, C). Total cost: 1 + 2 = <strong>3</strong>.</li></ul></div><div class="slide-container"><div class="slide-number">40</div><h1>Interactive: Prim's Algorithm</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="prim_demo.html" target="_blank">prim_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">41</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Comparison</h1></div></div><div class="slide-container"><div class="slide-number">42</div><h1>Kruskal vs Prim</h1><ul><li><strong>Kruskal's Algorithm</strong></li><li>  Best for sparse graphs ($E \approx V$).</li><li>  Easy to implement with Union-Find.</li><li>  Logic: Globally sort edges, merge components.</li><li><strong>Prim's Algorithm</strong></li><li>  Best for dense graphs ($E \approx V^2$); with adjacency matrix: $O(V^2)$.</li><li>  Logic: Locally grow a single tree.</li><li>Both run in $O(E \log V)$ with standard data structures.</li></ul></div><div class="slide-container"><div class="slide-number">43</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Advanced Topics</h1></div></div><div class="slide-container"><div class="slide-number">44</div><h1>Reverse-Delete Algorithm</h1><ul><li>Start with <strong>all</strong> edges (the full graph).</li><li>Sort edges in <strong>descending</strong> order of weight.</li><li>For each edge: if removing it does <strong>not</strong> disconnect the graph, remove it.</li><li>Result is an MST. (Reverse greedy — dual of Kruskal's.)</li><li>Slower in practice: connectivity checks are expensive.</li></ul></div><div class="slide-container"><div class="slide-number">45</div><h1>Borůvka's Algorithm</h1><ul><li>Oldest MST algorithm (1926).</li><li>For <strong>each</strong> component, find the cheapest edge leaving it.</li><li>Add all such edges simultaneously (equal weights need a fixed tie-breaking order). Merge components.</li><li>Repeat until one component remains.</li><li>Each phase at least halves the number of components → $O(\log V)$ phases.</li><li>Total: $O(E \log V)$. <strong>Highly parallelizable.</strong></li></ul></div><div class="slide-container"><div class="slide-number">46</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Common Pitfalls</h1></div></div><div class="slide-container"><div class="slide-number">47</div><h1>Watch Out For...</h1><ul><li>Forgetting that MST requires a <strong>connected</strong> graph. If disconnected, you get a Minimum Spanning Forest.</li><li>Confusing Prim's with Dijkstra's: Prim uses <strong>edge weight</strong> as key, Dijkstra uses <strong>total distance</strong>.</li><li>In Kruskal's, forgetting to check if endpoints are in <strong>different</strong> components before adding an edge.</li><li>Assuming MST gives shortest paths between vertices — it does <strong>not</strong>.</li><li>Assuming a unique MST when edge weights are not distinct.</li><li>In Union-Find, forgetting <strong>path compression</strong> and <strong>union by rank</strong> — without both, Find can be $O(n)$.</li><li>In Union by Rank, confusing <strong>rank</strong> with <strong>size</strong> — rank is an upper bound on height, not the number of elements.</li></ul></div><div class="slide-container"><div class="slide-number">48</div><h1>All Interactive Demos</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="union_find_demo.html" target="_blank">union_find_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="kruskal_demo.html" target="_blank">kruskal_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="prim_demo.html" target="_blank">prim_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">49</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Summary</h1></div></div><div class="slide-container"><div class="slide-number">50</div><h1>Lecture Summary</h1><ul><li>The <strong>Cut Property</strong> is the theoretical foundation: the lightest edge crossing a cut belongs to some MST.</li><li><strong>Kruskal's</strong>: Sort edges globally, merge components with Union-Find. $O(E \log V)$.</li><li><strong>Prim's</strong>: Grow tree locally with a priority queue. $O(E \log V)$ or $O(E + V \log V)$ with Fibonacci heap.</li><li><strong>Union-Find</strong> uses path compression + union by rank for nearly $O(1)$ per operation.</li><li>MST ≠ Shortest Paths. Prim's ≠ Dijkstra's.</li><li>MST has exactly $|V| - 1$ edges and is unique when all weights are distinct.</li></ul></div><div class="slide-container"><div class="slide-number">51</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

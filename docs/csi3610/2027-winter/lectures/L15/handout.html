@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Dynamic Programming: Classic Problems &amp; Patterns - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 15: Dynamic Programming: Classic Problems &amp; Patterns</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Dynamic Programming: Knapsack, LCS, and Design Patterns</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Learning Goals</h1><ul><li>Revisit and compare <strong>DP</strong>, <strong>Greedy</strong>, and <strong>Divide &amp; Conquer</strong> paradigms.</li><li>Solve the <strong>0/1 Knapsack</strong> problem using DP.</li><li>Solve the <strong>Longest Common Subsequence (LCS)</strong> problem using DP.</li><li>Consolidate the <strong>DP Design Pattern</strong> for formulating solutions.</li><li>Learn how to optimize space complexity in DP tables.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Paradigms Revisited: DP vs Greedy vs D&amp;C</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>Divide &amp; Conquer</h1><ul><li><strong>Approach</strong>: Split problem into <strong>independent</strong> subproblems, solve recursively, combine.</li><li><strong>Subproblems</strong>: Disjoint. They do not share sub-subproblems.</li><li><strong>Example</strong>: Merge Sort, Quick Sort.</li><li><strong>Why not use it for everything?</strong> If subproblems overlap, D&amp;C does redundant work (e.g., Naive Fibonacci exponential blowup).</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Greedy Algorithms</h1><ul><li><strong>Approach</strong>: Make a <strong>locally optimal</strong> choice at each step without looking ahead.</li><li><strong>Subproblems</strong>: Solves one subproblem arising from the greedy choice.</li><li><strong>Example</strong>: Fractional Knapsack, Dijkstra's Algorithm.</li><li><strong>Pros/Cons</strong>: Very fast, but only works if the problem has the <em>Greedy Choice Property</em>. Often fails to find the <strong>global optimum</strong>.</li></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>Dynamic Programming</h1><ul><li><strong>Approach</strong>: Systematically explore <strong>all</strong> possibilities by combining solutions to smaller subproblems.</li><li><strong>Subproblems</strong>: Overlapping. DP saves solutions in a table to avoid recomputation.</li><li><strong>Decision Making</strong>: Solves subproblems <em>first</em>, then uses those results to make an informed, globally optimal choice.</li><li><strong>When to use</strong>: When Greedy fails, but the problem has Optimal Substructure and Overlapping Subproblems.</li></ul></div><div class="slide-container"><div class="slide-number">7</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>0/1 Knapsack Problem</h1></div></div><div class="slide-container"><div class="slide-number">8</div><h1>The Setup</h1><ul><li>A thief breaking into a store with a knapsack (bag) of weight capacity $W$.</li><li>There are $n$ items. Each item $i$ has a <strong>value</strong> $v_i$ and <strong>weight</strong> $w_i$.</li><li><strong>Constraint</strong>: You either take an item entirely or leave it (<strong>0/1</strong>). No fractions!</li><li><strong>Goal</strong>: Maximize total value without exceeding the weight $W$.</li></ul></div><div class="slide-container"><div class="slide-number">9</div><h1>Why Greedy Fails Here</h1><ul><li><strong>Fractional Knapsack</strong> (parts of items allowed): greedy by value/weight ratio works.</li><li><strong>0/1 Knapsack</strong>: the same greedy can fail. Example with capacity $W = 50$:</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Item</th><th>Value</th><th>Weight</th><th>Value/weight</th></tr></thead><tbody><tr><td>1</td><td>60</td><td>10</td><td>6</td></tr><tr><td>2</td><td>100</td><td>20</td><td>5</td></tr><tr><td>3</td><td>120</td><td>30</td><td>4</td></tr></tbody></table></div><li>Greedy takes items 1 and 2: value 160, weight 30. Item 3 no longer fits.</li><li><strong>Optimal</strong>: items 2 and 3: value <strong>220</strong>, weight 50.</li></ul></div><div class="slide-container"><div class="slide-number">10</div><h1>Defining the Subproblem</h1><ul><li>Can we just use capacity $w$ as our state? No, we need to track <em>which items</em> are available.</li><li><strong>Key insight</strong>: Process items in a specific order $1, 2, \ldots, n$.</li><li><strong>State</strong>: Let $K[i][w]$ be the maximum value achievable using a subset of the <strong>first $i$ items</strong> with available capacity $w$.</li><li>Our final answer will be $K[n][W]$.</li></ul></div><div class="slide-container"><div class="slide-number">11</div><h1>Finding the Recurrence: Take the Last Item or Leave It?</h1><ul><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Item $i$</th><th>Weight $w_i$</th><th>Value $v_i$</th></tr></thead><tbody><tr><td>1</td><td>4</td><td>5</td></tr><tr><td>2</td><td>1</td><td>3</td></tr><tr><td>3</td><td>3</td><td>6</td></tr></tbody></table></div><li>Capacity $W = 5$. Ask only <strong>one question</strong>: do we take the last item, item 3?</li><li><strong>Leave it</strong>: the best we can do with items 1 and 2 and capacity 5. Take both: $5 + 3 = 8$.</li><li><strong>Take it</strong>: value 6, capacity 2 left for items 1 and 2. Item 2 fits: $6 + 3 = 9$.</li><li>Keep the better one: <strong>9</strong>. Each case is the same problem with <strong>fewer items</strong>.</li></ul></div><div class="slide-container"><div class="slide-number">12</div><h1>The Recurrence</h1><ul><li>Consider item $i$ and remaining capacity $w$. We have two choices:</li><li><strong>Case 1: Item is too heavy</strong> ($w_i &gt; w$). We cannot take it.</li><li>   $K[i][w] = K[i-1][w]$</li><li><strong>Case 2: Item fits</strong>. We take the maximum of including or excluding it.</li><li>   <strong>Exclude $i$</strong>: $K[i-1][w]$</li><li>   <strong>Include $i$</strong>: $v_i + K[i-1][w - w_i]$</li><li>   $K[i][w] = \max(K[i-1][w],\; v_i + K[i-1][w - w_i])$</li><li><strong>Base cases</strong>: $K[0][w] = 0$ (no items) and $K[i][0] = 0$ (no capacity).</li></ul></div><div class="slide-container"><div class="slide-number">13</div><h1>Interactive Demo: 0/1 Knapsack</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="knapsack_demo.html" target="_blank">knapsack_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">14</div><h1>Knapsack-DP Algorithm</h1><div class="algorithm-block"><pre>Knapsack(v, w, n, W)
+  let K[0..n][0..W] be a new table
+  for i = 0 to n
+    for current_w = 0 to W
+      if i == 0 or current_w == 0
+        K[i][current_w] = 0 // Base case
+      else if w[i] &lt;= current_w
+        K[i][current_w] = max(K[i-1][current_w], 
+                              v[i] + K[i-1][current_w - w[i]])
+      else
+        K[i][current_w] = K[i-1][current_w]
+  return K[n][W]</pre></div></div><div class="slide-container"><div class="slide-number">15</div><h1>Filling the Table: A Small Example</h1><ul><div class="table-wrapper"><table class="handout-table"><thead><tr><th>$i \backslash w$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>0: no items</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1: $w=4, v=5$</td><td>0</td><td>0</td><td>0</td><td>0</td><td>5</td><td>5</td></tr><tr><td>2: $w=1, v=3$</td><td>0</td><td>3</td><td><strong>3</strong></td><td>3</td><td>5</td><td>8</td></tr><tr><td>3: $w=3, v=6$</td><td>0</td><td>3</td><td>3</td><td>6</td><td>9</td><td><strong>9</strong></td></tr></tbody></table></div><li>Fill row by row. Every cell looks only at the row <strong>above</strong>: straight up (leave) or up and $w_i$ columns to the left (take).</li><li>$K[2][5]$: leave $K[1][5] = 5$; take $3 + K[1][4] = 3 + 5 = 8$. Write <strong>8</strong>.</li><li>$K[3][5]$: leave $K[2][5] = 8$; take $6 + K[2][2] = 6 + 3 = 9$. Write <strong>9</strong>.</li></ul></div><div class="slide-container"><div class="slide-number">16</div><h1>Reading the Items Back</h1><ul><li>The table gives the value 9. <strong>Which items</strong> give it? Start at $K[3][5]$ and compare each cell with the cell straight above.</li><li>$K[3][5] = 9$, above it 8. <strong>Different</strong>: item 3 was taken. Capacity left: $5 - 3 = 2$.</li><li>$K[2][2] = 3$, above it 0. <strong>Different</strong>: item 2 was taken. Capacity left: $2 - 1 = 1$.</li><li>$K[1][1] = 0$, above it 0. <strong>Same</strong>: item 1 was not taken.</li><li>Items 2 and 3. Check: weight $1 + 3 = 4 \leq 5$, value $3 + 6 = 9$ <span style='color:green'>✓</span></li><li>Rule: same value as above, go up. Different value, take item $i$, go up one row and $w_i$ columns left. Time $O(n)$.</li></ul></div><div class="slide-container"><div class="slide-number">17</div><h1>Complexity Analysis</h1><ul><li>Table has $(n+1)$ rows and $(W+1)$ columns.</li><li>Filling each cell takes $O(1)$ time.</li><li><strong>Time Complexity</strong>: $O(nW)$.</li><li><strong>Space Complexity</strong>: $O(nW)$ to store the entire 2D table.</li><li>Careful: $W$ is a <strong>number</strong>, not a count of input items. If $W$ is huge, $O(nW)$ is slow. We come back to this with P and NP.</li></ul></div><div class="slide-container"><div class="slide-number">18</div><h1>Optimizing Space</h1><ul><li>Look closely at the recurrence: row $i$ <strong>only</strong> depends on row $i-1$.</li><li>We don't need to keep rows $0$ through $i-2$ in memory!</li><li>We can reduce space to $O(W)$ by keeping just a <strong>1D array</strong>. (This gives the value only; reading the items back needs the full table.)</li><li><strong>Trick</strong>: Iterate capacity $w$ <strong>backwards</strong> (from $W$ down to $w_i$) to ensure we use values from the previous iteration, not newly overwritten ones.</li></ul></div><div class="slide-container"><div class="slide-number">19</div><h1>Space-Optimized Knapsack</h1><div class="algorithm-block"><pre>Knapsack-1D(v, w, n, W)
+  let DP[0..W] be array initialized to 0
+  for i = 1 to n
+    for current_w = W down to w[i]
+      DP[current_w] = max(DP[current_w], 
+                          v[i] + DP[current_w - w[i]])
+  return DP[W]</pre></div></div><div class="slide-container"><div class="slide-number">20</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Longest Common Subsequence</h1></div></div><div class="slide-container"><div class="slide-number">21</div><h1>Problem Definition</h1><ul><li>Given two sequences $X$ and $Y$, find the length of the longest subsequence present in both.</li><li>A <strong>subsequence</strong> is a sequence that appears in the same relative order, but not necessarily contiguous.</li><li><strong>Example</strong>: $X =$ <code>ABCBDAB</code>, $Y =$ <code>BDCABA</code></li><li>Common subsequences: <code>AB</code>, <code>BCA</code>, <code>BCBA</code>, <code>BDAB</code>.</li><li>A longest one is <code>BCBA</code>, length <strong>4</strong>. <code>BDAB</code> and <code>BCAB</code> also have length 4: the LCS need not be unique.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><h1>Defining the Subproblem</h1><ul><li>Let $X[1..m]$ and $Y[1..n]$ be the two strings.</li><li>Look at prefixes: $X[1..i]$ and $Y[1..j]$.</li><li><strong>State</strong>: Let $C[i][j]$ be the length of the LCS of prefixes $X[1..i]$ and $Y[1..j]$.</li><li>The final answer will be in $C[m][n]$.</li></ul></div><div class="slide-container"><div class="slide-number">23</div><h1>The Recurrence</h1><ul><li>Compare the last characters of the current prefixes: $X[i]$ and $Y[j]$.</li><li><strong>Case 1: Characters Match</strong> ($X[i] == Y[j]$)</li><li>   Matching them never hurts: some LCS ends with this match. Add 1 to the LCS of the remaining prefixes.</li><li>   $C[i][j] = C[i-1][j-1] + 1$</li><li><strong>Case 2: Characters Differ</strong> ($X[i] \neq Y[j]$)</li><li>   $X[i]$ and $Y[j]$ cannot be matched with each other, so at least one of them is not needed. Try both.</li><li>   $C[i][j] = \max(C[i-1][j], C[i][j-1])$</li><li><strong>Base Cases</strong>: $C[0][j] = 0$ and $C[i][0] = 0$.</li></ul></div><div class="slide-container"><div class="slide-number">24</div><h1>LCS-Length Algorithm</h1><div class="algorithm-block"><pre>LCS-Length(X, Y)
+  m = length(X), n = length(Y)
+  let C[0..m][0..n] be a new table
+  
+  for i = 0 to m: C[i][0] = 0
+  for j = 0 to n: C[0][j] = 0
+  
+  for i = 1 to m
+    for j = 1 to n
+      if X[i] == Y[j]
+        C[i][j] = C[i-1][j-1] + 1
+      else
+        C[i][j] = max(C[i-1][j], C[i][j-1])
+        
+  return C[m][n]</pre></div></div><div class="slide-container"><div class="slide-number">25</div><h1>Interactive Demo: LCS Table</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="lcs_demo.html" target="_blank">lcs_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">26</div><h1>Reconstructing the String</h1><ul><li>The table gives us the <strong>length</strong>. How do we get the actual string?</li><li>Start at $C[m][n]$ and trace backwards.</li><li>If $X[i] == Y[j]$, this character is in the LCS. Prepend it and move diagonally to $(i-1, j-1)$.</li><li>If $X[i] \neq Y[j]$, move in the direction of the larger value: either $(i-1, j)$ or $(i, j-1)$.</li><li>Time to compute table: $O(mn)$. Time to reconstruct: $O(m+n)$.</li></ul></div><div class="slide-container"><div class="slide-number">27</div><h1>LCS: A Small Table, Filled and Read Back</h1><ul><div class="table-wrapper"><table class="handout-table"><thead><tr><th></th><th>$j=0$</th><th>$j=1$: A</th><th>$j=2$: T</th><th>$j=3$: G</th><th>$j=4$: A</th></tr></thead><tbody><tr><td>-</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>$i=1$: <strong>T</strong></td><td>0</td><td>0</td><td><strong>[1]</strong></td><td><strong>[1]</strong></td><td>1</td></tr><tr><td>$i=2$: <strong>A</strong></td><td>0</td><td>1</td><td>1</td><td>1</td><td><strong>[2]</strong></td></tr><tr><td>$i=3$: <strong>G</strong></td><td>0</td><td>1</td><td>1</td><td>2</td><td><strong>[2]</strong></td></tr></tbody></table></div><li>$C[3][3]$: G = G, so $C[2][2] + 1 = 2$. $C[3][4]$: G ≠ A, so $\max(2, 2) = 2$.</li><li>Read back (cells in brackets): $C[3][4]$ tie, go up. $C[2][4]$: A = A, <strong>keep A</strong>, go diagonal. $C[1][3]$: go left. $C[1][2]$: T = T, <strong>keep T</strong>.</li><li>The letters come out last to first, so the LCS is <code>TA</code>. (Also longest: <code>TG</code>, <code>AG</code>.)</li></ul></div><div class="slide-container"><div class="slide-number">28</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>The DP Design Pattern Summarized</h1></div></div><div class="slide-container"><div class="slide-number">29</div><h1>The DP Checklist</h1><ul><li>1. <strong>Define the State</strong>: What is the subproblem? Usually prefixes ($i$), suffixes, or intervals ($i..j$).</li><li>2. <strong>Find the Recurrence</strong>: Express the solution to the state in terms of smaller subproblems. Make the choices explicit.</li><li>3. <strong>Identify Base Cases</strong>: What are the simplest, trivial instances? (e.g., length 0, capacity 0).</li><li>4. <strong>Determine Computation Order</strong>: Ensure smaller subproblems are solved before larger ones. Determine time/space complexity.</li><li>These four answers give you the table. Last step: <strong>trace back</strong> through the table to get the actual choices.</li></ul></div><div class="slide-container"><div class="slide-number">30</div><h1>Common Pitfalls to Avoid</h1><ul><li><strong>Forcing Greedy when DP is needed</strong>: Always verify the Greedy Choice Property before skipping DP.</li><li><strong>Undefined Base Cases</strong>: Initializing matrices poorly leads to cascaded errors.</li><li><strong>Wrong Table Iteration Order</strong>: Especially important when doing space optimizations (like iterating backwards in 1D Knapsack).</li><li><strong>Forgetting Re-construction</strong>: Optimization problems ask for the <em>value</em> (length/cost), but often we need the <em>choices</em> (the actual string, the specific items).</li></ul></div><div class="slide-container"><div class="slide-number">31</div><h1>Lecture Summary</h1><ul><li><strong>Paradigms</strong>: DP comprehensively searches subproblems, Greedy makes irreversible local choices, D&amp;C handles disjoint subproblems.</li><li><strong>0/1 Knapsack</strong>: Maximize value within the weight limit. Recurrence uses $K[i][w]$. Time $O(nW)$. Space can drop to $O(W)$.</li><li><strong>LCS</strong>: Find longest shared subsequence. Recurrence matches characters ($+1$) or takes max of dropping from $X$ or $Y$. Time $O(mn)$.</li><li><strong>DP Checklist</strong>: State, Recurrence, Base Cases, Order. Then trace back to get the choices, not only the value.</li></ul></div><div class="slide-container"><div class="slide-number">32</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="knapsack_demo.html" target="_blank">knapsack_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="lcs_demo.html" target="_blank">lcs_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

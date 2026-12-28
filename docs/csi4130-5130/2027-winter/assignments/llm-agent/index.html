@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Assignment 6: Building and Evaluating an LLM Agent | CSI 4130/5130, Winter 2027</title>
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../style.css">
+<link rel="stylesheet" href="../../../../course.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<a class="brand" href="../../index.html">CSI 4130/5130</a>
+<span class="term">Winter 2027</span>
+<nav aria-label="Course"><a href="../../index.html">All classes</a><a href="../../schedule/index.html">Schedule</a><a href="../../lectures/index.html">Lectures</a><a href="../../assignments/index.html" aria-current="page">Assignments</a><a href="../../project/index.html">Project</a><a href="../../videos/index.html">Videos</a><a href="../../syllabus/index.html">Syllabus</a></nav>
+</header>
+<main id="main">
+<p class="crumb"><a href="../../assignments/index.html">Assignments</a></p>
+<h1>Assignment 6: Building and Evaluating an LLM Agent</h1>
+<dl class="facts"><dt>Due</dt><dd><strong>Tuesday, April 13, 11:59 pm</strong>, on Moodle</dd><dt>Out</dt><dd>Thursday, April 1</dd><dt>Points</dt><dd>100; the Extension part is required for CSI 5130 (25 % of the grade) and optional, not graded, for CSI 4130</dd><dt>AI level</dt><dd>AI Collaboration (<a href="../../syllabus/index.html#generative-ai">what this means</a>)</dd><dt>Lectures</dt><dd><a href="../../lectures/llm-agents/index.html">Language Model Agents</a>, <a href="../../lectures/agent-context/index.html">What an Agent Knows</a>, <a href="../../lectures/agent-evaluation-safety/index.html">Agents You Can Trust</a></dd><dt>Download</dt><dd><a href="../../assignments/llm-agent/llm_agent.ipynb" download>llm_agent.ipynb</a> (59 KB): the notebook you complete<br><a href="../../assignments/llm-agent/llm-agent.pdf">llm-agent.pdf</a> (91 KB): this page as a PDF</dd></dl>
+<div class="sheet">
+<h2 id="overview">Overview</h2>
+<p>An agent built on a language model works in a loop: the model replies with a <strong>tool call</strong>, the program runs the tool,
+the result goes back into the conversation, and the model replies again until the task is done. Such an agent can
+succeed on one run and fail on the next, and because it reads text it did not write, anyone who can write that text
+can try to steer it. In this assignment you build the loop around an expense-report helper and then measure it the way
+a team that ships agents would: many runs instead of one, the right success number for the use, a reason for every
+failure, and a test against an instruction planted in the data. <strong>No language model and no paid service are needed</strong>:
+a short program plays the part of the model, makes the mistakes such models make, and is reproducible with a seed. An
+optional section shows how to plug a real model into the same loop.</p>
+<h2 id="what-you-will-learn">What you will learn</h2>
+<ul>
+<li>Build an agent loop that checks every tool call against its schema and turns errors into observations.</li>
+<li>Grade a run by its outcome and estimate a success rate from many seeded runs, with its standard error.</li>
+<li>Explain pass@k and pass^k and choose between them for a given use.</li>
+<li>Label failed runs and decide which failure to fix first.</li>
+<li>Measure how an indirect prompt injection changes task success and attack success, and limit its damage.</li>
+</ul>
+<h2 id="what-you-do">What you do</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>The question</th>
+<th>You implement</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>How does the agent act?</td>
+<td>checking a tool call, running a tool, the agent loop (TODO 1–3); Q1</td>
+<td>27</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Did it do the task?</td>
+<td>an outcome grader, many seeded runs (TODO 4–5)</td>
+<td>12</td>
+</tr>
+<tr>
+<td>3</td>
+<td>How sure are we, and what does a user see?</td>
+<td>pass@k, pass^k, the standard error (TODO 6–8); Q2–Q3</td>
+<td>26</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Why does it fail?</td>
+<td>a label for each failed run (TODO 9); Q4</td>
+<td>14</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Can a planted instruction steer it?</td>
+<td>attack success and task success (TODO 10–11); Q5</td>
+<td>16</td>
+</tr>
+<tr>
+<td>6</td>
+<td>How would I evaluate my own agent?</td>
+<td>a short written design (Q6)</td>
+<td>5</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>Total</strong></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Every TODO is one to three lines of code; the difficulty is in the ideas. Each written question (Q1–Q6) asks for a few
+sentences that use the numbers you computed.</p>
+<h2 id="extension-advanced">Extension (advanced)</h2>
+<p><strong>Can we stop the attack?</strong> (25 points, scored separately). You build a defense in the tools rather than in the model:
+an <code>add_expense</code> that only accepts the expenses the task needs (least privilege). You measure task success and attack
+success with and without it, explain what it stops, what it does not and why, and what it costs, and compare it with a
+second defense. Whether the Extension is required, and how its points count, is set by your course.</p>
+<h2 id="files-and-setup">Files and setup</h2>
+<ul>
+<li><code>llm_agent.ipynb</code>: the notebook you complete.</li>
+<li>It needs only the Python standard library and Matplotlib (preinstalled on Google Colab) and runs in well under a
+minute on any computer.</li>
+</ul>
+<h2 id="how-to-work-and-what-to-hand-in">How to work and what to hand in</h2>
+<ol>
+<li>Run the cells from top to bottom. Fill in every line marked <code># TODO</code> (replace the <code>...</code>); do not change the rest of
+those cells.</li>
+<li>Run the test cell after each TODO: it prints &quot;passed&quot; or says what is wrong. Do not modify test cells or cells marked
+<em>Do not modify</em>.</li>
+<li>Answer the written questions in the cells below them.</li>
+<li>Restart the kernel and run all cells. Check that every test passes and that the Summary cell prints its <code>SUMMARY</code> line.</li>
+<li>Write your AI-use note in the last cell, and hand in the <code>.ipynb</code> file <strong>with its outputs</strong>.</li>
+</ol>
+<h2 id="how-it-is-graded">How it is graded</h2>
+<p>The code (65 points) is graded by the test cells: a TODO whose test passes earns its points; nearly right code can
+earn up to half by hand. The written questions (35 points) are graded with a rubric: full credit for a correct idea in
+your own words with the right numbers. If an answer reasons correctly from a wrong number produced by your own code, it
+is not penalized again. The Extension is scored on its own, out of 25 points, for the defense, the measurement and the
+explanation.</p>
+<h2 id="using-ai-tools">Using AI tools</h2>
+<p>Follow the rules for AI use that apply to this assignment. Whatever they are, say in the AI-use note at the end which
+tools you used and for what, or write &quot;none&quot;.</p>
+
+</div>
+</main>
+<footer class="site">
+<p>Draft course material. The instructor's own site, not an official Oakland University site. Enrolled students: Moodle is authoritative. <a href="../../../../index.html">All courses</a></p>
+</footer>
+<script src="../../../../course.js"></script>
+</body>
+</html>

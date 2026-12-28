@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Divide &amp; Conquer - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 4: Divide &amp; Conquer</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Divide &amp; Conquer and Recurrences</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Learning Goals</h1><ul><li>The D&amp;C Paradigm: Divide, Conquer, Combine.</li><li>Merge Sort Analysis.</li><li>Recursion Trees.</li><li>Substitution Method.</li><li>Master Theorem: which case, and why.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>The Divide &amp; Conquer Paradigm</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>🎬 See It First: Merge Sort</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="merge_sort_complete.html" target="_blank">merge_sort_complete.html</a></div><li>Watch the full divide-and-conquer process before we explain the theory.</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Strategy</h1><ul><li>1. <strong>Divide</strong>: Break problem into subproblems of the same type.</li><li>2. <strong>Conquer</strong>: Solve subproblems recursively.</li><li>   If small enough, solve directly (Base Case).</li><li>3. <strong>Combine</strong>: Merge sub-solutions into the final solution.</li></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>Example: Merge Sort</h1><ul><li><strong>Divide</strong>: Split array $A[p..r]$ into two halves.</li><li><strong>Conquer</strong>: Recursively sort both halves.</li><li><strong>Combine</strong>: Merge two sorted lists into one.</li><li>Key: The work is mostly in the Combine step.</li></ul></div><div class="slide-container"><div class="slide-number">7</div><h1>Merge Sort Algorithm</h1><div class="algorithm-block"><pre>MergeSort(A, p, r)
+  if p &lt; r
+    q = floor((p+r)/2)
+    MergeSort(A, p, q)
+    MergeSort(A, q+1, r)
+    Merge(A, p, q, r)</pre></div></div><div class="slide-container"><div class="slide-number">8</div><h1>Analysis of Merge Sort</h1><ul><li>Let $T(n)$ be the runtime.</li><li>Divide: $D(n) = O(1)$ (calculate midpoint).</li><li>Conquer: $2 T(n/2)$ (two subproblems).</li><li>Combine: $C(n) = \Theta(n)$ (linear merge).</li><li>Total: $T(n) = 2T(n/2) + \Theta(n)$.</li></ul></div><div class="slide-container"><div class="slide-number">9</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Solving Recurrences</h1></div></div><div class="slide-container"><div class="slide-number">10</div><h1>What is a Recurrence?</h1><ul><li>An equation defining a function in terms of itself.</li><li>Example: Fibonacci $F(n) = F(n-1) + F(n-2)$.</li><li>Algorithm Example: $T(n) = 2T(n/2) + n$.</li></ul></div><div class="slide-container"><div class="slide-number">11</div><h1>Three Methods</h1><ul><li>1. <strong>Recursion Tree Method</strong>: Visualize the cost per level.</li><li>2. <strong>Substitution Method</strong>: Guess and Verify (Induction).</li><li>3. <strong>Master Theorem</strong>: "Cookbook" for standard forms.</li></ul></div><div class="slide-container"><div class="slide-number">12</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Method 1: Recursion Tree</h1></div></div><div class="slide-container"><div class="slide-number">13</div><h1>🎬 Try It First: Build a Recursion Tree</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="recursion_tree_demo.html" target="_blank">recursion_tree_demo.html</a></div><li>Build and explore recursion trees interactively before we analyze them.</li></ul></div><div class="slide-container"><div class="slide-number">14</div><h1>Visualizing Merge Sort</h1><ul><li>Root: Input size $n$. Cost $cn$.</li><li>Level 1: 2 nodes size $n/2$. Cost $2 \cdot (cn/2) = cn$.</li><li>Level 2: 4 nodes size $n/4$. Cost $4 \cdot (cn/4) = cn$.</li><li>It seems every level costs $cn$.</li></ul></div><div class="slide-container"><div class="slide-number">15</div><h1>Tree Height</h1><ul><li>We divide $n$ by 2 at each step.</li><li>When does $n / 2^h = 1$?</li><li>When $h = \log_2 n$.</li><li>So there are $\log n + 1$ levels.</li></ul></div><div class="slide-container"><div class="slide-number">16</div><h1>Total Cost</h1><ul><li>Total = (Cost per Level) $\times$ (Number of Levels).</li><li>Total = $cn \times (\log n + 1)$.</li><li>$$T(n) = cn \log n + cn = \Theta(n \log n)$$</li></ul></div><div class="slide-container"><div class="slide-number">17</div><h1>Example 2: Bad Split</h1><ul><li>$T(n) = T(n/3) + T(2n/3) + n$.</li><li>Tree is not balanced.</li><li>Shortest path to leaf: $\log_3 n$.</li><li>Longest path to leaf: $\log_{3/2} n$.</li><li>Down to level $\log_3 n$, every level is full and costs exactly $n$. Below that, some branches have ended, so a level costs at most $n$.</li><li>At least $\log_3 n$ levels cost $n$; at most $\log_{3/2} n + 1$ levels cost $\le n$. So $T(n) = \Theta(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">18</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Method 2: Substitution</h1></div></div><div class="slide-container"><div class="slide-number">19</div><h1>🎬 See It First: Substitution Proof</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="substitution_method_demo.html" target="_blank">substitution_method_demo.html</a></div><li>Watch the proof unfold line-by-line like a whiteboard.</li></ul></div><div class="slide-container"><div class="slide-number">20</div><h1>Steps</h1><ul><li>1. Guess the form of the solution (e.g., $O(n \log n)$).</li><li>2. Use induction to find constants and prove it.</li><li>We assume $T(k) \le c k \log k$ for all $2 \le k &lt; n$.</li><li>3. Check the base case too.</li></ul></div><div class="slide-container"><div class="slide-number">21</div><h1>Substitution Proof</h1><ul><li>$T(n) = 2T(n/2) + n$.</li><li>Assume $T(n/2) \le c (n/2) \log (n/2)$.</li><li>$T(n) \le 2 [ c (n/2) \log(n/2) ] + n$.</li><li>$T(n) \le cn (\log n - 1) + n$.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><h1>Substitution Proof (Continued)</h1><ul><li>$T(n) \le cn \log n - cn + n$.</li><li>We want $T(n) \le cn \log n$.</li><li>Need $-cn + n \le 0$.</li><li>$n \le cn \implies c \ge 1$.</li><li>The inductive step works for every $c \ge 1$. We still need the base case.</li></ul></div><div class="slide-container"><div class="slide-number">23</div><h1>Substitution Proof: Base Case</h1><ul><li>Claim: $T(n) \le cn \log n$. Let $T(1) = 1$, and let $n$ be a power of 2.</li><li>$n = 1$: $c \cdot 1 \cdot \log 1 = 0$, but $T(1) = 1$. The claim is false at $n = 1$. That is allowed: we may start at $n_0 = 2$.</li><li>$n = 2$: $T(2) = 2T(1) + 2 = 4$. We need $4 \le c \cdot 2 \cdot \log 2 = 2c$, so $c \ge 2$.</li><li>The inductive step needs $c \ge 1$. Both hold with $c = 2$.</li><li>Check: $T(4) = 2 \cdot 4 + 4 = 12 \le 2 \cdot 4 \cdot 2 = 16$. $T(8) = 2 \cdot 12 + 8 = 32 \le 2 \cdot 8 \cdot 3 = 48$.</li></ul></div><div class="slide-container"><div class="slide-number">24</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Method 3: The Master Theorem</h1></div></div><div class="slide-container"><div class="slide-number">25</div><h1>🎬 See Why It Works</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="master_theorem_visual.html" target="_blank">master_theorem_visual.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="master_theorem_demo.html" target="_blank">master_theorem_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="master_theorem_proof.html" target="_blank">master_theorem_proof.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="master_theorem_proof_math.html" target="_blank">master_theorem_proof_math.html</a></div><li>Visualize WHY each case works, then try the calculator.</li></ul></div><div class="slide-container"><div class="slide-number">26</div><h1>Standard Form</h1><ul><li>$$T(n) = a T(n/b) + f(n)$$</li><li>$a \ge 1$: Number of subproblems.</li><li>$b &gt; 1$: Shrink factor.</li><li>$f(n)$: Cost of divide/combine.</li></ul></div><div class="slide-container"><div class="slide-number">27</div><h1>Three Trees with Numbers ($n = 8$)</h1><ul><li>Add up the cost of each level, down to size 1 (with $T(1) = 1$):</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Level</th><th>Size</th><th>$4T(n/2) + n$</th><th>$2T(n/2) + n$</th><th>$2T(n/2) + n^2$</th></tr></thead><tbody><tr><td>0 (root)</td><td>8</td><td>8</td><td>8</td><td>64</td></tr><tr><td>1</td><td>4</td><td>4 × 4 = 16</td><td>2 × 4 = 8</td><td>2 × 16 = 32</td></tr><tr><td>2</td><td>2</td><td>16 × 2 = 32</td><td>4 × 2 = 8</td><td>4 × 4 = 16</td></tr><tr><td>3 (leaves)</td><td>1</td><td>64 × 1 = 64</td><td>8 × 1 = 8</td><td>8 × 1 = 8</td></tr><tr><td><strong>Total</strong></td><td></td><td><strong>120</strong></td><td><strong>32</strong></td><td><strong>120</strong></td></tr></tbody></table></div><li>Left: levels grow, the leaves win. Middle: all equal. Right: levels shrink, the root wins.</li><li>These are the three cases of the Master Theorem.</li></ul></div><div class="slide-container"><div class="slide-number">28</div><h1>Compare $f(n)$ with the Watershed</h1><ul><li>We compare $f(n)$ with $n^{\log_b a}$.</li><li>$n^{\log_b a}$ (the <strong>watershed</strong>) is the number of leaves in the recursion tree. Example: $4T(n/2) + n$ with $n = 8$ has $8^{\log_2 4} = 8^2 = 64$ leaves.</li><li>Basically: Who wins? Top of tree (root) or Bottom (leaves)?</li></ul></div><div class="slide-container"><div class="slide-number">29</div><h1>Case 1: Leaves Win</h1><ul><li>If $f(n) = O(n^{\log_b a - \epsilon})$ for some $\epsilon &gt; 0$.</li><li>Then $T(n) = \Theta(n^{\log_b a})$.</li><li>Meaning: The work at leaves dominates.</li></ul></div><div class="slide-container"><div class="slide-number">30</div><h1>Case 2: Tie</h1><ul><li>If $f(n) = \Theta(n^{\log_b a})$.</li><li>Then $T(n) = \Theta(n^{\log_b a} \log n)$.</li><li>Meaning: every level costs about the same. Multiply by the number of levels.</li></ul></div><div class="slide-container"><div class="slide-number">31</div><h1>Case 3: Root Wins</h1><ul><li>If $f(n) = \Omega(n^{\log_b a + \epsilon})$ for some $\epsilon &gt; 0$,</li><li>AND the regularity condition holds: $a f(n/b) \le c f(n)$ for some constant $c &lt; 1$ and all large $n$. In words: each level costs at most a fixed fraction of the level above it.</li><li>Then $T(n) = \Theta(f(n))$.</li><li>Meaning: The work at the root dominates everything.</li></ul></div><div class="slide-container"><div class="slide-number">32</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Master Theorem Examples</h1></div></div><div class="slide-container"><div class="slide-number">33</div><h1>Ex 1: Merge Sort</h1><ul><li>$T(n) = 2T(n/2) + n$.</li><li>$a=2, b=2$.</li><li>Watershed: $n^{\log_2 2} = n^1 = n$.</li><li>$f(n) = n$.</li><li>Compare $n$ vs $n$. It is a TIE.</li><li>Case 2: $T(n) = \Theta(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">34</div><h1>Ex 2: Binary Search</h1><ul><li>$T(n) = T(n/2) + 1$.</li><li>$a=1, b=2$.</li><li>Watershed: $n^{\log_2 1} = n^0 = 1$.</li><li>$f(n) = 1$.</li><li>Compare $1$ vs $1$. TIE.</li><li>Case 2: $T(n) = \Theta(1 \cdot \log n) = \Theta(\log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">35</div><h1>Ex 3: Matrix Multiplication (Strassen)</h1><ul><li>Original: 8 multiplications. $T(n) = 8T(n/2) + n^2$.</li><li>$n^{\log_2 8} = n^3$. $f(n)=n^2$. Case 1 (Leaves win). $\Theta(n^3)$.</li><li>Strassen: 7 multiplications. $T(n) = 7T(n/2) + n^2$.</li><li>$n^{\log_2 7} \approx n^{2.81}$.</li><li>$f(n) = n^2 = O(n^{\log_2 7 - \epsilon})$ with $\epsilon = 0.8$, since $2.807 - 0.8 \ge 2$. Case 1.</li><li>Result: $\Theta(n^{2.81})$.</li></ul></div><div class="slide-container"><div class="slide-number">36</div><h1>Ex 4: Root Heavy</h1><ul><li>$T(n) = 3T(n/4) + n \log n$.</li><li>$a=3, b=4$. Watershed $n^{\log_4 3} \approx n^{0.79}$.</li><li>$f(n) = n \log n$.</li><li>$n^{0.79}$ vs $n \log n$. $f(n)$ is much bigger.</li><li>Regularity: $3 \cdot \frac{n}{4} \log \frac{n}{4} \le \frac34 n \log n$, so $c = \frac34 &lt; 1$ works. Case 3 (Root wins).</li><li>$T(n) = \Theta(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">37</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>When the Three Cases Do Not Fit</h1></div></div><div class="slide-container"><div class="slide-number">38</div><h1>Gaps Between the Cases</h1><ul><li>Cases 1 and 3 need a polynomial difference: a factor $n^\epsilon$.</li><li>Consider $T(n) = 2T(n/2) + n \log n$. Watershed $n$. The ratio $f(n)/n$ is $\log n$.</li><li>$\log n$ grows, so it is not a tie. But it is smaller than every $n^\epsilon$, so it is not Case 3.</li><li>Use the recursion tree: level $k$ costs $2^k \cdot \frac{n}{2^k} \log \frac{n}{2^k} = n (\log n - k)$.</li><li>Sum over all levels: $n (\log n + \dots + 2 + 1 + 0) = n \cdot \frac{\log n (\log n + 1)}{2} = \Theta(n \log^2 n)$.</li><li>Some textbooks put this into a wider Case 2: if $f(n) = \Theta(n^{\log_b a} \log^k n)$ with $k \ge 0$, then $T(n) = \Theta(n^{\log_b a} \log^{k+1} n)$. Our Case 2 is $k = 0$; here $k = 1$.</li></ul></div><div class="slide-container"><div class="slide-number">39</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Other Examples</h1></div></div><div class="slide-container"><div class="slide-number">40</div><h1>Maximum Subarray Problem</h1><ul><li>Problem: Find contiguous subarray with largest sum.</li><li>Naive: $\Theta(n^2)$.</li><li>D&amp;C approach:</li><li>Max is in Left half, Right half, or Crossing middle.</li><li>$T(n) = 2T(n/2) + \Theta(n)$.</li><li>Result: $\Theta(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">41</div><h1>Integer Multiplication (Karatsuba)</h1><ul><li>Multiply two $n$-digit numbers.</li><li>Grade school: $\Theta(n^2)$.</li><li>Karatsuba: 3 mults instead of 4.</li><li>$T(n) = 3T(n/2) + \Theta(n)$.</li><li>Result: $\Theta(n^{\log_2 3}) \approx \Theta(n^{1.585})$.</li></ul></div><div class="slide-container"><div class="slide-number">42</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Practice Problems</h1></div></div><div class="slide-container"><div class="slide-number">43</div><h1>Practice 1</h1><ul><li>$T(n) = 4T(n/2) + n$.</li><li>a=4, b=2. $n^{\log_2 4} = n^2$.</li><li>$f(n)=n$.</li><li>Case 1.</li><li>$\Theta(n^2)$.</li></ul></div><div class="slide-container"><div class="slide-number">44</div><h1>Practice 2</h1><ul><li>$T(n) = 4T(n/2) + n^2$.</li><li>a=4, b=2. $n^2$.</li><li>$f(n)=n^2$.</li><li>Case 2 (Tie).</li><li>$\Theta(n^2 \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">45</div><h1>Practice 3</h1><ul><li>$T(n) = 4T(n/2) + n^3$.</li><li>a=4, b=2. $n^2$.</li><li>$f(n)=n^3$.</li><li>Case 3 (Root wins).</li><li>$\Theta(n^3)$.</li></ul></div><div class="slide-container"><div class="slide-number">46</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Common Pitfalls &amp; Anti-Patterns</h1></div></div><div class="slide-container"><div class="slide-number">47</div><h1>Watch Out For...</h1><ul><li>Forgetting the 'Combine' step cost.</li><li>Assuming that every divide-and-conquer algorithm takes $\Theta(n \log n)$. Binary search does not.</li><li>Using the Master Theorem when the subproblem size is $n - 1$. It needs size $n/b$ with a constant $b &gt; 1$.</li></ul></div><div class="slide-container"><div class="slide-number">48</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Interactive Practice</h1></div></div><div class="slide-container"><div class="slide-number">49</div><h1>Activity 1: Merge Sort Recurrence</h1><ul><li>❓ Problem:</li><li>Solve $T(n) = 2T(n/2) + n$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">50</div><h1>Solution 1</h1><ul><li>💡 Answer:</li><li>$a = 2, b = 2$, watershed $n$, $f(n) = n$. Tie, Case 2: $\Theta(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">51</div><h1>Activity 2: Binary Search Recurrence</h1><ul><li>❓ Problem:</li><li>Solve $T(n) = T(n/2) + 1$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">52</div><h1>Solution 2</h1><ul><li>💡 Answer:</li><li>$a = 1, b = 2$, watershed $n^0 = 1$, $f(n) = 1$. Tie, Case 2: $\Theta(\log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">53</div><h1>Activity 3: Bad Split</h1><ul><li>❓ Problem:</li><li>Solve $T(n) = T(n-1) + n$ (e.g. Selection Sort).</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">54</div><h1>Solution 3</h1><ul><li>💡 Answer:</li><li>Unroll it: $n + (n-1) + \dots + 2 + 1 = \frac{n(n+1)}{2} = \Theta(n^2)$. (The Master Theorem does not apply: $n - 1$ is not $n/b$.)</li></ul></div><div class="slide-container"><div class="slide-number">55</div><h1>Activity 4: Ternary Search</h1><ul><li>❓ Problem:</li><li>Split into 3 parts, look in 1. $T(n) = T(n/3) + 1$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">56</div><h1>Solution 4</h1><ul><li>💡 Answer:</li><li>$a = 1, b = 3$, watershed $1$, $f(n) = 1$. Tie: $\Theta(\log n)$. The base of the logarithm only changes a constant factor.</li></ul></div><div class="slide-container"><div class="slide-number">57</div><h1>Activity 5: Max Element D&amp;C</h1><ul><li>❓ Problem:</li><li>Find max of array. $T(n)=2T(n/2)+1$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">58</div><h1>Solution 5</h1><ul><li>💡 Answer:</li><li>$a = 2, b = 2$, watershed $n$, $f(n) = 1$. Leaves win, Case 1: $\Theta(n)$. Not faster than a simple loop.</li></ul></div><div class="slide-container"><div class="slide-number">59</div><h1>Activity 6: Stooge Sort</h1><ul><li>❓ Problem:</li><li>A strange sorting algorithm calls itself 3 times on 2/3 of the array. $T(n) = 3T(2n/3) + 1$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">60</div><h1>Solution 6</h1><ul><li>💡 Answer:</li><li>$a = 3$ and $n/b = 2n/3$, so $b = 3/2$. $\log_{1.5} 3 \approx 2.71$. Leaves win, Case 1: $\Theta(n^{2.71})$. Slower than Insertion Sort!</li></ul></div><div class="slide-container"><div class="slide-number">61</div><h1>Interactive: Merge Sort</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="merge_sort_complete.html" target="_blank">merge_sort_complete.html</a></div><li>Complete visualization with tree view, step-by-step merge, and pseudocode.</li></ul></div><div class="slide-container"><div class="slide-number">62</div><h1>Interactive: Master Theorem</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="master_theorem_demo.html" target="_blank">master_theorem_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="master_theorem_visual.html" target="_blank">master_theorem_visual.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="master_theorem_proof.html" target="_blank">master_theorem_proof.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="master_theorem_proof_math.html" target="_blank">master_theorem_proof_math.html</a></div><li>Calculator + Visual proof showing WHY each case works.</li></ul></div><div class="slide-container"><div class="slide-number">63</div><h1>Interactive: Recursion Tree</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="recursion_tree_demo.html" target="_blank">recursion_tree_demo.html</a></div><li>Build and analyze recursion trees step by step.</li></ul></div><div class="slide-container"><div class="slide-number">64</div><h1>Interactive: Substitution Method</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="substitution_method_demo.html" target="_blank">substitution_method_demo.html</a></div><li>Whiteboard-style line-by-line proof walkthrough.</li></ul></div><div class="slide-container"><div class="slide-number">65</div><h1>All Interactive Demos</h1><ul><li>📊 <strong>Algorithm Visualizations:</strong></li><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="merge_sort_complete.html" target="_blank">merge_sort_complete.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="recursion_tree_demo.html" target="_blank">recursion_tree_demo.html</a></div><li>📐 <strong>Proof &amp; Analysis Tools:</strong></li><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="substitution_method_demo.html" target="_blank">substitution_method_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="master_theorem_demo.html" target="_blank">master_theorem_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="master_theorem_visual.html" target="_blank">master_theorem_visual.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="master_theorem_proof.html" target="_blank">master_theorem_proof.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="master_theorem_proof_math.html" target="_blank">master_theorem_proof_math.html</a></div></ul></div><div class="slide-container"><div class="slide-number">66</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

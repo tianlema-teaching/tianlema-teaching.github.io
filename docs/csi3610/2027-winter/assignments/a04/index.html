@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Assignment 4: Greedy Algorithms | CSI 3610, Winter 2027</title>
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../style.css">
+<link rel="stylesheet" href="../../../../course.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<a class="brand" href="../../index.html">CSI 3610</a>
+<span class="term">Winter 2027</span>
+<nav aria-label="Course"><a href="../../index.html">All classes</a><a href="../../schedule/index.html">Schedule</a><a href="../../lectures/index.html">Lectures</a><a href="../../assignments/index.html" aria-current="page">Assignments</a><a href="../../project/index.html">Project</a><a href="../../study/index.html">Exams and study</a><a href="../../videos/index.html">Videos</a><a href="../../syllabus/index.html">Syllabus</a></nav>
+</header>
+<main id="main">
+<p class="crumb"><a href="../../assignments/index.html">Assignments</a></p>
+<h1>Assignment 4: Greedy Algorithms</h1>
+<dl class="facts"><dt>Due</dt><dd><strong>Monday, February 22, 11:59 pm</strong>, on Moodle</dd><dt>Out</dt><dd>Wednesday, February 10</dd><dt>Work</dt><dd>Written &middot; 100 points &middot; about 3 hours</dd><dt>Topics</dt><dd>activity selection, coin change, fractional and 0/1 knapsack</dd><dt>Lectures</dt><dd><a href="../../lectures/L07/index.html">Lecture 7: Greedy Algorithms</a></dd><dt>AI tools</dt><dd>see the <a href="../../syllabus/index.html#use-of-generative-ai">rules for homework</a></dd><dt>Download</dt><dd><a href="../../assignments/a04/A04_Greedy_Written.zip" download>A04_Greedy_Written.zip</a> (3 KB): this page</dd></dl>
+<div class="sheet">
+<section>
+<h2>What to submit</h2>
+<p><strong>One PDF file</strong> named <code>A04_LastName_FirstName.pdf</code>.</p>
+<ul>
+<li>Type your answers (Word, Google Docs, ...) or write them by hand and scan them with a phone app. Export or save the file as PDF.</li>
+<li>Label every answer, for example <strong>Problem 2 (b)</strong>. You do not need to copy the questions.</li>
+<li>Show your work. Correct steps get points even if the final answer is wrong.</li>
+<li>See the due date and the rules for AI tools on your course site.</li>
+</ul>
+</section>
+
+<section>
+<h2>Problem 1: Activity selection <span class="pts">35 points</span></h2>
+<p>We want to choose as many activities as possible so that no two of them overlap. An activity that starts exactly when another one ends does not overlap with it. Consider this greedy rule:</p>
+<p style="text-align:center"><strong>Shortest first:</strong> always choose the shortest activity that fits with the activities chosen so far.</p>
+<ol class="abc">
+<li>(20 points) Find an example where this rule does <strong>not</strong> give the largest number of activities. Use your own numbers, not an example from the slides. Give:
+<ul>
+<li>a table with the start and end time of every activity, and a drawing on a time line,</li>
+<li>the activities that the rule chooses, in order,</li>
+<li>a better choice with more activities.</li>
+</ul></li>
+<li>(15 points) The rule <strong>earliest finish time first</strong> always gives the largest number. In 3 to 5 sentences: why does it work, and what goes wrong with "shortest first"?</li>
+</ol>
+<div class="note"><p>Three activities are enough for (a).</p></div>
+</section>
+
+<section>
+<h2>Problem 2: Coin change <span class="pts">30 points</span></h2>
+<p>A country has coins of <strong>1, 10, 21, 34, 70 and 100</strong> cents. We want to pay an amount with as few coins as possible. The greedy rule always takes the largest coin that is not larger than the rest of the amount.</p>
+<ol class="abc">
+<li>(5 points) Does the greedy rule give the smallest number of coins for <strong>every</strong> amount? Answer yes or no.</li>
+<li>(25 points) Show that your answer is right. If yes, give a proof. If no, give one amount for which it fails, and write down:
+<ul>
+<li>the amount (5 points),</li>
+<li>the coins that the greedy rule takes and how many there are (10 points),</li>
+<li>a way to pay the same amount with fewer coins (10 points).</li>
+</ul></li>
+</ol>
+<div class="note"><p>Try some amounts between 30 and 60.</p></div>
+</section>
+
+<section>
+<h2>Problem 3: Fractional and 0/1 knapsack <span class="pts">35 points</span></h2>
+<p>A knapsack can carry <strong>20 kg</strong>. There are three items:</p>
+<div class="table-wrap"><table class="grid">
+<tr><th>Item</th><th>Weight</th><th>Value</th><th>Value per kg</th></tr>
+<tr><th>A</th><td>4 kg</td><td>$40</td><td>$10 per kg</td></tr>
+<tr><th>B</th><td>9 kg</td><td>$72</td><td>$8 per kg</td></tr>
+<tr><th>C</th><td>11 kg</td><td>$77</td><td>$7 per kg</td></tr>
+</table></div>
+<p>The greedy rule takes the items in the order of their value per kg, the best one first.</p>
+<ol class="abc">
+<li>(15 points) <strong>Fractional knapsack:</strong> you may take a part of an item. Which amount of each item does the greedy rule take? What is the total value?</li>
+<li>(12 points) <strong>0/1 knapsack:</strong> you take an item completely or not at all. The greedy rule takes the next item if it still fits. Which items does it take, and what is their value? What is the best choice, and what is its value?</li>
+<li>(8 points) Why does the greedy rule work for the fractional knapsack but not for the 0/1 knapsack? Two or three sentences.</li>
+</ol>
+</section>
+</div>
+</main>
+<footer class="site">
+<p>Draft course material. The instructor's own site, not an official Oakland University site. Enrolled students: Moodle is authoritative. <a href="../../../../index.html">All courses</a></p>
+</footer>
+<script src="../../../../course.js"></script>
+</body>
+</html>

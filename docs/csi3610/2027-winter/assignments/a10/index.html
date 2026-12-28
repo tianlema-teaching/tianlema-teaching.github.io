@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Assignment 10: Self-Evaluation | CSI 3610, Winter 2027</title>
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../style.css">
+<link rel="stylesheet" href="../../../../course.css">
+
+<script src="../../../../vendor/mathjax-3.2.2/tex-svg.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<a class="brand" href="../../index.html">CSI 3610</a>
+<span class="term">Winter 2027</span>
+<nav aria-label="Course"><a href="../../index.html">All classes</a><a href="../../schedule/index.html">Schedule</a><a href="../../lectures/index.html">Lectures</a><a href="../../assignments/index.html" aria-current="page">Assignments</a><a href="../../project/index.html">Project</a><a href="../../study/index.html">Exams and study</a><a href="../../videos/index.html">Videos</a><a href="../../syllabus/index.html">Syllabus</a></nav>
+</header>
+<main id="main">
+<p class="crumb"><a href="../../assignments/index.html">Assignments</a></p>
+<h1>Assignment 10: Self-Evaluation</h1>
+<dl class="facts"><dt>Due</dt><dd><strong>Monday, April 19, 11:59 pm</strong>, on Moodle</dd><dt>Out</dt><dd>Wednesday, April 14</dd><dt>Work</dt><dd>100 points for a complete answer &middot; about 1 hour</dd><dt>Lectures</dt><dd><a href="../../lectures/L19/index.html">Lecture 19: Course Review</a></dd><dt>AI tools</dt><dd>see the <a href="../../syllabus/index.html#use-of-generative-ai">rules for homework</a></dd><dt>Download</dt><dd><a href="../../assignments/a10/A10_SelfEvaluation.zip" download>A10_SelfEvaluation.zip</a> (4 KB): this page</dd></dl>
+<div class="sheet">
+<section>
+<h2>How it works</h2>
+<p>This is a look back at the whole course and a plan for the final exam. There are no wrong answers. You get full points if you answer <strong>all seven parts</strong> honestly and with one concrete example each. "Yes" or "I feel good about it" is not enough.</p>
+<p>In each part:</p>
+<ol>
+<li>Try the quick question, then open the answer.</li>
+<li>Mark how sure you are.</li>
+<li>Write 2 to 4 sentences: something you can do well, something that is still hard (name a problem from an assignment or a quiz), and what you will review.</li>
+</ol>
+<div class="note"><p><strong>Save and submit.</strong> Type into the boxes on this page. Then choose <strong>Print</strong> in your browser, save as <strong>PDF</strong>, and submit the file <code>A10_LastName_FirstName.pdf</code>. The page tries to remember your text on this computer, but do not rely on it: save the PDF when you are done.</p></div>
+<p><label>Name: <span class="box line" contenteditable="true" data-id="name" role="textbox" aria-label="Name"></span></label></p>
+</section>
+
+<section>
+<h2>1. Compare several algorithms for one problem</h2>
+<p>You take a problem, think of more than one way to solve it, and choose the best one by running time and memory.</p>
+<p><strong>Read again:</strong> Course introduction and fundamentals, divide and conquer, quicksort, heaps, graph algorithms.</p>
+<p><strong>Quick question:</strong> You have a list of \(n\) numbers and need the 10 largest. Name two ways and their running times.</p>
+<details><summary>Answer</summary><p>Sort all numbers: \(O(n \log n)\). Or build a max-heap in \(O(n)\) and remove the maximum 10 times: \(O(n + 10 \log n) = O(n)\).</p></details>
+<p class="rate"><strong>How sure are you?</strong> <label><input type="radio" name="r1" value="1"> not yet</label> <label><input type="radio" name="r1" value="2"> partly</label> <label><input type="radio" name="r1" value="3"> sure</label></p>
+<p><strong>What can you do well, what is still hard, what will you review?</strong></p>
+<div class="box" contenteditable="true" data-id="p1" role="textbox" aria-multiline="true" aria-label="Your answer for part 1"></div>
+</section>
+
+<section>
+<h2>2. Find the running time of an algorithm</h2>
+<p>You write the running time of a loop or a recursive algorithm with Big-O and \(\Theta\), and you know if a faster way is possible.</p>
+<p><strong>Read again:</strong> Asymptotic notation, divide and conquer (recurrences and the Master Theorem), quicksort and the limits of sorting.</p>
+<p><strong>Quick question:</strong> An algorithm makes 4 calls on inputs of size \(n/2\) and needs \(\Theta(n)\) time for the rest. What is its running time?</p>
+<details><summary>Answer</summary><p>\(T(n) = 4T(n/2) + \Theta(n)\). \(\log_2 4 = 2\), and \(n\) is smaller than \(n^2\): Case 1, \(\Theta(n^2)\).</p></details>
+<p class="rate"><strong>How sure are you?</strong> <label><input type="radio" name="r2" value="1"> not yet</label> <label><input type="radio" name="r2" value="2"> partly</label> <label><input type="radio" name="r2" value="3"> sure</label></p>
+<p><strong>What can you do well, what is still hard, what will you review?</strong></p>
+<div class="box" contenteditable="true" data-id="p2" role="textbox" aria-multiline="true" aria-label="Your answer for part 2"></div>
+</section>
+
+<section>
+<h2>3. Greedy algorithms</h2>
+<p>You solve a problem by always taking the best choice at the moment, and you can say whether the result is always optimal.</p>
+<p><strong>Read again:</strong> Greedy algorithms, Huffman coding, minimum spanning trees, Dijkstra's algorithm.</p>
+<p><strong>Quick question:</strong> For which of these is the greedy rule always right: fractional knapsack, 0/1 knapsack, Huffman coding, coin change with any set of coins?</p>
+<details><summary>Answer</summary><p>Always right: fractional knapsack and Huffman coding. Not always right: 0/1 knapsack and coin change with any set of coins.</p></details>
+<p class="rate"><strong>How sure are you?</strong> <label><input type="radio" name="r3" value="1"> not yet</label> <label><input type="radio" name="r3" value="2"> partly</label> <label><input type="radio" name="r3" value="3"> sure</label></p>
+<p><strong>What can you do well, what is still hard, what will you review?</strong></p>
+<div class="box" contenteditable="true" data-id="p3" role="textbox" aria-multiline="true" aria-label="Your answer for part 3"></div>
+</section>
+
+<section>
+<h2>4. Divide and conquer</h2>
+<p>You split a problem into smaller parts of the same kind, solve them, combine the results, and find the running time with a recurrence.</p>
+<p><strong>Read again:</strong> Divide and conquer, quicksort.</p>
+<p><strong>Quick question:</strong> What is the recurrence of binary search, and what is its solution?</p>
+<details><summary>Answer</summary><p>\(T(n) = T(n/2) + \Theta(1) = \Theta(\log n)\).</p></details>
+<p class="rate"><strong>How sure are you?</strong> <label><input type="radio" name="r4" value="1"> not yet</label> <label><input type="radio" name="r4" value="2"> partly</label> <label><input type="radio" name="r4" value="3"> sure</label></p>
+<p><strong>What can you do well, what is still hard, what will you review?</strong></p>
+<div class="box" contenteditable="true" data-id="p4" role="textbox" aria-multiline="true" aria-label="Your answer for part 4"></div>
+</section>
+
+<section>
+<h2>5. Dynamic programming</h2>
+<p>You split a problem into smaller parts that overlap, and you store every result in a table so that nothing is computed twice.</p>
+<p><strong>Read again:</strong> Introduction to dynamic programming, classic problems and patterns.</p>
+<p><strong>Quick question:</strong> In the table for the longest common subsequence, what does the cell \(c[i][j]\) mean?</p>
+<details><summary>Answer</summary><p>The length of an LCS of the first \(i\) letters of X and the first \(j\) letters of Y.</p></details>
+<p class="rate"><strong>How sure are you?</strong> <label><input type="radio" name="r5" value="1"> not yet</label> <label><input type="radio" name="r5" value="2"> partly</label> <label><input type="radio" name="r5" value="3"> sure</label></p>
+<p><strong>What can you do well, what is still hard, what will you review?</strong></p>
+<div class="box" contenteditable="true" data-id="p5" role="textbox" aria-multiline="true" aria-label="Your answer for part 5"></div>
+</section>
+
+<section>
+<h2>6. Classic algorithms: sorting, searching, graphs</h2>
+<p>You know how the standard algorithms work, why they are correct and how fast they are.</p>
+<p><strong>Read again:</strong> All lectures from sorting to shortest paths.</p>
+<p><strong>Quick question:</strong> You need shortest paths from one vertex. When do you use BFS, when Dijkstra, when Bellman-Ford?</p>
+<details><summary>Answer</summary><p>BFS if all edges have the same weight. Dijkstra if the weights are different, but none is negative. Bellman-Ford if there can be negative weights.</p></details>
+<p class="rate"><strong>How sure are you?</strong> <label><input type="radio" name="r6" value="1"> not yet</label> <label><input type="radio" name="r6" value="2"> partly</label> <label><input type="radio" name="r6" value="3"> sure</label></p>
+<p><strong>What can you do well, what is still hard, what will you review?</strong></p>
+<div class="box" contenteditable="true" data-id="p6" role="textbox" aria-multiline="true" aria-label="Your answer for part 6"></div>
+</section>
+
+<section>
+<h2>7. P, NP and NP-completeness</h2>
+<p>You know which problems can be solved fast, which can be checked fast, and what it means that a problem is NP-complete.</p>
+<p><strong>Read again:</strong> Complexity theory, NP-completeness, reductions.</p>
+<p><strong>Quick question:</strong> What are the two steps to prove that a problem C is NP-complete?</p>
+<details><summary>Answer</summary><p>(1) Show that C is in NP. (2) Reduce a problem that is known to be NP-complete <em>to</em> C.</p></details>
+<p class="rate"><strong>How sure are you?</strong> <label><input type="radio" name="r7" value="1"> not yet</label> <label><input type="radio" name="r7" value="2"> partly</label> <label><input type="radio" name="r7" value="3"> sure</label></p>
+<p><strong>What can you do well, what is still hard, what will you review?</strong></p>
+<div class="box" contenteditable="true" data-id="p7" role="textbox" aria-multiline="true" aria-label="Your answer for part 7"></div>
+</section>
+
+<section>
+<h2>Last question (optional)</h2>
+<p>Which topic did you like most? Where could you use what you learned?</p>
+<div class="box" contenteditable="true" data-id="last" role="textbox" aria-multiline="true" aria-label="Your answer to the last question"></div>
+</section>
+
+<script>
+// Keeps the text in this browser. If the browser does not allow it, the page still works.
+var store = null;
+try { store = window.localStorage; } catch (e) { }
+var KEY = "self-evaluation:";
+document.querySelectorAll(".box").forEach(function (box) {
+    try { box.innerText = (store && store.getItem(KEY + box.dataset.id)) || ""; } catch (e) { }
+    box.addEventListener("input", function () {
+        try { store.setItem(KEY + box.dataset.id, box.innerText); } catch (e) { }
+    });
+    box.addEventListener("paste", function (event) {      // paste as plain text
+        event.preventDefault();
+        document.execCommand("insertText", false, (event.clipboardData || window.clipboardData).getData("text/plain"));
+    });
+});
+document.querySelectorAll("input[type=radio]").forEach(function (radio) {
+    try { if (store && store.getItem(KEY + radio.name) === radio.value) { radio.checked = true; } } catch (e) { }
+    radio.addEventListener("change", function () {
+        try { store.setItem(KEY + radio.name, radio.value); } catch (e) { }
+    });
+});
+</script>
+</div>
+</main>
+<footer class="site">
+<p>Draft course material. The instructor's own site, not an official Oakland University site. Enrolled students: Moodle is authoritative. <a href="../../../../index.html">All courses</a></p>
+</footer>
+<script src="../../../../course.js"></script>
+</body>
+</html>

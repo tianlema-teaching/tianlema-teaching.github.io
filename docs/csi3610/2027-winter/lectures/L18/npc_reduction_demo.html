@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NPC Reduction Visualizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e1a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0 20px;
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            display: block;
+            width: 200px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+            margin: 12px auto 0;
+        }
+
+        h1 {
+            font-size: 2.2em;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        h1 span {
+            color: #38bdf8;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-top: 8px;
+            font-size: 1em;
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: #111827;
+            padding: 6px;
+            border-radius: 14px;
+            border: 1px solid #1e293b;
+        }
+
+        .tab-btn {
+            padding: 11px 20px;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.88em;
+            font-weight: 600;
+            transition: all 0.25s;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            background: #1e293b;
+            color: #cbd5e1;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: white;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel {
+            background: linear-gradient(145deg, #131a2e, #111827);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+            border: 1px solid #1e293b;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel h2 {
+            color: #fff;
+            font-size: 1.35em;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .panel h2 .badge {
+            font-size: 0.55em;
+            background: #0ea5e9;
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .panel>p {
+            color: #64748b;
+            margin-bottom: 14px;
+            font-size: 0.92em;
+            line-height: 1.6;
+        }
+
+        .panel h3 {
+            color: #7dd3fc;
+            font-size: 1em;
+            margin-bottom: 8px;
+            margin-top: 12px;
+        }
+
+        .formula-display {
+            background: #0a0e1a;
+            padding: 16px 20px;
+            border-radius: 10px;
+            font-size: 1.15em;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            border: 1px solid #1e293b;
+            line-height: 1.8;
+        }
+
+        canvas {
+            display: block;
+            margin: 12px auto;
+            background: #080c16;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            max-width: 100%;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin: 14px 0;
+        }
+
+        .btn {
+            padding: 9px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.88em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: white;
+            box-shadow: 0 2px 10px rgba(14, 165, 233, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #1e293b;
+            color: #94a3b8;
+            border: 1px solid #334155;
+        }
+
+        .btn-secondary:hover {
+            background: #334155;
+            color: #e2e8f0;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            box-shadow: 0 2px 10px rgba(34, 197, 94, 0.2);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.35);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .step-indicator {
+            display: flex;
+            gap: 6px;
+            margin: 14px 0;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .step-dot {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+            border: 2px solid #2a3444;
+            color: #475569;
+            background: #111827;
+            transition: all 0.35s;
+            cursor: pointer;
+        }
+
+        .step-dot:hover {
+            border-color: #475569;
+        }
+
+        .step-dot.active {
+            border-color: #0ea5e9;
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: white;
+            box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
+            transform: scale(1.1);
+        }
+
+        .step-dot.done {
+            border-color: #22c55e;
+            background: #22c55e;
+            color: white;
+        }
+
+        .step-connector {
+            width: 20px;
+            height: 2px;
+            background: #2a3444;
+            border-radius: 1px;
+        }
+
+        .step-connector.done {
+            background: #22c55e;
+        }
+
+        .explanation {
+            background: linear-gradient(135deg, #0c1a3a, #111d35);
+            border: 1px solid #1e3a5f;
+            border-left: 4px solid #0ea5e9;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin: 14px 0;
+            font-size: 0.93em;
+            line-height: 1.7;
+        }
+
+        .explanation strong {
+            color: #60a5fa;
+        }
+
+        .explanation .highlight {
+            color: #fbbf24;
+            font-weight: bold;
+        }
+
+        .num-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 14px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .num-table th,
+        .num-table td {
+            padding: 8px 10px;
+            text-align: center;
+        }
+
+        .num-table th {
+            background: #1e293b;
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 0.9em;
+            border-bottom: 2px solid #334155;
+        }
+
+        .num-table td {
+            background: #111827;
+            border-bottom: 1px solid #1a2235;
+            transition: background 0.2s;
+        }
+
+        .num-table tr:hover td {
+            background: #151f35;
+        }
+
+        .num-table .digit-1 {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .num-table .digit-0 {
+            color: #2a3444;
+        }
+
+        .num-table .row-highlight td {
+            background: #0c2a1a !important;
+            border-bottom-color: #1a3a2a;
+        }
+
+        .legend {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+            font-size: 0.85em;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #94a3b8;
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        select {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #111827;
+            color: #e2e8f0;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        select:hover {
+            border-color: #475569;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #0a1a0a, #111d15);
+            border: 1px solid #1a3a1a;
+            border-left: 4px solid #22c55e;
+            border-radius: 10px;
+            padding: 14px 18px;
+            margin: 10px 0;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #4ade80;
+        }
+
+        .reduction-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 16px 0;
+            font-size: 1.1em;
+            color: #475569;
+        }
+
+        .reduction-arrow .from,
+        .reduction-arrow .to {
+            background: #1e293b;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .reduction-arrow .from {
+            color: #f59e0b;
+            border: 1px solid #92400e;
+        }
+
+        .reduction-arrow .to {
+            color: #22c55e;
+            border: 1px solid #166534;
+        }
+
+        .reduction-arrow .arrow {
+            color: #0ea5e9;
+            font-size: 1.5em;
+        }
+
+        .complexity-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #1e293b;
+            color: #94a3b8;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.78em;
+            margin-left: 8px;
+        }
+
+        .complexity-badge .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0e1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        .graph-stats {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 8px 0;
+        }
+
+        .stat-chip {
+            background: #111827;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 0.82em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-chip .stat-val {
+            color: #38bdf8;
+            font-weight: 700;
+        }
+
+        .stat-chip .stat-label {
+            color: #64748b;
+        }
+
+        .side-by-side-canvases {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .side-by-side-canvases .canvas-wrapper {
+            flex: 1;
+            min-width: 380px;
+            text-align: center;
+        }
+
+        .side-by-side-canvases .canvas-wrapper h4 {
+            color: #7dd3fc;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        @media (max-width: 850px) {
+            .side-by-side-canvases {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .side-by-side-canvases .canvas-wrapper {
+                min-width: unset;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>🔗 NPC <span>Reduction</span> Visualizer</h1>
+            <p class="subtitle">Interactive step-by-step demonstrations of classic polynomial-time reductions between
+                NP-complete problems</p>
+        </header>
+
+        <div class="tab-nav" id="main-tabs">
+            <button class="tab-btn active" onclick="switchTab('tab-clique')">3-SAT → Clique</button>
+            <button class="tab-btn" onclick="switchTab('tab-is')">Clique ↔ Indep. Set</button>
+            <button class="tab-btn" onclick="switchTab('tab-vc')">IS ↔ Vertex Cover</button>
+            <button class="tab-btn" onclick="switchTab('tab-subset')">3-SAT → Subset Sum</button>
+            <button class="tab-btn" onclick="switchTab('tab-coloring')">3-SAT → 3-Coloring</button>
+        </div>
+
+        <!-- TAB 1: 3-SAT → Clique -->
+        <div id="tab-clique" class="tab-content active">
+            <div class="panel">
+                <h2>3-SAT → Clique <span class="badge">REDUCTION</span> <span class="complexity-badge"><span
+                            class="dot"></span>O(m²)</span></h2>
+                <p>Transform a 3-SAT formula into a graph such that the formula is satisfiable ⟺ the graph has a
+                    k-clique (k = number of clauses).</p>
+
+                <div class="reduction-arrow">
+                    <span class="from">3-SAT Instance φ</span>
+                    <span class="arrow">⟹</span>
+                    <span class="to">Graph G, integer k</span>
+                </div>
+
+                <div class="controls">
+                    <label style="color:#64748b; font-weight:600; font-size:0.85em;">FORMULA:</label>
+                    <select id="clique-formula-select" onchange="cliqueInit()">
+                        <option value="0">(x₁ ∨ ¬x₂ ∨ x₃) ∧ (¬x₁ ∨ x₂ ∨ x₃)</option>
+                        <option value="1">(x₁ ∨ x₂ ∨ x₃) ∧ (¬x₁ ∨ ¬x₂ ∨ x₃) ∧ (x₁ ∨ ¬x₃ ∨ x₂)</option>
+                        <option value="2">(x₁ ∨ x₂ ∨ ¬x₃) ∧ (¬x₁ ∨ ¬x₂ ∨ ¬x₃)</option>
+                    </select>
+                </div>
+
+                <div class="step-indicator" id="clique-steps"></div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" id="clique-prev" onclick="cliqueStep(-1)">◀ Previous</button>
+                    <button class="btn btn-primary" id="clique-next" onclick="cliqueStep(1)">Next Step ▶</button>
+                    <button class="btn btn-secondary" onclick="cliqueAutoPlay()" id="clique-auto">▶ Auto Play</button>
+                    <button class="btn btn-secondary" onclick="cliqueReset()">↻ Reset</button>
+                </div>
+
+                <div class="explanation" id="clique-explanation"></div>
+
+                <div class="formula-display" id="clique-formula"></div>
+                <div class="graph-stats" id="clique-stats"></div>
+
+                <div class="legend" id="clique-legend" style="display:none;">
+                    <div class="legend-item"><span class="legend-color"
+                            style="background:rgba(148,163,184,0.5);"></span> Valid edge (diff clause, compatible)</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#f87171;"></span>
+                        Contradictory pair (NO edge)</div>
+                    <div class="legend-item"><span class="legend-color" style="background:#4ade80;"></span> Clique edge
+                    </div>
+                </div>
+
+                <canvas id="clique-canvas" width="1000" height="560"></canvas>
+            </div>
+        </div>
+
+        <!-- TAB 2: Clique ↔ Independent Set -->
+        <div id="tab-is" class="tab-content">
+            <div class="panel">
+                <h2>Clique ↔ Independent Set <span class="badge">EQUIVALENCE</span> <span class="complexity-badge"><span
+                            class="dot"></span>O(|V|²)</span></h2>
+                <p>G has a clique of size k ⟺ complement graph Ḡ has an independent set of size k. The reduction simply
+                    flips all edges.</p>
+
+                <div class="reduction-arrow">
+                    <span class="from">Clique in G</span>
+                    <span class="arrow">⟺</span>
+                    <span class="to">Independent Set in Ḡ</span>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="isNewGraph()">↻ New Random Graph</button>
+                </div>
+
+                <div class="explanation" id="is-explanation">
+                    <strong>Side-by-side comparison:</strong> The <span style="color:#4ade80;">green vertices</span>
+                    form a <span class="highlight">clique</span> in G (left) — every pair is connected. In the
+                    complement Ḡ (right), those same vertices form an <span class="highlight">independent set</span> —
+                    no edges between them. Edges are flipped: present in G ↔ absent in Ḡ.
+                </div>
+
+                <div class="info-box" id="is-info">
+                    <strong>Key Idea:</strong>
+                    • Complement graph Ḡ has the same vertices &nbsp;
+                    • Edge in G → no edge in Ḡ, and vice versa &nbsp;
+                    • All connected (clique) in G → none connected (independent set) in Ḡ &nbsp;
+                    • <strong>Reduction cost:</strong> O(|V|²) to build Ḡ — polynomial ✓
+                </div>
+
+                <div class="graph-stats" id="is-stats"></div>
+
+                <div class="side-by-side-canvases">
+                    <div class="canvas-wrapper">
+                        <h4>Original Graph G — Clique highlighted</h4>
+                        <canvas id="is-canvas-left" width="560" height="420"></canvas>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <h4>Complement Graph Ḡ — Independent Set highlighted</h4>
+                        <canvas id="is-canvas-right" width="560" height="420"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Indep. Set ↔ Vertex Cover -->
+        <div id="tab-vc" class="tab-content">
+            <div class="panel">
+                <h2>Independent Set ↔ Vertex Cover <span class="badge">COMPLEMENT</span> <span
+                        class="complexity-badge"><span class="dot"></span>O(1)</span></h2>
+                <p>S is an independent set ⟺ V \ S is a vertex cover. No graph modification needed — just complement the
+                    vertex selection.</p>
+
+                <div class="reduction-arrow">
+                    <span class="from">Independent Set S</span>
+                    <span class="arrow">⟺</span>
+                    <span class="to">Vertex Cover V \ S</span>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" onclick="vcReset()">↻ New Graph</button>
+                    <span style="color:#64748b; font-size:0.85em; margin-left:8px;">Click vertices on either graph to
+                        toggle selection. The other graph auto-shows the complement.</span>
+                </div>
+
+                <div class="explanation" id="vc-explanation">
+                    <strong>Left:</strong> <span style="color:#4ade80;">Green vertices</span> = selected set S. Checked
+                    as <span class="highlight">Independent Set</span> (no edge between green vertices).<br>
+                    <strong>Right:</strong> <span style="color:#f59e0b;">Orange vertices</span> = V \ S (complement).
+                    Checked as <span class="highlight">Vertex Cover</span> (every edge touches ≥1 orange vertex).<br>
+                    Toggle vertices on either side to explore the duality.
+                </div>
+
+                <div class="graph-stats" id="vc-stats"></div>
+
+                <div class="side-by-side-canvases">
+                    <div class="canvas-wrapper">
+                        <h4 id="vc-left-title">Independent Set view — S</h4>
+                        <canvas id="vc-canvas-left" width="560" height="420"></canvas>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <h4 id="vc-right-title">Vertex Cover view — V \ S</h4>
+                        <canvas id="vc-canvas-right" width="560" height="420"></canvas>
+                    </div>
+                </div>
+
+                <div class="two-col" id="vc-results">
+                    <div class="info-box" id="vc-is-result"></div>
+                    <div class="info-box" id="vc-vc-result"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: 3-SAT → Subset Sum -->
+        <div id="tab-subset" class="tab-content">
+            <div class="panel">
+                <h2>3-SAT → Subset Sum <span class="badge">REDUCTION</span> <span class="complexity-badge"><span
+                            class="dot"></span>O((n + m)²)</span></h2>
+                <p>Encode a 3-SAT formula as a set of decimal numbers. Each digit position represents a variable or a
+                    clause. Formula is satisfiable ⟺ a subset sums to target T.</p>
+
+                <div class="reduction-arrow">
+                    <span class="from">3-SAT Instance φ</span>
+                    <span class="arrow">⟹</span>
+                    <span class="to">Set S, target T</span>
+                </div>
+
+                <div class="controls">
+                    <label style="color:#64748b; font-weight:600; font-size:0.85em;">FORMULA:</label>
+                    <select id="subset-formula-select" onchange="subsetInit()">
+                        <option value="0">(x₁ ∨ ¬x₂ ∨ x₃) ∧ (¬x₁ ∨ x₂ ∨ x₃)</option>
+                        <option value="1">(x₁ ∨ x₂ ∨ ¬x₃) ∧ (¬x₁ ∨ ¬x₂ ∨ x₃) ∧ (x₂ ∨ x₃ ∨ ¬x₁)</option>
+                    </select>
+                </div>
+
+                <div class="step-indicator" id="subset-steps"></div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" id="subset-prev" onclick="subsetStep(-1)">◀ Previous</button>
+                    <button class="btn btn-primary" id="subset-next" onclick="subsetStep(1)">Next Step ▶</button>
+                    <button class="btn btn-secondary" onclick="subsetReset()">↻ Reset</button>
+                </div>
+
+                <div class="explanation" id="subset-explanation"></div>
+
+                <div class="formula-display" id="subset-formula"></div>
+
+                <div style="overflow-x: auto; border-radius: 10px;">
+                    <table class="num-table" id="subset-table"></table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: 3-SAT → 3-Coloring -->
+        <div id="tab-coloring" class="tab-content">
+            <div class="panel">
+                <h2>3-SAT → 3-Coloring <span class="badge">REDUCTION</span> <span class="complexity-badge"><span
+                            class="dot"></span>O(n + m)</span></h2>
+                <p>Build a graph with variable gadgets and clause gadgets. The graph is 3-colorable ⟺ the formula is
+                    satisfiable.</p>
+
+                <div class="reduction-arrow">
+                    <span class="from">3-SAT Instance φ</span>
+                    <span class="arrow">⟹</span>
+                    <span class="to">Graph G (3-colorable?)</span>
+                </div>
+
+                <div class="controls">
+                    <label style="color:#64748b; font-weight:600; font-size:0.85em;">FORMULA:</label>
+                    <select id="color-formula-select" onchange="colorInit()">
+                        <option value="0">(x₁ ∨ ¬x₂ ∨ x₃)</option>
+                        <option value="1">(x₁ ∨ ¬x₂ ∨ x₃) ∧ (¬x₁ ∨ x₂ ∨ x₃)</option>
+                    </select>
+                </div>
+
+                <div class="step-indicator" id="color-steps"></div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" id="color-prev" onclick="colorStep(-1)">◀ Previous</button>
+                    <button class="btn btn-primary" id="color-next" onclick="colorStep(1)">Next Step ▶</button>
+                    <button class="btn btn-secondary" onclick="colorReset()">↻ Reset</button>
+                </div>
+
+                <div class="explanation" id="color-explanation"></div>
+
+                <div class="legend" id="color-legend">
+                    <div class="legend-item"><span class="legend-color" style="background:#4ade80;"></span> True (T)
+                    </div>
+                    <div class="legend-item"><span class="legend-color" style="background:#f87171;"></span> False (F)
+                    </div>
+                    <div class="legend-item"><span class="legend-color" style="background:#60a5fa;"></span> Base (B)
+                    </div>
+                    <div class="legend-item"><span class="legend-color" style="background:#64748b;"></span> Uncolored
+                    </div>
+                </div>
+
+                <canvas id="color-canvas" width="900" height="580"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ======================== UTILITY ========================
+        const tabIds = ['tab-clique', 'tab-is', 'tab-vc', 'tab-subset', 'tab-coloring'];
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.tab-btn')[tabIds.indexOf(tabId)].classList.add('active');
+            if (tabId === 'tab-is') isRender();
+            if (tabId === 'tab-vc') vcRender();
+            if (tabId === 'tab-clique') cliqueRender();
+            if (tabId === 'tab-coloring') colorRender();
+        }
+
+        function renderStepDots(containerId, total, current, clickHandler) {
+            const c = document.getElementById(containerId);
+            c.innerHTML = '';
+            for (let i = 0; i < total; i++) {
+                if (i > 0) { const conn = document.createElement('span'); conn.className = 'step-connector' + (i <= current ? ' done' : ''); c.appendChild(conn); }
+                const d = document.createElement('span');
+                d.className = 'step-dot' + (i < current ? ' done' : (i === current ? ' active' : ''));
+                d.textContent = i + 1;
+                if (clickHandler) { d.style.cursor = 'pointer'; d.onclick = () => clickHandler(i); }
+                c.appendChild(d);
+            }
+        }
+
+        function setupCanvas(canvas, w, h) {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            canvas.style.width = w + 'px';
+            canvas.style.height = h + 'px';
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            ctx.clearRect(0, 0, w, h);
+            return ctx;
+        }
+
+        function drawNode(ctx, x, y, r, label, fillColors, strokeColor, strokeWidth, labelColor, fontSize) {
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            if (Array.isArray(fillColors)) {
+                const grad = ctx.createRadialGradient(x - 2, y - 2, 0, x, y, r);
+                grad.addColorStop(0, fillColors[0]);
+                grad.addColorStop(1, fillColors[1]);
+                ctx.fillStyle = grad;
+            } else {
+                ctx.fillStyle = fillColors;
+            }
+            ctx.fill();
+            ctx.strokeStyle = strokeColor || '#475569';
+            ctx.lineWidth = strokeWidth || 1.5;
+            ctx.stroke();
+            if (label) {
+                ctx.fillStyle = labelColor || '#fff';
+                ctx.font = (fontSize || '12px') + ' Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, x, y);
+            }
+        }
+
+        function drawGlow(ctx, x, y, r, color) {
+            ctx.beginPath();
+            ctx.arc(x, y, r + 6, 0, Math.PI * 2);
+            ctx.fillStyle = color + '22';
+            ctx.fill();
+        }
+
+        // ======================== 3-SAT → CLIQUE ========================
+        const cliqueFormulas = [
+            { vars: 3, clauses: [[1, -2, 3], [-1, 2, 3]], labels: ['x₁', '¬x₂', 'x₃', '¬x₁', 'x₂', 'x₃'] },
+            { vars: 3, clauses: [[1, 2, 3], [-1, -2, 3], [1, -3, 2]], labels: ['x₁', 'x₂', 'x₃', '¬x₁', '¬x₂', 'x₃', 'x₁', '¬x₃', 'x₂'] },
+            { vars: 3, clauses: [[1, 2, -3], [-1, -2, -3]], labels: ['x₁', 'x₂', '¬x₃', '¬x₁', '¬x₂', '¬x₃'] }
+        ];
+        let cliqueState = { step: 0, formula: 0, autoTimer: null };
+
+        function cliqueFormulaStr(f) {
+            return f.clauses.map((c, ci) => '<span style="color:' + ['#f59e0b', '#8b5cf6', '#06b6d4'][ci] + '">' + '(' + c.map(l => (l < 0 ? '¬' : '') + 'x' + String.fromCharCode(8320 + Math.abs(l))).join(' ∨ ') + ')' + '</span>').join(' ∧ ');
+        }
+
+        function areContradictory(l1, l2) { return l1 === -l2; }
+
+        function cliqueInit() {
+            cliqueState.formula = parseInt(document.getElementById('clique-formula-select').value);
+            cliqueState.step = 0;
+            if (cliqueState.autoTimer) { clearInterval(cliqueState.autoTimer); cliqueState.autoTimer = null; }
+            cliqueRender();
+        }
+
+        function cliqueReset() { cliqueState.step = 0; if (cliqueState.autoTimer) { clearInterval(cliqueState.autoTimer); cliqueState.autoTimer = null; } cliqueRender(); }
+        function cliqueStep(dir) { cliqueState.step = Math.max(0, Math.min(4, cliqueState.step + dir)); cliqueRender(); }
+        function cliqueJumpTo(step) { cliqueState.step = step; cliqueRender(); }
+
+        function cliqueAutoPlay() {
+            if (cliqueState.autoTimer) { clearInterval(cliqueState.autoTimer); cliqueState.autoTimer = null; document.getElementById('clique-auto').textContent = '▶ Auto Play'; return; }
+            document.getElementById('clique-auto').textContent = '⏸ Pause';
+            cliqueState.autoTimer = setInterval(() => {
+                if (cliqueState.step >= 4) { clearInterval(cliqueState.autoTimer); cliqueState.autoTimer = null; document.getElementById('clique-auto').textContent = '▶ Auto Play'; return; }
+                cliqueStep(1);
+            }, 2800);
+        }
+
+        function cliqueRender() {
+            const f = cliqueFormulas[cliqueState.formula];
+            const m = f.clauses.length;
+            const step = cliqueState.step;
+
+            document.getElementById('clique-formula').innerHTML = cliqueFormulaStr(f) + `<span style="color:#475569; font-size:0.82em; margin-left:12px;">k = ${m}</span>`;
+            renderStepDots('clique-steps', 5, step, cliqueJumpTo);
+            document.getElementById('clique-prev').disabled = step === 0;
+            document.getElementById('clique-next').disabled = step === 4;
+
+            document.getElementById('clique-stats').innerHTML = `
+        <div class="stat-chip"><span class="stat-val">${f.vars}</span><span class="stat-label">variables</span></div>
+        <div class="stat-chip"><span class="stat-val">${m}</span><span class="stat-label">clauses</span></div>
+        <div class="stat-chip"><span class="stat-val">${3 * m}</span><span class="stat-label">vertices</span></div>
+        <div class="stat-chip"><span class="stat-val">k = ${m}</span><span class="stat-label">target clique</span></div>
+    `;
+            document.getElementById('clique-legend').style.display = step >= 2 ? 'flex' : 'none';
+
+            const explanations = [
+                `<strong>Step 1 — Parse the formula.</strong> We have <span class="highlight">${m} clauses</span>, each with 3 literals from ${f.vars} variables. Goal: build graph G where φ is satisfiable ⟺ G has a k-clique (k = ${m}).`,
+                `<strong>Step 2 — Create vertices.</strong> For each literal in each clause, create <span class="highlight">one vertex</span>. This gives <span class="highlight">${3 * m} vertices</span> total, grouped by clause (shown by color and position).`,
+                `<strong>Step 3 — Add edges.</strong> Connect two vertices if: (a) from <span class="highlight">different clauses</span>, AND (b) <span class="highlight">not contradictory</span> (one is not ¬ of the other). Solid lines = edges. <span style="color:#f87171;">Red dashed ✕</span> = contradictory pairs (no edge).`,
+                `<strong>Step 4 — Find a k-clique.</strong> A clique of size ${m} picks <span class="highlight">one vertex per clause</span> — all pairwise connected. The <span style="color:#4ade80;">green vertices</span> form such a clique. Setting those literals TRUE satisfies φ!`,
+                `<strong>Step 5 — Correctness.</strong><br>• <strong>(⟹)</strong> Satisfying assignment → pick one TRUE literal per clause → non-contradictory → k-clique ✓<br>• <strong>(⟸)</strong> k-clique → one per clause, non-contradictory → set TRUE → all clauses satisfied ✓<br>• <strong>Poly-time:</strong> O(m) vertices, O(m²) edges ✓`
+            ];
+            document.getElementById('clique-explanation').innerHTML = explanations[step];
+
+            const CW = 1000, CH = 560;
+            const canvas = document.getElementById('clique-canvas');
+            const ctx = setupCanvas(canvas, CW, CH);
+
+            if (step === 0) {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '14px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.fillText('Advance to Step 2 to see the graph construction', CW / 2, CH / 2);
+                return;
+            }
+
+            const clauseColors = ['#f59e0b', '#8b5cf6', '#06b6d4', '#f43f5e'];
+            const clauseColorsBg = ['rgba(245,158,11,0.08)', 'rgba(139,92,246,0.08)', 'rgba(6,182,212,0.08)', 'rgba(244,63,94,0.08)'];
+
+            // Layout: spread clause groups well apart
+            const vertices = [];
+            const cx = CW / 2, cy = CH / 2;
+            const groupR = m === 2 ? 200 : (m === 3 ? 210 : 180);
+            const nodeSpread = m === 2 ? 50 : 42;
+            const nodeR = 15;
+
+            for (let ci = 0; ci < m; ci++) {
+                const angle = (2 * Math.PI * ci / m) - Math.PI / 2;
+                const gcx = cx + groupR * Math.cos(angle);
+                const gcy = cy + groupR * Math.sin(angle);
+
+                // Draw group background circle
+                ctx.beginPath();
+                ctx.arc(gcx, gcy, nodeSpread + 38, 0, Math.PI * 2);
+                ctx.fillStyle = clauseColorsBg[ci];
+                ctx.fill();
+                ctx.strokeStyle = clauseColors[ci] + '30';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Clause label
+                ctx.fillStyle = clauseColors[ci];
+                ctx.font = 'bold 12px Segoe UI';
+                ctx.textAlign = 'center';
+                const labelAngle = angle;
+                const labelR = nodeSpread + 52;
+                ctx.fillText('Clause ' + (ci + 1), gcx + labelR * Math.cos(labelAngle) * 0.1, gcy - nodeSpread - 30);
+
+                for (let li = 0; li < 3; li++) {
+                    const la = (2 * Math.PI * li / 3) - Math.PI / 2;
+                    vertices.push({
+                        x: gcx + nodeSpread * Math.cos(la),
+                        y: gcy + nodeSpread * Math.sin(la),
+                        clause: ci,
+                        literal: f.clauses[ci][li],
+                        label: f.labels[ci * 3 + li],
+                        color: clauseColors[ci]
+                    });
+                }
+            }
+
+            // Find clique
+            let cliqueVerts = [];
+            if (step >= 3) {
+                const nv = f.vars;
+                for (let mask = 0; mask < (1 << nv); mask++) {
+                    const assignment = [];
+                    for (let i = 0; i < nv; i++) assignment[i + 1] = (mask >> i) & 1;
+                    let valid = true, picks = [];
+                    for (let ci = 0; ci < m; ci++) {
+                        let found = -1;
+                        for (let li = 0; li < 3; li++) {
+                            const lit = f.clauses[ci][li];
+                            const val = lit > 0 ? assignment[Math.abs(lit)] : !assignment[Math.abs(lit)];
+                            if (val) { found = ci * 3 + li; break; }
+                        }
+                        if (found === -1) { valid = false; break; }
+                        picks.push(found);
+                    }
+                    if (valid) { cliqueVerts = picks; break; }
+                }
+            }
+
+            // Draw edges
+            if (step >= 2) {
+                // Valid edges (non-contradictory, different clause)
+                for (let i = 0; i < vertices.length; i++) {
+                    for (let j = i + 1; j < vertices.length; j++) {
+                        const vi = vertices[i], vj = vertices[j];
+                        if (vi.clause === vj.clause) continue;
+                        if (areContradictory(vi.literal, vj.literal)) continue;
+
+                        const isCliqueEdge = step >= 3 && cliqueVerts.includes(i) && cliqueVerts.includes(j);
+                        ctx.beginPath();
+                        ctx.moveTo(vi.x, vi.y);
+                        ctx.lineTo(vj.x, vj.y);
+                        if (isCliqueEdge) {
+                            ctx.strokeStyle = '#4ade80';
+                            ctx.lineWidth = 3.5;
+                            ctx.shadowColor = 'rgba(74,222,128,0.4)';
+                            ctx.shadowBlur = 10;
+                        } else {
+                            ctx.strokeStyle = 'rgba(148,163,184,0.18)';
+                            ctx.lineWidth = 1;
+                            ctx.shadowBlur = 0;
+                        }
+                        ctx.stroke();
+                        ctx.shadowBlur = 0;
+                    }
+                }
+
+                // Contradictory edges (red dashed)
+                if (step === 2) {
+                    ctx.setLineDash([6, 5]);
+                    for (let i = 0; i < vertices.length; i++) {
+                        for (let j = i + 1; j < vertices.length; j++) {
+                            const vi = vertices[i], vj = vertices[j];
+                            if (vi.clause === vj.clause) continue;
+                            if (!areContradictory(vi.literal, vj.literal)) continue;
+                            ctx.beginPath();
+                            ctx.moveTo(vi.x, vi.y);
+                            ctx.lineTo(vj.x, vj.y);
+                            ctx.strokeStyle = 'rgba(248,113,113,0.5)';
+                            ctx.lineWidth = 2;
+                            ctx.stroke();
+                            const mx = (vi.x + vj.x) / 2, my = (vi.y + vj.y) / 2;
+                            ctx.fillStyle = '#f87171';
+                            ctx.font = 'bold 14px Segoe UI';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText('✕', mx, my);
+                        }
+                    }
+                    ctx.setLineDash([]);
+                }
+            }
+
+            // Draw vertices
+            for (let i = 0; i < vertices.length; i++) {
+                const v = vertices[i];
+                const inClique = step >= 3 && cliqueVerts.includes(i);
+                const r = inClique ? 20 : nodeR;
+
+                if (inClique) drawGlow(ctx, v.x, v.y, r, '#4ade80');
+
+                const fc = inClique ? ['#4ade80', '#16a34a'] : [v.color, v.color + '99'];
+                drawNode(ctx, v.x, v.y, r, v.label, fc, inClique ? '#fff' : 'rgba(255,255,255,0.25)', inClique ? 3 : 1.5, '#fff', inClique ? 'bold 11px' : '10px');
+            }
+        }
+
+        // ======================== CLIQUE ↔ INDEPENDENT SET ========================
+        let isState = { vertices: [], edges: [], cliqueSet: [] };
+
+        function isGenerateGraph() {
+            const n = 6;
+            const verts = [];
+            const r = 130;
+            for (let i = 0; i < n; i++) {
+                const a = (2 * Math.PI * i / n) - Math.PI / 2;
+                verts.push({ x: 280 + r * Math.cos(a), y: 210 + r * Math.sin(a), label: 'v' + (i + 1) });
+            }
+            isState.vertices = verts;
+            // Ensure clique {0,1,2} then some extra edges
+            const edges = [[0, 1], [0, 2], [1, 2]];
+            for (let i = 0; i < n; i++) {
+                for (let j = i + 1; j < n; j++) {
+                    if (edges.some(e => e[0] === i && e[1] === j)) continue;
+                    if (Math.random() < 0.35) edges.push([i, j]);
+                }
+            }
+            isState.edges = edges;
+            isState.cliqueSet = [0, 1, 2];
+        }
+
+        function isNewGraph() { isGenerateGraph(); isRender(); }
+
+        function isRender() {
+            const verts = isState.vertices;
+            const n = verts.length;
+            const origEdges = isState.edges;
+            const cset = isState.cliqueSet;
+
+            // All possible edges
+            const allEdges = [];
+            for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) allEdges.push([i, j]);
+            const compEdges = allEdges.filter(([i, j]) => !origEdges.some(e => e[0] === i && e[1] === j));
+
+            // Update stats
+            document.getElementById('is-stats').innerHTML = `
+        <div class="stat-chip"><span class="stat-val">${n}</span><span class="stat-label">vertices</span></div>
+        <div class="stat-chip"><span class="stat-val">${origEdges.length}</span><span class="stat-label">edges in G</span></div>
+        <div class="stat-chip"><span class="stat-val">${compEdges.length}</span><span class="stat-label">edges in Ḡ</span></div>
+        <div class="stat-chip"><span class="stat-val">${cset.length}</span><span class="stat-label">set size</span></div>
+    `;
+
+            // Draw left canvas (original G)
+            drawISCanvas('is-canvas-left', verts, origEdges, cset, true);
+            // Draw right canvas (complement)
+            drawISCanvas('is-canvas-right', verts, compEdges, cset, false);
+        }
+
+        function drawISCanvas(canvasId, verts, edges, cset, isClique) {
+            const CW = 560, CH = 420;
+            const canvas = document.getElementById(canvasId);
+            const ctx = setupCanvas(canvas, CW, CH);
+            const n = verts.length;
+
+            // Draw edges
+            for (const [i, j] of edges) {
+                const bothInSet = cset.includes(i) && cset.includes(j);
+                ctx.beginPath();
+                ctx.moveTo(verts[i].x, verts[i].y);
+                ctx.lineTo(verts[j].x, verts[j].y);
+                if (bothInSet) {
+                    ctx.strokeStyle = isClique ? '#4ade80' : '#f87171';
+                    ctx.lineWidth = 3;
+                    ctx.shadowColor = isClique ? 'rgba(74,222,128,0.3)' : 'rgba(248,113,113,0.3)';
+                    ctx.shadowBlur = 8;
+                } else {
+                    ctx.strokeStyle = 'rgba(148,163,184,0.25)';
+                    ctx.lineWidth = 1.5;
+                    ctx.shadowBlur = 0;
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            // Draw vertices
+            for (let i = 0; i < n; i++) {
+                const v = verts[i];
+                const inSet = cset.includes(i);
+                const r = inSet ? 22 : 17;
+
+                if (inSet) drawGlow(ctx, v.x, v.y, r, '#4ade80');
+
+                const fc = inSet ? ['#4ade80', '#16a34a'] : ['#334155', '#1e293b'];
+                drawNode(ctx, v.x, v.y, r, v.label, fc, inSet ? '#fff' : '#475569', inSet ? 2.5 : 1.5, '#fff', 'bold 12px');
+            }
+
+            // Label at bottom
+            const setEdgesInSubgraph = edges.filter(([i, j]) => cset.includes(i) && cset.includes(j));
+            ctx.fillStyle = '#64748b';
+            ctx.font = '12px Segoe UI';
+            ctx.textAlign = 'center';
+            if (isClique) {
+                ctx.fillText(`Green vertices: ${setEdgesInSubgraph.length} edge(s) between them → Clique ✓`, CW / 2, CH - 16);
+            } else {
+                ctx.fillText(`Green vertices: ${setEdgesInSubgraph.length} edge(s) between them → Independent Set ${setEdgesInSubgraph.length === 0 ? '✓' : '✗'}`, CW / 2, CH - 16);
+            }
+        }
+
+        // ======================== INDEP SET ↔ VERTEX COVER ========================
+        let vcState = { vertices: [], edges: [], selected: new Set() };
+
+        function vcGenerateGraph() {
+            const n = 7;
+            const verts = [];
+            const r = 140;
+            for (let i = 0; i < n; i++) {
+                const a = (2 * Math.PI * i / n) - Math.PI / 2;
+                verts.push({ x: 280 + r * Math.cos(a), y: 210 + r * Math.sin(a), label: 'v' + (i + 1) });
+            }
+            vcState.vertices = verts;
+            vcState.edges = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 2], [1, 3], [4, 5], [0, 5], [5, 6], [0, 6], [2, 6]];
+            vcState.selected = new Set([1, 4, 6]);
+        }
+
+        function vcReset() { vcGenerateGraph(); vcRender(); }
+
+        function vcRender() {
+            const verts = vcState.vertices, edges = vcState.edges, sel = vcState.selected;
+            const comp = new Set();
+            for (let i = 0; i < verts.length; i++) if (!sel.has(i)) comp.add(i);
+
+            // Check IS
+            let isBadEdges = [];
+            for (const [i, j] of edges) { if (sel.has(i) && sel.has(j)) isBadEdges.push([i, j]); }
+            const isIS = isBadEdges.length === 0;
+
+            // Check VC
+            let vcUncovered = [];
+            for (const [i, j] of edges) { if (!comp.has(i) && !comp.has(j)) vcUncovered.push([i, j]); }
+            const isVC = vcUncovered.length === 0;
+
+            // Stats
+            document.getElementById('vc-stats').innerHTML = `
+        <div class="stat-chip"><span class="stat-val">${verts.length}</span><span class="stat-label">vertices</span></div>
+        <div class="stat-chip"><span class="stat-val">${edges.length}</span><span class="stat-label">edges</span></div>
+        <div class="stat-chip"><span class="stat-val">${sel.size}</span><span class="stat-label">|S|</span></div>
+        <div class="stat-chip"><span class="stat-val">${comp.size}</span><span class="stat-label">|V\\S|</span></div>
+    `;
+
+            document.getElementById('vc-left-title').innerHTML = `Independent Set view — S = {${[...sel].map(i => verts[i].label).join(', ')}} ${isIS ? '<span style="color:#4ade80;">✓</span>' : '<span style="color:#f87171;">✗</span>'}`;
+            document.getElementById('vc-right-title').innerHTML = `Vertex Cover view — V\\S = {${[...comp].map(i => verts[i].label).join(', ')}} ${isVC ? '<span style="color:#4ade80;">✓</span>' : '<span style="color:#f87171;">✗</span>'}`;
+
+            // IS result
+            document.getElementById('vc-is-result').innerHTML = `<strong>Independent Set S = {${[...sel].map(i => verts[i].label).join(', ')}}</strong><br>` +
+                (isIS ? `<span style="color:#4ade80;">✓ Valid IS — no edge connects two green vertices. |S| = ${sel.size}</span>` :
+                    `<span style="color:#f87171;">✗ Not an IS — ${isBadEdges.length} edge(s) between green vertices</span>`);
+            document.getElementById('vc-vc-result').innerHTML = `<strong>Vertex Cover V\\S = {${[...comp].map(i => verts[i].label).join(', ')}}</strong><br>` +
+                (isVC ? `<span style="color:#4ade80;">✓ Valid VC — every edge has ≥1 orange endpoint. |V\\S| = ${comp.size}</span>` :
+                    `<span style="color:#f87171;">✗ Not a VC — ${vcUncovered.length} edge(s) uncovered</span>`);
+
+            // Draw left canvas (IS view)
+            drawVCCanvas('vc-canvas-left', verts, edges, sel, 'is');
+            // Draw right canvas (VC view)
+            drawVCCanvas('vc-canvas-right', verts, edges, sel, 'vc');
+        }
+
+        function drawVCCanvas(canvasId, verts, edges, sel, mode) {
+            const CW = 560, CH = 420;
+            const canvas = document.getElementById(canvasId);
+            const ctx = setupCanvas(canvas, CW, CH);
+            const n = verts.length;
+            const comp = new Set();
+            for (let i = 0; i < n; i++) if (!sel.has(i)) comp.add(i);
+
+            const isISMode = mode === 'is';
+
+            // Draw edges
+            for (const [i, j] of edges) {
+                const bothSel = sel.has(i) && sel.has(j);
+                const covered = comp.has(i) || comp.has(j);
+
+                ctx.beginPath();
+                ctx.moveTo(verts[i].x, verts[i].y);
+                ctx.lineTo(verts[j].x, verts[j].y);
+
+                if (isISMode) {
+                    if (bothSel) {
+                        ctx.strokeStyle = '#f87171';
+                        ctx.lineWidth = 3.5;
+                        ctx.shadowColor = 'rgba(248,113,113,0.4)';
+                        ctx.shadowBlur = 8;
+                    } else {
+                        ctx.strokeStyle = 'rgba(148,163,184,0.25)';
+                        ctx.lineWidth = 1.5;
+                        ctx.shadowBlur = 0;
+                    }
+                } else {
+                    if (!covered) {
+                        ctx.strokeStyle = '#f87171';
+                        ctx.lineWidth = 3.5;
+                        ctx.shadowColor = 'rgba(248,113,113,0.4)';
+                        ctx.shadowBlur = 8;
+                    } else {
+                        ctx.strokeStyle = 'rgba(74,222,128,0.35)';
+                        ctx.lineWidth = 2;
+                        ctx.shadowBlur = 0;
+                    }
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            // Draw vertices
+            for (let i = 0; i < n; i++) {
+                const v = verts[i];
+                let inHighlight, highlightColor;
+
+                if (isISMode) {
+                    inHighlight = sel.has(i);
+                    highlightColor = '#4ade80';
+                } else {
+                    inHighlight = comp.has(i);
+                    highlightColor = '#f59e0b';
+                }
+
+                const r = inHighlight ? 22 : 17;
+
+                if (inHighlight) drawGlow(ctx, v.x, v.y, r, highlightColor);
+
+                let fc;
+                if (isISMode) {
+                    fc = sel.has(i) ? ['#4ade80', '#16a34a'] : ['#334155', '#1e293b'];
+                } else {
+                    fc = comp.has(i) ? ['#f59e0b', '#d97706'] : ['#334155', '#1e293b'];
+                }
+
+                drawNode(ctx, v.x, v.y, r, v.label, fc, inHighlight ? '#fff' : '#475569', inHighlight ? 2.5 : 1.5, '#fff', 'bold 12px');
+            }
+
+            // Bottom label
+            ctx.fillStyle = '#475569';
+            ctx.font = '11px Segoe UI';
+            ctx.textAlign = 'center';
+            ctx.fillText('Click a vertex to toggle selection', CW / 2, CH - 12);
+
+            // Click handler
+            canvas.onclick = function (e) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = CW / rect.width, scaleY = CH / rect.height;
+                const mx = (e.clientX - rect.left) * scaleX;
+                const my = (e.clientY - rect.top) * scaleY;
+                for (let i = 0; i < n; i++) {
+                    const dx = mx - verts[i].x, dy = my - verts[i].y;
+                    if (dx * dx + dy * dy < 700) {
+                        if (isISMode) {
+                            if (sel.has(i)) sel.delete(i); else sel.add(i);
+                        } else {
+                            // Clicking on VC side toggles complement membership
+                            // comp.has(i) means not in sel. Toggle: if in comp, add to sel (remove from comp). If not in comp, remove from sel.
+                            if (comp.has(i)) sel.add(i); else sel.delete(i);
+                        }
+                        vcRender();
+                        return;
+                    }
+                }
+            };
+        }
+
+        // ======================== 3-SAT → SUBSET SUM ========================
+        const subsetFormulas = [
+            { vars: 3, clauses: [[1, -2, 3], [-1, 2, 3]] },
+            { vars: 3, clauses: [[1, 2, -3], [-1, -2, 3], [2, 3, -1]] }
+        ];
+        let subsetState = { step: 0, formula: 0 };
+
+        function subsetInit() { subsetState.formula = parseInt(document.getElementById('subset-formula-select').value); subsetState.step = 0; subsetRender(); }
+        function subsetReset() { subsetState.step = 0; subsetRender(); }
+        function subsetStep(dir) { subsetState.step = Math.max(0, Math.min(5, subsetState.step + dir)); subsetRender(); }
+        function subsetJumpTo(step) { subsetState.step = step; subsetRender(); }
+
+        function litStr(l) { return (l < 0 ? '¬' : '') + 'x' + String.fromCharCode(8320 + Math.abs(l)); }
+
+        function subsetRender() {
+            const f = subsetFormulas[subsetState.formula];
+            const n = f.vars, k = f.clauses.length;
+            const step = subsetState.step;
+
+            renderStepDots('subset-steps', 6, step, subsetJumpTo);
+            document.getElementById('subset-prev').disabled = step === 0;
+            document.getElementById('subset-next').disabled = step === 5;
+
+            const fStr = f.clauses.map((c, ci) => '<span style="color:' + ['#f59e0b', '#8b5cf6', '#06b6d4'][ci] + '">' + '(' + c.map(litStr).join(' ∨ ') + ')' + '</span>').join(' ∧ ');
+            document.getElementById('subset-formula').innerHTML = fStr + `<br><span style="color:#475569; font-size:0.82em;">${n} variables × ${k} clauses → each number has ${n + k} digit positions</span>`;
+
+            const explanations = [
+                `<strong>Step 1 — Setup.</strong> Each number will have <span class="highlight">${n + k} digits</span>: first ${n} for variables, last ${k} for clauses. Every column adds up to at most 6, so in base 10 there is never a carry.`,
+                `<strong>Step 2 — Variable numbers.</strong> For each variable x_i, create two numbers:<br>• <strong>v_i</strong> (x_i = TRUE): 1 in digit i, plus 1 in each clause digit where x_i appears positively.<br>• <strong>v'_i</strong> (x_i = FALSE): 1 in digit i, plus 1 in each clause digit where ¬x_i appears.<br>Exactly one must be selected per variable.`,
+                `<strong>Step 3 — Slack numbers.</strong> For each clause C_j, add two "slack" numbers s_{j,1} and s_{j,2}, each with <span class="highlight">1 and 2 in clause digit j</span> and 0 elsewhere. They fill up the clause digit.`,
+                `<strong>Step 4 — Target T.</strong> Variable digits: target = <span class="highlight">1</span> (exactly one of v_i/v'_i). Clause digits: target = <span class="highlight">4</span>. The slacks add at most 1 + 2 = 3, so a clause with 0 true literals cannot reach 4. Every clause needs ≥1 true literal!`,
+                `<strong>Step 5 — Example solution.</strong> <span style="color:#4ade80;">✓ highlighted rows</span> show a valid subset summing to T. Each variable digit = 1, each clause digit = 4.`,
+                `<strong>Step 6 — Correctness.</strong><br>• <strong>(⟹)</strong> Satisfiable → pick v_i or v'_i, add slacks → sum = T ✓<br>• <strong>(⟸)</strong> Sum = T → variable digits force consistency, clause digits ≥ 1 true literal ✓<br>• <strong>Poly-time:</strong> 2n + 2k numbers, O(n+k) digits each ✓`
+            ];
+            document.getElementById('subset-explanation').innerHTML = explanations[step];
+
+            const table = document.getElementById('subset-table');
+            if (step === 0) { table.innerHTML = '<tr><td style="color:#475569; padding:40px;">Advance to Step 2 to see the number construction</td></tr>'; return; }
+
+            const rows = [];
+            for (let i = 1; i <= n; i++) {
+                const dTrue = new Array(n + k).fill(0);
+                dTrue[i - 1] = 1;
+                for (let j = 0; j < k; j++) { if (f.clauses[j].includes(i)) dTrue[n + j] = 1; }
+                rows.push({ label: `v${String.fromCharCode(8320 + i)}`, sublabel: `x${String.fromCharCode(8320 + i)}=T`, digits: dTrue, type: 'var-true', varIdx: i });
+
+                const dFalse = new Array(n + k).fill(0);
+                dFalse[i - 1] = 1;
+                for (let j = 0; j < k; j++) { if (f.clauses[j].includes(-i)) dFalse[n + j] = 1; }
+                rows.push({ label: `v'${String.fromCharCode(8320 + i)}`, sublabel: `x${String.fromCharCode(8320 + i)}=F`, digits: dFalse, type: 'var-false', varIdx: i });
+            }
+
+            if (step >= 2) {
+                for (let j = 0; j < k; j++) {
+                    for (let s = 1; s <= 2; s++) {
+                        const d = new Array(n + k).fill(0);
+                        d[n + j] = s;
+                        rows.push({ label: `s${String.fromCharCode(8321 + j)},${s}`, sublabel: 'slack', digits: d, type: 'slack', clauseIdx: j });
+                    }
+                }
+            }
+
+            const target = new Array(n + k).fill(0);
+            for (let i = 0; i < n; i++) target[i] = 1;
+            for (let j = 0; j < k; j++) target[n + j] = 4;
+
+            let satAssignment = null;
+            if (step >= 4) {
+                for (let mask = 0; mask < (1 << n); mask++) {
+                    const a = {};
+                    for (let i = 1; i <= n; i++) a[i] = (mask >> (i - 1)) & 1 ? true : false;
+                    let ok = true;
+                    for (const cl of f.clauses) {
+                        let sat = false;
+                        for (const l of cl) { if (l > 0 && a[l]) sat = true; if (l < 0 && !a[-l]) sat = true; }
+                        if (!sat) { ok = false; break; }
+                    }
+                    if (ok) { satAssignment = a; break; }
+                }
+            }
+
+            const selectedRows = new Set();
+            if (step >= 4 && satAssignment) {
+                for (let ri = 0; ri < rows.length; ri++) {
+                    const r = rows[ri];
+                    if (r.type === 'var-true' && satAssignment[r.varIdx]) selectedRows.add(ri);
+                    if (r.type === 'var-false' && !satAssignment[r.varIdx]) selectedRows.add(ri);
+                }
+                const clauseSums = new Array(k).fill(0);
+                for (const ri of selectedRows) { for (let j = 0; j < k; j++) clauseSums[j] += rows[ri].digits[n + j]; }
+                for (let ri = 0; ri < rows.length; ri++) {
+                    const r = rows[ri];
+                    if (r.type !== 'slack') continue;
+                    const need = 4 - clauseSums[r.clauseIdx]; // 1, 2 or 3 left for the slacks 1 and 2
+                    const value = r.digits[n + r.clauseIdx];
+                    if (value === 1 ? need % 2 === 1 : need >= 2) selectedRows.add(ri);
+                }
+            }
+
+            let html = '<thead><tr><th style="text-align:left;">Number</th><th style="text-align:left; font-size:0.8em; color:#475569;">Role</th>';
+            for (let i = 1; i <= n; i++) html += `<th style="background:#0d1f0d; color:#4ade80;">x${String.fromCharCode(8320 + i)}</th>`;
+            for (let j = 1; j <= k; j++) html += `<th style="background:#1f0d0d; color:#f87171;">C${String.fromCharCode(8320 + j)}</th>`;
+            html += '<th style="color:#64748b;">Dec</th></tr></thead><tbody>';
+
+            let prevType = '';
+            for (let ri = 0; ri < rows.length; ri++) {
+                const r = rows[ri];
+                if (step < 2 && r.type === 'slack') continue;
+                if (r.type === 'slack' && prevType !== 'slack') {
+                    html += `<tr><td colspan="${n + k + 3}" style="background:#0a0e1a; padding:4px; font-size:0.75em; color:#475569; text-align:center;">── Slack Numbers ──</td></tr>`;
+                }
+                prevType = r.type;
+
+                const highlight = step >= 4 && selectedRows.has(ri);
+                html += `<tr class="${highlight ? 'row-highlight' : ''}">`;
+                html += `<td style="text-align:left; font-weight:600;${highlight ? 'color:#4ade80;' : 'color:#e2e8f0;'}">${highlight ? '✓ ' : ''}${r.label}</td>`;
+                html += `<td style="text-align:left; font-size:0.78em; color:#475569;">${r.sublabel}</td>`;
+                for (let d = 0; d < n + k; d++) {
+                    const isVar = d < n;
+                    const cls = r.digits[d] > 0 ? 'digit-1' : 'digit-0';
+                    const bg = isVar ? 'background:rgba(34,197,94,0.04);' : 'background:rgba(239,68,68,0.04);';
+                    html += `<td class="${cls}" style="${bg}">${r.digits[d]}</td>`;
+                }
+                html += `<td style="color:#475569; font-size:0.85em;">${parseInt(r.digits.join(''))}</td></tr>`;
+            }
+
+            if (step >= 3) {
+                html += `<tr style="border-top:2px solid #0ea5e9;"><td style="text-align:left;color:#0ea5e9;font-weight:bold;">T</td>`;
+                html += `<td style="text-align:left; font-size:0.78em; color:#0284c7;">target</td>`;
+                for (let d = 0; d < n + k; d++) {
+                    const isVar = d < n;
+                    html += `<td style="color:#0ea5e9;font-weight:bold;font-size:1.1em;${isVar ? 'background:rgba(34,197,94,0.08);' : 'background:rgba(239,68,68,0.08);'}">${target[d]}</td>`;
+                }
+                html += `<td style="color:#0ea5e9;font-weight:bold;">${parseInt(target.join(''))}</td></tr>`;
+            }
+
+            if (step >= 4 && selectedRows.size > 0) {
+                const sums = new Array(n + k).fill(0);
+                for (const ri of selectedRows) { for (let d = 0; d < n + k; d++) sums[d] += rows[ri].digits[d]; }
+                html += `<tr style="border-top:2px solid #22c55e;"><td style="text-align:left;color:#22c55e;font-weight:bold;">Σ</td>`;
+                html += `<td style="text-align:left; font-size:0.78em; color:#166534;">sum</td>`;
+                for (let d = 0; d < n + k; d++) {
+                    const match = sums[d] === target[d];
+                    html += `<td style="color:${match ? '#22c55e' : '#f87171'};font-weight:bold;font-size:1.1em;">${sums[d]}</td>`;
+                }
+                html += `<td></td></tr>`;
+            }
+
+            html += '</tbody>';
+            table.innerHTML = html;
+        }
+
+        // ======================== 3-SAT → 3-COLORING ========================
+        const colorFormulas = [
+            { vars: 3, clauses: [[1, -2, 3]] },
+            { vars: 3, clauses: [[1, -2, 3], [-1, 2, 3]] }
+        ];
+        let colorState = { step: 0, formula: 0 };
+
+        function colorInit() { colorState.formula = parseInt(document.getElementById('color-formula-select').value); colorState.step = 0; colorRender(); }
+        function colorReset() { colorState.step = 0; colorRender(); }
+        function colorStep(dir) { colorState.step = Math.max(0, Math.min(4, colorState.step + dir)); colorRender(); }
+        function colorJumpTo(step) { colorState.step = step; colorRender(); }
+
+        function colorRender() {
+            const f = colorFormulas[colorState.formula];
+            const n = f.vars, k = f.clauses.length;
+            const step = colorState.step;
+
+            renderStepDots('color-steps', 5, step, colorJumpTo);
+            document.getElementById('color-prev').disabled = step === 0;
+            document.getElementById('color-next').disabled = step === 4;
+
+            const explanations = [
+                `<strong>Step 1 — Base triangle.</strong> Create <span style="color:#4ade80;">T</span>, <span style="color:#f87171;">F</span>, <span style="color:#60a5fa;">B</span> (all connected). In any valid 3-coloring they must get 3 different colors — our "reference."`,
+                `<strong>Step 2 — Variable gadgets.</strong> For each x_i, add vertices x_i and ¬x_i. Connect them to each other and to <span style="color:#60a5fa;">B</span>. Result: one must be <span style="color:#4ade80;">T-colored</span>, the other <span style="color:#f87171;">F-colored</span>. This encodes TRUE/FALSE!`,
+                `<strong>Step 3 — Clause gadgets.</strong> For each clause, chain two OR triangles: (a, b, o) takes literals 1 and 2, and (c, d, out) takes o and literal 3. If both inputs of a triangle are <span style="color:#f87171;">F-colored</span>, its output is forced to be F. The vertex "out" is joined to F and B, so it must be <span style="color:#4ade80;">T-colored</span>. That is possible only if ≥1 literal is T-colored.`,
+                `<strong>Step 4 — Valid 3-coloring shown.</strong> Given a satisfying assignment, variable vertices get T/F colors. Clause gadget outputs are forced to T. Every edge connects differently-colored vertices ✓`,
+                `<strong>Step 5 — Correctness.</strong><br>• <strong>(⟹)</strong> Satisfiable → color by assignment → valid 3-coloring ✓<br>• <strong>(⟸)</strong> 3-colorable → variable gadgets force T/F → read satisfying assignment ✓<br>• <strong>Poly-time:</strong> O(n + m) vertices and edges ✓`
+            ];
+            document.getElementById('color-explanation').innerHTML = explanations[step];
+
+            const CW = 900, CH = 580;
+            const canvas = document.getElementById('color-canvas');
+            const ctx = setupCanvas(canvas, CW, CH);
+
+            const cMap = { T: '#4ade80', F: '#f87171', B: '#60a5fa', none: '#475569' };
+            const cMapGrad = { T: ['#4ade80', '#16a34a'], F: ['#f87171', '#dc2626'], B: ['#60a5fa', '#2563eb'], none: ['#475569', '#334155'] };
+
+            // Find satisfying assignment
+            let satA = null;
+            for (let mask = 0; mask < (1 << n); mask++) {
+                const a = {};
+                for (let i = 1; i <= n; i++) a[i] = (mask >> (i - 1)) & 1 ? true : false;
+                let ok = true;
+                for (const cl of f.clauses) {
+                    let sat = false;
+                    for (const l of cl) { if (l > 0 && a[l]) sat = true; if (l < 0 && !a[-l]) sat = true; }
+                    if (!sat) { ok = false; break; }
+                }
+                if (ok) { satA = a; break; }
+            }
+
+            const nodes = [];
+            const edges = [];
+
+            // ---- BASE TRIANGLE ----
+            const baseCX = CW / 2, baseY = 80;
+            nodes.push({ x: baseCX, y: baseY - 20, label: 'T', color: 'T', size: 26 });      // 0
+            nodes.push({ x: baseCX - 80, y: baseY + 50, label: 'F', color: 'F', size: 26 });  // 1
+            nodes.push({ x: baseCX + 80, y: baseY + 50, label: 'B', color: 'B', size: 26 });  // 2
+            edges.push([0, 1], [1, 2], [0, 2]);
+
+            // Section bg
+            ctx.fillStyle = 'rgba(14,165,233,0.04)';
+            ctx.beginPath();
+            roundRect(ctx, baseCX - 140, baseY - 55, 280, 120, 12);
+            ctx.fill();
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 11px Segoe UI';
+            ctx.textAlign = 'center';
+            ctx.fillText('BASE TRIANGLE', baseCX, baseY - 42);
+
+            // ---- VARIABLE GADGETS ----
+            const varY = 250;
+            const varSpacing = CW / (n + 1);
+
+            if (step >= 1) {
+                ctx.fillStyle = 'rgba(139,92,246,0.04)';
+                ctx.beginPath();
+                roundRect(ctx, 40, varY - 50, CW - 80, 100, 12);
+                ctx.fill();
+                ctx.fillStyle = '#a78bfa';
+                ctx.font = 'bold 11px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.fillText('VARIABLE GADGETS', CW / 2, varY - 37);
+            }
+
+            for (let i = 1; i <= n; i++) {
+                const vx = varSpacing * i;
+                const posIdx = nodes.length;
+                const negIdx = nodes.length + 1;
+
+                let posColor = 'none', negColor = 'none';
+                if (step >= 3 && satA) {
+                    posColor = satA[i] ? 'T' : 'F';
+                    negColor = satA[i] ? 'F' : 'T';
+                }
+
+                nodes.push({ x: vx - 40, y: varY, label: 'x' + String.fromCharCode(8320 + i), color: step >= 1 ? posColor : 'none', size: 20 });
+                nodes.push({ x: vx + 40, y: varY, label: '¬x' + String.fromCharCode(8320 + i), color: step >= 1 ? negColor : 'none', size: 20 });
+
+                if (step >= 1) {
+                    edges.push([posIdx, negIdx]);
+                    edges.push([posIdx, 2]); // to B
+                    edges.push([negIdx, 2]); // to B
+                }
+            }
+
+            // ---- CLAUSE GADGETS ----
+            if (step >= 2) {
+                const clauseY = 400;
+                ctx.fillStyle = 'rgba(245,158,11,0.04)';
+                ctx.beginPath();
+                roundRect(ctx, 40, clauseY - 40, CW - 80, 190, 12);
+                ctx.fill();
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 11px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.fillText('CLAUSE GADGETS (OR-gadgets)', CW / 2, clauseY - 26);
+
+                const clauseSpacing = CW / (k + 1);
+
+                for (let j = 0; j < k; j++) {
+                    const ccx = clauseSpacing * (j + 1);
+                    const clause = f.clauses[j];
+                    const cy = clauseY + 30;
+
+                    const g = nodes.length; // a, b, o, c, d, out = g .. g+5
+                let col = { a: 'none', b: 'none', o: 'none', c: 'none', d: 'none', out: 'none' };
+                if (step >= 3 && satA) {
+                    const [v1, v2] = clause.map(l => l > 0 ? satA[l] : !satA[-l]);
+                    if (v1) col = { a: 'F', b: 'B', o: 'T', c: 'F', d: 'B', out: 'T' };
+                    else if (v2) col = { a: 'B', b: 'F', o: 'T', c: 'F', d: 'B', out: 'T' };
+                    else col = { a: 'T', b: 'B', o: 'F', c: 'B', d: 'F', out: 'T' }; // literal 3 is true
+                }
+
+                nodes.push({ x: ccx - 100, y: cy - 5, label: 'a' + (j + 1), color: col.a, size: 14 });
+                nodes.push({ x: ccx - 40, y: cy - 5, label: 'b' + (j + 1), color: col.b, size: 14 });
+                nodes.push({ x: ccx - 70, y: cy + 45, label: 'o' + (j + 1), color: col.o, size: 14 });
+                nodes.push({ x: ccx, y: cy + 68, label: 'c' + (j + 1), color: col.c, size: 14 });
+                nodes.push({ x: ccx + 35, y: cy - 5, label: 'd' + (j + 1), color: col.d, size: 14 });
+                nodes.push({ x: ccx + 95, y: cy + 40, label: 'out' + (j + 1), color: col.out, size: 18 });
+
+                edges.push([g, g + 1], [g + 1, g + 2], [g, g + 2]);         // first OR triangle
+                edges.push([g + 3, g + 4], [g + 4, g + 5], [g + 3, g + 5]); // second OR triangle
+                edges.push([g + 2, g + 3]);                                 // o feeds c
+                edges.push([g + 5, 1], [g + 5, 2]);                         // out to F and B
+
+                // Connect literals to gadget
+                const inputs = [g, g + 1, g + 4]; // literal 1 to a, literal 2 to b, literal 3 to d
+                for (let li = 0; li < 3; li++) {
+                    const lit = clause[li];
+                    edges.push([3 + (Math.abs(lit) - 1) * 2 + (lit > 0 ? 0 : 1), inputs[li]]);
+                }
+
+                // Clause label
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = '11px Segoe UI';
+                    ctx.textAlign = 'center';
+                    const clauseStr = '(' + clause.map(litStr).join(' ∨ ') + ')';
+                    ctx.fillText('C' + String.fromCharCode(8321 + j) + ': ' + clauseStr, ccx, cy + 108);
+                }
+            }
+
+            // ---- DRAW EDGES ----
+            for (const [i, j] of edges) {
+                if (i >= nodes.length || j >= nodes.length) continue;
+                const ni = nodes[i], nj = nodes[j];
+
+                // Curved edges for long-distance connections
+                const dist = Math.sqrt((ni.x - nj.x) ** 2 + (ni.y - nj.y) ** 2);
+
+                ctx.beginPath();
+                if (dist > 250) {
+                    // Use a subtle curve
+                    const mx = (ni.x + nj.x) / 2;
+                    const my = (ni.y + nj.y) / 2;
+                    const dx = nj.x - ni.x, dy = nj.y - ni.y;
+                    const nx = -dy, ny = dx;
+                    const len = Math.sqrt(nx * nx + ny * ny);
+                    const off = 30;
+                    const cx = mx + (nx / len) * off;
+                    const cy2 = my + (ny / len) * off;
+                    ctx.moveTo(ni.x, ni.y);
+                    ctx.quadraticCurveTo(cx, cy2, nj.x, nj.y);
+                } else {
+                    ctx.moveTo(ni.x, ni.y);
+                    ctx.lineTo(nj.x, nj.y);
+                }
+
+                const sameColor = ni.color !== 'none' && nj.color !== 'none' && ni.color === nj.color;
+                if (sameColor) {
+                    ctx.strokeStyle = '#f87171';
+                    ctx.lineWidth = 2.5;
+                } else if (ni.color !== 'none' && nj.color !== 'none') {
+                    ctx.strokeStyle = 'rgba(148,163,184,0.45)';
+                    ctx.lineWidth = 1.5;
+                } else {
+                    ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+                    ctx.lineWidth = 1;
+                }
+                ctx.stroke();
+            }
+
+            // ---- DRAW NODES ----
+            for (const nd of nodes) {
+                const r = nd.size;
+                const cols = cMapGrad[nd.color] || cMapGrad.none;
+
+                if (nd.color !== 'none') drawGlow(ctx, nd.x, nd.y, r, cMap[nd.color]);
+
+                drawNode(ctx, nd.x, nd.y, r, nd.label, cols, nd.color !== 'none' ? '#fff' : '#555', nd.color !== 'none' ? 2 : 1,
+                    nd.color === 'B' ? '#000' : '#fff', (r > 16 ? 'bold 12px' : '10px'));
+            }
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        // ======================== INIT ========================
+        window.onload = function () {
+            cliqueInit();
+            isGenerateGraph(); isRender();
+            vcGenerateGraph(); vcRender();
+            subsetInit();
+            colorInit();
+        };
+
+        document.addEventListener('keydown', function (e) {
+            const activeTab = document.querySelector('.tab-content.active');
+            if (!activeTab) return;
+            const id = activeTab.id;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (id === 'tab-clique') cliqueStep(1);
+                else if (id === 'tab-subset') subsetStep(1);
+                else if (id === 'tab-coloring') colorStep(1);
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (id === 'tab-clique') cliqueStep(-1);
+                else if (id === 'tab-subset') subsetStep(-1);
+                else if (id === 'tab-coloring') colorStep(-1);
+            } else if (e.key >= '1' && e.key <= '5') {
+                const tabIdx = parseInt(e.key) - 1;
+                if (tabIdx < tabIds.length) switchTab(tabIds[tabIdx]);
+            }
+        });
+    </script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

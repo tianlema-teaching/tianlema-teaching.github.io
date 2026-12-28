@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Assignment 7: Four Core Skills of Artificial Intelligence: Search, Learning, Uncertainty and Reward | CSI 4130/5130, Winter 2027</title>
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../style.css">
+<link rel="stylesheet" href="../../../../course.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<a class="brand" href="../../index.html">CSI 4130/5130</a>
+<span class="term">Winter 2027</span>
+<nav aria-label="Course"><a href="../../index.html">All classes</a><a href="../../schedule/index.html">Schedule</a><a href="../../lectures/index.html">Lectures</a><a href="../../assignments/index.html" aria-current="page">Assignments</a><a href="../../project/index.html">Project</a><a href="../../videos/index.html">Videos</a><a href="../../syllabus/index.html">Syllabus</a></nav>
+</header>
+<main id="main">
+<p class="crumb"><a href="../../assignments/index.html">Assignments</a></p>
+<h1>Assignment 7: Four Core Skills of Artificial Intelligence: Search, Learning, Uncertainty and Reward</h1>
+<dl class="facts"><dt>Due</dt><dd><strong>Tuesday, April 20, 11:59 pm</strong>, on Moodle</dd><dt>Out</dt><dd>Thursday, April 1</dd><dt>Points</dt><dd>100</dd><dt>AI level</dt><dd>AI Planning (<a href="../../syllabus/index.html#generative-ai">what this means</a>)</dd><dt>Lectures</dt><dd><a href="../../lectures/search/index.html">Search</a>, <a href="../../lectures/adversarial-search/index.html">Adversarial Search</a>, <a href="../../lectures/learning-from-data/index.html">Learning from Data</a>, <a href="../../lectures/probabilistic-reasoning/index.html">Reasoning Under Uncertainty</a>, <a href="../../lectures/decisions/index.html">Decisions Under Uncertainty</a>, <a href="../../lectures/mdps/index.html">Markov Decision Processes and Value Functions</a>, <a href="../../lectures/policy-gradients/index.html">Policy Gradients to PPO</a></dd><dt>Download</dt><dd><a href="../../assignments/four-core-skills/four_core_skills.ipynb" download>four_core_skills.ipynb</a> (93 KB): the notebook you complete<br><a href="../../assignments/four-core-skills/four-core-skills.pdf">four-core-skills.pdf</a> (98 KB): this page as a PDF</dd></dl>
+<div class="sheet">
+<h2 id="overview">Overview</h2>
+<p>A small delivery robot needs four kinds of intelligence in one day: it finds the shortest route across town and plays
+a game well (<strong>search</strong>), predicts delivery times and late deliveries from past examples (<strong>learning from data</strong>),
+decides whether to cover a parcel when its rain sensor is sometimes wrong (<strong>reasoning under uncertainty</strong>), and learns
+which way to go and which route to take from rewards alone (<strong>reinforcement learning</strong>). Each part of this assignment
+revisits one of these four core skills of artificial intelligence with a small, made-up example. You write the key
+line or two of each method, with the formula given right above it, and watch it work.</p>
+<h2 id="what-you-will-be-able-to-show">What you will be able to show</h2>
+<ul>
+<li><strong>Solve problems through search such as A* and game playing</strong>: A*'s priority $f = g + h$, when a heuristic is
+admissible (and so keeps A* optimal) and what goes wrong when it is not, a second problem (a floor with a shelf)
+solved with your own heuristic, minimax and alpha–beta pruning on a small game, and the upper confidence bound (UCB1)
+score that steers Monte Carlo tree search.</li>
+<li><strong>Understand the basic concepts and approaches about machine learning</strong>: data, model, loss and optimizer; gradient
+descent; training versus test error and overfitting; classification with k-nearest neighbors; grouping data without
+labels (k-means); supervised, unsupervised and reinforcement learning; the same ingredients in a neural network.</li>
+<li><strong>Employ probabilistic reasoning techniques for decision making</strong>: Bayes' rule with a base rate, a small Bayesian
+network, the action with the maximum expected utility, and the value of information.</li>
+<li><strong>Understand the approaches of reinforcement learning</strong>: the discounted return, planning with value iteration,
+learning values with Q-learning, and learning a policy directly with a policy gradient and a group baseline.</li>
+</ul>
+<p>A fifth outcome goes with these four: <strong>Apply AI techniques to solve feasible real-world problems</strong>. Your project is
+where you show it; here Q6 asks you to connect the four skills to real uses and to your project.</p>
+<h2 id="what-you-do">What you do</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>The question</th>
+<th>You implement</th>
+<th>Points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>What is the shortest route, and what is the best move?</td>
+<td>A*'s priority, minimax, the UCB1 score (TODO 1–3); Q1–Q2, including a second search problem and alpha–beta pruning</td>
+<td>27</td>
+</tr>
+<tr>
+<td>2</td>
+<td>What can the robot learn from past deliveries?</td>
+<td>the mean squared error, a gradient-descent step, k-nearest neighbors (TODO 4–6); Q3</td>
+<td>21</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Should the robot cover the parcel?</td>
+<td>Bayes' rule, the best action, the value of information (TODO 7–9); Q4</td>
+<td>21</td>
+</tr>
+<tr>
+<td>4</td>
+<td>How can the robot learn from rewards?</td>
+<td>the return, value iteration, the Q-learning update, a policy-gradient step (TODO 10–13); Q5</td>
+<td>26</td>
+</tr>
+<tr>
+<td>5</td>
+<td>What can I do now?</td>
+<td>a short reflection on the four skills and on applying them to a real problem (Q6)</td>
+<td>5</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><strong>Total</strong></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Every TODO is one or two lines of code, and the text just above it gives the formula. The written questions Q1–Q5
+ask for a few sentences that use the numbers you computed (Q1 (c) also asks for a few lines of code); Q6 is a short
+reflection. Parts 1–4 each end with a skill check that lists what you
+have just shown.</p>
+<h2 id="files-and-setup">Files and setup</h2>
+<ul>
+<li><code>four_core_skills.ipynb</code>: the notebook you complete.</li>
+<li>It needs only NumPy and Matplotlib (both preinstalled on Google Colab) and no GPU. The whole notebook runs in a few
+seconds.</li>
+</ul>
+<h2 id="how-to-work-and-what-to-hand-in">How to work and what to hand in</h2>
+<ol>
+<li>Run the cells from top to bottom. Fill in every line marked <code># TODO</code> (replace the <code>...</code>); do not change the rest of
+those cells.</li>
+<li>Run the test cell after each TODO: it prints &quot;passed&quot; or says what is wrong. Do not modify test cells or cells marked
+<em>Do not modify</em>.</li>
+<li>Answer the written questions in the cells below them: a few sentences for each part.</li>
+<li>Restart the kernel and run all cells. Check that every test passes and that the Summary cell prints its <code>SUMMARY</code> line.</li>
+<li>Hand in the <code>.ipynb</code> file <strong>with its outputs</strong>.</li>
+</ol>
+<h2 id="how-it-is-graded">How it is graded</h2>
+<p>The code (65 points) is graded by the test cells: a TODO whose test passes earns its points; nearly right code can
+earn up to half by hand. The written questions (35 points) are graded with a rubric: full credit for a correct idea in
+your own words with the right numbers. If an answer reasons correctly from a wrong number produced by your own code, it
+is not penalized again.</p>
+
+</div>
+</main>
+<footer class="site">
+<p>Draft course material. The instructor's own site, not an official Oakland University site. Enrolled students: Moodle is authoritative. <a href="../../../../index.html">All courses</a></p>
+</footer>
+<script src="../../../../course.js"></script>
+</body>
+</html>

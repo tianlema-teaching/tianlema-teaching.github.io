@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Worked Examples - P and NP</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1 { border-bottom: 3px solid #10b981; padding-bottom: 10px; color: #064e3b; }
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+        .example-title { font-size: 1.2em; font-weight: bold; color: #047857; }
+        .example-body { padding: 20px; }
+        .problem { margin-bottom: 15px; color: #1f2937; }
+        .solution { background: #f9fafb; padding: 15px; border-radius: 6px; border-left: 4px solid #10b981; }
+        .takeaway { margin-top: 15px; font-weight: 600; color: #064e3b; }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: center; }
+        th { background: #f5f5f5; }
+        td.l, th.l { text-align: left; }
+        td.hit { background: #d1fae5; font-weight: bold; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 16: Introduction to Complexity Theory</a></nav>
+    <h1>Worked Examples: P and NP</h1>
+    <p>All problems here are YES/NO problems, unless we say something else.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: From "find the best" to YES/NO, and back</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>We want the length of the shortest tour through some cities (TSP). It is a whole number between 1 and 1024. Somebody gives us a program that only answers: "Is there a tour of length at most $K$?" How often must we call it to find the shortest length?</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>Use binary search on $K$. First ask $K = 512$. YES: the shortest length is between 1 and 512. NO: it is between 513 and 1024.</p>
+                <p>Every answer cuts the number of possible lengths in half: $1024 \to 512 \to 256 \to \cdots \to 1$. That is <b>10 calls</b>, because $2^{10} = 1024$.</p>
+                <p>So a fast YES/NO program gives a fast program for the shortest length.</p>
+            </div>
+            <div class="takeaway">Takeaway: YES/NO problems look weaker, but here they are just as hard. This is why the theory can use only YES/NO problems.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: Check a certificate: Hamiltonian cycle</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>The graph $G$ has the vertices 1 to 5 and the edges 1–2, 1–3, 1–4, 2–3, 2–4, 3–5, 4–5. Does it have a cycle that visits every vertex exactly once? Check the two certificates (a) 1, 2, 4, 5, 3 and (b) 1, 2, 3, 4, 5.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>The verifier checks two things: every vertex appears exactly once, and every step (also from the last vertex back to the first) is an edge.</p>
+                <p>(a) All five vertices appear once.</p>
+                <table><tr><th>step</th><th>edge</th><th>in G?</th></tr><tr><td>1</td><td>1 – 2</td><td>yes</td></tr><tr><td>2</td><td>2 – 4</td><td>yes</td></tr><tr><td>3</td><td>4 – 5</td><td>yes</td></tr><tr><td>4</td><td>5 – 3</td><td>yes</td></tr><tr><td>5</td><td>3 – 1</td><td>yes</td></tr></table>
+                <p>Every step is an edge. The verifier says <b>accept</b>. The answer for $G$ is YES.</p>
+                <p>(b) All five vertices appear once.</p>
+                <table><tr><th>step</th><th>edge</th><th>in G?</th></tr><tr><td>1</td><td>1 – 2</td><td>yes</td></tr><tr><td>2</td><td>2 – 3</td><td>yes</td></tr><tr><td>3</td><td>3 – 4</td><td><b>no</b></td></tr><tr><td>4</td><td>4 – 5</td><td>yes</td></tr><tr><td>5</td><td>5 – 1</td><td><b>no</b></td></tr></table>
+                <p>Two steps are not edges. The verifier says <b>reject</b>. This does not mean that the answer for $G$ is NO. It only means that this certificate is bad.</p>
+                <p>For $n$ vertices we check $n$ steps. This is polynomial, so the problem is in NP.</p>
+            </div>
+            <div class="takeaway">Takeaway: One good certificate proves YES. One bad certificate proves nothing.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: "Is this number composite?" is in NP</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Show that the problem "Is $M$ the product of two smaller numbers, both greater than 1?" is in NP. Use $M = 391$.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>Certificate: one factor. For 391 it is 17.</p>
+                <p>Verifier: check $1 \lt 17 \lt 391$ and divide: $391 = 17 \cdot 23$, remainder 0. Accept.</p>
+                <p>A division takes polynomial time in the number of digits. So the problem is in NP.</p>
+                <p>Careful: trying all factors up to $\sqrt{M}$ is <b>not</b> polynomial. If $M$ has $b$ bits, then $\sqrt{M}$ is about $2^{b/2}$.</p>
+            </div>
+            <div class="takeaway">Takeaway: Measure the time in the length of the input (number of digits), not in the size of the number.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: Why $O(nW)$ is not polynomial</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>We have 50 items. How does the knapsack table grow if we write $W$ with more bits?</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <table><tr><th class=l>W</th><th>bits to write W</th><th>cells: 50 · (W + 1)</th></tr><tr><td class=l>1,000</td><td>10</td><td>50,050</td></tr><tr><td class=l>1,000,000</td><td>20</td><td>50,000,050</td></tr><tr><td class=l>1,000,000,000</td><td>30</td><td>50,000,000,050</td></tr></table>
+                <p>From 10 to 30 bits the input gets only a little longer. The table gets one million times larger.</p>
+                <p>With $b$ bits, $W$ can be almost $2^b$. So $O(nW)$ can be $O(n 2^b)$: exponential in the input length. We call this <b>pseudo-polynomial</b>.</p>
+                <p>If $W$ is small (for example $W \le n^2$), the algorithm is really fast.</p>
+            </div>
+            <div class="takeaway">Takeaway: A running time with a number from the input in it (like W) is polynomial only if that number stays small.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: P, NP, or both?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>For each YES/NO problem, say if it is in P and if it is in NP. (a) Is this array sorted? (b) Do these two words have a common subsequence of length at least $k$? (c) Is there a set of $k$ people in this group who all know each other? (d) Is this map colorable with 2 colors?</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <table><tr><th class=l>problem</th><th>in P?</th><th>in NP?</th><th class=l>why</th></tr><tr><td class=l>(a) sorted array</td><td>yes</td><td>yes</td><td class=l>look at all neighbors, $O(n)$</td></tr><tr><td class=l>(b) common subsequence</td><td>yes</td><td>yes</td><td class=l>LCS table, $O(mn)$, then compare with $k$</td></tr><tr><td class=l>(c) k people who all know each other</td><td>nobody knows</td><td>yes</td><td class=l>certificate: the $k$ people; check all pairs (this is Clique)</td></tr><tr><td class=l>(d) 2 colors</td><td>yes</td><td>yes</td><td class=l>BFS or DFS, color the vertices in turn</td></tr></table>
+                <p>Every problem in P is also in NP: the verifier ignores the certificate and solves the problem itself.</p>
+            </div>
+            <div class="takeaway">Takeaway: "In NP" does not mean hard. It means that a YES answer is easy to check.</div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worked Examples - Huffman Coding</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        h1 {
+            border-bottom: 3px solid #10b981;
+            padding-bottom: 10px;
+            color: #064e3b;
+        }
+
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+
+        .example-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #047857;
+        }
+
+        .example-body {
+            padding: 20px;
+        }
+
+        .problem {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .solution {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 12px 0;
+            background: #ffffff;
+        }
+
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 5px 11px;
+            text-align: center;
+        }
+
+        th {
+            background: #ecfdf5;
+            color: #064e3b;
+        }
+
+        td.l { text-align: left; }
+        td.new { background: #fef9c3; font-weight: 600; }
+
+        pre {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px 14px;
+            overflow-x: auto;
+        }
+
+        svg.graph { display: block; margin: 10px 0; max-width: 100%; height: auto; }
+
+        .scroll { overflow-x: auto; }
+    </style>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 8: Huffman Coding</a></nav>
+    <h1>Worked Examples: Huffman Coding</h1>
+    <p>Rule used on every page of this course: the first removed node goes left (0), the second goes right (1). Ties: a leaf before an internal node, then alphabetical order.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: Is It a Prefix Code?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Which of these codes can be decoded without separators? (a) A=0, B=01, C=10. (b) A=00, B=01, C=10, D=110, E=111.</div>
+            <div class="solution">💡 Solution:
+                <p>Check every pair: is one codeword the beginning of another one?</p>
+                <p>(a) A = 0 is the beginning of B = 01. So it is not a prefix code. The string 010 can be read as A C (0, 10) or as B A (01, 0).</p>
+                <p>(b) No codeword is the beginning of another. The three codewords of length 2 end at 00, 01, 10. The two long ones start with 11, which is not a codeword. So this is a prefix code.</p>
+                <p>Decode 0111000110 with code (b): 01 | 110 | 00 | 110 gives B D A D.</p>
+                <p><strong>Takeaway:</strong> In the tree picture a prefix code has characters only at the leaves. Reaching a leaf means: the character is complete.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: Full Huffman Trace with Ties</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Build the Huffman code for P:3, Q:3, R:4, S:6, T:9.</div>
+            <div class="solution">💡 Solution:
+                <p>Write the queue in sorted order before each merge. (n) is an internal node with frequency n.</p>
+                <div class="scroll"><table id="huff">
+                    <tr><th>Step</th><th>Queue before the step</th><th>Remove</th><th>New node</th></tr>
+                    <tr><td>1</td><td class="l">P:3, Q:3, R:4, S:6, T:9</td><td>P (left), Q (right)</td><td>(6)</td></tr>
+                    <tr><td>2</td><td>R:4, S:6, (6), T:9</td><td>R (left), S (right)</td><td>(10)</td></tr>
+                    <tr><td>3</td><td>(6), T:9, (10)</td><td>(6) (left), T (right)</td><td>(15)</td></tr>
+                    <tr><td>4</td><td>(10), (15)</td><td class="l">(10) (left), (15) (right)</td><td>(25)</td></tr>
+                </table></div>
+                <p>In step 2 there is a tie at 6. The leaf S goes before the internal node (6).</p>
+                <p>Read the codes from the root down:</p>
+                <div class="scroll"><table id="codes">
+                    <tr><th>Char</th><th>Frequency</th><th>Path</th><th>Code</th><th>Length</th><th>Bits in the file</th></tr>
+                    <tr><td>P</td><td>3</td><td>right, left, left</td><td>100</td><td>3</td><td>9</td></tr>
+                    <tr><td>Q</td><td>3</td><td>right, left, right</td><td>101</td><td>3</td><td>9</td></tr>
+                    <tr><td>R</td><td>4</td><td>left, left</td><td>00</td><td>2</td><td>8</td></tr>
+                    <tr><td>S</td><td>6</td><td>left, right</td><td>01</td><td>2</td><td>12</td></tr>
+                    <tr><td>T</td><td>9</td><td>right, right</td><td>11</td><td>2</td><td>18</td></tr>
+                </table></div>
+                <p>Total: 9 + 9 + 8 + 12 + 18 = <strong>56 bits</strong>.</p>
+                <p><strong>Takeaway:</strong> n characters need n − 1 merges. Keep the queue sorted on paper and the trace is mechanical.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: Two Ways to Compute the Cost</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: For the code of Example 2, check the total cost in a second way. Compare with a fixed-length code. What is the average number of bits per character?</div>
+            <div class="solution">💡 Solution:
+                <p>Way 1: frequency × code length, summed over the characters: 56.</p>
+                <p>Way 2: add the frequencies of all new nodes: 6 + 10 + 15 + 25 = <strong>56</strong>.</p>
+                <p>Why way 2 works: each merge puts everything below the new node one level deeper. That costs one more bit for each of these characters.</p>
+                <p>The file has 3 + 3 + 4 + 6 + 9 = 25 characters. Average: 56 / 25 = 2.24 bits per character.</p>
+                <p>Fixed length: 5 characters need 3 bits each (2 bits give only 4 codewords). 3 · 25 = 75 bits. Huffman saves 19 of 75 bits, about 25 %.</p>
+                <p><strong>Takeaway:</strong> The sum of the merged nodes is the fastest check of a Huffman calculation in an exam.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: Why Rare Characters Must Be Deep</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Frequencies p:1, q:2, r:5, s:8. Somebody uses p=0, q=10, r=110, s=111. Improve the code by swapping codewords.</div>
+            <div class="solution">💡 Solution:
+                <div class="scroll"><table id="swap">
+                    <tr><th>Code</th><th>p</th><th>q</th><th>r</th><th>s</th><th>Cost</th></tr>
+                    <tr><td>Start</td><td>0</td><td>10</td><td>110</td><td>111</td><td class="l">1·1 + 2·2 + 5·3 + 8·3 = 44</td></tr>
+                    <tr><td>Swap p and s</td><td class="new">111</td><td>10</td><td>110</td><td class="new">0</td><td class="l">1·3 + 2·2 + 5·3 + 8·1 = 30</td></tr>
+                    <tr><td>Swap q and r</td><td>111</td><td class="new">110</td><td class="new">10</td><td>0</td><td class="l">1·3 + 2·3 + 5·2 + 8·1 = 27</td></tr>
+                </table></div>
+                <p>First swap: s has 7 more occurrences than p and moves up 2 levels: 7 · 2 = 14 bits saved. Second swap: (5 − 2) · 1 = 3 bits saved.</p>
+                <p>Now the two rarest characters p and q are siblings at the bottom. Huffman merges 1 + 2 = 3, then 3 + 5 = 8, then 8 + 8 = 16, total 3 + 8 + 16 = 27. So 27 is optimal.</p>
+                <p><strong>Takeaway:</strong> These swaps are the exchange argument of the correctness proof, with numbers.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: A Very Skewed File</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Frequencies: a:16, b:8, c:4, d:2, e:1. Find the code lengths and compare with a fixed-length code.</div>
+            <div class="solution">💡 Solution:
+                <div class="scroll"><table id="skew">
+                    <tr><th>Merge</th><th>New node</th></tr>
+                    <tr><td>e:1, d:2</td><td>(3)</td></tr>
+                    <tr><td>(3), c:4</td><td>(7)</td></tr>
+                    <tr><td>(7), b:8</td><td>(15)</td></tr>
+                    <tr><td>(15), a:16</td><td>(31)</td></tr>
+                </table></div>
+                <p>After the first merge, every merge takes the last new node and the next leaf. The tree is a chain. The lengths are a 1, b 2, c 3, d 4, e 4.</p>
+                <p>Cost: 16 + 16 + 12 + 8 + 4 = 56 bits. Check: 3 + 7 + 15 + 31 = 56. Fixed length: 31 · 3 = 93 bits. Huffman saves about 40 %.</p>
+                <p><strong>Takeaway:</strong> The more unequal the frequencies are, the more Huffman coding saves.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

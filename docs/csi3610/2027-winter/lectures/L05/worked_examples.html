@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Worked Examples - Quicksort &amp; Selection</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        h1 {
+            border-bottom: 3px solid #10b981;
+            padding-bottom: 10px;
+            color: #064e3b;
+        }
+
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+
+        .example-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #047857;
+        }
+
+        .example-body {
+            padding: 20px;
+        }
+
+        .problem {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .solution {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+
+        .step {
+            margin: 8px 0;
+            padding: 8px;
+            background: #fff;
+            border-radius: 4px;
+        }
+
+        code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        pre {
+            background: #f3f4f6;
+            padding: 10px 14px;
+            border-radius: 4px;
+            overflow-x: auto;
+            line-height: 1.45;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 10px 0;
+            background: #fff;
+        }
+
+        th,
+        td {
+            border: 1px solid #d1d5db;
+            padding: 5px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #ecfdf5;
+        }
+
+        .takeaway {
+            margin-top: 12px;
+            padding: 10px 15px;
+            background: #ecfdf5;
+            border-radius: 6px;
+        }
+    </style>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            options: { ignoreHtmlClass: 'no-math' }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 5: Quicksort &amp; Limits</a></nav>
+    <h1>Worked Examples: Quicksort &amp; Selection</h1>
+    <p>Step-by-step traces and counts. Arrays are 1-indexed, and Lomuto partition uses the last element as the pivot.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: Lomuto Partition, Every Step</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Partition $A = [5, 9, 2, 8, 6, 1, 7]$. The pivot is 7.</div>
+            <div class="solution">
+                <div class="step">Start with $i = 0$. Look at $j = 1, 2, \dots, 6$. If $A[j] \le 7$: move $i$ one step right and swap $A[i]$ with $A[j]$.</div>
+                <div class="step"><table>
+                    <tr><th>j</th><th>A[j]</th><th>&le; 7?</th><th>i</th><th>Array</th></tr>
+                    <tr><td>1</td><td>5</td><td>yes</td><td>1</td><td><code>[5, 9, 2, 8, 6, 1, 7]</code></td></tr>
+                    <tr><td>2</td><td>9</td><td>no</td><td>1</td><td>no change</td></tr>
+                    <tr><td>3</td><td>2</td><td>yes</td><td>2</td><td><code>[5, 2, 9, 8, 6, 1, 7]</code></td></tr>
+                    <tr><td>4</td><td>8</td><td>no</td><td>2</td><td>no change</td></tr>
+                    <tr><td>5</td><td>6</td><td>yes</td><td>3</td><td><code>[5, 2, 6, 8, 9, 1, 7]</code></td></tr>
+                    <tr><td>6</td><td>1</td><td>yes</td><td>4</td><td><code>[5, 2, 6, 1, 9, 8, 7]</code></td></tr>
+                    <tr><td>end</td><td></td><td>swap A[5] and A[7]</td><td></td><td><code>[5, 2, 6, 1, 7, 8, 9]</code></td></tr>
+                </table></div>
+                <div class="step">Return $q = i + 1 = 5$. The pivot 7 is at its final place.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> at every moment: $A[1..i]$ is $\le$ pivot, and $A[i+1..j]$ is $\gt$ pivot.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: Finish the Quicksort</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Continue Example 1 until the array is sorted.</div>
+            <div class="solution">
+                <div class="step"><table>
+                    <tr><th>Call</th><th>Pivot</th><th>Result</th><th>q</th></tr>
+                    <tr><td>A[1..4] = [5, 2, 6, 1]</td><td>1</td><td><code>[1, 2, 6, 5]</code></td><td>1</td></tr>
+                    <tr><td>A[2..4] = [2, 6, 5]</td><td>5</td><td><code>[2, 5, 6]</code></td><td>3</td></tr>
+                    <tr><td>A[6..7] = [8, 9]</td><td>9</td><td><code>[8, 9]</code></td><td>7</td></tr>
+                </table></div>
+                <div class="step">All other calls have 0 or 1 element and stop at once.</div>
+                <div class="step"><strong>Final array:</strong> <code>[1, 2, 5, 6, 7, 8, 9]</code>. Nothing has to be merged.</div>
+                <div class="step">The pivot 1 is the smallest element of its part, so one side is empty: a bad split.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> after each partition the pivot never moves again. Recurse on both sides without it.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: Count Comparisons: Worst and Best</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: How many comparisons does Quicksort make (a) on 6 different elements that are already sorted, (b) on 7 elements when every split is even?</div>
+            <div class="solution">
+                <div class="step">Partitioning $m$ elements makes $m - 1$ comparisons (everyone except the pivot is compared with the pivot).</div>
+                <div class="step"><strong>(a)</strong> The pivot is always the largest element: sizes 6, 5, 4, 3, 2. Comparisons $5 + 4 + 3 + 2 + 1 = 15$. In general $\frac{n(n-1)}{2} = \Theta(n^2)$. For $n = 1000$: 499,500.</div>
+                <div class="step"><strong>(b)</strong> 7 elements: 6 comparisons, then two parts of size 3: $2 \cdot 2 = 4$ comparisons, then only single elements. Total 10. The worst case for 7 elements is $\frac{7 \cdot 6}{2} = 21$.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> the balance of the splits decides between $\Theta(n \log n)$ and $\Theta(n^2)$.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: QuickSelect</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Find the 2nd smallest element ($k = 2$) of $[12, 5, 17, 3, 20, 8]$.</div>
+            <div class="solution">
+                <div class="step"><strong>Partition the whole array</strong>, pivot 8: 5 and 3 go to the front. Result <code>[5, 3, 8, 12, 20, 17]</code>, $q = 3$.</div>
+                <div class="step">$k = 2 \lt 3$: the answer is on the left, in $A[1..2] = [5, 3]$. We never look at the right side again.</div>
+                <div class="step"><strong>Partition $A[1..2]$</strong>, pivot 3: result <code>[3, 5]</code>, $q = 1$. $k = 2 \gt 1$: go right, to $A[2..2] = [5]$.</div>
+                <div class="step">One element is left: the answer is <strong>5</strong>. Comparisons: $5 + 1 = 6$.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> like Quicksort, but with one recursive call instead of two. Expected time $O(n)$.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: The Lower Bound with Numbers</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: A friend says: "My comparison sort needs at most 9 comparisons for any 6 numbers." Can this be true?</div>
+            <div class="solution">
+                <div class="step">6 different numbers have $6! = 720$ possible orders. The algorithm must be able to tell all of them apart.</div>
+                <div class="step">9 comparisons with two possible results each give at most $2^9 = 512$ different results.</div>
+                <div class="step">$512 \lt 720$: at least two different orders get the same treatment, and one of them comes out wrong. <strong>The claim is false.</strong></div>
+                <div class="step">$2^{10} = 1024 \ge 720$, so at least 10 comparisons are needed in the worst case.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> count the possible answers, then ask how many yes/no questions can separate them.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 6: Counting Sort</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Sort $A = [4, 1, 3, 4, 1, 3, 1]$, values from 1 to 4.</div>
+            <div class="solution">
+                <div class="step"><table>
+                    <tr><th>Value</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+                    <tr><td>Count</td><td>3</td><td>0</td><td>2</td><td>2</td></tr>
+                    <tr><td>Running total</td><td>3</td><td>3</td><td>5</td><td>7</td></tr>
+                </table></div>
+                <div class="step">The running total of a value is the last output position for that value.</div>
+                <div class="step">Read $A$ from right to left. Put each element at its running total, then lower that total by 1:</div>
+                <div class="step"><table>
+                    <tr><th>Element (right to left)</th><th>1</th><th>3</th><th>1</th><th>4</th><th>3</th><th>1</th><th>4</th></tr>
+                    <tr><td>Output position</td><td>3</td><td>5</td><td>2</td><td>7</td><td>4</td><td>1</td><td>6</td></tr>
+                </table></div>
+                <div class="step"><strong>Output:</strong> <code>[1, 1, 1, 3, 3, 4, 4]</code>. No two elements were compared.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> counting replaces comparing, so the $n \log n$ lower bound does not apply. Time $\Theta(n + k)$.</div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading & Practice - Lecture 07</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .solution {
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            color: blue;
+            text-decoration: underline;
+        }
+
+        table { border-collapse: collapse; margin: 8px 0; }
+        th, td { border: 1px solid #bbb; padding: 4px 10px; text-align: center; }
+        td.l { text-align: left; }
+        svg.graph { display: block; margin: 8px 0; max-width: 100%; height: auto; }
+        .scroll { overflow-x: auto; }
+    </style>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 7: Greedy Algorithms</a></nav>
+    <h1>Lecture 07: Reading and Practice</h1>
+    <p>Topic: Greedy algorithms: activity selection, knapsack, coin change</p>
+
+    <h2>Reading</h2>
+    <p>Textbook: Cormen, Leiserson, Rivest, Stein, <em>Introduction to Algorithms</em>, 4th edition.</p>
+    <ul>
+        <li>Section 15.1, An activity-selection problem</li>
+        <li>Section 15.2, Elements of the greedy strategy (greedy choice, optimal substructure, knapsack)</li>
+    </ul>
+
+    <h2>Practice problems</h2>
+    <p>Try each problem on paper first. Then open the answer. The problems get harder.</p>
+
+    <div class="problem">
+        <h3>1. Quick trace</h3>
+        <p>Select as many activities as possible with earliest finish first: [1,2), [2,6), [3,4), [4,5), [5,8).</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Sorted by finish time: [1,2), [3,4), [4,5), [2,6), [5,8).</p><p>Pick [1,2), [3,4), [4,5). Skip [2,6), because 2 &lt; 5. Pick [5,8). Total: 4 activities.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>2. Fractional knapsack</h3>
+        <p>Capacity 12 kg. Items: (6 kg, value 42), (3 kg, value 24), (8 kg, value 40). What is the largest total value if you may cut items?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Value per kg: 7, 8, 5. Take the 3 kg item (24), then the 6 kg item (42), then 3 of the 8 kg of the last item (3/8 · 40 = 15).</p><p>Total: 24 + 42 + 15 = 81.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>3. Coins</h3>
+        <p>Coins {1, 4, 5}. Find an amount below 10 where greedy is not optimal.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Amount 8. Greedy: 5 + 1 + 1 + 1 = 4 coins. Best: 4 + 4 = 2 coins.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>4. Is the greedy answer the only one?</h3>
+        <p>Can there be an optimal activity selection that does not contain the activity with the earliest finish time? If yes, does this contradict the proof?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Yes, there can be: with [0,2) and [1,3) alone, both {[0,2)} and {[1,3)} are optimal.</p><p>No contradiction. The proof says that <em>some</em> optimal answer contains the greedy choice, not that <em>every</em> one does.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>5. Mirror image</h3>
+        <p>Greedy rule: pick the activity with the latest <em>start</em> time that is compatible with everything picked so far. Is this rule optimal?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Yes. Let the time run backwards. A start time becomes a finish time, so this is "earliest finish first" on the mirrored problem.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>6. Gas stations</h3>
+        <p>You drive 450 km. A full tank is enough for 170 km, and you start with a full tank. Stations are at km 80, 150, 210, 300, 360. Where do you stop to make as few stops as possible? Why is this optimal?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Drive as far as you can each time: first stop at 150, next at 300 (360 is too far: 210 km). From 300 the goal is 150 km away. 2 stops.</p><p>Exchange argument: any other plan has its first stop at 150 or earlier. Move that stop to 150. The rest of the trip is still possible, and the number of stops does not change. Repeat for the next stop.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>7. Lecture halls</h3>
+        <p>Now <em>all</em> activities must take place, but you may use several rooms: [1,4), [2,5), [3,6), [5,7), [6,8). How many rooms are needed? Describe a greedy algorithm for the general problem.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>3 rooms. At time 3 the first three activities run at the same time, so fewer than 3 is impossible.</p><p>Greedy: sort by <em>start</em> time. Give each activity a room that is free. Open a new room only if no room is free. A new room number k is opened only when k activities overlap at that moment, so no solution can use fewer rooms. (Note: here we sort by start time, not by finish time.)</p>
+            </div>
+        </details>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

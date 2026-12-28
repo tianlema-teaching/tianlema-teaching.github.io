@@ -21,7 +21,9 @@ import build  # noqa: E402
 
 PROVENANCE = json.loads((ROOT / "provenance.json").read_text(encoding="utf-8"))
 DECKS = sorted(SLIDES.glob("*/*/decks/*.md"))
-PAGES = sorted(p for p in DOCS.rglob("*.html") if "slides" not in p.relative_to(DOCS).parts)
+# Pages imported from the course folders have their own, stricter checks in test_winter2027.py.
+IMPORTED = build.imported_files()
+PAGES = sorted(p for p in DOCS.rglob("*.html") if "slides" not in p.relative_to(DOCS).parts and p.relative_to(DOCS).as_posix() not in IMPORTED)
 
 # Course logistics stay on Moodle: staff contact details, meeting links, rooms, enrollment codes.
 PATTERNS = {
@@ -84,16 +86,18 @@ class PrivacyTests(unittest.TestCase):
     def test_repository_text_is_clean(self):
         skip = {".git", ".venv", "__pycache__"}
         files = [p for p in ROOT.rglob("*") if p.is_file() and not skip & set(p.relative_to(ROOT).parts)
-                 and p.suffix not in {".woff2", ".pyc", ".ico"} and p.name != "test_site.py"]
+                 and p.suffix not in {".woff2", ".ttf", ".pyc", ".ico", ".png"} and p.name not in {"test_site.py", "test_winter2027.py"}
+                 and not ("docs" in p.parts and p.relative_to(DOCS).as_posix() in IMPORTED)]
         problems = [f"{p.relative_to(ROOT)}: {findings(p.read_text(encoding='utf-8'))}" for p in files
                     if findings(p.read_text(encoding="utf-8"))]
         self.assertEqual(problems, [])
 
     def test_pages_make_no_external_requests(self):
-        katex = PROVENANCE["katex"]["files"]
+        vendored = {**PROVENANCE["katex"]["files"], **PROVENANCE["vendor"]["files"]}
         for path in sorted(p for p in DOCS.rglob("*") if p.is_file() and p.suffix in {".html", ".js", ".css"}):
             name = path.relative_to(DOCS).as_posix()
-            if katex.get(name, {}).get("published_sha256") == sha(path.read_bytes()): continue  # official KaTeX release
+            if vendored.get(name, {}).get("published_sha256") == sha(path.read_bytes()): continue  # official releases
+            if name in IMPORTED: continue  # test_winter2027.py: test_nothing_loads_from_another_host
             if "slides" in path.relative_to(DOCS).parts: continue  # decks: test_built_decks_contain_no_unexpected_urls
             with self.subTest(file=name):
                 self.assertIsNone(EXTERNAL.search(path.read_text(encoding="utf-8")))
@@ -114,7 +118,7 @@ class SiteTests(unittest.TestCase):
                 self.assertTrue((DOCS / name).is_file(), "missing: run tools/build.py")
                 self.assertEqual((DOCS / name).read_bytes(), data, "stale: run tools/build.py")
         decks = {p.relative_to(DOCS).as_posix() for p in DOCS.glob("*/*/slides/*.html")}
-        stray = {p.relative_to(DOCS).as_posix() for p in DOCS.rglob("*") if p.is_file()} - set(expected) - decks
+        stray = {p.relative_to(DOCS).as_posix() for p in DOCS.rglob("*") if p.is_file()} - set(expected) - decks - set(IMPORTED)
         self.assertEqual(stray, set())
 
     def test_same_site_links_resolve(self):
@@ -145,8 +149,8 @@ class SiteTests(unittest.TestCase):
                 self.assertIn(f"/{course}/{term}/slides/{deck.stem}.html?mode=scroll)", text)
 
     def test_static_files_match_provenance(self):
-        records = {**PROVENANCE["visualizations"]["files"], **PROVENANCE["katex"]["files"]}
-        published = {p.relative_to(DOCS).as_posix() for d in ("visualizations", "katex") for p in (DOCS / d).rglob("*") if p.is_file()}
+        records = {**PROVENANCE["visualizations"]["files"], **PROVENANCE["katex"]["files"], **PROVENANCE["vendor"]["files"]}
+        published = {p.relative_to(DOCS).as_posix() for d in ("visualizations", "katex", "vendor") for p in (DOCS / d).rglob("*") if p.is_file()}
         self.assertEqual(published, set(records))
         for name, record in records.items():
             with self.subTest(file=name):

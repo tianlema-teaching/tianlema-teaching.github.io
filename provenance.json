@@ -518,5 +518,265 @@
       }
     }
   },
+  "vendor": {
+    "what": "Libraries that the Winter 2027 course pages need, self-hosted so that no page makes a request to another host and the pages work without a network",
+    "source": {
+      "mathjax-3.2.2": "npm mathjax@3.2.2: es5/tex-svg.js, es5/input/tex/extensions/, LICENSE",
+      "katex-auto-render-0.16.11": "npm katex@0.16.11: dist/contrib/auto-render.min.js, LICENSE",
+      "highlightjs-11.9.0": "npm @highlightjs/cdn-assets@11.9.0: highlight.min.js, styles/github.min.css, LICENSE",
+      "tailwind-3.4.17": "cdn.tailwindcss.com/3.4.17 (Play CDN script)",
+      "tailwind-browser-4.3.5": "npm @tailwindcss/browser@4.3.5: dist/index.global.js",
+      "fontawesome-6.4.0": "npm @fortawesome/fontawesome-free@6.4.0: css/all.min.css, webfonts/fa-solid-900.woff2, LICENSE.txt"
+    },
+    "verified": "Downloaded 2026-12-27 from the npm registry, cdn.jsdelivr.net and cdn.tailwindcss.com; tex-svg.js is identical on jsDelivr, all.min.css is identical on cdnjs.",
+    "license": "MathJax: Apache 2.0. KaTeX, Tailwind CSS: MIT. highlight.js: BSD 3-Clause. Font Awesome Free: icons CC BY 4.0, fonts SIL OFL 1.1, code MIT. The license texts are published beside the files.",
+    "files": {
+      "vendor/fontawesome-6.4.0/LICENSE.txt": {
+        "source_sha256": "0aa8f86525273b2efa4f40f4272a188e187704252170e979dc06879adf68d43c",
+        "published_sha256": "0aa8f86525273b2efa4f40f4272a188e187704252170e979dc06879adf68d43c",
+        "changed": false
+      },
+      "vendor/fontawesome-6.4.0/css/all.min.css": {
+        "source_sha256": "1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf",
+        "published_sha256": "1edb1725a9ea8ca4dcf2f5508cee183218aa1685e47c1b23056717f754f58ebf",
+        "changed": false
+      },
+      "vendor/fontawesome-6.4.0/webfonts/fa-solid-900.woff2": {
+        "source_sha256": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880",
+        "published_sha256": "7152a6933ee3d690ec2af3d09da9d701723d16aa3410a6d80f28ff8866f3b880",
+        "changed": false
+      },
+      "vendor/highlightjs-11.9.0/LICENSE.txt": {
+        "source_sha256": "6c081431591d9df696c82dc598fe1423765b8a299b200ed00b281afd0f64c490",
+        "published_sha256": "6c081431591d9df696c82dc598fe1423765b8a299b200ed00b281afd0f64c490",
+        "changed": false
+      },
+      "vendor/highlightjs-11.9.0/github.min.css": {
+        "source_sha256": "3a9a5def8b9c311e5ae43abde85c63133185eed4f0d9f67fea4b00a8308cf066",
+        "published_sha256": "3a9a5def8b9c311e5ae43abde85c63133185eed4f0d9f67fea4b00a8308cf066",
+        "changed": false
+      },
+      "vendor/highlightjs-11.9.0/highlight.min.js": {
+        "source_sha256": "837a6fa5b0c736b52bbde2b2b6190f305da3fc9ed41681db5321507057b5c846",
+        "published_sha256": "837a6fa5b0c736b52bbde2b2b6190f305da3fc9ed41681db5321507057b5c846",
+        "changed": false
+      },
+      "vendor/katex-auto-render-0.16.11/LICENSE.txt": {
+        "source_sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3",
+        "published_sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3",
+        "changed": false
+      },
+      "vendor/katex-auto-render-0.16.11/auto-render.min.js": {
+        "source_sha256": "7b57d427ac6270677daf8d8380ded2cc73336f9149a167b8e1fe0d6ef66604ae",
+        "published_sha256": "7b57d427ac6270677daf8d8380ded2cc73336f9149a167b8e1fe0d6ef66604ae",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/LICENSE.txt": {
+        "source_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "published_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/action.js": {
+        "source_sha256": "37b44965893dafb424811f3a78718aba2cfd450ce2a9344b53a5a7e24f2874a7",
+        "published_sha256": "37b44965893dafb424811f3a78718aba2cfd450ce2a9344b53a5a7e24f2874a7",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/all-packages.js": {
+        "source_sha256": "b44661fc134a5b53ad3ef5bf4d587e9b412e97421cf33e0dab2095ea0e8a3491",
+        "published_sha256": "b44661fc134a5b53ad3ef5bf4d587e9b412e97421cf33e0dab2095ea0e8a3491",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/ams.js": {
+        "source_sha256": "624d59b8b8585d3d69a8106b87bac62f8a2495b6caea7906a258ce1f15ff1ea4",
+        "published_sha256": "624d59b8b8585d3d69a8106b87bac62f8a2495b6caea7906a258ce1f15ff1ea4",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/amscd.js": {
+        "source_sha256": "7dc7256ebc5822379cdf9f504559309d97c5f26e09e2150d25dd46e35a6acf94",
+        "published_sha256": "7dc7256ebc5822379cdf9f504559309d97c5f26e09e2150d25dd46e35a6acf94",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/autoload.js": {
+        "source_sha256": "7656bc471cb75a43167f6bdeb284c95f323317893d26df4ceaa676d409ac9dbf",
+        "published_sha256": "7656bc471cb75a43167f6bdeb284c95f323317893d26df4ceaa676d409ac9dbf",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/bbox.js": {
+        "source_sha256": "73d208a3425ed27dea7ed61f5984b43accfba8949bad7077d3eac47e668ba764",
+        "published_sha256": "73d208a3425ed27dea7ed61f5984b43accfba8949bad7077d3eac47e668ba764",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/boldsymbol.js": {
+        "source_sha256": "d6771fee0772db2657796c8d0e20e1878bb3237f6d3ed1e828e1834a4ff743ca",
+        "published_sha256": "d6771fee0772db2657796c8d0e20e1878bb3237f6d3ed1e828e1834a4ff743ca",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/braket.js": {
+        "source_sha256": "2abb032ca0eaff9fb2322a28b5d14ba058e7934d3e56974c55f574059e907a4c",
+        "published_sha256": "2abb032ca0eaff9fb2322a28b5d14ba058e7934d3e56974c55f574059e907a4c",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/bussproofs.js": {
+        "source_sha256": "47c46e011949f0700ed02698b1a7fc243cc0dfa9529e49935e45ee5e09299bda",
+        "published_sha256": "47c46e011949f0700ed02698b1a7fc243cc0dfa9529e49935e45ee5e09299bda",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/cancel.js": {
+        "source_sha256": "0d263ecf2671d1cc13135b8b4afcdca4d40151a9aea51b69402e68adde4cf8c9",
+        "published_sha256": "0d263ecf2671d1cc13135b8b4afcdca4d40151a9aea51b69402e68adde4cf8c9",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/cases.js": {
+        "source_sha256": "9c11e0644dabdb5adf9065adef7f6224340eaecb96e48a7ce9a27de3c7056f3c",
+        "published_sha256": "9c11e0644dabdb5adf9065adef7f6224340eaecb96e48a7ce9a27de3c7056f3c",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/centernot.js": {
+        "source_sha256": "a1e4be1e20d190a553c74796054335f5f7790414deb966cdc8a78e941a28a351",
+        "published_sha256": "a1e4be1e20d190a553c74796054335f5f7790414deb966cdc8a78e941a28a351",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/color.js": {
+        "source_sha256": "7fdc8f7cda1630f35ccd579379ba04add9dec50c66cebbc05a4b129027b32435",
+        "published_sha256": "7fdc8f7cda1630f35ccd579379ba04add9dec50c66cebbc05a4b129027b32435",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/colortbl.js": {
+        "source_sha256": "d9c0e39634f43f0e29c6d6e82a3624e09f9835747fae5ba56156660fd4aab79b",
+        "published_sha256": "d9c0e39634f43f0e29c6d6e82a3624e09f9835747fae5ba56156660fd4aab79b",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/colorv2.js": {
+        "source_sha256": "30c09ca19b5d778c1718c47ee3d76b0a301dd2040f11f0b4ae3b2d59d67ffe21",
+        "published_sha256": "30c09ca19b5d778c1718c47ee3d76b0a301dd2040f11f0b4ae3b2d59d67ffe21",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/configmacros.js": {
+        "source_sha256": "a6d4604cbd3a7e7b9691eb108291ddd0093b9750355357478c6b637aad0d5419",
+        "published_sha256": "a6d4604cbd3a7e7b9691eb108291ddd0093b9750355357478c6b637aad0d5419",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/empheq.js": {
+        "source_sha256": "f425b835aeb4e4373b6176b622590d72692f1a85f05018e1035fbfcfc3be1842",
+        "published_sha256": "f425b835aeb4e4373b6176b622590d72692f1a85f05018e1035fbfcfc3be1842",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/enclose.js": {
+        "source_sha256": "8804f756f369946919c388f587f80cf2d1fd9151f76ed37570d01af8d7fb3f4c",
+        "published_sha256": "8804f756f369946919c388f587f80cf2d1fd9151f76ed37570d01af8d7fb3f4c",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/extpfeil.js": {
+        "source_sha256": "d8d5ecd75abc4306a6d589442dfa66a4345dee1288347591bddaf19551388163",
+        "published_sha256": "d8d5ecd75abc4306a6d589442dfa66a4345dee1288347591bddaf19551388163",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/gensymb.js": {
+        "source_sha256": "9f55af256604b89a7980b9f903c6f33ce3c2d0e279fd347b9a433fe4c58de794",
+        "published_sha256": "9f55af256604b89a7980b9f903c6f33ce3c2d0e279fd347b9a433fe4c58de794",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/html.js": {
+        "source_sha256": "e3647c848f26ad228d07043f1e63c56a646da9d20a6c0f180a4067fa9e10facc",
+        "published_sha256": "e3647c848f26ad228d07043f1e63c56a646da9d20a6c0f180a4067fa9e10facc",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/mathtools.js": {
+        "source_sha256": "04272d69a0b64783cd5b66820d6f8220ee510409d0b12c38626404be9ed9689c",
+        "published_sha256": "04272d69a0b64783cd5b66820d6f8220ee510409d0b12c38626404be9ed9689c",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/mhchem.js": {
+        "source_sha256": "aec2e1e1c423129cf3d2fe86980642335127d1161734ffe47dd99ed676038627",
+        "published_sha256": "aec2e1e1c423129cf3d2fe86980642335127d1161734ffe47dd99ed676038627",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/newcommand.js": {
+        "source_sha256": "a41669a4ae924ab83cbc3d08f95ae90490a33cd649ed865e83675011b8708ab9",
+        "published_sha256": "a41669a4ae924ab83cbc3d08f95ae90490a33cd649ed865e83675011b8708ab9",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/noerrors.js": {
+        "source_sha256": "9317a33b00e114e679bb3cf07df06102342131412a3daced25b733da334f2ccd",
+        "published_sha256": "9317a33b00e114e679bb3cf07df06102342131412a3daced25b733da334f2ccd",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/noundefined.js": {
+        "source_sha256": "b90ecf838a6f5363b260a4dd4e939812abaf062f91234fe20fd63d1c7e88a43f",
+        "published_sha256": "b90ecf838a6f5363b260a4dd4e939812abaf062f91234fe20fd63d1c7e88a43f",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/physics.js": {
+        "source_sha256": "83d5ad43ea478baf855e0ef9456d63d2d735d10c78ab7544019e0cb0b8083a83",
+        "published_sha256": "83d5ad43ea478baf855e0ef9456d63d2d735d10c78ab7544019e0cb0b8083a83",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/require.js": {
+        "source_sha256": "d508f823c2cf39509bdd088f6dd17fde20b481a8b1d702aa24061a00f38006c3",
+        "published_sha256": "d508f823c2cf39509bdd088f6dd17fde20b481a8b1d702aa24061a00f38006c3",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/setoptions.js": {
+        "source_sha256": "a259b86c9f49fea08abbc05bf4e5ed510e65870b9d7d127404e8486493b8ad40",
+        "published_sha256": "a259b86c9f49fea08abbc05bf4e5ed510e65870b9d7d127404e8486493b8ad40",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/tagformat.js": {
+        "source_sha256": "a1407f0ba6abddf53ed3048aaeec7d5290dfa213878181679f4a62c604515784",
+        "published_sha256": "a1407f0ba6abddf53ed3048aaeec7d5290dfa213878181679f4a62c604515784",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/textcomp.js": {
+        "source_sha256": "6eaa4c938145a6ace042806b2d0c710c8d4d806386c97e9d0ec0c6d6e5fc30cf",
+        "published_sha256": "6eaa4c938145a6ace042806b2d0c710c8d4d806386c97e9d0ec0c6d6e5fc30cf",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/textmacros.js": {
+        "source_sha256": "cd783f048f64f6a3750d716af0e10ed2f6539cd181dacf1204e323e2e41bd640",
+        "published_sha256": "cd783f048f64f6a3750d716af0e10ed2f6539cd181dacf1204e323e2e41bd640",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/unicode.js": {
+        "source_sha256": "903e7d0d11d5d639eb13931fd3da78d49bbf9c59b57e82a945da9fb7b710137d",
+        "published_sha256": "903e7d0d11d5d639eb13931fd3da78d49bbf9c59b57e82a945da9fb7b710137d",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/upgreek.js": {
+        "source_sha256": "4335d722671b77186d6490e326adad5f727ed2db954deafece2d10803cb651a1",
+        "published_sha256": "4335d722671b77186d6490e326adad5f727ed2db954deafece2d10803cb651a1",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/input/tex/extensions/verb.js": {
+        "source_sha256": "fdaface3c13d4f2a9e3013bf986fca04d63175c69eec99b17705f006a6528dc7",
+        "published_sha256": "fdaface3c13d4f2a9e3013bf986fca04d63175c69eec99b17705f006a6528dc7",
+        "changed": false
+      },
+      "vendor/mathjax-3.2.2/tex-svg.js": {
+        "source_sha256": "d4295dc33744836935c1399feece5159577b34c5c8ffb9f1c6324cd82e03a882",
+        "published_sha256": "d4295dc33744836935c1399feece5159577b34c5c8ffb9f1c6324cd82e03a882",
+        "changed": false
+      },
+      "vendor/tailwind-3.4.17/LICENSE.txt": {
+        "source_sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985",
+        "published_sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985",
+        "changed": false
+      },
+      "vendor/tailwind-3.4.17/tailwind.js": {
+        "source_sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15",
+        "published_sha256": "176e894661aa9cdc9a5cba6c720044cbbf7b8bd80d1c9a142a7c24b1b6c50d15",
+        "changed": false
+      },
+      "vendor/tailwind-browser-4.3.5/LICENSE.txt": {
+        "source_sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985",
+        "published_sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985",
+        "changed": false
+      },
+      "vendor/tailwind-browser-4.3.5/browser.js": {
+        "source_sha256": "2d0753619d37bb4452761b874ffc6ae6429e9e051eb26f44c5ac83c7362fc7b1",
+        "published_sha256": "2d0753619d37bb4452761b874ffc6ae6429e9e051eb26f44c5ac83c7362fc7b1",
+        "changed": false
+      }
+    }
+  },
   "rights": "Created by or for the instructor. A public license has not been chosen yet; until then all rights are reserved."
 }

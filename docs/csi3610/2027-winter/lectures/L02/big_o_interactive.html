@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big-O Definition Visualizer</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --text-color: #f1f5f9;
+            --card-bg: #1e293b;
+            --primary: #3b82f6;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 2rem;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-family);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-weight: 800;
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .equation {
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            width: 100%;
+            max-width: 1200px;
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .control-group h3 {
+            margin: 0 0 1rem 0;
+            color: #cbd5e1;
+            font-size: 1rem;
+        }
+
+        .slider-row {
+            margin-bottom: 1.5rem;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .val-display {
+            color: var(--primary);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--primary);
+        }
+
+        .status-card {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .status-title {
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+
+        #status-msg {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .chart-container {
+            height: 500px;
+            background: #000;
+            border-radius: 0.5rem;
+            border: 1px solid #334155;
+            position: relative;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Big-O Definition Visualizer</h1>
+    <div class="equation">
+        f(n) &le; c &middot; g(n) &nbsp;&nbsp; for all n &ge; n<sub>0</sub>
+    </div>
+
+    <div class="container">
+        <div class="controls">
+            <div class="control-group">
+                <h3>Parameters</h3>
+
+                <div class="slider-row">
+                    <div class="slider-label">
+                        <span>Constant (c)</span>
+                        <span class="val-display" id="val-c">1</span>
+                    </div>
+                    <input type="range" id="range-c" min="1" max="10" step="0.1" value="1">
+                    <p style="font-size:0.8rem; color:#64748b; margin-top:0.25rem;">Adjust <b>c</b> to scale g(n) up.
+                    </p>
+                </div>
+
+                <div class="slider-row">
+                    <div class="slider-label">
+                        <span>Threshold (n<sub>0</sub>)</span>
+                        <span class="val-display" id="val-n0">0</span>
+                    </div>
+                    <input type="range" id="range-n0" min="0" max="50" step="1" value="0">
+                    <p style="font-size:0.8rem; color:#64748b; margin-top:0.25rem;">The point after which the condition
+                        must hold.</p>
+                </div>
+            </div>
+
+            <div class="status-card">
+                <div class="status-title">Status</div>
+                <div id="status-msg">Analyzing...</div>
+            </div>
+
+            <div style="font-size: 0.9rem; line-height: 1.5; color: #cbd5e1;">
+                <p><strong>f(n) = 3n + 10</strong> <span style="color:#ef4444;">(Red)</span></p>
+                <p><strong>g(n) = n²</strong> <span style="color:#22c55e;">(Green)</span></p>
+                <p>We are trying to prove f(n) ∈ O(n²).</p>
+            </div>
+        </div>
+
+        <div class="chart-container" id="chart-container">
+            <canvas id="graph"></canvas>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('graph');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('chart-container');
+
+        const cInput = document.getElementById('range-c');
+        const n0Input = document.getElementById('range-n0');
+        const cVal = document.getElementById('val-c');
+        const n0Val = document.getElementById('val-n0');
+        const statusMsg = document.getElementById('status-msg');
+
+        let width, height;
+        let c = 1;
+        let n0 = 0;
+        const maxN = 50;
+
+        // Functions
+        const f = (n) => 3 * n + 10;
+        const g = (n) => n * n;
+        const cg = (n) => c * g(n);
+
+        function resize() {
+            width = container.clientWidth;
+            height = container.clientHeight;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.scale(dpr, dpr);
+            draw();
+        }
+
+        function coordToPixel(n, val, maxY) {
+            const x = (n / maxN) * (width - 60) + 40;
+            const y = height - 40 - (val / maxY) * (height - 60);
+            return { x, y };
+        }
+
+        function draw() {
+            // Determine scale based on max logic
+            // We want to see the intersection, but also up to maxN
+            // Max Y should cover both curves up to maxN
+            const maxY = Math.max(f(maxN), cg(maxN)) * 1.1;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Axes
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(40, 20);
+            ctx.lineTo(40, height - 40);
+            ctx.lineTo(width - 20, height - 40);
+            ctx.stroke();
+
+            // Draw n0 zone
+            const xN0 = coordToPixel(n0, 0, maxY).x;
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.1)';
+            ctx.fillRect(xN0, 20, width - xN0 - 20, height - 60);
+
+            ctx.beginPath();
+            ctx.moveTo(xN0, 20);
+            ctx.lineTo(xN0, height - 40);
+            ctx.strokeStyle = '#3b82f6';
+            ctx.setLineDash([5, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Label n0
+            ctx.fillStyle = '#3b82f6';
+            ctx.font = 'bold 12px Inter';
+            ctx.fillText(`n0 = ${n0}`, xN0 + 5, height - 45);
+
+            // Draw f(n) - Red
+            ctx.beginPath();
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3;
+            for (let n = 0; n <= maxN; n += 0.5) {
+                const pos = coordToPixel(n, f(n), maxY);
+                if (n === 0) ctx.moveTo(pos.x, pos.y);
+                else ctx.lineTo(pos.x, pos.y);
+            }
+            ctx.stroke();
+
+            // Draw c*g(n) - Green
+            ctx.beginPath();
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 3;
+            for (let n = 0; n <= maxN; n += 0.5) {
+                const pos = coordToPixel(n, cg(n), maxY);
+                if (n === 0) ctx.moveTo(pos.x, pos.y);
+                else ctx.lineTo(pos.x, pos.y);
+            }
+            ctx.stroke();
+
+            // Check condition
+            let holds = true;
+            // Check discrete steps for "all n >= n0" in range
+            for (let checkN = n0; checkN <= maxN; checkN++) {
+                if (f(checkN) > cg(checkN) + 0.01) { // float tolerance
+                    holds = false;
+                    break;
+                }
+            }
+
+            if (holds) {
+                statusMsg.textContent = "✅ Condition Satisfied!";
+                statusMsg.style.color = "#22c55e";
+            } else {
+                statusMsg.textContent = "❌ Condition Fails (f > c·g)";
+                statusMsg.style.color = "#ef4444";
+            }
+        }
+
+        cInput.addEventListener('input', (e) => {
+            c = parseFloat(e.target.value);
+            cVal.textContent = c;
+            draw();
+        });
+
+        n0Input.addEventListener('input', (e) => {
+            n0 = parseInt(e.target.value);
+            n0Val.textContent = n0;
+            draw();
+        });
+
+        window.addEventListener('resize', resize);
+        resize();
+
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

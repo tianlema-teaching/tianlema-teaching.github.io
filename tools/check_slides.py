@@ -15,6 +15,7 @@ import argparse
 import functools
 import http.server
 import json
+import os
 import sys
 import threading
 from urllib.parse import urlsplit
@@ -61,41 +62,36 @@ def main(argv=None):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_address[1]}/"
     results, failed = [], False
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=args.chromium)
-        for label, (w, h) in VIEWPORTS.items():
-            ctx = browser.new_context(viewport={"width": w, "height": h})
-            for deck in decks:
-                page = ctx.new_page(); problems = []
-                page.on("pageerror", lambda e, p=problems: p.append("page error: " + str(e)))
-                page.on("console", lambda m, p=problems: m.type == "error" and not m.location.get("url", "").endswith("favicon.ico") and p.append("console: " + m.text[:200]))
-                def route(r, p=problems):
-                    host = urlsplit(r.request.url).hostname
-                    if host not in {"127.0.0.1", None} and not r.request.url.startswith(("data:", "blob:")):
-                        p.append("non-local request: " + r.request.url[:160]); return r.abort()
-                    return r.continue_()
-                page.route("**/*", route)
-                page.goto(base + deck.relative_to(root).as_posix() + "?reveal=none")
-                page.wait_for_function("window.viewer && window.viewer.S.slides.length > 0", timeout=20000)
-                page.wait_for_timeout(600)
-                page.evaluate("() => window.viewer.go(0)"); page.wait_for_timeout(300)
-                slides = page.evaluate(MEASURE)
-                over = [s for s in slides if s["scroll"] > OVERFLOW_TOLERANCE] if label == "projector" else []
-                wide = [s for s in slides if s["wide"] > OVERFLOW_TOLERANCE]
-                errs = [s for s in slides if s["errs"] or s["rawTex"]]
-                small = [s for s in slides if s["scale"] < SMALL_SCALE] if label == "projector" else []
-                spill = [s for s in slides if s["spill"] > OVERFLOW_TOLERANCE] if label == "projector" else []
-                if problems or over or errs or spill: failed = True
-                results.append({"deck": str(deck.relative_to(root)), "viewport": label, "slides": len(slides), "problems": problems,
-                                "overflow": [(s["i"], s["title"], s["scroll"]) for s in over],
-                                "wide": [(s["i"], s["title"], s["wide"]) for s in wide],
-                                "spill": [(s["i"], s["title"], s["spill"]) for s in spill],
-                                "small": [(s["i"], s["title"], round(s["scale"], 2)) for s in small],
-                                "errors": [(s["i"], s["title"], s["errs"], s["rawTex"]) for s in errs]})
-                page.close()
-            ctx.close()
-        browser.close()
-    server.shutdown()
+    browser = sync_playwright().start().chromium.launch(executable_path=args.chromium)      # one tab per size; closing a tab ends Chrome 159
+    for label, (w, h) in VIEWPORTS.items():
+        page = browser.new_context(viewport={"width": w, "height": h}).new_page(); problems = []
+        page.on("pageerror", lambda e: problems.append("page error: " + str(e)))
+        page.on("console", lambda m: m.type == "error" and not m.location.get("url", "").endswith("favicon.ico") and problems.append("console: " + m.text[:200]))
+        def route(r):
+            host = urlsplit(r.request.url).hostname
+            if host not in {"127.0.0.1", None} and not r.request.url.startswith(("data:", "blob:")):
+                problems.append("non-local request: " + r.request.url[:160]); return r.abort()
+            return r.continue_()
+        page.route("**/*", route)
+        for deck in decks:
+            page.goto("about:blank"); problems = []
+            page.goto(base + deck.relative_to(root).as_posix() + "?reveal=none")
+            page.wait_for_function("window.viewer && window.viewer.S.slides.length > 0", timeout=20000)
+            page.wait_for_timeout(600)
+            page.evaluate("() => window.viewer.go(0)"); page.wait_for_timeout(300)
+            slides = page.evaluate(MEASURE)
+            over = [s for s in slides if s["scroll"] > OVERFLOW_TOLERANCE] if label == "projector" else []
+            wide = [s for s in slides if s["wide"] > OVERFLOW_TOLERANCE]
+            errs = [s for s in slides if s["errs"] or s["rawTex"]]
+            small = [s for s in slides if s["scale"] < SMALL_SCALE] if label == "projector" else []
+            spill = [s for s in slides if s["spill"] > OVERFLOW_TOLERANCE] if label == "projector" else []
+            if problems or over or errs or spill: failed = True
+            results.append({"deck": str(deck.relative_to(root)), "viewport": label, "slides": len(slides), "problems": problems,
+                            "overflow": [(s["i"], s["title"], s["scroll"]) for s in over],
+                            "wide": [(s["i"], s["title"], s["wide"]) for s in wide],
+                            "spill": [(s["i"], s["title"], s["spill"]) for s in spill],
+                            "small": [(s["i"], s["title"], round(s["scale"], 2)) for s in small],
+                            "errors": [(s["i"], s["title"], s["errs"], s["rawTex"]) for s in errs]})
     for r in results:
         status = "FAIL" if r["problems"] or r["overflow"] or r["errors"] or r["spill"] else "ok"
         print(f"{status:4} {r['viewport']:9} {r['deck']}  slides={r['slides']}")
@@ -110,4 +106,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    status = main()
+    sys.stdout.flush()
+    os._exit(status)

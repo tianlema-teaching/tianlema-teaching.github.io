@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Asymptotic Notation - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 2: Asymptotic Notation</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Asymptotic Notations</h1><h2>Big-O, Omega, Theta</h2></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Learning Goals</h1><ul><li>Master Big-O, Omega, Theta.</li><li>Understand growth rates.</li><li>Prove bounds algebraically.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Introduction &amp; Motivation</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>How do we measure algorithm speed?</h1><ul><li>We want to compare algorithms, not computers.</li><li>Wall-clock time depends on:</li><li> Hardware (CPU, RAM, Cache)</li><li> Compiler / Interpreter</li><li> System Load</li><li> Input data specifics</li><li>We need a MACHINE-INDEPENDENT metric.</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Counting Operations</h1><ul><li>Instead of seconds, we count 'Elementary Operations'.</li><li>Assignments: $x \leftarrow 5$</li><li>Arithmetic: $a + b$</li><li>Comparisons: $a &lt; b$</li><li>Array Access: $A[i]$</li><li>We assume these take constant time $O(1)$.</li></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>Example: Linear Search</h1><ul><div class="algorithm-block"><pre>function LinearSearch(A[1..n], x)
+  for i = 1 to n do
+    if A[i] == x return i
+  return -1</pre></div><li>Best case: 1 comparison (First element).</li><li>Worst case: $n$ comparisons (Last element or Not found).</li><li>Average case: $\frac{n+1}{2}$ comparisons, if $x$ is in the array and every position is equally likely.</li><li>We care most about the WORST CASE.</li></ul></div><div class="slide-container"><div class="slide-number">7</div><h1>Input Size (n)</h1><ul><li>We express runtime $T(n)$ as a function of input size $n$.</li><li>For sorting: $n$ = number of items.</li><li>For graphs: $V$ vertices, $E$ edges.</li><li>For primality test: $b$ bits (number of digits).</li><li>We study how $T(n)$ grows as $n \to \infty$.</li></ul></div><div class="slide-container"><div class="slide-number">8</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Big-O Notation ($O$)</h1></div></div><div class="slide-container"><div class="slide-number">9</div><h1>The Intuition of Big-O</h1><ul><li>Big-O is an UPPER BOUND.</li><li>Like saying "I have at most 100 dollars in my pocket."</li><li>If an algorithm is $O(n^2)$, it is essentially "At most quadratic".</li><li>It suppresses constant factors and lower-order terms.</li></ul></div><div class="slide-container"><div class="slide-number">10</div><h1>Before the Definition: Compare Numbers</h1><ul><li>Claim: $3n + 10$ is "at most linear". Compare it with $4n$:</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>$n$</th><th>$3n + 10$</th><th>$4n$</th><th>Is $3n+10 \le 4n$?</th></tr></thead><tbody><tr><td>5</td><td>25</td><td>20</td><td>no</td></tr><tr><td>9</td><td>37</td><td>36</td><td>no</td></tr><tr><td>10</td><td>40</td><td>40</td><td>yes</td></tr><tr><td>11</td><td>43</td><td>44</td><td>yes</td></tr><tr><td>100</td><td>310</td><td>400</td><td>yes</td></tr></tbody></table></div><li>Small $n$: it fails. From $n = 10$ on: it is always true.</li><li>$c = 4$ is the constant we allow. $n_0 = 10$ is where "always" starts. The definition says exactly this.</li></ul></div><div class="slide-container"><div class="slide-number">11</div><h1>Formal Definition of Big-O</h1><ul><li>Definition:</li><li>$f(n) \in O(g(n))$ if there exist positive constants $c$ and $n_0$ such that:</li><li>$$0 \le f(n) \le c \cdot g(n) \quad \forall n \ge n_0$$</li><li>This means for large enough $n$, $f(n)$ is bounded above by a scaled version of $g(n)$.</li></ul></div><div class="slide-container"><div class="slide-number">12</div><h1>Visualizing Big-O</h1><ul><li>Graphing $f(n)$ and $c \cdot g(n)$:</li><li>At first, $f(n)$ might be larger.</li><li>But after the crossing point $n_0$, $c \cdot g(n)$ stays above $f(n)$ forever.</li><li>Crucial: We can pick a HUGE $c$ if needed.</li></ul></div><div class="slide-container"><div class="slide-number">13</div><h1>Interactive: Big-O Definition</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="big_o_interactive.html" target="_blank">big_o_interactive.html</a></div></ul></div><div class="slide-container"><div class="slide-number">14</div><h1>Example 1: Linear Function</h1><ul><li>Claim: $3n + 10 \in O(n)$.</li><li>We need to find $c, n_0$.</li><li>Idea: replace the 10 by something with an $n$. For $n \ge 10$ we have $10 \le n$.</li><li>$3n + 10 \le 3n + n = 4n$.</li><li>So pick $c = 4, n_0 = 10$.</li><li>Condition holds: $3n+10 \le 4n$ for $n \ge 10$.</li></ul></div><div class="slide-container"><div class="slide-number">15</div><h1>Example 2: Another Proof</h1><ul><li>Claim: $100n + 5 \in O(n^2)$.</li><li>Is this true?</li><li>Yes! $O$ is an upper bound, not necessarily tight.</li><li>$100n + 5 \le 100n + n = 101n$ (for $n \ge 5$).</li><li>And $101n \le 101n^2$ since $n \le n^2$.</li><li>So $100n + 5 \le 101n^2$. ($c=101, n_0=5$).</li></ul></div><div class="slide-container"><div class="slide-number">16</div><h1>Big-O Checklist</h1><ul><li>1. Drop lower order terms.</li><li>   $3n^2 + 10n + 5 \to 3n^2$</li><li>2. Drop constant coefficients.</li><li>   $3n^2 \to n^2$</li><li>Result: $O(n^2)$.</li></ul></div><div class="slide-container"><div class="slide-number">17</div><h1>Why do we drop constants?</h1><ul><li>Constants depend on hardware/implementation.</li><li>In assembly: <code>ADD</code> might be 1 cycle.</li><li>In Python: <code>+</code> might be 100 cycles.</li><li>But $n^2$ operations will always overwhelm $n$ operations eventually, regardless of the constant factor.</li></ul></div><div class="slide-container"><div class="slide-number">18</div><h1>Common Misunderstanding</h1><ul><li>False: $f(n) = O(g(n))$ implies equality.</li><li>True: It is set membership $f(n) \in O(g(n))$.</li><li>We write $=$ by convention (abuse of notation).</li><li>Read it as "f(n) is Order g(n)".</li></ul></div><div class="slide-container"><div class="slide-number">19</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Big-Omega Notation ($\Omega$)</h1></div></div><div class="slide-container"><div class="slide-number">20</div><h1>The Intuition of Big-Omega</h1><ul><li>Big-Omega is a LOWER BOUND.</li><li>Like saying "I have at least 5 dollars in my pocket."</li><li>Useful for proving hardness.</li><li>"Sorting takes $\Omega(n \log n)$" means: in the worst case, every comparison sort needs at least that many steps (up to a constant). We prove this in the Quicksort lecture.</li></ul></div><div class="slide-container"><div class="slide-number">21</div><h1>Formal Definition of Big-Omega</h1><ul><li>Definition:</li><li>$f(n) \in \Omega(g(n))$ if there exist positive constants $c, n_0$ such that:</li><li>$$0 \le c \cdot g(n) \le f(n) \quad \forall n \ge n_0$$</li><li>Note the inequality direction flip.</li><li>$f(n)$ grows at least as fast as $g(n)$.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><h1>Example: Big-Omega</h1><ul><li>Claim: $n^2 \in \Omega(n)$.</li><li>Proof: We need $c \cdot n \le n^2$.</li><li>Divide by $n$: $c \le n$.</li><li>Pick $c=1$. Condition holds for all $n \ge 1$.</li><li>So $n^2 \in \Omega(n)$. (Quadratic is 'at least' linear).</li></ul></div><div class="slide-container"><div class="slide-number">23</div><h1>Another Example</h1><ul><li>Claim: $3n + 5 \in \Omega(n)$.</li><li>Proof:</li><li>$3n + 5 \ge 3n$.</li><li>So pick $c=3, n_0=1$.</li><li>Condition $3n \le 3n+5$ holds.</li></ul></div><div class="slide-container"><div class="slide-number">24</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Big-Theta Notation ($\Theta$)</h1></div></div><div class="slide-container"><div class="slide-number">25</div><h1>The Intuition of Big-Theta</h1><ul><li>Big-Theta is a TIGHT BOUND.</li><li>Sandwiched between Upper and Lower bounds.</li><li>Like saying "I have between 4 and 6 dollars in my pocket."</li><li>Most precise description of an algorithm's behavior.</li></ul></div><div class="slide-container"><div class="slide-number">26</div><h1>Formal Definition of Big-Theta</h1><ul><li>Definition:</li><li>$f(n) \in \Theta(g(n))$ if:</li><li>$$f(n) \in O(g(n)) \quad \text{AND} \quad f(n) \in \Omega(g(n))$$</li><li>Equivalently: there exist positive constants $c_1, c_2, n_0$ such that:</li><li>$$0 \le c_1 g(n) \le f(n) \le c_2 g(n) \quad \forall n \ge n_0$$</li></ul></div><div class="slide-container"><div class="slide-number">27</div><h1>Example: Quadratic</h1><ul><li>Let $f(n) = \frac{1}{2}n^2 - 3n$. Show $f(n) \in \Theta(n^2)$.</li><li>1. Upper bound: $\frac{1}{2}n^2 - 3n \le \frac{1}{2}n^2$ for all $n \ge 1$. So $c_2 = \frac12$.</li><li>2. Lower bound: we need $\frac{1}{2}n^2 - 3n \ge c_1 n^2$. Divide by $n^2$: $\frac12 - \frac3n \ge c_1$.</li><li>At $n = 7$ the left side is $\frac12 - \frac37 = \frac{1}{14}$, and it only grows after that.</li><li>So $c_1 = \frac{1}{14}$, $c_2 = \frac12$, $n_0 = 7$ work.</li></ul></div><div class="slide-container"><div class="slide-number">28</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>The Limit Method</h1></div></div><div class="slide-container"><div class="slide-number">29</div><h1>Using Calculus Limits</h1><ul><li>Often easier than finding $c, n_0$.</li><li>Compute $L = \lim_{n \to \infty} \frac{f(n)}{g(n)}$.</li><li>If $L = 0$: $f(n) \in O(g(n))$ but not $\Theta$. (Little-o)</li><li>If $0 &lt; L &lt; \infty$: $f(n) \in \Theta(g(n))$.</li><li>If $L = \infty$: $f(n) \in \Omega(g(n))$ but not $\Theta$. (Little-omega)</li></ul></div><div class="slide-container"><div class="slide-number">30</div><h1>Example: Limits</h1><ul><li>Compare $f(n) = 3n^2 + n$ and $g(n) = n^2$.</li><li>$$L = \lim_{n \to \infty} \frac{3n^2 + n}{n^2}$$</li><li>$$L = \lim_{n \to \infty} (3 + \frac{1}{n}) = 3$$</li><li>Since $0 &lt; 3 &lt; \infty$, $f(n) \in \Theta(n^2)$.</li></ul></div><div class="slide-container"><div class="slide-number">31</div><h1>Example: Polynomials</h1><ul><li>Compare $n^3$ and $n^2$.</li><li>$$L = \lim_{n \to \infty} \frac{n^3}{n^2} = \lim_{n \to \infty} n = \infty$$</li><li>So $n^3$ grows strictly faster.</li><li>$n^3 \in \Omega(n^2)$, but $n^3 \notin \Theta(n^2)$.</li></ul></div><div class="slide-container"><div class="slide-number">32</div><h1>L'Hopital's Rule</h1><ul><li>Useful for logs and exponentials.</li><li>If $\lim f(n)/g(n)$ is $\frac{\infty}{\infty}$, take derivatives.</li><li>Compare $\ln n$ vs $n$.</li><li>$$\lim \frac{\ln n}{n} = \lim \frac{1/n}{1} = 0$$</li><li>So $\ln n \in O(n)$ (strictly slower).</li></ul></div><div class="slide-container"><div class="slide-number">33</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Common Dominance Hierarchy</h1></div></div><div class="slide-container"><div class="slide-number">34</div><h1>The Hierarchy (Memorize This)</h1><ul><li>$$1 \prec \log n \prec \sqrt{n} \prec n \prec n \log n \prec n^2 \prec n^3 \prec 2^n \prec n!$$</li><li>Each function is Little-o of the next.</li><li>$O(1)$: Constant time (Index array).</li><li>$O(\log n)$: Logarithmic (Binary Search).</li><li>$O(n)$: Linear (Loop).</li></ul></div><div class="slide-container"><div class="slide-number">35</div><h1>Interactive: Growth Rates</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="growth_rates_demo.html" target="_blank">growth_rates_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">36</div><h1>Exponential Growth</h1><ul><li>$2^n$: Exponential.</li><li>Add 1 to input $\to$ double the time.</li><li>Impossible for large $n$. (The "Intractable" barrier).</li><li>Example: Brute force password cracking.</li></ul></div><div class="slide-container"><div class="slide-number">37</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Properties of Asymptotic Notation</h1></div></div><div class="slide-container"><div class="slide-number">38</div><h1>Transitivity</h1><ul><li>If $f \in O(g)$ and $g \in O(h)$, then $f \in O(h)$.</li><li>Example: If $f(n) \le n$ and $n \le n^2$, then $f(n) \le n^2$.</li><li>Holds for $\Omega$ and $\Theta$ too.</li></ul></div><div class="slide-container"><div class="slide-number">39</div><h1>Additivity</h1><ul><li>If $f \in O(g)$, then $f+g \in O(g)$.</li><li>Also: $O(f + g) = O(\max(f, g))$.</li><li>Example: $n^2 + n = O(n^2)$.</li></ul></div><div class="slide-container"><div class="slide-number">40</div><h1>Multiplication by Constant</h1><ul><li>If $f \in O(g)$, then $k \cdot f \in O(g)$.</li><li>This is why we ignore coefficients.</li><li>$1000n^2$ is effectively the same class as $n^2$.</li></ul></div><div class="slide-container"><div class="slide-number">41</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Practice Problems</h1></div></div><div class="slide-container"><div class="slide-number">42</div><h1>Problem 1</h1><ul><li>Is $2^{n+1} \in O(2^n)$?</li><li>Answer: YES.</li><li>$2^{n+1} = 2 \cdot 2^n$.</li><li>Since constants don't matter, $O(2 \cdot 2^n) = O(2^n)$.</li></ul></div><div class="slide-container"><div class="slide-number">43</div><h1>Problem 2</h1><ul><li>Is $2^{2n} \in O(2^n)$?</li><li>Answer: NO.</li><li>$2^{2n} = (2^n)^2 = 4^n$.</li><li>Limit $\frac{4^n}{2^n} = 2^n \to \infty$.</li></ul></div><div class="slide-container"><div class="slide-number">44</div><h1>Stirling's Approximation</h1><ul><li>How fast does $n!$ grow?</li><li>$$n! \approx \sqrt{2\pi n} \left(\frac{n}{e}\right)^n$$</li><li>Useful for analyzing $\log(n!)$:</li><li>Taking logs: $\ln(n!) \approx n \ln n - n$.</li><li>Consequence: $\log(n!) \in \Theta(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">45</div><h1>Problem 3</h1><ul><li>Is $\log(n!) \in \Theta(n \log n)$?</li><li>Answer: YES, by Stirling's approximation. Or with two simple bounds:</li><li>Upper: every factor of $n!$ is at most $n$, so $n! \le n^n$ and $\log(n!) \le n \log n$.</li><li>Lower: at least half of the factors are $\ge n/2$, so $n! \ge (n/2)^{n/2}$ and $\log(n!) \ge \frac{n}{2} \log \frac{n}{2} \in \Omega(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">46</div><h1>Problem 4</h1><ul><li>Order these functions by growth rate:</li><li>$n^{1.5}, n \log n, n!, 100n, 2^{\log n}$</li><li>Note: $2^{\log n} = n$.</li><li>Order: $2^{\log n} = n$ and $100n$ (Tied $\Theta(n)$) $\prec n \log n \prec n^{1.5} \prec n!$</li></ul></div><div class="slide-container"><div class="slide-number">47</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Little-o and Little-omega</h1></div></div><div class="slide-container"><div class="slide-number">48</div><h1>Strict Bounds</h1><ul><li>Little-o ($o$): Strictly less than.</li><li>Definition: $f(n) \in o(g(n))$ if limit is 0.</li><li>Example: $n \in o(n^2)$.</li><li>But $2n \notin o(n)$.</li></ul></div><div class="slide-container"><div class="slide-number">49</div><h1>Analogy with Real Numbers</h1><ul><li>$f \in O(g)$ is like $a \le b$</li><li>$f \in \Omega(g)$ is like $a \ge b$</li><li>$f \in \Theta(g)$ is like $a = b$</li><li>$f \in o(g)$ is like $a &lt; b$</li><li>$f \in \omega(g)$ is like $a &gt; b$</li></ul></div><div class="slide-container"><div class="slide-number">50</div><h1>Practical Importance</h1><ul><li>Why do we care? Take $n = 10^6$ items and a computer that does $10^9$ operations per second.</li><li>$n$ operations: 1 millisecond.</li><li>$n \log n$ operations: about 20 milliseconds.</li><li>$n^2$ operations: 1000 seconds (about 17 minutes).</li><li>$2^n$ operations: longer than the age of the universe (already for $n = 100$).</li></ul></div><div class="slide-container"><div class="slide-number">51</div><h1>Space Complexity</h1><ul><li>We can use the same notation for Memory.</li><li>Array of size $n$: $O(n)$ space.</li><li>2D Matrix: $O(n^2)$ space.</li><li>Recursion uses the call stack: recursive binary search has depth $O(\log n)$, so it uses $O(\log n)$ extra space.</li></ul></div><div class="slide-container"><div class="slide-number">52</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Analyzing Code Structures</h1></div></div><div class="slide-container"><div class="slide-number">53</div><h1>Nested Loops</h1><ul><div class="code-label">python</div><div class="code-block"><pre>for i in range(n):
+  for j in range(n):
+    print(i, j)</pre></div><li>Inner loop runs $n$ times.</li><li>Outer loop runs $n$ times.</li><li>Total: $n \times n = n^2$.</li></ul></div><div class="slide-container"><div class="slide-number">54</div><h1>Dependent Inner Loop</h1><ul><div class="code-label">python</div><div class="code-block"><pre>for i in range(n):
+  for j in range(i):
+    print(i, j)</pre></div><li>Inner runs $0, 1, 2, ..., n-1$ times.</li><li>Sum: $\sum_{i=0}^{n-1} i = \frac{n(n-1)}{2}$.</li><li>Class: $\Theta(n^2)$ still.</li></ul></div><div class="slide-container"><div class="slide-number">55</div><h1>Consecutive Loops</h1><ul><div class="code-label">python</div><div class="code-block"><pre>for i in range(n): ...
+for j in range(n): ...</pre></div><li>Total: $n + n = 2n$.</li><li>Class: $\Theta(n)$.</li><li>Key: Add consecutive, Multiply nested.</li></ul></div><div class="slide-container"><div class="slide-number">56</div><h1>Logarithmic Loops</h1><ul><div class="code-label">python</div><div class="code-block"><pre>i = 1
+while i &lt; n:
+  i = i * 2</pre></div><li>i takes values $1, 2, 4, 8, ...$</li><li>Stops after $k$ steps, when $2^k \ge n$. Example: $n = 100$ needs $k = 7$, since $2^7 = 128$.</li><li>$k = \lceil \log n \rceil$.</li><li>Class: $\Theta(\log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">57</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Common Pitfalls &amp; Anti-Patterns</h1></div></div><div class="slide-container"><div class="slide-number">58</div><h1>Watch Out For...</h1><ul><li>Reading $f(n) = O(g(n))$ as "equals". $O(g(n))$ is a set of functions, and $f(n)$ is a member of it: $f(n) \in O(g(n))$.</li><li>Mixing up worst case and Big-O. Worst case says which input; Big-O says how we bound the count. You can give a $\Theta$ bound for the worst case, or a Big-O bound for the best case.</li></ul></div><div class="slide-container"><div class="slide-number">59</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Interactive Practice</h1></div></div><div class="slide-container"><div class="slide-number">60</div><h1>Activity 1: Basic Polynomial</h1><ul><li>❓ Problem:</li><li>Prove $3n^2 - 100n + 6 \in O(n^2)$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">61</div><h1>Solution 1</h1><ul><li>💡 Answer:</li><li>Upper bound: $3n^2 - 100n + 6 \le 3n^2$ for $n \ge 1$, because $100n \ge 6$. So $c = 3$.</li><li>The definition also needs $0 \le f(n)$: $f(33) = -27$, but $f(34) = 74$, and $f$ keeps growing after that.</li><li>So $c = 3$ and $n_0 = 34$ work.</li></ul></div><div class="slide-container"><div class="slide-number">62</div><h1>Activity 2: Big-Omega</h1><ul><li>❓ Problem:</li><li>Prove $n^{1.1} \in \Omega(n)$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">63</div><h1>Solution 2</h1><ul><li>💡 Answer:</li><li>Definition: $n^{1.1} = n \cdot n^{0.1} \ge 1 \cdot n$ for $n \ge 1$. So $c = 1$, $n_0 = 1$.</li><li>Limit: $n^{1.1}/n = n^{0.1} \to \infty$ gives the same answer.</li></ul></div><div class="slide-container"><div class="slide-number">64</div><h1>Activity 3: Limits</h1><ul><li>❓ Problem:</li><li>Compare $n \log n$ and $n^{1.5}$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">65</div><h1>Solution 3</h1><ul><li>💡 Answer:</li><li>$\frac{n \log n}{n^{1.5}} = \frac{\log n}{\sqrt n} \to 0$. So $n \log n \in o(n^{1.5})$.</li></ul></div><div class="slide-container"><div class="slide-number">66</div><h1>Activity 4: Little-o</h1><ul><li>❓ Problem:</li><li>Is $2n \in o(n)$?</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">67</div><h1>Solution 4</h1><ul><li>💡 Answer:</li><li>No. $\frac{2n}{n} = 2$ for every $n$. The limit is 2, not 0. ($2n \in \Theta(n)$.)</li></ul></div><div class="slide-container"><div class="slide-number">68</div><h1>Activity 5: Exponential</h1><ul><li>❓ Problem:</li><li>Is $3^n \in O(2^n)$?</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">69</div><h1>Solution 5</h1><ul><li>💡 Answer:</li><li>No. $\frac{3^n}{2^n} = 1.5^n \to \infty$, so no constant $c$ is large enough. The base of an exponential matters.</li></ul></div><div class="slide-container"><div class="slide-number">70</div><h1>Activity 6: Factorial</h1><ul><li>❓ Problem:</li><li>Compare $n!$ and $2^n$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">71</div><h1>Solution 6</h1><ul><li>💡 Answer:</li><li>$n!$ grows much faster: going from $n-1$ to $n$ multiplies $2^{n}$ by 2, but multiplies $n!$ by $n$. So $2^n \in o(n!)$.</li></ul></div><div class="slide-container"><div class="slide-number">72</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

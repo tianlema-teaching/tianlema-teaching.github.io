@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Worked Examples - Reductions Between NP-Complete Problems</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1 { border-bottom: 3px solid #10b981; padding-bottom: 10px; color: #064e3b; }
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+        .example-title { font-size: 1.2em; font-weight: bold; color: #047857; }
+        .example-body { padding: 20px; }
+        .problem { margin-bottom: 15px; color: #1f2937; }
+        .solution { background: #f9fafb; padding: 15px; border-radius: 6px; border-left: 4px solid #10b981; }
+        .takeaway { margin-top: 15px; font-weight: 600; color: #064e3b; }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: center; }
+        th { background: #f5f5f5; }
+        td.l, th.l { text-align: left; }
+        td.hit { background: #d1fae5; font-weight: bold; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 18: More NPC Reductions</a></nav>
+    <h1>Worked Examples: Reductions Between NP-Complete Problems</h1>
+    <p>Graphs are small on purpose: check every claim by hand.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: 3-SAT → Clique, both directions</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Translate $\varphi = (\neg x_1 \lor x_2 \lor x_3) \land (x_1 \lor \neg x_2 \lor \neg x_3) \land (x_1 \lor x_2 \lor \neg x_3)$ into a Clique instance.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p><b>Vertices:</b> one for each literal in each clause: $3 \cdot 3 = 9$. <b>Edges:</b> join two vertices if they are in different clauses and do not contradict each other ($x_i$ with $\neg x_i$). <b>$k = 3$</b>, the number of clauses.</p>
+                <p>Edges between clause 1 and clause 2:</p>
+                <table><tr><th class=l>clause 1 \ clause 2</th><th>x<sub>1</sub></th><th>¬x<sub>2</sub></th><th>¬x<sub>3</sub></th></tr><tr><td class=l>¬x<sub>1</sub></td><td>–</td><td>edge</td><td>edge</td></tr><tr><td class=l>x<sub>2</sub></td><td>edge</td><td>–</td><td>edge</td></tr><tr><td class=l>x<sub>3</sub></td><td>edge</td><td>edge</td><td>–</td></tr></table>
+                <p>That is 6 edges. Clauses 1 and 3 give 7, and clauses 2 and 3 give 8. Total: 21 edges.</p>
+                <p><b>Assignment → clique.</b> $x_1 = T, x_2 = T, x_3 = F$ makes $\varphi$ TRUE. Pick one TRUE literal per clause: $x_2$ from clause 1, $x_1$ from clause 2, $x_2$ from clause 3. They are pairwise joined: a clique of size 3 ✓</p>
+                <p><b>Clique → assignment.</b> Take the clique $x_3$ (clause 1), $x_1$ (clause 2), $x_2$ (clause 3). Set all three to TRUE. Every clause has a TRUE literal ✓</p>
+            </div>
+            <div class="takeaway">Takeaway: Edges mean "these two literals can be TRUE together". A clique is a choice with no contradiction at all.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: A NO instance stays a NO instance</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Translate $(x_1 \lor x_1 \lor x_1) \land (\neg x_1 \lor \neg x_1 \lor \neg x_1)$. (We allow the same literal more than once.)</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>The formula says $x_1$ and $\neg x_1$, so it is <b>not</b> satisfiable.</p>
+                <p>The graph has 6 vertices, 3 for each clause, and $k = 2$. There is no edge inside a clause. Between the clauses every pair is $x_1$ with $\neg x_1$: a contradiction, so no edge.</p>
+                <p>The graph has no edge at all, so there is no clique of size 2: <b>NO</b> ✓</p>
+            </div>
+            <div class="takeaway">Takeaway: A correct reduction is right for YES instances and for NO instances. Test both kinds.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: One graph: Clique, Independent Set, Vertex Cover</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Graph $G$: vertices $a, b, c, d, e, f$, edges $ab, ac, ad, bc, bd, cd, de, ef$. Does $G$ have a clique of size 4? Translate the question into Independent Set and then into Vertex Cover.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p><b>Clique:</b> $\{a, b, c, d\}$ works, all 6 pairs are edges. YES.</p>
+                <p><b>→ Independent Set:</b> build the complement $\bar{G}$. It has exactly the pairs that are missing in $G$: ae, af, be, bf, ce, cf, df ($15 - 8 = 7$ edges). Ask for an independent set of size 4 in $\bar{G}$. $\{a, b, c, d\}$ works: none of the 7 edges is inside this set ✓</p>
+                <p><b>→ Vertex Cover:</b> keep $\bar{G}$ and ask for a vertex cover of size $6 - 4 = 2$. The other vertices $\{e, f\}$ work: each of the 7 edges has $e$ or $f$ as an end ✓</p>
+            </div>
+            <div class="takeaway">Takeaway: Clique ↔ Independent Set: change the graph (complement). Independent Set ↔ Vertex Cover: change the set (the other vertices).</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: 3-SAT → Subset Sum with digits</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Translate $\varphi = (x_1 \lor x_2 \lor \neg x_3) \land (\neg x_1 \lor \neg x_2 \lor \neg x_3)$ into numbers.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>One column per variable and one per clause. Each literal gives a number: 1 in the column of its variable, and 1 in the column of every clause that contains it. For each clause we add two slack numbers with 1 and 2 in that column.</p>
+                <table><tr><th class=l>number for</th><th>x<sub>1</sub></th><th>x<sub>2</sub></th><th>x<sub>3</sub></th><th>C<sub>1</sub></th><th>C<sub>2</sub></th><th>value</th></tr><tr><td class=l>x<sub>1</sub> = T</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td class=hit>10010</td></tr><tr><td class=l>x<sub>1</sub> = F</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>10001</td></tr><tr><td class=l>x<sub>2</sub> = T</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1010</td></tr><tr><td class=l>x<sub>2</sub> = F</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td class=hit>1001</td></tr><tr><td class=l>x<sub>3</sub> = T</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>100</td></tr><tr><td class=l>x<sub>3</sub> = F</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td class=hit>111</td></tr><tr><td class=l>slack 1 for C<sub>1</sub></td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>10</td></tr><tr><td class=l>slack 2 for C<sub>1</sub></td><td>0</td><td>0</td><td>0</td><td>2</td><td>0</td><td class=hit>20</td></tr><tr><td class=l>slack 1 for C<sub>2</sub></td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td class=l>slack 2 for C<sub>2</sub></td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td><td class=hit>2</td></tr><tr><td class=l><b>target</b></td><td><b>1</b></td><td><b>1</b></td><td><b>1</b></td><td><b>4</b></td><td><b>4</b></td><td><b>11144</b></td></tr></table>
+                <p>A variable column must have sum 1: we take exactly one of T and F for each variable. A clause column must have sum 4. The slacks give at most $1 + 2 = 3$, so at least one TRUE literal is needed. No column can be larger than 6, so there is never a carry.</p>
+                <p>Example: $x_1 = T, x_2 = F, x_3 = F$. Take the green numbers: $10010 + 1001 + 111 + 20 + 2 = 11144$ ✓</p>
+            </div>
+            <div class="takeaway">Takeaway: Digits work like separate small sums. Each column checks one rule.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: Prove that a new problem is NP-complete</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p><b>Subgraph problem:</b> given two graphs $G$ and $H$, can we find $H$ inside $G$? (We choose different vertices of $G$ for the vertices of $H$, and every edge of $H$ must be an edge of $G$.) Prove that it is NP-complete.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p><b>Step 1: in NP.</b> Certificate: which vertex of $G$ stands for each vertex of $H$. Check that they are different and that every edge of $H$ is there. Polynomial ✓</p>
+                <p><b>Step 2: Clique $\le_p$ Subgraph.</b> Given $(G, k)$. If $k$ is larger than the number of vertices of $G$, output any NO instance. Otherwise keep $G$, and let $H$ be the complete graph with $k$ vertices (all pairs joined). $H$ has $k(k-1)/2$ edges, so this is polynomial.</p>
+                <p><b>⟹</b> If $G$ has a clique of size $k$, use its vertices for $H$: all pairs are joined.</p>
+                <p><b>⟸</b> If $H$ is inside $G$, the $k$ chosen vertices are pairwise joined: a clique of size $k$ ✓</p>
+            </div>
+            <div class="takeaway">Takeaway: Look for a known hard problem that is a special case of the new problem.</div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

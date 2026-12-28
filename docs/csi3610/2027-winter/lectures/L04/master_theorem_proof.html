@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Theorem - Interactive Proof Visualization</title>
+    <!-- Preload fonts for faster loading -->
+    <!-- Tailwind CSS via Play CDN (compiled, faster than browser runtime) -->
+    <script src="../../../../vendor/tailwind-3.4.17/tailwind.js"></script>
+    <!-- MathJax for math rendering -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            startup: {
+                ready: () => {
+                    MathJax.startup.defaultReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .step-card {
+            transition: all 0.3s ease;
+        }
+
+        .step-card.active {
+            border-color: #3b82f6;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        }
+
+        .tree-node {
+            transition: all 0.5s ease;
+        }
+
+        .tree-node.appear {
+            animation: nodeAppear 0.5s ease forwards;
+        }
+
+        @keyframes nodeAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .tree-line {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            transition: stroke-dashoffset 1s ease;
+        }
+
+        .tree-line.draw {
+            stroke-dashoffset: 0;
+        }
+
+        .math-box {
+            background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%);
+            border-left: 4px solid #eab308;
+        }
+
+        .proof-highlight {
+            background: linear-gradient(90deg, #fef3c7 0%, transparent 100%);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .case-tab {
+            transition: all 0.2s ease;
+        }
+
+        .case-tab.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .node-circle {
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+
+        .level-label {
+            font-size: 12px;
+            fill: #6b7280;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-800">Master Theorem</h1>
+                    <p class="text-sm text-slate-500">Interactive Proof Visualization</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="goToSection('proof')"
+                        class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition text-sm font-medium">Proof</button>
+                    <button onclick="goToSection('cases')"
+                        class="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition text-sm font-medium">Three
+                        Cases</button>
+                    <button onclick="goToSection('examples')"
+                        class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition text-sm font-medium">Examples</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="h-1 bg-slate-200">
+        <div id="progressBar" class="progress-bar h-full bg-blue-500 w-0"></div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Introduction -->
+        <section id="intro" class="mb-12 fade-in">
+            <div class="bg-white rounded-2xl shadow-lg p-8 border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-800 mb-4">📚 What is the Master Theorem?</h2>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <p class="text-slate-600 mb-4">
+                            The Master Theorem gives us a <strong class="text-blue-600">quick way</strong> to solve
+                            recurrences that arise in divide-and-conquer algorithms.
+                        </p>
+                        <p class="text-slate-600 mb-4">
+                            Instead of solving each recurrence from scratch, we can plug values into a formula and get
+                            the answer! 🎯
+                        </p>
+                        <div class="math-box p-4 rounded-lg">
+                            <p class="text-sm text-slate-500 mb-2">The recurrence form:</p>
+                            <div class="text-lg">$$T(n) = a \cdot T\left(\frac{n}{b}\right) + f(n)$$</div>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6">
+                        <h3 class="font-semibold text-slate-800 mb-3">🔑 Key Parameters</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-center gap-3">
+                                <span
+                                    class="w-10 h-10 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">a</span>
+                                <span class="text-slate-600">Number of subproblems</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span
+                                    class="w-10 h-10 bg-green-500 text-white rounded-full flex items-center justify-center font-bold">b</span>
+                                <span class="text-slate-600">Factor by which we divide n</span>
+                            </li>
+                            <li class="flex items-center gap-3">
+                                <span
+                                    class="w-10 h-10 bg-purple-500 text-white rounded-full flex items-center justify-center font-bold">f(n)</span>
+                                <span class="text-slate-600">Work done at each node (outside the recursive calls)</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Intuition Section -->
+        <section id="intuition" class="mb-12 fade-in">
+            <div class="bg-white rounded-2xl shadow-lg p-8 border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-800 mb-4">💡 Intuition: The Recursion Tree</h2>
+                <p class="text-slate-600 mb-6">
+                    Imagine your problem as a tree. At each level, we split into 'a' subproblems, each of size n/b.
+                    The work $f(n)$ is done at the root, then $f(n/b)$ at each child, and so on...
+                </p>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Tree Visualization -->
+                    <div class="bg-gradient-to-br from-slate-50 to-slate-100 rounded-xl p-4">
+                        <svg id="introTree" viewBox="0 0 400 300" class="w-full"></svg>
+                    </div>
+                    <!-- Legend -->
+                    <div class="space-y-4">
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-yellow-800 mb-2">Root (Level 0)</h4>
+                            <p class="text-yellow-700 text-sm">1 problem of size n, work = $f(n)$</p>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-blue-800 mb-2">Level 1</h4>
+                            <p class="text-blue-700 text-sm">$a$ problems of size $n/b$, total work = $a \cdot f(n/b)$
+                            </p>
+                        </div>
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-green-800 mb-2">Level i</h4>
+                            <p class="text-green-700 text-sm">$a^i$ problems of size $n/b^i$, total work = $a^i \cdot
+                                f(n/b^i)$</p>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-purple-800 mb-2">Leaves (Level h)</h4>
+                            <p class="text-purple-700 text-sm">$a^h$ problems of size 1, work = $\Theta(a^h) =
+                                \Theta(n^{\log_b a})$</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step by Step Proof -->
+        <section id="proof" class="mb-12">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-8 py-4">
+                    <h2 class="text-xl font-bold text-white">📐 Step-by-Step Proof</h2>
+                    <p class="text-blue-100 text-sm">Follow the proof as it unfolds</p>
+                </div>
+
+                <!-- Step Navigation -->
+                <div class="px-8 py-4 bg-slate-50 border-b border-slate-200">
+                    <div class="flex items-center gap-4">
+                        <button onclick="prevStep()"
+                            class="px-4 py-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition flex items-center gap-2">
+                            <span>←</span> Previous
+                        </button>
+                        <div class="flex-1 bg-slate-200 rounded-full h-2 overflow-hidden">
+                            <div id="stepProgress" class="progress-bar h-full bg-blue-500" style="width: 10%"></div>
+                        </div>
+                        <span id="stepCounter" class="text-sm text-slate-600 mono">1 / 10</span>
+                        <button onclick="nextStep()"
+                            class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition flex items-center gap-2">
+                            Next <span>→</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Proof Content -->
+                <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+                    <!-- Tree Panel -->
+                    <div class="p-8 bg-gradient-to-br from-slate-50 to-slate-100">
+                        <h3 class="font-semibold text-slate-700 mb-4 text-center">Recursion Tree</h3>
+                        <svg id="proofTree" viewBox="0 0 400 350" class="w-full"></svg>
+                        <div id="treeExplanation"
+                            class="mt-4 text-center text-sm text-slate-600 bg-white rounded-lg p-3">
+                            Click "Next" to build the tree step by step
+                        </div>
+                    </div>
+
+                    <!-- Math Panel -->
+                    <div class="p-8">
+                        <h3 class="font-semibold text-slate-700 mb-4">Mathematical Derivation</h3>
+                        <div id="mathContent" class="space-y-4">
+                            <!-- Step 1 -->
+                            <div class="step-content" data-step="1">
+                                <div class="math-box p-4 rounded-lg mb-4">
+                                    <p class="text-sm text-slate-500 mb-2">Starting with the recurrence:</p>
+                                    <div class="text-xl">$$T(n) = a \cdot T\left(\frac{n}{b}\right) + f(n)$$</div>
+                                </div>
+                                <p class="text-slate-600">
+                                    This represents a <strong class="text-blue-600">divide-and-conquer</strong>
+                                    algorithm where:
+                                </p>
+                                <ul class="list-disc list-inside text-slate-600 mt-2 space-y-1">
+                                    <li>We split into <span class="font-mono bg-blue-100 px-1 rounded">a</span>
+                                        subproblems</li>
+                                    <li>Each subproblem is <span class="font-mono bg-blue-100 px-1 rounded">1/b</span>
+                                        the original size</li>
+                                    <li><span class="font-mono bg-blue-100 px-1 rounded">f(n)</span> is the work to
+                                        divide/combine</li>
+                                </ul>
+                            </div>
+
+                            <!-- Step 2 -->
+                            <div class="step-content hidden" data-step="2">
+                                <div class="math-box p-4 rounded-lg mb-4">
+                                    <p class="text-sm text-slate-500 mb-2">Expanding the first level:</p>
+                                    <div class="text-xl">$$T(n) = a \cdot \left[a \cdot T\left(\frac{n}{b^2}\right) +
+                                        f\left(\frac{n}{b}\right)\right] + f(n)$$</div>
+                                </div>
+                                <p class="text-slate-600 mb-3">
+                                    Substitute $T(n/b)$ using the same formula:
+                                </p>
+                                <div class="bg-slate-50 p-4 rounded-lg">
+                                    <p class="text-sm text-slate-500">Simplifying:</p>
+                                    <div>$$T(n) = a^2 \cdot T\left(\frac{n}{b^2}\right) + a \cdot
+                                        f\left(\frac{n}{b}\right) + f(n)$$</div>
+                                </div>
+                            </div>
+
+                            <!-- Step 3 -->
+                            <div class="step-content hidden" data-step="3">
+                                <div class="math-box p-4 rounded-lg mb-4">
+                                    <p class="text-sm text-slate-500 mb-2">Expanding one more level:</p>
+                                    <div class="text-lg">$$T(n) = a^3 \cdot T\left(\frac{n}{b^3}\right) + \sum_{i=0}^{2}
+                                        a^i \cdot f\left(\frac{n}{b^i}\right)$$</div>
+                                </div>
+                                <p class="text-slate-600">
+                                    Notice the pattern! At each level $i$:
+                                </p>
+                                <div class="bg-blue-50 p-4 rounded-lg mt-3">
+                                    <p><strong>Number of nodes:</strong> $a^i$</p>
+                                    <p><strong>Size of each problem:</strong> $n/b^i$</p>
+                                    <p><strong>Work at this level:</strong> $a^i \cdot f(n/b^i)$</p>
+                                </div>
+                            </div>
+
+                            <!-- Step 4 -->
+                            <div class="step-content hidden" data-step="4">
+                                <div class="math-box p-4 rounded-lg mb-4">
+                                    <p class="text-sm text-slate-500 mb-2">General expansion to level k:</p>
+                                    <div class="text-lg">$$T(n) = a^k \cdot T\left(\frac{n}{b^k}\right) +
+                                        \sum_{i=0}^{k-1} a^i \cdot f\left(\frac{n}{b^i}\right)$$</div>
+                                </div>
+                                <p class="text-slate-600 mb-3">
+                                    The pattern continues! The tree has:
+                                </p>
+                                <ul class="space-y-2 text-slate-600">
+                                    <li>✓ <strong>Sum term:</strong> Total work at all levels (except leaves)</li>
+                                    <li>✓ <strong>Leaf term:</strong> $a^k \cdot T(n/b^k)$ represents work at leaves
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Step 5 -->
+                            <div class="step-content hidden" data-step="5">
+                                <div class="math-box p-4 rounded-lg mb-4">
+                                    <p class="text-sm text-slate-500 mb-2">Finding the tree height (when do we reach
+                                        leaves?):</p>
+                                    <div class="text-lg">$$\text{At leaves: } \frac{n}{b^h} = 1 \implies n = b^h$$</div>
+                                </div>
+                                <p class="text-slate-600 mb-3">
+                                    Solving for the height $h$:
+                                </p>
+                                <div class="bg-green-50 p-4 rounded-lg">
+                                    <p class="text-green-800 font-semibold mb-2">Taking $\log_b$ of both sides:</p>
+                                    <div class="text-xl text-green-700">$$h = \log_b n$$</div>
+                                    <p class="text-green-600 text-sm mt-2">The levels are 0, 1, ..., h, so the tree has $\log_b n + 1$ levels</p>
+                                </div>
+                            </div>
+
+                            <!-- Step 6 -->
+                            <div class="step-content hidden" data-step="6">
+                                <div class="math-box p-4 rounded-lg mb-4">
+                                    <p class="text-sm text-slate-500 mb-2">Number of leaves:</p>
+                                    <div class="text-lg">$$\text{Leaves} = a^h = a^{\log_b n}$$</div>
+                                </div>
+                                <p class="text-slate-600 mb-3">
+                                    This is the critical comparison quantity! Let's simplify:
+                                </p>
+                                <div class="bg-purple-50 p-4 rounded-lg">
+                                    <p class="text-purple-800 font-semibold mb-2">Using $a = b^{\log_b a}$:</p>
+                                    <div class="text-xl text-purple-700">$$a^{\log_b n} = (b^{\log_b a})^{\log_b n} =
+                                        b^{\log_b a \cdot \log_b n} = n^{\log_b a}$$</div>
+                                    <div class="text-center mt-3 text-purple-600 font-bold">Leaf work =
+                                        $\Theta(n^{\log_b a})$</div>
+                                </div>
+                            </div>
+
+                            <!-- Step 7 -->
+                            <div class="step-content hidden" data-step="7">
+                                <div class="math-box p-4 rounded-lg mb-4">
+                                    <p class="text-sm text-slate-500 mb-2">The complete formula (substituting $h =
+                                        \log_b n$):</p>
+                                    <div class="text-base">$$T(n) = \Theta(n^{\log_b a}) + \sum_{i=0}^{\log_b n - 1} a^i
+                                        \cdot f\left(\frac{n}{b^i}\right)$$</div>
+                                </div>
+                                <p class="text-slate-600 mb-3">
+                                    Total work = <span class="text-purple-600 font-semibold">leaf work</span> + <span
+                                        class="text-blue-600 font-semibold">internal work</span>
+                                </p>
+                                <div class="flex gap-4">
+                                    <div class="flex-1 bg-purple-50 p-3 rounded-lg text-center">
+                                        <div class="text-purple-700 font-bold">Leaves</div>
+                                        <div class="text-purple-600">$\Theta(n^{\log_b a})$</div>
+                                    </div>
+                                    <div class="text-2xl text-slate-400 flex items-center">+</div>
+                                    <div class="flex-1 bg-blue-50 p-3 rounded-lg text-center">
+                                        <div class="text-blue-700 font-bold">Levels</div>
+                                        <div class="text-blue-600">Sum of work at each level</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 8 -->
+                            <div class="step-content hidden" data-step="8">
+                                <h4 class="font-semibold text-slate-800 mb-3">🎯 The Key Insight</h4>
+                                <p class="text-slate-600 mb-4">
+                                    The answer depends on which is <strong>larger</strong>:
+                                </p>
+                                <div class="space-y-4">
+                                    <div class="bg-purple-100 p-4 rounded-lg">
+                                        <p class="font-semibold text-purple-800">Leaf Work</p>
+                                        <div class="text-purple-700 mt-2">$$\Theta(n^{\log_b a})$$</div>
+                                        <p class="text-sm text-purple-600 mt-1">If $f(n) = n^d$, each level costs $a/b^d$ times the level above it. A ratio larger than 1 means that the leaves cost the most</p>
+                                    </div>
+                                    <div class="bg-blue-100 p-4 rounded-lg">
+                                        <p class="font-semibold text-blue-800">Root Work (f(n))</p>
+                                        <div class="text-blue-700 mt-2">$$\Theta(f(n))$$</div>
+                                        <p class="text-sm text-blue-600 mt-1">The work done at the root level</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 9 -->
+                            <div class="step-content hidden" data-step="9">
+                                <h4 class="font-semibold text-slate-800 mb-3">⚖️ Comparing the Powers</h4>
+                                <p class="text-slate-600 mb-4">Define the critical exponent:</p>
+                                <div class="math-box p-4 rounded-lg mb-4">
+                                    <div class="text-2xl text-center">$$p = \log_b a$$</div>
+                                </div>
+                                <p class="text-slate-600 mb-3">We compare $n^p$ (leaf work) with $f(n)$ (root work):</p>
+                                <div class="space-y-3">
+                                    <div class="flex items-center gap-3 bg-red-50 p-3 rounded-lg">
+                                        <span
+                                            class="w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center font-bold">1</span>
+                                        <span>$f(n)$ grows <strong>slower</strong> than $n^p$ → Leaves dominate</span>
+                                    </div>
+                                    <div class="flex items-center gap-3 bg-green-50 p-3 rounded-lg">
+                                        <span
+                                            class="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center font-bold">2</span>
+                                        <span>$f(n) \approx n^p$ → All levels contribute equally</span>
+                                    </div>
+                                    <div class="flex items-center gap-3 bg-blue-50 p-3 rounded-lg">
+                                        <span
+                                            class="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">3</span>
+                                        <span>$f(n)$ grows <strong>faster</strong> than $n^p$ → Root dominates</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Step 10 -->
+                            <div class="step-content hidden" data-step="10">
+                                <h4 class="font-semibold text-slate-800 mb-3">🏆 The Three Cases</h4>
+                                <div class="space-y-4">
+                                    <div class="border-2 border-red-300 rounded-lg overflow-hidden">
+                                        <div class="bg-red-500 text-white px-4 py-2 font-semibold">Case 1</div>
+                                        <div class="p-4 bg-red-50">
+                                            <div>If $f(n) = O(n^{\log_b a - \varepsilon})$ for some $\varepsilon > 0$:
+                                            </div>
+                                            <div class="text-xl mt-2 font-semibold text-red-700">$$T(n) =
+                                                \Theta(n^{\log_b a})$$</div>
+                                            <p class="text-sm text-red-600 mt-2">Leaves do most of the work</p>
+                                        </div>
+                                    </div>
+                                    <div class="border-2 border-green-300 rounded-lg overflow-hidden">
+                                        <div class="bg-green-500 text-white px-4 py-2 font-semibold">Case 2</div>
+                                        <div class="p-4 bg-green-50">
+                                            <div>If $f(n) = \Theta(n^{\log_b a} \log^k n)$ for some $k \geq 0$:</div>
+                                            <div class="text-xl mt-2 font-semibold text-green-700">$$T(n) =
+                                                \Theta(n^{\log_b a} \log^{k+1} n)$$</div>
+                                            <p class="text-sm text-green-600 mt-2">All levels contribute equally</p>
+                                        </div>
+                                    </div>
+                                    <div class="border-2 border-blue-300 rounded-lg overflow-hidden">
+                                        <div class="bg-blue-500 text-white px-4 py-2 font-semibold">Case 3</div>
+                                        <div class="p-4 bg-blue-50">
+                                            <div>If $f(n) = \Omega(n^{\log_b a + \varepsilon})$ for some $\varepsilon > 0$, and $a \cdot f(n/b) \leq c \cdot f(n)$ for some $c &lt; 1$ and all large $n$ (regularity condition):</div>
+                                            <div class="text-xl mt-2 font-semibold text-blue-700">$$T(n) =
+                                                \Theta(f(n))$$</div>
+                                            <p class="text-sm text-blue-600 mt-2">Root does most of the work</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Three Cases Detailed -->
+        <section id="cases" class="mb-12">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-purple-600 to-pink-600 px-8 py-4">
+                    <h2 class="text-xl font-bold text-white">📊 The Three Cases - Visual Comparison</h2>
+                    <p class="text-purple-100 text-sm">Understand when each case applies</p>
+                </div>
+
+                <!-- Case Tabs -->
+                <div class="flex border-b border-slate-200">
+                    <button onclick="showCase(1)" class="case-tab active flex-1 py-4 text-center font-semibold"
+                        data-case="1">
+                        Case 1: $f(n)$ is small
+                    </button>
+                    <button onclick="showCase(2)" class="case-tab flex-1 py-4 text-center font-semibold" data-case="2">
+                        Case 2: $f(n) \approx n^{\log_b a}$
+                    </button>
+                    <button onclick="showCase(3)" class="case-tab flex-1 py-4 text-center font-semibold" data-case="3">
+                        Case 3: $f(n)$ is large
+                    </button>
+                </div>
+
+                <div class="p-8">
+                    <!-- Case 1 Content -->
+                    <div id="case1" class="case-content">
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div>
+                                <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg mb-4">
+                                    <h3 class="font-bold text-red-800 text-lg mb-2">Case 1: Leaf Work Dominates</h3>
+                                    <div class="text-red-700 mb-3">$$f(n) = O(n^{\log_b a - \varepsilon})$$</div>
+                                    <p class="text-red-600 text-sm">The work at the root is polynomially smaller than
+                                        leaf work</p>
+                                </div>
+                                <div class="space-y-3">
+                                    <h4 class="font-semibold text-slate-700">What this means:</h4>
+                                    <ul class="space-y-2 text-slate-600">
+                                        <li>📈 The total work per level <strong>increases</strong> as we go down the tree</li>
+                                        <li>🌿 Most work happens at the <strong>leaves</strong></li>
+                                        <li>📊 The sum is dominated by its last term (geometric series with ratio &gt; 1)</li>
+                                    </ul>
+                                    <div class="bg-white border border-slate-200 rounded-lg p-4 mt-4">
+                                        <h4 class="font-semibold text-slate-700 mb-2">Answer:</h4>
+                                        <div class="text-2xl text-center text-red-600 font-bold">$$T(n) =
+                                            \Theta(n^{\log_b a})$$</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-gradient-to-br from-red-50 to-orange-50 rounded-xl p-6">
+                                <svg id="case1Tree" viewBox="0 0 350 250" class="w-full"></svg>
+                                <p class="text-center text-sm text-slate-600 mt-2">
+                                    $8T(n/2) + n$: the level totals grow. The last level, the leaves, is the largest
+                                </p>
+                            </div>
+                        </div>
+                        <div class="mt-6 bg-slate-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-slate-700 mb-2">📝 Example: $T(n) = 8T(n/2) + n$</h4>
+                            <div class="grid md:grid-cols-3 gap-4 text-sm">
+                                <div class="bg-white p-3 rounded">
+                                    <span class="text-slate-500">Find:</span> $a=8, b=2 \rightarrow \log_2 8 = 3$
+                                </div>
+                                <div class="bg-white p-3 rounded">
+                                    <span class="text-slate-500">Compare:</span> $f(n)=n$ vs $n^3$
+                                </div>
+                                <div class="bg-white p-3 rounded">
+                                    <span class="text-slate-500">Result:</span> $n = O(n^{3-\varepsilon})$ ✓
+                                </div>
+                            </div>
+                            <div class="text-center mt-3 text-xl font-bold text-red-600">
+                                $$T(n) = \Theta(n^3)$$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Case 2 Content -->
+                    <div id="case2" class="case-content hidden">
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div>
+                                <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded-lg mb-4">
+                                    <h3 class="font-bold text-green-800 text-lg mb-2">Case 2: Balanced Work</h3>
+                                    <div class="text-green-700 mb-3">$$f(n) = \Theta(n^{\log_b a} \log^k n)$$</div>
+                                    <p class="text-green-600 text-sm">Work at each level is roughly the same</p>
+                                </div>
+                                <div class="space-y-3">
+                                    <h4 class="font-semibold text-slate-700">What this means:</h4>
+                                    <ul class="space-y-2 text-slate-600">
+                                        <li>⚖️ The total work per level stays <strong>the same</strong> (when $k = 0$)</li>
+                                        <li>📈 Root work ≈ Leaf work</li>
+                                        <li>🧮 Sum = (work per level) × (number of levels)</li>
+                                    </ul>
+                                    <div class="bg-white border border-slate-200 rounded-lg p-4 mt-4">
+                                        <h4 class="font-semibold text-slate-700 mb-2">Answer:</h4>
+                                        <div class="text-2xl text-center text-green-600 font-bold">$$T(n) =
+                                            \Theta(n^{\log_b a} \log^{k+1} n)$$</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-gradient-to-br from-green-50 to-teal-50 rounded-xl p-6">
+                                <svg id="case2Tree" viewBox="0 0 350 250" class="w-full"></svg>
+                                <p class="text-center text-sm text-slate-600 mt-2">
+                                    $2T(n/2) + n$: the nodes get smaller, but every level total is $n$
+                                </p>
+                            </div>
+                        </div>
+                        <div class="mt-6 bg-slate-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-slate-700 mb-2">📝 Example: $T(n) = 2T(n/2) + n$</h4>
+                            <div class="grid md:grid-cols-3 gap-4 text-sm">
+                                <div class="bg-white p-3 rounded">
+                                    <span class="text-slate-500">Find:</span> $a=2, b=2 \rightarrow \log_2 2 = 1$
+                                </div>
+                                <div class="bg-white p-3 rounded">
+                                    <span class="text-slate-500">Compare:</span> $f(n)=n$ vs $n^1$
+                                </div>
+                                <div class="bg-white p-3 rounded">
+                                    <span class="text-slate-500">Result:</span> $n = \Theta(n^1 \log^0 n)$ ✓
+                                </div>
+                            </div>
+                            <div class="text-center mt-3 text-xl font-bold text-green-600">
+                                $$T(n) = \Theta(n \log n)$$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Case 3 Content -->
+                    <div id="case3" class="case-content hidden">
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div>
+                                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-lg mb-4">
+                                    <h3 class="font-bold text-blue-800 text-lg mb-2">Case 3: Root Work Dominates</h3>
+                                    <div class="text-blue-700 mb-3">$$f(n) = \Omega(n^{\log_b a + \varepsilon})$$</div>
+                                    <p class="text-blue-600 text-sm">The work at the root is polynomially larger than
+                                        leaf work</p>
+                                </div>
+                                <div class="space-y-3">
+                                    <h4 class="font-semibold text-slate-700">What this means:</h4>
+                                    <ul class="space-y-2 text-slate-600">
+                                        <li>📉 The total work per level <strong>decreases</strong> as we go down the tree</li>
+                                        <li>🌳 Most work happens at the <strong>root</strong></li>
+                                        <li>✅ Need: regularity condition $a \cdot f(n/b) \leq c \cdot f(n)$ for some $c &lt; 1$</li>
+                                    </ul>
+                                    <div class="bg-white border border-slate-200 rounded-lg p-4 mt-4">
+                                        <h4 class="font-semibold text-slate-700 mb-2">Answer:</h4>
+                                        <div class="text-2xl text-center text-blue-600 font-bold">$$T(n) =
+                                            \Theta(f(n))$$</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6">
+                                <svg id="case3Tree" viewBox="0 0 350 250" class="w-full"></svg>
+                                <p class="text-center text-sm text-slate-600 mt-2">
+                                    $T(n/2) + n$: the level totals shrink. The root is the largest, and the sum stays below $2n$
+                                </p>
+                            </div>
+                        </div>
+                        <div class="mt-6 bg-slate-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-slate-700 mb-2">📝 Example: $T(n) = T(n/2) + n$</h4>
+                            <div class="grid md:grid-cols-3 gap-4 text-sm">
+                                <div class="bg-white p-3 rounded">
+                                    <span class="text-slate-500">Find:</span> $a=1, b=2 \rightarrow \log_2 1 = 0$
+                                </div>
+                                <div class="bg-white p-3 rounded">
+                                    <span class="text-slate-500">Compare:</span> $f(n)=n$ vs $n^0=1$
+                                </div>
+                                <div class="bg-white p-3 rounded">
+                                    <span class="text-slate-500">Result:</span> $n = \Omega(n^{0 + \varepsilon})$ with $\varepsilon = 1$, and $f(n/2) = \frac{1}{2} f(n)$ ✓
+                                </div>
+                            </div>
+                            <div class="text-center mt-3 text-xl font-bold text-blue-600">
+                                $$T(n) = \Theta(n)$$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Examples Section -->
+        <section id="examples" class="mb-12">
+            <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-green-600 to-teal-600 px-8 py-4">
+                    <h2 class="text-xl font-bold text-white">🔬 Case Studies: Real Algorithm Examples</h2>
+                    <p class="text-green-100 text-sm">Apply the Master Theorem to Merge Sort and Quick Sort</p>
+                </div>
+
+                <div class="flex border-b border-slate-200 bg-slate-50">
+                    <button onclick="showExample('mergesort')"
+                        class="example-tab active flex-1 py-3 text-center font-semibold transition"
+                        data-example="mergesort">
+                        🔄 Merge Sort
+                    </button>
+                    <button onclick="showExample('quicksort')"
+                        class="example-tab flex-1 py-3 text-center font-semibold transition" data-example="quicksort">
+                        ⚡ Quick Sort
+                    </button>
+                </div>
+
+                <!-- Merge Sort Example -->
+                <div id="mergesort" class="example-content p-8">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <!-- Algorithm Description -->
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-4">Merge Sort Analysis</h3>
+                            <div class="bg-slate-50 rounded-lg p-4 mb-4">
+                                <h4 class="font-semibold text-slate-700 mb-2">How Merge Sort Works:</h4>
+                                <ol class="list-decimal list-inside space-y-2 text-slate-600">
+                                    <li>Divide array into <strong>2 equal halves</strong></li>
+                                    <li>Recursively sort each half</li>
+                                    <li>Merge the sorted halves in <strong>O(n)</strong> time</li>
+                                </ol>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                                    <h4 class="font-semibold text-yellow-800">Step 1: Identify Parameters</h4>
+                                    <div class="mt-2 space-y-1 text-yellow-700">
+                                        <p>• $a = 2$ (we split into 2 subproblems)</p>
+                                        <p>• $b = 2$ (each subproblem is half the size)</p>
+                                        <p>• $f(n) = n$ (merging takes linear time)</p>
+                                    </div>
+                                </div>
+                                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                    <h4 class="font-semibold text-blue-800">Step 2: Calculate Critical Exponent</h4>
+                                    <div class="mt-2">
+                                        <p class="text-blue-700">$$\log_b a = \log_2 2 = 1$$</p>
+                                        <p class="text-blue-600 mt-2">So we compare $f(n) = n$ with $n^{\log_b a} = n^1
+                                            = n$</p>
+                                    </div>
+                                </div>
+                                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                                    <h4 class="font-semibold text-green-800">Step 3: Match to Case</h4>
+                                    <div class="mt-2">
+                                        <p class="text-green-700">$$f(n) = n = \Theta(n^1 \cdot \log^0 n)$$</p>
+                                        <p class="text-green-600 mt-2">This matches <strong>Case 2</strong> with $k = 0$
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Visualization -->
+                        <div>
+                            <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 mb-4">
+                                <h4 class="font-semibold text-slate-700 mb-3 text-center">Recursion Tree for Merge Sort
+                                </h4>
+                                <svg id="mergeSortTree" viewBox="0 0 300 280" class="w-full"></svg>
+                            </div>
+                            <div class="bg-white border-2 border-green-400 rounded-lg p-4 text-center">
+                                <h4 class="font-semibold text-green-700 mb-2">Final Answer</h4>
+                                <div class="text-3xl font-bold text-green-600 mb-2">$$T(n) = \Theta(n \log n)$$</div>
+                                <p class="text-sm text-slate-500">Linear work at each of $\log_2 n + 1$ levels</p>
+                            </div>
+                            <div class="mt-4 bg-slate-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-slate-700 mb-2">💡 Intuition</h4>
+                                <p class="text-slate-600 text-sm">
+                                    At each level of recursion, we do O(n) work merging.
+                                    There are $\log_2 n + 1$ levels. So the total work is $n (\log_2 n + 1) = \Theta(n \log n)$.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Sort Example -->
+                <div id="quicksort" class="example-content hidden p-8">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <!-- Algorithm Description -->
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-4">Quick Sort Analysis</h3>
+                            <div class="bg-slate-50 rounded-lg p-4 mb-4">
+                                <h4 class="font-semibold text-slate-700 mb-2">How Quick Sort Works (Average Case):</h4>
+                                <ol class="list-decimal list-inside space-y-2 text-slate-600">
+                                    <li>Pick a pivot element</li>
+                                    <li>Partition array around pivot in <strong>O(n)</strong> time</li>
+                                    <li>Recursively sort each partition</li>
+                                </ol>
+                                <p class="text-sm text-slate-500 mt-2">
+                                    For a quick estimate of the <strong>average case</strong>, we treat the two partitions as equal. The exact average is also $\Theta(n \log n)$.
+                                </p>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                                    <h4 class="font-semibold text-yellow-800">Step 1: Identify Parameters</h4>
+                                    <div class="mt-2 space-y-1 text-yellow-700">
+                                        <p>• $a = 2$ (we sort 2 partitions)</p>
+                                        <p>• $b = 2$ (each partition is roughly half)</p>
+                                        <p>• $f(n) = n$ (partitioning takes linear time)</p>
+                                    </div>
+                                </div>
+                                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                    <h4 class="font-semibold text-blue-800">Step 2: Calculate Critical Exponent</h4>
+                                    <div class="mt-2">
+                                        <p class="text-blue-700">$$\log_b a = \log_2 2 = 1$$</p>
+                                        <p class="text-blue-600 mt-2">So we compare $f(n) = n$ with $n^{\log_b a} = n^1
+                                            = n$</p>
+                                    </div>
+                                </div>
+                                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                                    <h4 class="font-semibold text-green-800">Step 3: Match to Case</h4>
+                                    <div class="mt-2">
+                                        <p class="text-green-700">$$f(n) = n = \Theta(n^1 \cdot \log^0 n)$$</p>
+                                        <p class="text-green-600 mt-2">This matches <strong>Case 2</strong> with $k = 0$
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4 bg-red-50 border border-red-200 rounded-lg p-4">
+                                <h4 class="font-semibold text-red-800">⚠️ Worst Case Note</h4>
+                                <p class="text-red-700 text-sm mt-2">
+                                    In worst case (already sorted array), partitions are 0 and n-1.
+                                    This gives $T(n) = T(n-1) + T(0) + n = T(n-1) + n = \Theta(n^2)$.
+                                    <strong>The Master Theorem doesn't apply</strong> because the subproblem size $n-1$ is not of the form $n/b$ with a constant $b &gt; 1$.
+                                </p>
+                            </div>
+                        </div>
+                        <!-- Visualization -->
+                        <div>
+                            <div class="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-6 mb-4">
+                                <h4 class="font-semibold text-slate-700 mb-3 text-center">Average Case Recursion Tree
+                                </h4>
+                                <svg id="quickSortTree" viewBox="0 0 300 280" class="w-full"></svg>
+                            </div>
+                            <div class="bg-white border-2 border-orange-400 rounded-lg p-4 text-center">
+                                <h4 class="font-semibold text-orange-700 mb-2">Average Case Answer</h4>
+                                <div class="text-3xl font-bold text-orange-600 mb-2">$$T(n) = \Theta(n \log n)$$</div>
+                                <p class="text-sm text-slate-500">Linear work at each of $\log_2 n$ levels (on average)
+                                </p>
+                            </div>
+                            <div class="mt-4 bg-slate-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-slate-700 mb-2">💡 Why Average Case?</h4>
+                                <p class="text-slate-600 text-sm">
+                                    With a random pivot, most splits are balanced enough. The expected time is $\Theta(n \log n)$, the same growth as Merge Sort.
+                                </p>
+                            </div>
+                            <div class="mt-4 grid grid-cols-2 gap-4">
+                                <div class="bg-green-50 rounded-lg p-3 text-center">
+                                    <div class="text-green-700 font-semibold">Average</div>
+                                    <div class="text-green-600">$\Theta(n \log n)$</div>
+                                </div>
+                                <div class="bg-red-50 rounded-lg p-3 text-center">
+                                    <div class="text-red-700 font-semibold">Worst</div>
+                                    <div class="text-red-600">$\Theta(n^2)$</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice Problems -->
+        <section id="practice" class="mb-12">
+            <div class="bg-white rounded-2xl shadow-lg p-8 border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-800 mb-6">✏️ Practice Problems</h2>
+                <p class="text-slate-600 mb-6">Test your understanding! Click to reveal the answer.</p>
+
+                <div class="space-y-4">
+                    <div class="problem-card border border-slate-200 rounded-lg overflow-hidden">
+                        <button onclick="toggleAnswer(this)"
+                            class="w-full px-6 py-4 flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition">
+                            <span class="font-mono font-semibold">1. $T(n) = 4T(n/2) + n$</span>
+                            <span class="text-slate-400">Click to reveal →</span>
+                        </button>
+                        <div class="answer hidden px-6 py-4 bg-white border-t border-slate-200">
+                            <div class="grid md:grid-cols-4 gap-4 text-sm">
+                                <div class="bg-blue-50 p-3 rounded">
+                                    <p class="text-slate-500">a, b</p>
+                                    <p class="font-semibold">$a=4, b=2$</p>
+                                </div>
+                                <div class="bg-purple-50 p-3 rounded">
+                                    <p class="text-slate-500">$\log_b a$</p>
+                                    <p class="font-semibold">$\log_2 4 = 2$</p>
+                                </div>
+                                <div class="bg-green-50 p-3 rounded">
+                                    <p class="text-slate-500">Comparison</p>
+                                    <p class="font-semibold">$n$ vs $n^2$</p>
+                                </div>
+                                <div class="bg-yellow-50 p-3 rounded">
+                                    <p class="text-slate-500">Case</p>
+                                    <p class="font-semibold">Case 1</p>
+                                </div>
+                            </div>
+                            <div class="text-center mt-4 text-xl font-bold text-blue-600">
+                                $$T(n) = \Theta(n^2)$$
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="problem-card border border-slate-200 rounded-lg overflow-hidden">
+                        <button onclick="toggleAnswer(this)"
+                            class="w-full px-6 py-4 flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition">
+                            <span class="font-mono font-semibold">2. $T(n) = T(n/2) + 1$</span>
+                            <span class="text-slate-400">Click to reveal →</span>
+                        </button>
+                        <div class="answer hidden px-6 py-4 bg-white border-t border-slate-200">
+                            <div class="grid md:grid-cols-4 gap-4 text-sm">
+                                <div class="bg-blue-50 p-3 rounded">
+                                    <p class="text-slate-500">a, b</p>
+                                    <p class="font-semibold">$a=1, b=2$</p>
+                                </div>
+                                <div class="bg-purple-50 p-3 rounded">
+                                    <p class="text-slate-500">$\log_b a$</p>
+                                    <p class="font-semibold">$\log_2 1 = 0$</p>
+                                </div>
+                                <div class="bg-green-50 p-3 rounded">
+                                    <p class="text-slate-500">Comparison</p>
+                                    <p class="font-semibold">$1$ vs $n^0=1$</p>
+                                </div>
+                                <div class="bg-yellow-50 p-3 rounded">
+                                    <p class="text-slate-500">Case</p>
+                                    <p class="font-semibold">Case 2 (k=0)</p>
+                                </div>
+                            </div>
+                            <div class="text-center mt-4 text-xl font-bold text-green-600">
+                                $$T(n) = \Theta(\log n)$$
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="problem-card border border-slate-200 rounded-lg overflow-hidden">
+                        <button onclick="toggleAnswer(this)"
+                            class="w-full px-6 py-4 flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition">
+                            <span class="font-mono font-semibold">3. $T(n) = 2T(n/4) + \sqrt{n}$</span>
+                            <span class="text-slate-400">Click to reveal →</span>
+                        </button>
+                        <div class="answer hidden px-6 py-4 bg-white border-t border-slate-200">
+                            <div class="grid md:grid-cols-4 gap-4 text-sm">
+                                <div class="bg-blue-50 p-3 rounded">
+                                    <p class="text-slate-500">a, b</p>
+                                    <p class="font-semibold">$a=2, b=4$</p>
+                                </div>
+                                <div class="bg-purple-50 p-3 rounded">
+                                    <p class="text-slate-500">$\log_b a$</p>
+                                    <p class="font-semibold">$\log_4 2 = 0.5$</p>
+                                </div>
+                                <div class="bg-green-50 p-3 rounded">
+                                    <p class="text-slate-500">Comparison</p>
+                                    <p class="font-semibold">$\sqrt{n}$ vs $\sqrt{n}$</p>
+                                </div>
+                                <div class="bg-yellow-50 p-3 rounded">
+                                    <p class="text-slate-500">Case</p>
+                                    <p class="font-semibold">Case 2 (k=0)</p>
+                                </div>
+                            </div>
+                            <div class="text-center mt-4 text-xl font-bold text-green-600">
+                                $$T(n) = \Theta(\sqrt{n} \log n)$$
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="problem-card border border-slate-200 rounded-lg overflow-hidden">
+                        <button onclick="toggleAnswer(this)"
+                            class="w-full px-6 py-4 flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition">
+                            <span class="font-mono font-semibold">4. $T(n) = 3T(n/3) + n \log n$</span>
+                            <span class="text-slate-400">Click to reveal →</span>
+                        </button>
+                        <div class="answer hidden px-6 py-4 bg-white border-t border-slate-200">
+                            <div class="grid md:grid-cols-4 gap-4 text-sm">
+                                <div class="bg-blue-50 p-3 rounded">
+                                    <p class="text-slate-500">a, b</p>
+                                    <p class="font-semibold">$a=3, b=3$</p>
+                                </div>
+                                <div class="bg-purple-50 p-3 rounded">
+                                    <p class="text-slate-500">$\log_b a$</p>
+                                    <p class="font-semibold">$\log_3 3 = 1$</p>
+                                </div>
+                                <div class="bg-green-50 p-3 rounded">
+                                    <p class="text-slate-500">Comparison</p>
+                                    <p class="font-semibold">$n \log n$ vs $n^1$</p>
+                                </div>
+                                <div class="bg-yellow-50 p-3 rounded">
+                                    <p class="text-slate-500">Case</p>
+                                    <p class="font-semibold">Case 2 (k=1)</p>
+                                </div>
+                            </div>
+                            <div class="text-center mt-4 text-xl font-bold text-green-600">
+                                $$T(n) = \Theta(n \log^2 n)$$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary Card -->
+        <section class="mb-12">
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl shadow-lg p-8 text-white">
+                <h2 class="text-2xl font-bold mb-6 text-center">📋 Master Theorem Cheat Sheet</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-white/10 backdrop-blur rounded-xl p-6">
+                        <div class="text-3xl mb-3">1️⃣</div>
+                        <h3 class="font-bold text-lg mb-2">Case 1</h3>
+                        <div class="text-sm opacity-90 mb-3">$$f(n) \ll n^{\log_b a}$$</div>
+                        <p class="font-semibold">$$T(n) = \Theta(n^{\log_b a})$$</p>
+                        <p class="text-sm opacity-75 mt-2">"Leaves dominate"</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur rounded-xl p-6">
+                        <div class="text-3xl mb-3">2️⃣</div>
+                        <h3 class="font-bold text-lg mb-2">Case 2</h3>
+                        <div class="text-sm opacity-90 mb-3">$$f(n) \approx n^{\log_b a} \log^k n$$</div>
+                        <p class="font-semibold">$$T(n) = \Theta(n^{\log_b a} \log^{k+1} n)$$</p>
+                        <p class="text-sm opacity-75 mt-2">"Balanced"</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur rounded-xl p-6">
+                        <div class="text-3xl mb-3">3️⃣</div>
+                        <h3 class="font-bold text-lg mb-2">Case 3</h3>
+                        <div class="text-sm opacity-90 mb-3">$$f(n) \gg n^{\log_b a}$$</div>
+                        <p class="font-semibold">$$T(n) = \Theta(f(n))$$</p>
+                        <p class="text-sm opacity-75 mt-2">"Root dominates"</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-400 py-8 text-center">
+        <p>Master Theorem Interactive Visualization | Design & Analysis of Algorithms</p>
+        <p class="text-sm mt-2">Made for students who want to understand, not just memorize 🎓</p>
+    </footer>
+
+    <script>
+        // Current step tracking
+        let currentStep = 1;
+        const totalSteps = 10;
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function () {
+            renderIntroTree();
+            renderProofTree(1);
+            renderCaseTrees();
+            renderExampleTrees();
+            updateStepDisplay();
+        });
+
+        // Re-render MathJax after DOM changes
+        function reRenderMath() {
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        // Step navigation
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateStepDisplay();
+                renderProofTree(currentStep);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateStepDisplay();
+                renderProofTree(currentStep);
+            }
+        }
+
+        function updateStepDisplay() {
+            // Update content visibility
+            document.querySelectorAll('.step-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            const activeContent = document.querySelector(`[data-step="${currentStep}"]`);
+            if (activeContent) {
+                activeContent.classList.remove('hidden');
+            }
+
+            // Update progress bar
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('stepProgress').style.width = `${progress}%`;
+            // document.getElementById('stepBar').style.width = `${progress}%`; // stepBar doesn't exist, commented to avoid error
+            document.getElementById('stepCounter').textContent = `${currentStep} / ${totalSteps}`;
+
+            // Re-render math
+            setTimeout(reRenderMath, 100);
+        }
+
+        // Go to section
+        function goToSection(section) {
+            document.getElementById(section).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Show case
+        function showCase(caseNum) {
+            document.querySelectorAll('.case-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.case-tab').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(`case${caseNum}`).classList.remove('hidden');
+            document.querySelector(`[data-case="${caseNum}"]`).classList.add('active');
+        }
+
+        // Show example
+        function showExample(example) {
+            document.querySelectorAll('.example-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.example-tab').forEach(el => {
+                el.classList.remove('active', 'bg-blue-500', 'text-white');
+                el.classList.add('text-slate-600');
+            });
+
+            document.getElementById(example).classList.remove('hidden');
+            const activeTab = document.querySelector(`[data-example="${example}"]`);
+            activeTab.classList.add('active', 'bg-blue-500', 'text-white');
+            activeTab.classList.remove('text-slate-600');
+        }
+
+        // Toggle answer
+        function toggleAnswer(button) {
+            const answer = button.nextElementSibling;
+            const isHidden = answer.classList.contains('hidden');
+
+            // Close all others
+            document.querySelectorAll('.answer').forEach(a => a.classList.add('hidden'));
+            document.querySelectorAll('.problem-card button span:last-child').forEach(s => {
+                s.textContent = 'Click to reveal →';
+            });
+
+            if (isHidden) {
+                answer.classList.remove('hidden');
+                button.querySelector('span:last-child').textContent = 'Click to hide ↑';
+                setTimeout(reRenderMath, 100);
+            }
+        }
+
+        // SVG Tree Drawing Functions
+        function createNode(x, y, size, color, label) {
+            return `
+                <g transform="translate(${x}, ${y})"><g class="tree-node appear">
+                    <circle cx="0" cy="0" r="${size}" fill="${color}" class="node-circle"/>
+                    <text x="0" y="5" text-anchor="middle" fill="white" font-size="${size / 2}" font-weight="bold">${label}</text>
+                </g></g>
+            `;
+        }
+
+        function createEdge(x1, y1, x2, y2) {
+            return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#94a3b8" stroke-width="2" class="tree-line draw"/>`;
+        }
+
+        function renderIntroTree() {
+            const svg = document.getElementById('introTree');
+            svg.innerHTML = `
+                <!-- Level 0 -->
+                ${createNode(200, 30, 25, '#eab308', 'f(n)')}
+                <text x="230" y="35" class="level-label">Level 0</text>
+                
+                <!-- Edges to level 1 -->
+                ${createEdge(200, 55, 100, 110)}
+                ${createEdge(200, 55, 200, 110)}
+                ${createEdge(200, 55, 300, 110)}
+                
+                <!-- Level 1 -->
+                ${createNode(100, 135, 20, '#3b82f6', 'f(n/b)')}
+                ${createNode(200, 135, 20, '#3b82f6', 'f(n/b)')}
+                ${createNode(300, 135, 20, '#3b82f6', 'f(n/b)')}
+                <text x="330" y="140" class="level-label">Level 1</text>
+                
+                <!-- Edges to level 2 -->
+                ${createEdge(100, 155, 50, 200)}
+                ${createEdge(100, 155, 150, 200)}
+                ${createEdge(200, 155, 170, 200)}
+                ${createEdge(200, 155, 230, 200)}
+                ${createEdge(300, 155, 250, 200)}
+                ${createEdge(300, 155, 350, 200)}
+                
+                <!-- Level 2 -->
+                ${createNode(50, 220, 15, '#22c55e', 'f(n/b²)')}
+                ${createNode(150, 220, 15, '#22c55e', 'f(n/b²)')}
+                ${createNode(170, 220, 15, '#22c55e', 'f(n/b²)')}
+                ${createNode(230, 220, 15, '#22c55e', 'f(n/b²)')}
+                ${createNode(250, 220, 15, '#22c55e', 'f(n/b²)')}
+                ${createNode(350, 220, 15, '#22c55e', 'f(n/b²)')}
+                <text x="370" y="225" class="level-label">Level 2</text>
+                
+                <!-- ... -->
+                <text x="200" y="260" text-anchor="middle" fill="#6b7280" font-size="14">⋮</text>
+                
+                <!-- Leaves -->
+                <text x="200" y="285" text-anchor="middle" fill="#a855f7" font-size="12">Leaves: Θ(n^log_b a)</text>
+            `;
+        }
+
+        function renderProofTree(step) {
+            const svg = document.getElementById('proofTree');
+            const explanation = document.getElementById('treeExplanation');
+            let content = '';
+
+            switch (step) {
+                case 1:
+                    content = `
+                        ${createNode(200, 30, 25, '#eab308', 'f(n)')}
+                        <text x="200" y="70" text-anchor="middle" fill="#6b7280" font-size="12">T(n) = a·T(n/b) + f(n)</text>
+                    `;
+                    explanation.innerHTML = 'Start: Root represents the original problem of size n';
+                    break;
+                case 2:
+                    content = `
+                        ${createNode(200, 30, 25, '#eab308', 'f(n)')}
+                        ${createEdge(200, 55, 120, 100)}
+                        ${createEdge(200, 55, 280, 100)}
+                        ${createNode(120, 125, 20, '#3b82f6', 'f(n/b)')}
+                        ${createNode(280, 125, 20, '#3b82f6', 'f(n/b)')}
+                        <text x="200" y="170" text-anchor="middle" fill="#6b7280" font-size="11">T(n) = a²·T(n/b²) + a·f(n/b) + f(n)</text>
+                    `;
+                    explanation.innerHTML = 'Level 1: a subproblems, each of size n/b';
+                    break;
+                case 3:
+                    content = `
+                        ${createNode(200, 25, 22, '#eab308', 'f(n)')}
+                        ${createEdge(200, 47, 100, 80)}
+                        ${createEdge(200, 47, 300, 80)}
+                        ${createNode(100, 100, 18, '#3b82f6', 'f(n/b)')}
+                        ${createNode(300, 100, 18, '#3b82f6', 'f(n/b)')}
+                        ${createEdge(100, 118, 50, 150)}
+                        ${createEdge(100, 118, 150, 150)}
+                        ${createEdge(300, 118, 250, 150)}
+                        ${createEdge(300, 118, 350, 150)}
+                        ${createNode(50, 168, 14, '#22c55e', 'f(n/b²)')}
+                        ${createNode(150, 168, 14, '#22c55e', 'f(n/b²)')}
+                        ${createNode(250, 168, 14, '#22c55e', 'f(n/b²)')}
+                        ${createNode(350, 168, 14, '#22c55e', 'f(n/b²)')}
+                        <text x="200" y="210" text-anchor="middle" fill="#6b7280" font-size="10">Σ a^i · f(n/b^i) for i = 0 to k-1</text>
+                    `;
+                    explanation.innerHTML = 'Level 2: a² subproblems, each of size n/b²';
+                    break;
+                case 4:
+                    content = `
+                        ${createNode(200, 20, 18, '#eab308', 'f(n)')}
+                        ${createEdge(200, 38, 120, 60)}
+                        ${createEdge(200, 38, 280, 60)}
+                        ${createNode(120, 75, 15, '#3b82f6', 'f(n/b)')}
+                        ${createNode(280, 75, 15, '#3b82f6', 'f(n/b)')}
+                        ${createEdge(120, 90, 80, 110)}
+                        ${createEdge(120, 90, 160, 110)}
+                        ${createEdge(280, 90, 240, 110)}
+                        ${createEdge(280, 90, 320, 110)}
+                        ${createNode(80, 122, 12, '#22c55e', 'f(n/b²)')}
+                        ${createNode(160, 122, 12, '#22c55e', 'f(n/b²)')}
+                        ${createNode(240, 122, 12, '#22c55e', 'f(n/b²)')}
+                        ${createNode(320, 122, 12, '#22c55e', 'f(n/b²)')}
+                        <text x="200" y="150" text-anchor="middle" fill="#6b7280" font-size="14">⋮</text>
+                        <text x="200" y="175" text-anchor="middle" fill="#6b7280" font-size="11">Continue to level k</text>
+                        <text x="200" y="200" text-anchor="middle" fill="#6b7280" font-size="11">Total: Σ_{i=0}^{k-1} a^i · f(n/b^i)</text>
+                    `;
+                    explanation.innerHTML = 'Pattern: At level i, there are a^i nodes with work f(n/b^i)';
+                    break;
+                case 5:
+                    content = `
+                        ${createNode(200, 20, 18, '#eab308', 'f(n)')}
+                        ${createEdge(200, 38, 120, 60)}
+                        ${createEdge(200, 38, 280, 60)}
+                        ${createNode(120, 75, 15, '#3b82f6', 'f(n/b)')}
+                        ${createNode(280, 75, 15, '#3b82f6', 'f(n/b)')}
+                        <text x="200" y="105" text-anchor="middle" fill="#6b7280" font-size="14">⋮</text>
+                        <text x="200" y="130" text-anchor="middle" fill="#a855f7" font-size="11" font-weight="bold">Height = log_b n</text>
+                        <text x="200" y="150" text-anchor="middle" fill="#6b7280" font-size="10">(when n/b^h = 1)</text>
+                        <text x="200" y="180" text-anchor="middle" fill="#6b7280" font-size="14">⋮</text>
+                    `;
+                    explanation.innerHTML = 'Tree height h = log_b n (when subproblem size becomes 1)';
+                    break;
+                case 6:
+                    content = `
+                        ${createNode(200, 20, 15, '#eab308', 'f(n)')}
+                        <text x="200" y="45" text-anchor="middle" fill="#6b7280" font-size="14">⋮</text>
+                        <text x="200" y="75" text-anchor="middle" fill="#6b7280" font-size="14">⋮</text>
+                        <g transform="translate(200, 120)">
+                            <ellipse cx="0" cy="0" rx="120" ry="25" fill="#a855f7" opacity="0.3"/>
+                            <text x="0" y="5" text-anchor="middle" fill="#a855f7" font-size="12" font-weight="bold">a^h = n^log_b a leaves</text>
+                        </g>
+                        <text x="200" y="170" text-anchor="middle" fill="#a855f7" font-size="11">Leaf work = Θ(a^h) = Θ(n^log_b a)</text>
+                    `;
+                    explanation.innerHTML = 'Number of leaves = a^h = a^(log_b n) = n^(log_b a)';
+                    break;
+                case 7:
+                    content = `
+                        ${createNode(200, 25, 16, '#eab308', 'f(n)')}
+                        ${createEdge(200, 41, 120, 70)}
+                        ${createEdge(200, 41, 280, 70)}
+                        ${createNode(120, 82, 13, '#3b82f6', 'a·f(n/b)')}
+                        ${createNode(280, 82, 13, '#3b82f6', '')}
+                        <text x="200" y="115" text-anchor="middle" fill="#6b7280" font-size="14">⋮</text>
+                        <g transform="translate(200, 150)">
+                            <ellipse cx="0" cy="0" rx="80" ry="20" fill="#a855f7" opacity="0.3"/>
+                            <text x="0" y="5" text-anchor="middle" fill="#a855f7" font-size="11" font-weight="bold">n^log_b a</text>
+                        </g>
+                        <text x="200" y="195" text-anchor="middle" fill="#6b7280" font-size="10">Total = Leaves + Internal Levels</text>
+                    `;
+                    explanation.innerHTML = 'T(n) = Θ(n^log_b a) + Σ (work at each level)';
+                    break;
+                case 8:
+                    content = `
+                        <g transform="translate(100, 60)">
+                            <rect x="-60" y="-30" width="120" height="60" rx="10" fill="#a855f7" opacity="0.8"/>
+                            <text x="0" y="5" text-anchor="middle" fill="white" font-size="14" font-weight="bold">n^log_b a</text>
+                            <text x="0" y="45" text-anchor="middle" fill="#a855f7" font-size="10">Leaves</text>
+                        </g>
+                        <text x="200" y="60" text-anchor="middle" fill="#6b7280" font-size="24">vs</text>
+                        <g transform="translate(300, 60)">
+                            <rect x="-60" y="-30" width="120" height="60" rx="10" fill="#eab308" opacity="0.8"/>
+                            <text x="0" y="0" text-anchor="middle" fill="white" font-size="12" font-weight="bold">f(n)</text>
+                            <text x="0" y="20" text-anchor="middle" fill="white" font-size="12" font-weight="bold">(root)</text>
+                            <text x="0" y="45" text-anchor="middle" fill="#eab308" font-size="10">Root Work</text>
+                        </g>
+                        <text x="200" y="130" text-anchor="middle" fill="#6b7280" font-size="11">The larger one dominates!</text>
+                    `;
+                    explanation.innerHTML = 'Key insight: Compare n^log_b a (leaf work) vs f(n) (root work)';
+                    break;
+                case 9:
+                    content = `
+                        <g transform="translate(70, 50)">
+                            <rect x="-50" y="-25" width="100" height="50" rx="8" fill="#ef4444" opacity="0.8"/>
+                            <text x="0" y="5" text-anchor="middle" fill="white" font-size="11">f(n) &lt;&lt;</text>
+                        </g>
+                        <g transform="translate(200, 50)">
+                            <rect x="-50" y="-25" width="100" height="50" rx="8" fill="#22c55e" opacity="0.8"/>
+                            <text x="0" y="5" text-anchor="middle" fill="white" font-size="11">≈</text>
+                        </g>
+                        <g transform="translate(330, 50)">
+                            <rect x="-50" y="-25" width="100" height="50" rx="8" fill="#3b82f6" opacity="0.8"/>
+                            <text x="0" y="5" text-anchor="middle" fill="white" font-size="11">&gt;&gt; n^p</text>
+                        </g>
+                        <text x="70" y="90" text-anchor="middle" fill="#ef4444" font-size="10">Case 1</text>
+                        <text x="200" y="90" text-anchor="middle" fill="#22c55e" font-size="10">Case 2</text>
+                        <text x="330" y="90" text-anchor="middle" fill="#3b82f6" font-size="10">Case 3</text>
+                        <text x="200" y="120" text-anchor="middle" fill="#6b7280" font-size="11">Where p = log_b a</text>
+                    `;
+                    explanation.innerHTML = 'Three cases based on how f(n) compares to n^log_b a';
+                    break;
+                case 10:
+                    content = `
+                        <g transform="translate(65, 40)">
+                            <rect x="-55" y="-35" width="110" height="70" rx="10" fill="#ef4444"/>
+                            <text x="0" y="-10" text-anchor="middle" fill="white" font-size="11" font-weight="bold">Case 1</text>
+                            <text x="0" y="10" text-anchor="middle" fill="white" font-size="10">f(n) smaller</text>
+                            <text x="0" y="25" text-anchor="middle" fill="white" font-size="12">Θ(n^p)</text>
+                        </g>
+                        <g transform="translate(200, 40)">
+                            <rect x="-55" y="-35" width="110" height="70" rx="10" fill="#22c55e"/>
+                            <text x="0" y="-10" text-anchor="middle" fill="white" font-size="11" font-weight="bold">Case 2</text>
+                            <text x="0" y="10" text-anchor="middle" fill="white" font-size="10">Balanced</text>
+                            <text x="0" y="25" text-anchor="middle" fill="white" font-size="12">Θ(n^p log n)</text>
+                        </g>
+                        <g transform="translate(335, 40)">
+                            <rect x="-55" y="-35" width="110" height="70" rx="10" fill="#3b82f6"/>
+                            <text x="0" y="-10" text-anchor="middle" fill="white" font-size="11" font-weight="bold">Case 3</text>
+                            <text x="0" y="10" text-anchor="middle" fill="white" font-size="10">f(n) larger</text>
+                            <text x="0" y="25" text-anchor="middle" fill="white" font-size="12">Θ(f(n))</text>
+                        </g>
+                        <text x="200" y="100" text-anchor="middle" fill="#6b7280" font-size="11">where p = log_b a</text>
+                        <text x="200" y="130" text-anchor="middle" fill="#6b7280" font-size="10">Master Theorem complete! ✓</text>
+                    `;
+                    explanation.innerHTML = 'Summary: The three cases of the Master Theorem';
+                    break;
+            }
+
+            svg.innerHTML = content;
+        }
+
+        function renderCaseTrees() {
+            // Each row: nodes that are drawn, and the total work of that level on the right.
+            const row = (y, count, cost, total, color) => `
+                <text x="345" y="${y + 4}" text-anchor="end" fill="${color}" font-size="12" font-weight="bold">${count} × ${cost} = ${total}</text>`;
+            const dots = (x, y) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#6b7280" font-size="14">…</text>`;
+            const more = `<text x="110" y="215" text-anchor="middle" fill="#6b7280" font-size="14">⋮</text>`;
+            const note = (text, color) => `<text x="175" y="240" text-anchor="middle" fill="${color}" font-size="12" font-weight="bold">${text}</text>`;
+
+            // Case 1: T(n) = 8T(n/2) + n, level totals grow
+            document.getElementById('case1Tree').innerHTML = `
+                ${createEdge(110, 45, 50, 90)}
+                ${createEdge(110, 45, 170, 90)}
+                ${createNode(110, 30, 18, '#ef4444', 'n')}
+                ${createEdge(50, 120, 25, 160)}
+                ${createEdge(50, 120, 75, 160)}
+                ${createEdge(170, 120, 145, 160)}
+                ${createEdge(170, 120, 195, 160)}
+                ${createNode(50, 105, 18, '#f97316', 'n/2')}
+                ${dots(110, 108)}
+                ${createNode(170, 105, 18, '#f97316', 'n/2')}
+                ${createNode(25, 178, 17, '#eab308', 'n/4')}
+                ${createNode(75, 178, 17, '#eab308', 'n/4')}
+                ${dots(110, 181)}
+                ${createNode(145, 178, 17, '#eab308', 'n/4')}
+                ${createNode(195, 178, 17, '#eab308', 'n/4')}
+                ${row(30, 1, 'n', 'n', '#b91c1c')}
+                ${row(105, 8, 'n/2', '4n', '#b91c1c')}
+                ${row(178, 64, 'n/4', '16n', '#b91c1c')}
+                ${more}
+                ${note('Level totals grow: the leaves dominate', '#ef4444')}
+            `;
+
+            // Case 2: T(n) = 2T(n/2) + n, level totals are equal
+            document.getElementById('case2Tree').innerHTML = `
+                ${createEdge(110, 45, 50, 90)}
+                ${createEdge(110, 45, 170, 90)}
+                ${createNode(110, 30, 18, '#22c55e', 'n')}
+                ${createEdge(50, 120, 25, 160)}
+                ${createEdge(50, 120, 75, 160)}
+                ${createEdge(170, 120, 145, 160)}
+                ${createEdge(170, 120, 195, 160)}
+                ${createNode(50, 105, 18, '#22c55e', 'n/2')}
+                ${createNode(170, 105, 18, '#22c55e', 'n/2')}
+                ${createNode(25, 178, 17, '#22c55e', 'n/4')}
+                ${createNode(75, 178, 17, '#22c55e', 'n/4')}
+                ${createNode(145, 178, 17, '#22c55e', 'n/4')}
+                ${createNode(195, 178, 17, '#22c55e', 'n/4')}
+                ${row(30, 1, 'n', 'n', '#15803d')}
+                ${row(105, 2, 'n/2', 'n', '#15803d')}
+                ${row(178, 4, 'n/4', 'n', '#15803d')}
+                ${more}
+                ${note('Every level costs n: multiply by the number of levels', '#22c55e')}
+            `;
+
+            // Case 3: T(n) = T(n/2) + n, level totals shrink
+            document.getElementById('case3Tree').innerHTML = `
+                ${createEdge(110, 45, 110, 90)}
+                ${createNode(110, 30, 18, '#3b82f6', 'n')}
+                ${createEdge(110, 120, 110, 160)}
+                ${createNode(110, 105, 18, '#8b5cf6', 'n/2')}
+                ${createNode(110, 178, 17, '#a855f7', 'n/4')}
+                ${row(30, 1, 'n', 'n', '#1d4ed8')}
+                ${row(105, 1, 'n/2', 'n/2', '#1d4ed8')}
+                ${row(178, 1, 'n/4', 'n/4', '#1d4ed8')}
+                ${more}
+                ${note('Level totals shrink: the root dominates', '#3b82f6')}
+            `;
+        }
+
+        function renderExampleTrees() {
+            // Merge Sort Tree
+            const mergeSvg = document.getElementById('mergeSortTree');
+            mergeSvg.innerHTML = `
+                ${createNode(150, 30, 20, '#22c55e', 'n')}
+                ${createEdge(150, 50, 80, 85)}
+                ${createEdge(150, 50, 220, 85)}
+                ${createNode(80, 100, 17, '#22c55e', 'n/2')}
+                ${createNode(220, 100, 17, '#22c55e', 'n/2')}
+                ${createEdge(80, 117, 40, 145)}
+                ${createEdge(80, 117, 120, 145)}
+                ${createEdge(220, 117, 180, 145)}
+                ${createEdge(220, 117, 260, 145)}
+                ${createNode(40, 160, 14, '#22c55e', 'n/4')}
+                ${createNode(120, 160, 14, '#22c55e', 'n/4')}
+                ${createNode(180, 160, 14, '#22c55e', 'n/4')}
+                ${createNode(260, 160, 14, '#22c55e', 'n/4')}
+                <text x="150" y="200" text-anchor="middle" fill="#6b7280" font-size="11">⋮</text>
+                <text x="150" y="225" text-anchor="middle" fill="#22c55e" font-size="11">log₂ n + 1 levels</text>
+                <text x="150" y="245" text-anchor="middle" fill="#22c55e" font-size="10" font-weight="bold">Each: O(n) → Total: O(n log n)</text>
+            `;
+
+            // Quick Sort Tree
+            const quickSvg = document.getElementById('quickSortTree');
+            quickSvg.innerHTML = `
+                ${createNode(150, 30, 20, '#f97316', 'n')}
+                ${createEdge(150, 50, 80, 85)}
+                ${createEdge(150, 50, 220, 85)}
+                ${createNode(80, 100, 17, '#f97300', 'n/2')}
+                ${createNode(220, 100, 17, '#f97300', 'n/2')}
+                ${createEdge(80, 117, 40, 145)}
+                ${createEdge(80, 117, 120, 145)}
+                ${createEdge(220, 117, 180, 145)}
+                ${createEdge(220, 117, 260, 145)}
+                ${createNode(40, 160, 14, '#fb923c', 'n/4')}
+                ${createNode(120, 160, 14, '#fb923c', 'n/4')}
+                ${createNode(180, 160, 14, '#fb923c', 'n/4')}
+                ${createNode(260, 160, 14, '#fb923c', 'n/4')}
+                <text x="150" y="200" text-anchor="middle" fill="#6b7280" font-size="11">⋮</text>
+                <text x="150" y="225" text-anchor="middle" fill="#f97316" font-size="11">≈ log₂ n levels (avg)</text>
+                <text x="150" y="245" text-anchor="middle" fill="#f97316" font-size="10" font-weight="bold">Each: O(n) → Total: O(n log n)</text>
+            `;
+        }
+
+        // Smooth scroll with offset for header
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Initialize example tabs
+        document.querySelector('.example-tab.active').classList.add('bg-blue-500', 'text-white');
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

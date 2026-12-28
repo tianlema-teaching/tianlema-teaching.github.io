@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Reading &amp; Practice - Lecture 14</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .solution {
+            display: none;
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            color: blue;
+            text-decoration: underline;
+        }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: center; }
+        th { background: #f5f5f5; }
+        td.l, th.l { text-align: left; }
+        td.hit { background: #d1fae5; font-weight: bold; }
+    </style>
+    <script>
+        function toggle(id) {
+            var x = document.getElementById(id);
+            x.style.display = x.style.display === "block" ? "none" : "block";
+        }
+    </script>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 14: Introduction to Dynamic Programming</a></nav>
+    <h1>Lecture 14: Reading &amp; Practice</h1>
+    <p>Topic: why dynamic programming works, memoization and tabulation, rod cutting</p>
+
+    <h2>What to Read</h2>
+    <ul>
+        <li>CLRS, 4th edition, <b>Chapter 14: Dynamic Programming</b>. Read the introduction and Section 14.1 (rod cutting).</li>
+        <li>Section 14.3 (elements of dynamic programming): optimal substructure and overlapping subproblems. Read it again after the next lecture.</li>
+        <li>Section 14.2 (matrix-chain multiplication) is optional. It is a good second example.</li>
+    </ul>
+
+    <h2>Practice Problems</h2>
+    <p>Try each problem first. Then click to open the short answer. The problems get harder from top to bottom.</p>
+
+    <div class="problem">
+        <h3>1. Repeated work</h3>
+        <p>We compute $F(8)$ with the plain recursion. How many times is $F(4)$ computed?</p>
+        <div class="show-btn" onclick="toggle('sol1')">Show / hide answer</div>
+        <div id="sol1" class="solution">
+            <p><b>5 times.</b> $F(8)$ calls $F(7)$ and $F(6)$. The number of calls to $F(4)$ grows like the Fibonacci numbers: 1 time from $F(4)$ or $F(5)$, 2 from $F(6)$, 3 from $F(7)$, 5 from $F(8)$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>2. Order of the table</h3>
+        <p>A student fills the rod cutting table from $r[n]$ down to $r[1]$. What goes wrong?</p>
+        <div class="show-btn" onclick="toggle('sol2')">Show / hide answer</div>
+        <div id="sol2" class="solution">
+            <p>$r[n]$ needs $r[n-1], \ldots, r[0]$, and they are not ready yet. Bottom-up must go from small to large.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>3. Is merge sort dynamic programming?</h3>
+        <p>Merge sort also solves smaller subproblems. Why do we not need a table?</p>
+        <div class="show-btn" onclick="toggle('sol3')">Show / hide answer</div>
+        <div id="sol3" class="solution">
+            <p>Its subproblems do not overlap. Each half is a different part of the array and is sorted only once. A table would never be used a second time.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>4. Rod cutting by hand</h3>
+        <p>Prices for lengths 1 to 5 are 3, 7, 8, 14, 15. Fill in $r$ and $s$ (take the first best $i$). Which pieces do you sell for a rod of length 5?</p>
+        <div class="show-btn" onclick="toggle('sol4')">Show / hide answer</div>
+        <div id="sol4" class="solution">
+            <table><tr><th class=l>j</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><td class=l>r[j]</td><td>0</td><td>3</td><td>7</td><td>10</td><td>14</td><td>17</td></tr><tr><td class=l>s[j]</td><td>–</td><td>1</td><td>2</td><td>1</td><td>2</td><td>1</td></tr></table>
+            <p>$s[5] = 1$, $s[4] = 2$, $s[2] = 2$: pieces 1, 2, 2 with revenue $3 + 7 + 7 = 17$. (The pieces 1 and 4 also give 17.)</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>5. How many ways to cut?</h3>
+        <p>In how many ways can you cut a rod of length 5 into pieces of integer length, if the order of the pieces matters? What does this say about trying all ways?</p>
+        <div class="show-btn" onclick="toggle('sol5')">Show / hide answer</div>
+        <div id="sol5" class="solution">
+            <p>There are 4 places where we can cut or not cut: $2^4 = 16$ ways. In general $2^{n-1}$, so trying all ways is exponential. The table needs only $\Theta(n^2)$ steps.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>6. No two neighbors</h3>
+        <p>The numbers are 6, 2, 5, 9, 1. Choose some of them so that no two chosen numbers are neighbors. Make the sum as large as possible. Give the subproblem, the recurrence and the table.</p>
+        <div class="show-btn" onclick="toggle('sol6')">Show / hide answer</div>
+        <div id="sol6" class="solution">
+            <p>$M_i$ = best sum with the first $i$ numbers. Question: do we take number $i$? $M_i = \max(M_{i-1},\ a_i + M_{i-2})$, $M_0 = 0$, $M_1 = a_1$.</p>
+            <table><tr><th class=l>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><td class=l>a<sub>i</sub></td><td>–</td><td>6</td><td>2</td><td>5</td><td>9</td><td>1</td></tr><tr><td class=l>M<sub>i</sub></td><td>0</td><td>6</td><td>6</td><td>11</td><td>15</td><td>15</td></tr></table>
+            <p>Best sum 15 = 6 + 9.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>7. At most k pieces</h3>
+        <p>Now you may sell at most $k$ pieces. What is the subproblem? Write the recurrence and the running time.</p>
+        <div class="show-btn" onclick="toggle('sol7')">Show / hide answer</div>
+        <div id="sol7" class="solution">
+            <p>One number is no longer enough. Let $R[k][j]$ be the best revenue for a rod of length $j$ with at most $k$ pieces. $R[0][0] = 0$, and $R[0][j]$ is not possible for $j \gt 0$ (use $-\infty$).</p>
+            <p>$$R[k][j] = \max\left(R[k-1][j],\ \max_{1 \le i \le j}(p_i + R[k-1][j-i])\right)$$</p>
+            <p>There are $kn$ cells and each needs $O(n)$ steps: $O(kn^2)$.</p>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

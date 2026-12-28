@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Multiplication: From O(n³) to the Unknown</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            text-align: center;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+            margin-bottom: 40px;
+        }
+
+        .chapter {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        h2 {
+            color: #00d4ff;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(0,212,255,0.3);
+        }
+
+        h3 {
+            color: #7b2cbf;
+            margin: 25px 0 15px 0;
+        }
+
+        .matrix-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .matrix {
+            display: grid;
+            gap: 2px;
+            background: rgba(0,212,255,0.2);
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #00d4ff;
+        }
+
+        .matrix.size-2 { grid-template-columns: repeat(2, 50px); }
+        .matrix.size-3 { grid-template-columns: repeat(3, 40px); }
+        .matrix.size-4 { grid-template-columns: repeat(4, 35px); }
+
+        .matrix-cell {
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            height: 40px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .matrix-cell.highlight {
+            background: #7b2cbf;
+            transform: scale(1.1);
+        }
+
+        .operator {
+            font-size: 2em;
+            color: #00d4ff;
+        }
+
+        .code-block {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+            border-left: 4px solid #00d4ff;
+        }
+
+        .code-block code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            color: #c9d1d9;
+        }
+
+        .keyword { color: #ff7b72; }
+        .comment { color: #8b949e; }
+        .number { color: #79c0ff; }
+
+        .insight-box {
+            background: linear-gradient(135deg, rgba(123,44,191,0.2), rgba(0,212,255,0.2));
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #7b2cbf;
+        }
+
+        .insight-box h4 {
+            color: #7b2cbf;
+            margin-bottom: 10px;
+        }
+
+        .proof-section {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .proof-header {
+            background: rgba(123,44,191,0.3);
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .proof-header:hover {
+            background: rgba(123,44,191,0.5);
+        }
+
+        .proof-content {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.3s;
+        }
+
+        .proof-content.open {
+            max-height: 2000px;
+            padding: 20px;
+        }
+
+        .toggle-icon {
+            font-size: 1.5em;
+            transition: transform 0.3s;
+        }
+
+        .toggle-icon.open {
+            transform: rotate(45deg);
+        }
+
+        .formula {
+            background: rgba(0,0,0,0.4);
+            padding: 15px 25px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            text-align: center;
+            border: 1px solid rgba(0,212,255,0.3);
+        }
+
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, #00d4ff, #7b2cbf);
+            border-radius: 2px;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-content {
+            width: 45%;
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: #00d4ff;
+            border-radius: 50%;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 20px;
+            z-index: 1;
+            box-shadow: 0 0 20px rgba(0,212,255,0.5);
+        }
+
+        .timeline-year {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .timeline-exponent {
+            font-size: 1.2em;
+            color: #7b2cbf;
+            font-family: 'Courier New', monospace;
+        }
+
+        .comparison-chart {
+            margin: 30px 0;
+        }
+
+        .bar-container {
+            margin: 15px 0;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .bar {
+            height: 30px;
+            border-radius: 15px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            font-weight: bold;
+        }
+
+        .interactive-demo {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,212,255,0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .step-display {
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .strassen-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .strassen-product {
+            background: rgba(0,212,255,0.1);
+            border-radius: 12px;
+            padding: 15px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .strassen-product:hover {
+            border-color: #00d4ff;
+            background: rgba(0,212,255,0.2);
+        }
+
+        .strassen-product h4 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .strassen-product .formula {
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+
+        .limit-visualization {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .omega-display {
+            font-size: 4em;
+            font-weight: bold;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .omega-range {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            font-size: 1.3em;
+        }
+
+        .omega-bound {
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .lower-bound {
+            background: rgba(0,255,0,0.2);
+            border: 2px solid #00ff00;
+        }
+
+        .upper-bound {
+            background: rgba(255,100,100,0.2);
+            border: 2px solid #ff6464;
+        }
+
+        .mystery-zone {
+            background: linear-gradient(90deg, rgba(0,255,0,0.2), rgba(255,100,100,0.2));
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        th {
+            background: rgba(0,212,255,0.2);
+            color: #00d4ff;
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .footnote {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item,
+            .timeline-item:nth-child(even) {
+                flex-direction: row;
+            }
+
+            .timeline-content {
+                width: calc(100% - 60px);
+                margin-left: 40px;
+            }
+
+            .timeline-dot {
+                left: 20px;
+            }
+
+            .strassen-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover, .nav-tab.active {
+            background: rgba(0,212,255,0.2);
+            border-color: #00d4ff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .multiplication-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .multiplication-step.active {
+            background: rgba(0,212,255,0.3);
+            border: 1px solid #00d4ff;
+        }
+
+        .count-display {
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+            color: #00d4ff;
+            margin: 20px 0;
+        }
+
+        .visual-split {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+        }
+
+        .quadrant {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5em;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .quadrant.A { background: rgba(255,100,100,0.5); }
+        .quadrant.B { background: rgba(100,255,100,0.5); }
+        .quadrant.C { background: rgba(100,100,255,0.5); }
+        .quadrant.D { background: rgba(255,255,100,0.5); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Matrix Multiplication Complexity</h1>
+        <p class="subtitle">From O(n³) to the Edge of Mathematical Knowledge</p>
+
+        <!-- Chapter 1: The Basics -->
+        <div class="chapter">
+            <h2>Chapter 1: Why Does Anyone Care?</h2>
+            
+            <p>Matrix multiplication is <strong>everywhere</strong>: computer graphics, machine learning, physics simulations, Google's PageRank, Netflix recommendations, weather prediction, and quantum computing.</p>
+
+            <p>When you multiply two n×n matrices, the naive method does <strong>n³ operations</strong>. For a 1000×1000 matrix, that's 1 billion operations. For a 10,000×10,000 matrix? 1 trillion.</p>
+
+            <div class="insight-box">
+                <h4>💡 The Big Question</h4>
+                <p>Is n³ the best we can do? In 1969, a mathematician named Volker Strassen shocked the world by proving: <strong>No.</strong></p>
+            </div>
+
+            <h3>What is Matrix Multiplication?</h3>
+            
+            <p>Given two matrices A and B, the product C = A × B is computed by:</p>
+            
+            <div class="formula">
+                C[i][j] = Σ A[i][k] × B[k][j] for k = 1 to n
+            </div>
+
+            <p>In plain English: to find entry C[i][j], take row i of A and column j of B, multiply matching pairs, and add them up.</p>
+
+            <div class="interactive-demo">
+                <h4>Interactive: Watch the Naive Algorithm</h4>
+                <div class="matrix-container">
+                    <div class="matrix size-2" id="matrixA">
+                        <div class="matrix-cell" id="a11">a₁₁</div>
+                        <div class="matrix-cell" id="a12">a₁₂</div>
+                        <div class="matrix-cell" id="a21">a₂₁</div>
+                        <div class="matrix-cell" id="a22">a₂₂</div>
+                    </div>
+                    <span class="operator">×</span>
+                    <div class="matrix size-2" id="matrixB">
+                        <div class="matrix-cell" id="b11">b₁₁</div>
+                        <div class="matrix-cell" id="b12">b₁₂</div>
+                        <div class="matrix-cell" id="b21">b₂₁</div>
+                        <div class="matrix-cell" id="b22">b₂₂</div>
+                    </div>
+                    <span class="operator">=</span>
+                    <div class="matrix size-2" id="matrixC">
+                        <div class="matrix-cell" id="c11">c₁₁</div>
+                        <div class="matrix-cell" id="c12">c₁₂</div>
+                        <div class="matrix-cell" id="c21">c₂₁</div>
+                        <div class="matrix-cell" id="c22">c₂₂</div>
+                    </div>
+                </div>
+                <div class="count-display">Multiplications: <span id="multCount">0</span> / 8</div>
+                <div class="demo-controls">
+                    <button id="naiveDemo">Run Naive Algorithm</button>
+                    <button id="resetDemo">Reset</button>
+                </div>
+                <div id="naiveExplanation" style="text-align: center; margin-top: 15px;">
+                    <p>For 2×2 matrices: 8 multiplications, 4 additions</p>
+                    <p>For n×n matrices: n³ multiplications, n²(n-1) additions</p>
+                </div>
+            </div>
+
+            <div class="code-block">
+                <code>
+<span class="keyword">for</span> i = 1 <span class="keyword">to</span> n:           <span class="comment">// n iterations</span>
+    <span class="keyword">for</span> j = 1 <span class="keyword">to</span> n:       <span class="comment">// × n iterations</span>
+        C[i][j] = 0
+        <span class="keyword">for</span> k = 1 <span class="keyword">to</span> n:   <span class="comment">// × n iterations → n³ total!</span>
+            C[i][j] += A[i][k] × B[k][j]
+                </code>
+            </div>
+        </div>
+
+        <!-- Chapter 2: Strassen's Algorithm -->
+        <div class="chapter">
+            <h2>Chapter 2: Strassen's Breakthrough (1969)</h2>
+
+            <div class="insight-box">
+                <h4>🧠 The Key Insight</h4>
+                <p>For 2×2 matrices, the naive method needs <strong>8 multiplications</strong>. Strassen found a way to do it with only <strong>7 multiplications</strong> (but more additions).</p>
+                <p style="margin-top: 10px;"><em>"Why does 1 less multiplication matter?"</em> — Because this applies recursively! And multiplications are expensive, additions are cheap.</p>
+            </div>
+
+            <h3>The Setup: Block Matrix Multiplication</h3>
+            
+            <p>Split each n×n matrix into four (n/2)×(n/2) blocks:</p>
+
+            <div class="matrix-container">
+                <div class="visual-split">
+                    <div class="quadrant A">A</div>
+                    <div class="quadrant B">B</div>
+                    <div class="quadrant C">C</div>
+                    <div class="quadrant D">D</div>
+                </div>
+                <span class="operator">×</span>
+                <div class="visual-split">
+                    <div class="quadrant A">E</div>
+                    <div class="quadrant B">F</div>
+                    <div class="quadrant C">G</div>
+                    <div class="quadrant D">H</div>
+                </div>
+            </div>
+
+            <p>Using block multiplication (which works just like regular multiplication):</p>
+            
+            <div class="formula">
+                Top-left = AE + BG<br>
+                Top-right = AF + BH<br>
+                Bottom-left = CE + DG<br>
+                Bottom-right = CF + DH
+            </div>
+
+            <p>This needs <strong>8 block multiplications</strong>. Strassen's genius was finding a way to get the same result with only <strong>7</strong>.</p>
+
+            <h3>The Seven Magic Products</h3>
+
+            <div class="strassen-grid">
+                <div class="strassen-product">
+                    <h4>M₁</h4>
+                    <div class="formula">M₁ = (A + D)(E + H)</div>
+                </div>
+                <div class="strassen-product">
+                    <h4>M₂</h4>
+                    <div class="formula">M₂ = (C + D)E</div>
+                </div>
+                <div class="strassen-product">
+                    <h4>M₃</h4>
+                    <div class="formula">M₃ = A(F − H)</div>
+                </div>
+                <div class="strassen-product">
+                    <h4>M₄</h4>
+                    <div class="formula">M₄ = D(G − E)</div>
+                </div>
+                <div class="strassen-product">
+                    <h4>M₅</h4>
+                    <div class="formula">M₅ = (A + B)H</div>
+                </div>
+                <div class="strassen-product">
+                    <h4>M₆</h4>
+                    <div class="formula">M₆ = (C − A)(E + F)</div>
+                </div>
+                <div class="strassen-product">
+                    <h4>M₇</h4>
+                    <div class="formula">M₇ = (B − D)(G + H)</div>
+                </div>
+            </div>
+
+            <h3>Reconstructing the Result</h3>
+            
+            <div class="formula">
+                Top-left = M₁ + M₄ − M₅ + M₇<br>
+                Top-right = M₃ + M₅<br>
+                Bottom-left = M₂ + M₄<br>
+                Bottom-right = M₁ − M₂ + M₃ + M₆
+            </div>
+
+            <!-- Proof Section -->
+            <div class="proof-section">
+                <div class="proof-header" onclick="toggleProof('proof1')">
+                    <span><strong>📜 PROOF: Why does this actually work?</strong></span>
+                    <span class="toggle-icon" id="icon-proof1">+</span>
+                </div>
+                <div class="proof-content" id="proof1">
+                    <p>Let's verify each quadrant algebraically. Remember:</p>
+                    <ul style="margin: 10px 0 20px 30px;">
+                        <li>We need: Top-left = AE + BG</li>
+                        <li>We need: Top-right = AF + BH</li>
+                        <li>We need: Bottom-left = CE + DG</li>
+                        <li>We need: Bottom-right = CF + DH</li>
+                    </ul>
+
+                    <h4 style="color: #00d4ff; margin: 20px 0 10px 0;">Verify Top-Left = M₁ + M₄ − M₅ + M₇</h4>
+                    <div class="code-block">
+                        <code>
+M₁ + M₄ − M₅ + M₇
+= (A + D)(E + H) + D(G − E) − (A + B)H + (B − D)(G + H)
+
+Expand (A + D)(E + H):
+= AE + AH + DE + DH
+
+Expand D(G − E):
+= DG − DE
+
+Expand (A + B)H:
+= AH + BH
+
+Expand (B − D)(G + H):
+= BG + BH − DG − DH
+
+Now add them all:
+= [AE + AH + DE + DH] + [DG − DE] − [AH + BH] + [BG + BH − DG − DH]
+
+Collect terms:
+= AE + AH − AH + DE − DE + DH − DH + DG − DG + BH − BH + BG
+= AE + BG ✓
+                        </code>
+                    </div>
+
+                    <h4 style="color: #00d4ff; margin: 20px 0 10px 0;">Verify Top-Right = M₃ + M₅</h4>
+                    <div class="code-block">
+                        <code>
+M₃ + M₅
+= A(F − H) + (A + B)H
+= AF − AH + AH + BH
+= AF + BH ✓
+                        </code>
+                    </div>
+
+                    <h4 style="color: #00d4ff; margin: 20px 0 10px 0;">Verify Bottom-Left = M₂ + M₄</h4>
+                    <div class="code-block">
+                        <code>
+M₂ + M₄
+= (C + D)E + D(G − E)
+= CE + DE + DG − DE
+= CE + DG ✓
+                        </code>
+                    </div>
+
+                    <h4 style="color: #00d4ff; margin: 20px 0 10px 0;">Verify Bottom-Right = M₁ − M₂ + M₃ + M₆</h4>
+                    <div class="code-block">
+                        <code>
+M₁ − M₂ + M₃ + M₆
+= (A + D)(E + H) − (C + D)E + A(F − H) + (C − A)(E + F)
+
+Expand each:
+= AE + AH + DE + DH − CE − DE + AF − AH + CE + CF − AE − AF
+
+Collect terms:
+= AE − AE + AH − AH + DE − DE + DH − CE + CE + AF − AF + CF
+= CF + DH ✓
+                        </code>
+                    </div>
+
+                    <p style="margin-top: 20px; padding: 15px; background: rgba(0,255,0,0.1); border-radius: 8px;">
+                        <strong>∎ QED:</strong> All four quadrants are correctly computed using only 7 multiplications!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Complexity Proof -->
+            <div class="proof-section">
+                <div class="proof-header" onclick="toggleProof('proof2')">
+                    <span><strong>📊 PROOF: Why is the complexity O(n^2.807)?</strong></span>
+                    <span class="toggle-icon" id="icon-proof2">+</span>
+                </div>
+                <div class="proof-content" id="proof2">
+                    <p>The recurrence relation for Strassen's algorithm is:</p>
+                    
+                    <div class="formula">
+                        T(n) = 7·T(n/2) + O(n²)
+                    </div>
+
+                    <p>The 7 comes from 7 recursive multiplications on matrices of size n/2.<br>
+                    The O(n²) comes from the 18 matrix additions/subtractions (each costs O(n²)).</p>
+
+                    <h4 style="color: #00d4ff; margin: 20px 0 10px 0;">Using the Master Theorem</h4>
+                    
+                    <p>For recurrences of the form T(n) = a·T(n/b) + O(n^d):</p>
+                    
+                    <ul style="margin: 15px 0 15px 30px;">
+                        <li>If log_b(a) > d: T(n) = O(n^(log_b(a)))</li>
+                        <li>If log_b(a) = d: T(n) = O(n^d · log n)</li>
+                        <li>If log_b(a) < d: T(n) = O(n^d)</li>
+                    </ul>
+
+                    <p>For Strassen: a = 7, b = 2, d = 2</p>
+                    
+                    <div class="formula">
+                        log₂(7) = log(7)/log(2) ≈ 2.807 > 2 = d
+                    </div>
+
+                    <p>So we're in case 1:</p>
+                    
+                    <div class="formula">
+                        T(n) = O(n^(log₂7)) = O(n^2.807...)
+                    </div>
+
+                    <h4 style="color: #00d4ff; margin: 20px 0 10px 0;">Why Does Fewer Multiplications Help?</h4>
+                    
+                    <p>Compare with naive block multiplication:</p>
+                    <ul style="margin: 15px 0 15px 30px;">
+                        <li>Naive: T(n) = 8·T(n/2) + O(n²) → O(n^(log₂8)) = O(n³)</li>
+                        <li>Strassen: T(n) = 7·T(n/2) + O(n²) → O(n^(log₂7)) ≈ O(n^2.807)</li>
+                    </ul>
+
+                    <p>That single saved multiplication compounds exponentially through recursion!</p>
+
+                    <div style="margin-top: 20px; padding: 15px; background: rgba(0,212,255,0.1); border-radius: 8px;">
+                        <strong>Intuition:</strong> If you could do it with 6 multiplications, you'd get O(n^(log₂6)) ≈ O(n^2.585). With 5? O(n^(log₂5)) ≈ O(n^2.322). The fewer multiplications at each level, the better the final exponent!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 3: Beyond Strassen -->
+        <div class="chapter">
+            <h2>Chapter 3: The Race Continues (1969 - Present)</h2>
+
+            <p>After Strassen, researchers asked: can we do even better? The answer sparked 50+ years of research.</p>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">1969</div>
+                        <strong>Strassen</strong>
+                        <div class="timeline-exponent">O(n^2.807)</div>
+                        <p>First sub-cubic algorithm. Showed n³ wasn't optimal.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">1978</div>
+                        <strong>Pan</strong>
+                        <div class="timeline-exponent">O(n^2.796)</div>
+                        <p>Used larger base cases and more complex decomposition.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">1981</div>
+                        <strong>Schönhage</strong>
+                        <div class="timeline-exponent">O(n^2.522)</div>
+                        <p>Introduced tensor rank and asymptotic sum inequality.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">1986</div>
+                        <strong>Strassen (again!)</strong>
+                        <div class="timeline-exponent">O(n^2.479)</div>
+                        <p>Invented the "laser method" - a powerful new technique.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">1990</div>
+                        <strong>Coppersmith-Winograd</strong>
+                        <div class="timeline-exponent">O(n^2.376)</div>
+                        <p>Refined the laser method. Stood as record for 20 years!</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2010</div>
+                        <strong>Stothers</strong>
+                        <div class="timeline-exponent">O(n^2.3737)</div>
+                        <p>PhD thesis finally broke the Coppersmith-Winograd barrier.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2012</div>
+                        <strong>Virginia Vassilevska Williams</strong>
+                        <div class="timeline-exponent">O(n^2.3729)</div>
+                        <p>Further refined analysis of Coppersmith-Winograd.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2014</div>
+                        <strong>Le Gall</strong>
+                        <div class="timeline-exponent">O(n^2.3728639)</div>
+                        <p>Optimized tensor power analysis.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2020</div>
+                        <strong>Alman-Williams</strong>
+                        <div class="timeline-exponent">O(n^2.37286)</div>
+                        <p>New techniques beyond laser method.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-year">2024</div>
+                        <strong>Alman, Duan, Williams, Xu, Xu, Zhou</strong>
+                        <div class="timeline-exponent">O(n^2.371339)</div>
+                        <p>Builds on the "asymmetric hashing" of Duan, Wu and Zhou (2.371866). Records keep improving in tiny steps.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+            </div>
+
+            <div class="comparison-chart">
+                <h3>How Much Does Each Improvement Help?</h3>
+                <p style="margin-bottom: 20px; color: #888;">Operations needed for n = 10,000 (n to the power of the exponent; constant factors are ignored)</p>
+                
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>Naive O(n³)</span>
+                        <span>10^12 ops (1 trillion)</span>
+                    </div>
+                    <div class="bar" style="width: 100%;">100%</div>
+                </div>
+                
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>Strassen O(n^2.807)</span>
+                        <span>~1.7×10^11 ops</span>
+                    </div>
+                    <div class="bar" style="width: 17%;">~17%</div>
+                </div>
+                
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>Coppersmith-Winograd O(n^2.376)</span>
+                        <span>~3.2×10^9 ops</span>
+                    </div>
+                    <div class="bar" style="width: 3%;">~0.32%</div>
+                </div>
+                
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>Best known (2024) O(n^2.3713)</span>
+                        <span>~3.1×10^9 ops</span>
+                    </div>
+                    <div class="bar" style="width: 3%;">~0.31%</div>
+                </div>
+                
+                <div class="bar-container">
+                    <div class="bar-label">
+                        <span>Theoretical Limit O(n²)?</span>
+                        <span>10^8 ops</span>
+                    </div>
+                    <div class="bar" style="width: 1%;">0.01%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter 4: The Limits -->
+        <div class="chapter">
+            <h2>Chapter 4: The Theoretical Limits</h2>
+
+            <h3>The Exponent ω (Omega)</h3>
+            
+            <p>Researchers define <strong>ω</strong> (omega) as the infimum of all exponents e such that matrix multiplication can be done in O(n^e) time.</p>
+
+            <div class="limit-visualization">
+                <div class="omega-display">ω = ?</div>
+                <p style="margin: 15px 0; color: #888;">The Holy Grail of Algorithm Design</p>
+                
+                <div class="omega-range">
+                    <div class="omega-bound lower-bound">
+                        2.0 ≤ ω
+                        <div style="font-size: 0.7em; margin-top: 5px;">Lower bound</div>
+                    </div>
+                    <span style="color: #888;">≤ ω ≤</span>
+                    <div class="omega-bound upper-bound">
+                        ω ≤ 2.372
+                        <div style="font-size: 0.7em; margin-top: 5px;">Upper bound</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="proof-section">
+                <div class="proof-header" onclick="toggleProof('proof3')">
+                    <span><strong>📐 PROOF: Why is ω ≥ 2?</strong></span>
+                    <span class="toggle-icon" id="icon-proof3">+</span>
+                </div>
+                <div class="proof-content" id="proof3">
+                    <p>This is actually a simple information-theoretic argument:</p>
+                    
+                    <ol style="margin: 15px 0 15px 30px;">
+                        <li><strong>Input size:</strong> Two n×n matrices have 2n² total entries.</li>
+                        <li><strong>Output size:</strong> The result matrix has n² entries.</li>
+                        <li><strong>Minimum work:</strong> Any algorithm must at least <em>read</em> all inputs and <em>write</em> all outputs.</li>
+                        <li><strong>Conclusion:</strong> You need at least O(n²) operations just to read/write.</li>
+                    </ol>
+
+                    <div class="formula">
+                        Time ≥ Ω(n²) → ω ≥ 2
+                    </div>
+
+                    <p style="margin-top: 15px;"><strong>Note:</strong> This is a <em>trivial</em> lower bound. The question is whether it's achievable!</p>
+                </div>
+            </div>
+
+            <div class="mystery-zone">
+                <h3 style="text-align: center; margin-bottom: 15px;">The Gap: 2.0 to 2.372</h3>
+                <p>We don't know if ω = 2 is achievable. Many researchers <em>conjecture</em> it is, but no one has proven it—or proven that it's impossible!</p>
+                
+                <table style="margin-top: 20px;">
+                    <tr>
+                        <th>If ω = 2...</th>
+                        <th>If ω > 2...</th>
+                    </tr>
+                    <tr>
+                        <td>Matrix multiplication is "as easy as matrix addition" (asymptotically)</td>
+                        <td>There's a fundamental barrier we can't cross</td>
+                    </tr>
+                    <tr>
+                        <td>Many other algorithms improve (linear systems, determinants, etc.)</td>
+                        <td>Need new techniques beyond current approaches</td>
+                    </tr>
+                    <tr>
+                        <td>Likely requires radically new techniques</td>
+                        <td>Proving this would itself be a major breakthrough</td>
+                    </tr>
+                </table>
+            </div>
+
+            <h3>Why Can't We Go Below 2?</h3>
+            
+            <p>A matrix multiplication algorithm must produce n² output values, and each output potentially depends on all 2n² inputs. You can't even <em>verify</em> a matrix multiplication in less than O(n²) time in general.</p>
+
+            <div class="insight-box">
+                <h4>⚠️ Important Caveat</h4>
+                <p>The lower bound of Ω(n²) is for <strong>general</strong> matrices. For special structures (sparse, Toeplitz, etc.), faster algorithms exist!</p>
+            </div>
+        </div>
+
+        <!-- Chapter 5: Practical Reality -->
+        <div class="chapter">
+            <h2>Chapter 5: Theory vs. Practice</h2>
+
+            <h3>Why Don't We Use the "Best" Algorithm?</h3>
+
+            <table>
+                <tr>
+                    <th>Algorithm</th>
+                    <th>Complexity</th>
+                    <th>Practical?</th>
+                    <th>Why/Why Not</th>
+                </tr>
+                <tr>
+                    <td>Naive</td>
+                    <td>O(n³)</td>
+                    <td>✅ Yes</td>
+                    <td>Simple, cache-friendly, great for small n</td>
+                </tr>
+                <tr>
+                    <td>Strassen</td>
+                    <td>O(n^2.807)</td>
+                    <td>✅ Sometimes</td>
+                    <td>Used in some libraries for n > ~1000</td>
+                </tr>
+                <tr>
+                    <td>Coppersmith-Winograd</td>
+                    <td>O(n^2.376)</td>
+                    <td>❌ Never</td>
+                    <td>Galactic: the hidden constant factor is far too large</td>
+                </tr>
+                <tr>
+                    <td>Current Best</td>
+                    <td>O(n^2.372)</td>
+                    <td>❌ Never</td>
+                    <td>Even worse constants</td>
+                </tr>
+            </table>
+
+            <div class="insight-box">
+                <h4>🌌 "Galactic Algorithms"</h4>
+                <p>Algorithms like Coppersmith-Winograd are called <strong>galactic algorithms</strong>—they're theoretically faster but only beat simpler methods for matrices larger than the number of atoms in the universe!</p>
+            </div>
+
+            <h3>What Do Real Systems Use?</h3>
+
+            <ul style="margin: 20px 0 20px 30px;">
+                <li><strong>BLAS/LAPACK:</strong> Heavily optimized O(n³) with cache blocking</li>
+                <li><strong>Intel MKL:</strong> O(n³) with SIMD, threading, Strassen for large n</li>
+                <li><strong>cuBLAS (GPUs):</strong> O(n³) massively parallelized</li>
+                <li><strong>Research:</strong> Sometimes Strassen variants</li>
+            </ul>
+
+            <p>The lesson: <strong>Big-O notation hides constant factors</strong>. For practical sizes, a well-optimized n³ often beats a poorly-optimized n^2.807.</p>
+        </div>
+
+        <!-- Chapter 6: Why It Matters -->
+        <div class="chapter">
+            <h2>Chapter 6: Why Does ω Matter?</h2>
+
+            <p>Matrix multiplication isn't just about matrices! Many problems <em>reduce</em> to matrix multiplication:</p>
+
+            <table>
+                <tr>
+                    <th>Problem</th>
+                    <th>Complexity (using MM)</th>
+                </tr>
+                <tr>
+                    <td>Matrix Inversion</td>
+                    <td>O(n^ω)</td>
+                </tr>
+                <tr>
+                    <td>Determinant</td>
+                    <td>O(n^ω)</td>
+                </tr>
+                <tr>
+                    <td>Solving Linear Systems (Ax = b)</td>
+                    <td>O(n^ω)</td>
+                </tr>
+                <tr>
+                    <td>LU Decomposition</td>
+                    <td>O(n^ω)</td>
+                </tr>
+                <tr>
+                    <td>Transitive Closure of Graphs</td>
+                    <td>O(n^ω)</td>
+                </tr>
+                <tr>
+                    <td>All-Pairs Shortest Paths (unweighted)</td>
+                    <td>O(n^ω log n)</td>
+                </tr>
+                <tr>
+                    <td>Parsing (some grammars)</td>
+                    <td>O(n^ω)</td>
+                </tr>
+            </table>
+
+            <p style="margin-top: 20px;">If we could prove ω = 2, <strong>all these problems</strong> would become nearly linear in the output size!</p>
+        </div>
+
+        <!-- Summary -->
+        <div class="chapter">
+            <h2>Summary: What We Know</h2>
+
+            <div class="nav-tabs">
+                <div class="nav-tab active" onclick="showTab('facts')">Key Facts</div>
+                <div class="nav-tab" onclick="showTab('open')">Open Questions</div>
+                <div class="nav-tab" onclick="showTab('timeline')">Timeline</div>
+            </div>
+
+            <div class="tab-content active" id="tab-facts">
+                <ol style="margin-left: 30px;">
+                    <li><strong>Naive algorithm:</strong> O(n³) — easy, practical, obvious</li>
+                    <li><strong>Strassen (1969):</strong> O(n^2.807) — first breakthrough, uses 7 multiplications instead of 8</li>
+                    <li><strong>Best known (2024):</strong> O(n^2.371339) — theoretical only</li>
+                    <li><strong>Lower bound:</strong> Ω(n²) — you must read inputs and write outputs</li>
+                    <li><strong>ω is between 2 and 2.372</strong> — no one knows the exact value</li>
+                    <li><strong>Strassen is sometimes practical;</strong> Coppersmith-Winograd never is</li>
+                </ol>
+            </div>
+
+            <div class="tab-content" id="tab-open">
+                <ul style="margin-left: 30px;">
+                    <li>❓ Is ω = 2? (The biggest open question)</li>
+                    <li>❓ Can we prove ω > 2?</li>
+                    <li>❓ Is there a "natural" algorithm achieving ω?</li>
+                    <li>❓ Are there better techniques than the laser method?</li>
+                    <li>❓ Can we make fast algorithms practical?</li>
+                </ul>
+            </div>
+
+            <div class="tab-content" id="tab-timeline">
+                <ul style="margin-left: 30px;">
+                    <li><strong>Pre-1969:</strong> Everyone assumed O(n³) was optimal</li>
+                    <li><strong>1969:</strong> Strassen breaks the barrier</li>
+                    <li><strong>1970s-80s:</strong> Race to lower the exponent</li>
+                    <li><strong>1990:</strong> Coppersmith-Winograd sets record for 20 years</li>
+                    <li><strong>2010s:</strong> Small improvements resume</li>
+                    <li><strong>2024:</strong> n^2.371339, and tiny improvements continue</li>
+                    <li><strong>Future:</strong> ω = 2? Or a proof that it's impossible?</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footnote">
+            <p><strong>Further Reading:</strong></p>
+            <ul style="margin-left: 20px; margin-top: 10px;">
+                <li>Strassen's original 1969 paper: "Gaussian Elimination is not Optimal"</li>
+                <li>Virginia Vassilevska Williams' survey papers on matrix multiplication</li>
+                <li>"Algebraic Complexity Theory" by Bürgisser, Clausen, and Shokrollahi</li>
+                <li>The Wikipedia article on "Matrix multiplication algorithm" is surprisingly good</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Toggle proof sections
+        function toggleProof(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            content.classList.toggle('open');
+            icon.classList.toggle('open');
+        }
+
+        // Tab switching
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Naive algorithm demo
+        let demoStep = 0;
+        const operations = [
+            { a: 'a11', b: 'b11', c: 'c11', desc: 'c₁₁ += a₁₁ × b₁₁' },
+            { a: 'a12', b: 'b21', c: 'c11', desc: 'c₁₁ += a₁₂ × b₂₁' },
+            { a: 'a11', b: 'b12', c: 'c12', desc: 'c₁₂ += a₁₁ × b₁₂' },
+            { a: 'a12', b: 'b22', c: 'c12', desc: 'c₁₂ += a₁₂ × b₂₂' },
+            { a: 'a21', b: 'b11', c: 'c21', desc: 'c₂₁ += a₂₁ × b₁₁' },
+            { a: 'a22', b: 'b21', c: 'c21', desc: 'c₂₁ += a₂₂ × b₂₁' },
+            { a: 'a21', b: 'b12', c: 'c22', desc: 'c₂₂ += a₂₁ × b₁₂' },
+            { a: 'a22', b: 'b22', c: 'c22', desc: 'c₂₂ += a₂₂ × b₂₂' }
+        ];
+
+        document.getElementById('naiveDemo').addEventListener('click', function() {
+            if (demoStep >= operations.length) return;
+            
+            this.disabled = true;
+            
+            let step = 0;
+            const interval = setInterval(() => {
+                // Clear previous highlights
+                document.querySelectorAll('.matrix-cell').forEach(cell => {
+                    cell.classList.remove('highlight');
+                });
+
+                if (step >= operations.length) {
+                    clearInterval(interval);
+                    document.getElementById('naiveDemo').disabled = false;
+                    return;
+                }
+
+                const op = operations[step];
+                document.getElementById(op.a).classList.add('highlight');
+                document.getElementById(op.b).classList.add('highlight');
+                document.getElementById(op.c).classList.add('highlight');
+                document.getElementById('multCount').textContent = step + 1;
+                document.getElementById('naiveExplanation').innerHTML = `<p style="color: #00d4ff;">${op.desc}</p>`;
+                
+                step++;
+                demoStep = step;
+            }, 600);
+        });
+
+        document.getElementById('resetDemo').addEventListener('click', function() {
+            demoStep = 0;
+            document.getElementById('multCount').textContent = '0';
+            document.querySelectorAll('.matrix-cell').forEach(cell => {
+                cell.classList.remove('highlight');
+            });
+            document.getElementById('naiveExplanation').innerHTML = `
+                <p>For 2×2 matrices: 8 multiplications, 4 additions</p>
+                <p>For n×n matrices: n³ multiplications, n²(n-1) additions</p>
+            `;
+            document.getElementById('naiveDemo').disabled = false;
+        });
+
+        // Animate bars on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.querySelectorAll('.bar').forEach((bar, i) => {
+                        setTimeout(() => {
+                            bar.style.width = bar.style.width;
+                        }, i * 200);
+                    });
+                }
+            });
+        });
+
+        document.querySelectorAll('.comparison-chart').forEach(chart => {
+            observer.observe(chart);
+        });
+    </script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

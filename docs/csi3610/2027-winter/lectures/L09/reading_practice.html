@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading & Practice - Lecture 09</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .solution {
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            color: blue;
+            text-decoration: underline;
+        }
+
+        table { border-collapse: collapse; margin: 8px 0; }
+        th, td { border: 1px solid #bbb; padding: 4px 10px; text-align: center; }
+        td.l { text-align: left; }
+        svg.graph { display: block; margin: 8px 0; max-width: 100%; height: auto; }
+        .scroll { overflow-x: auto; }
+    </style>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 9: Graph Algorithms</a></nav>
+    <h1>Lecture 09: Reading and Practice</h1>
+    <p>Topic: Graph representations, BFS, DFS</p>
+
+    <h2>Reading</h2>
+    <p>Textbook: Cormen, Leiserson, Rivest, Stein, <em>Introduction to Algorithms</em>, 4th edition.</p>
+    <ul>
+        <li>Section 20.1, Representations of graphs</li>
+        <li>Section 20.2, Breadth-first search</li>
+        <li>Section 20.3, Depth-first search</li>
+    </ul>
+
+    <h2>Practice problems</h2>
+    <p>Try each problem on paper first. Then open the answer. The problems get harder.</p>
+
+    <div class="problem">
+        <h3>1. Count the edges</h3>
+        <p>An undirected graph has 5 vertices with degrees 3, 3, 2, 2, 2. How many edges does it have? Can a graph have the degrees 3, 2, 2, 2, 2?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Each edge is counted at both ends, so the degrees add up to 2|E|. 12 / 2 = 6 edges.</p><p>3 + 2 + 2 + 2 + 2 = 11 is odd. No such graph exists.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>2. Memory</h3>
+        <p>An undirected graph has 10,000 vertices and 50,000 edges. How many entries do the matrix and the lists need?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Matrix: 10,000² = 100,000,000 entries. Lists: 10,000 list heads + 2 · 50,000 = 110,000 entries, because each undirected edge is stored twice.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>3. BFS by hand</h3>
+        <p>Directed graph: A→{D}, B→{A}, C→{B, F}, D→{E}, E→{B}, F→{A, E}. Run BFS from C. Give all distances.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>C: 0. B, F: 1. A (from B), E (from F): 2. D (from A): 3. Order: C, B, F, A, E, D.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>4. DFS by hand</h3>
+        <p>Run DFS from C on the graph of problem 3. Give the times. Which edges are not tree edges, and what type are they?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>C 1/12, B 2/9, A 3/8, D 4/7, E 5/6, F 10/11.</p><p>E→B is a back edge (B is still gray), so there is a cycle B→A→D→E→B. F→A and F→E are cross edges.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>5. DFS and shortest paths</h3>
+        <p>Give a graph with 3 vertices on which DFS reaches a vertex by a path that is not shortest.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>A→B, A→C, B→C. DFS from A goes A, B, C and reaches C with 2 edges. The edge A→C is shorter: 1 edge.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>6. Undirected DFS</h3>
+        <p>Why can a DFS on an undirected graph never produce a cross edge?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Suppose u is discovered first and there is an edge u–v. Then v is found before u finishes, because u looks at all its neighbors. So v is a descendant of u, and the edge is a tree edge or a back edge.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>7. Two starting points</h3>
+        <p>Fire breaks out at two vertices s and t at the same time and spreads along one edge per minute. How do you compute the burning time of every vertex with one BFS?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Put both s and t into the queue at the start, both with distance 0. The rest of BFS is unchanged. Each vertex gets the distance to the nearer of the two. Time O(V + E).</p><p>Same idea: add a new vertex with edges to s and t, run BFS from it, subtract 1.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>8. Tree test</h3>
+        <p>Give an O(V) test (not O(V + E)) that decides whether an undirected graph, stored in adjacency lists, is a tree.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>A tree is connected and has exactly |V| − 1 edges. Start counting edges and stop with "no" as soon as you have counted more than |V| − 1. Otherwise |E| is at most |V| − 1, so one BFS costs O(V). It is a tree if there are exactly |V| − 1 edges and BFS reaches every vertex.</p>
+            </div>
+        </details>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

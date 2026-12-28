@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reading &amp; Practice - Lecture 06: Heaps and Priority Queues</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .solution {
+            display: none;
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 0;
+            font: inherit;
+            color: blue;
+            text-decoration: underline;
+        }
+
+        pre {
+            background: #f3f4f6;
+            padding: 10px 14px;
+            border-radius: 4px;
+            overflow-x: auto;
+            line-height: 1.45;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 10px 0;
+            background: #fff;
+        }
+
+        th,
+        td {
+            border: 1px solid #d1d5db;
+            padding: 5px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #ecfdf5;
+        }
+    </style>
+    <script>
+        function toggle(id, button) {
+            var x = document.getElementById(id);
+            var show = x.style.display !== "block";
+            x.style.display = show ? "block" : "none";
+            button.textContent = show ? "Hide Answer" : "Show Answer";
+        }
+    </script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            options: { ignoreHtmlClass: 'no-math' }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 6: Heaps and Priority Queues</a></nav>
+    <h1>Lecture 06: Reading &amp; Practice</h1>
+    <h2>What to Read</h2>
+    <p>Textbook: <em>Introduction to Algorithms</em>, 4th edition (Cormen, Leiserson, Rivest, Stein).</p>
+    <ul>
+        <li>Section 6.1: heaps</li>
+        <li>Section 6.2: maintaining the heap property (Max-Heapify)</li>
+        <li>Section 6.3: building a heap, and why it takes linear time</li>
+        <li>Section 6.4: the heapsort algorithm</li>
+        <li>Section 6.5: priority queues</li>
+    </ul>
+    <h2>Practice Problems</h2>
+    <p>The problems get harder. Try each one on paper before you open the answer.</p>
+    <p><em>Arrays are 1-indexed on this page: the children of $i$ are $2i$ and $2i+1$, the parent is $\lfloor i/2 \rfloor$.</em></p>
+
+    <div class="problem">
+        <h3>1. Index Arithmetic</h3>
+        <p>A heap has $n = 25$ elements. What are the parent and the children of index 11? Which indices are leaves?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol1', this)">Show Answer</button>
+        <div id="sol1" class="solution">
+            <p>Parent $\lfloor 11/2 \rfloor = 5$. Children 22 and 23.</p>
+            <p>Leaves: indices 13 to 25, so 13 leaves.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>2. Sorted Arrays</h3>
+        <p>Is an array in decreasing order always a max-heap? Is every max-heap in decreasing order?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol2', this)">Show Answer</button>
+        <div id="sol2" class="solution">
+            <p><strong>Yes</strong> to the first: a parent comes before its children in the array, so it is at least as large.</p>
+            <p><strong>No</strong> to the second: <code>[9, 4, 7]</code> is a max-heap, but it is not in decreasing order.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>3. Where Is the Second Largest?</h3>
+        <p>All elements of a max-heap are different. At which indices can the second largest element be? And the third largest?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol3', this)">Show Answer</button>
+        <div id="sol3" class="solution">
+            <p>Second largest: only the root is larger, so it is a child of the root: index <strong>2 or 3</strong>.</p>
+            <p>Third largest: at most two elements are above it, so its depth is 1 or 2: index <strong>2 to 7</strong>.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>4. Height and Size</h3>
+        <p>What is the smallest and the largest number of elements in a heap of height 4?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol4', this)">Show Answer</button>
+        <div id="sol4" class="solution">
+            <p>Largest: all levels full, $1 + 2 + 4 + 8 + 16 = 31$. Smallest: levels 0 to 3 full, plus one node: $15 + 1 = 16$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>5. Is Heapsort Stable?</h3>
+        <p>Run Heapsort on $[2a, 2b]$ (both are the number 2). What do you get?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol5', this)">Show Answer</button>
+        <div id="sol5" class="solution">
+            <p>It is already a heap, so nothing changes. Then the root is swapped with the last element: $[2b, 2a]$.</p>
+            <p>The order of equal elements changed: Heapsort is <strong>not stable</strong>.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>6. Merge Three Sorted Lists</h3>
+        <p>How can a min-heap merge $[1, 5, 9]$, $[2, 6]$ and $[3, 4, 8]$? What is the running time for $k$ lists with $n$ elements in total?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol6', this)">Show Answer</button>
+        <div id="sol6" class="solution">
+            <p>Put the first element of each list into the heap: 1, 2, 3. Remove the smallest, and insert the next element of the list it came from. Repeat.</p>
+            <p>Output: 1, 2, 3, 4, 5, 6, 8, 9. The heap never has more than $k$ elements, so the time is $O(n \log k)$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>7. Challenge: Build by Inserting</h3>
+        <p>Build a max-heap by inserting 1, 2, 3, 4, 5, 6, 7 one after the other. How many swaps? Compare with the largest possible number for Build-Max-Heap with $n = 7$.</p>
+        <button type="button" class="show-btn" onclick="toggle('sol7', this)">Show Answer</button>
+        <div id="sol7" class="solution">
+            <p>Every new number is the largest so far, so it moves up to the root. Depths: 0, 1, 1, 2, 2, 2, 2: <strong>10 swaps</strong>.</p>
+            <p>Build-Max-Heap needs at most 4. In general: inserting costs $\Theta(n \log n)$ in the worst case, Build-Max-Heap $\Theta(n)$.</p>
+            <p>Reason: most nodes are near the bottom. Moving <strong>up</strong> from there is a long way; moving <strong>down</strong> is a short way.</p>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

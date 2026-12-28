@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edge Relaxation Demo</title>
+
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] }
+        };
+    </script>
+    <script defer src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e5e5e5;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #a5b4fc;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            min-height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .visualization {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 2rem;
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+        }
+
+        .edge-diagram {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .node-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.4rem;
+            border: 3px solid #6b7280;
+            background: #374151;
+            transition: all 0.4s ease;
+        }
+
+        .node-circle .dist-label {
+            font-size: 0.75rem;
+            font-weight: normal;
+            color: #a5b4fc;
+            margin-top: 2px;
+        }
+
+        .node-circle.source {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        .node-circle.checking {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.2);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .node-circle.updated {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.2);
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+        }
+
+        .node-circle.no-update {
+            border-color: #6b7280;
+            background: #374151;
+        }
+
+        .edge-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .edge-line {
+            width: 120px;
+            height: 4px;
+            background: #6b7280;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .edge-line::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: -5px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid #6b7280;
+            border-top: 7px solid transparent;
+            border-bottom: 7px solid transparent;
+            transition: all 0.4s ease;
+        }
+
+        .edge-line.active {
+            background: #f59e0b;
+        }
+
+        .edge-line.active::after {
+            border-left-color: #f59e0b;
+        }
+
+        .edge-line.relaxed {
+            background: #22c55e;
+        }
+
+        .edge-line.relaxed::after {
+            border-left-color: #22c55e;
+        }
+
+        .weight-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #a5b4fc;
+        }
+
+        .computation-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1.5rem 2rem;
+            font-size: 1.2rem;
+            text-align: center;
+            min-width: 350px;
+            transition: all 0.4s ease;
+        }
+
+        .computation-box .formula {
+            font-family: 'JetBrains Mono', monospace;
+            margin: 0.5rem 0;
+        }
+
+        .computation-box .result {
+            font-weight: 700;
+            margin-top: 0.5rem;
+        }
+
+        .result-yes {
+            color: #22c55e;
+        }
+
+        .result-no {
+            color: #ef4444;
+        }
+
+        .scenario-selector {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .scenario-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: #e5e5e5;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .scenario-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .scenario-btn.active {
+            background: rgba(99, 102, 241, 0.3);
+            border-color: #818cf8;
+        }
+
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-prev {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-next {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-auto {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-auto.playing {
+            background: #f59e0b;
+        }
+
+        .sidebar {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .sidebar h3 {
+            color: #a5b4fc;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .sidebar pre {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .sidebar .line {
+            padding: 2px 4px;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar .line.active {
+            background: rgba(59, 130, 246, 0.3);
+            color: #93c5fd;
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Edge Relaxation</h1>
+            <p class="subtitle">The fundamental operation behind shortest-path algorithms</p>
+        </header>
+
+        <div class="scenario-selector">
+            <button class="scenario-btn active" onclick="selectScenario(0)">Scenario 1: Update</button>
+            <button class="scenario-btn" onclick="selectScenario(1)">Scenario 2: No Update</button>
+            <button class="scenario-btn" onclick="selectScenario(2)">Scenario 3: From ∞</button>
+        </div>
+
+        <div class="status-bar" id="status">
+            Click "Next Step" to begin the relaxation procedure
+        </div>
+
+        <main class="visualization" id="viz">
+            <div class="edge-diagram">
+                <div class="node-circle source" id="nodeU">
+                    <span id="uLabel">u</span>
+                    <span class="dist-label" id="uDist">d[u] = 5</span>
+                </div>
+                <div class="edge-arrow">
+                    <div class="weight-label" id="weightLabel">w = 3</div>
+                    <div class="edge-line" id="edgeLine"></div>
+                </div>
+                <div class="node-circle" id="nodeV">
+                    <span id="vLabel">v</span>
+                    <span class="dist-label" id="vDist">d[v] = 10</span>
+                </div>
+            </div>
+
+            <div class="computation-box" id="compBox">
+                <div>Relaxation check</div>
+                <div class="formula" id="formula"></div>
+                <div class="result" id="result"></div>
+            </div>
+        </main>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3b82f6; border-radius: 50%;"></div>
+                <span>Source node u</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f59e0b; border-radius: 50%;"></div>
+                <span>Checking condition</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #22c55e; border-radius: 50%;"></div>
+                <span>Updated (relaxed)</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">Reset</button>
+            <button class="btn-prev" onclick="prevStep()">← Previous</button>
+            <button class="btn-next" onclick="nextStep()">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+        </div>
+
+        <aside class="sidebar">
+            <h3>Relax(u, v, w)</h3>
+            <div id="pseudocode"></div>
+        </aside>
+    </div>
+
+    <script>
+        const scenarios = [
+            { du: 5, dv: 10, w: 3, uName: 'u', vName: 'v', willUpdate: true },
+            { du: 5, dv: 7, w: 3, uName: 'u', vName: 'v', willUpdate: false },
+            { du: 0, dv: Infinity, w: 4, uName: 's', vName: 'v', willUpdate: true }
+        ];
+
+        const codeLines = [
+            'Relax(u, v, w):',
+            '  if d[v] > d[u] + w(u, v):',
+            '    d[v] = d[u] + w(u, v)',
+            '    π[v] = u'
+        ];
+
+        let currentScenario = 0;
+        let step = 0;
+        let maxSteps = 4;
+        let autoPlay = false;
+        let autoInterval = null;
+
+        function selectScenario(idx) {
+            currentScenario = idx;
+            document.querySelectorAll('.scenario-btn').forEach((b, i) => {
+                b.classList.toggle('active', i === idx);
+            });
+            reset();
+        }
+
+        function render() {
+            const sc = scenarios[currentScenario];
+            const newDist = sc.du + sc.w;
+            const dvDisplay = sc.dv === Infinity ? '∞' : sc.dv;
+
+            // Pseudocode
+            const activeLine = step === 0 ? 0 : step === 1 ? 1 : step >= 2 ? (sc.willUpdate ? (step === 2 ? 2 : 3) : 1) : 0;
+            document.getElementById('pseudocode').innerHTML = codeLines
+                .map((line, i) => `<div class="line${i === activeLine ? ' active' : ''}">${line}</div>`)
+                .join('');
+
+            // Node labels
+            document.getElementById('uLabel').textContent = sc.uName;
+            document.getElementById('vLabel').textContent = sc.vName;
+            document.getElementById('weightLabel').textContent = `w = ${sc.w}`;
+
+            const nodeU = document.getElementById('nodeU');
+            const nodeV = document.getElementById('nodeV');
+            const edgeLine = document.getElementById('edgeLine');
+            const compBox = document.getElementById('compBox');
+            const formula = document.getElementById('formula');
+            const result = document.getElementById('result');
+            const status = document.getElementById('status');
+
+            // Reset classes
+            nodeU.className = 'node-circle source';
+            nodeV.className = 'node-circle';
+            edgeLine.className = 'edge-line';
+
+            if (step === 0) {
+                // Initial state
+                document.getElementById('uDist').textContent = `d[${sc.uName}] = ${sc.du}`;
+                document.getElementById('vDist').textContent = `d[${sc.vName}] = ${dvDisplay}`;
+                compBox.style.display = 'block';
+                formula.textContent = '';
+                result.textContent = '';
+                result.className = 'result';
+                status.textContent = `Edge (${sc.uName}, ${sc.vName}) with weight ${sc.w}. d[${sc.uName}] = ${sc.du}, d[${sc.vName}] = ${dvDisplay}. Ready to relax.`;
+            } else if (step === 1) {
+                // Check condition
+                document.getElementById('uDist').textContent = `d[${sc.uName}] = ${sc.du}`;
+                document.getElementById('vDist').textContent = `d[${sc.vName}] = ${dvDisplay}`;
+                nodeV.classList.add('checking');
+                edgeLine.classList.add('active');
+                compBox.style.display = 'block';
+                formula.textContent = `d[${sc.uName}] + w(${sc.uName},${sc.vName}) = ${sc.du} + ${sc.w} = ${newDist}`;
+
+                if (sc.willUpdate) {
+                    result.textContent = `${newDist} < ${dvDisplay} → YES, update!`;
+                    result.className = 'result result-yes';
+                    status.textContent = `Check: d[${sc.uName}] + w = ${sc.du} + ${sc.w} = ${newDist}. Is ${newDist} < ${dvDisplay}? YES — will update d[${sc.vName}].`;
+                } else {
+                    result.textContent = `${newDist} ≥ ${dvDisplay} → NO, skip.`;
+                    result.className = 'result result-no';
+                    status.textContent = `Check: d[${sc.uName}] + w = ${sc.du} + ${sc.w} = ${newDist}. Is ${newDist} < ${dvDisplay}? NO — no improvement, skip.`;
+                }
+            } else if (step === 2) {
+                if (sc.willUpdate) edgeLine.classList.add('relaxed');
+
+                if (sc.willUpdate) {
+                    // Update d[v]
+                    document.getElementById('uDist').textContent = `d[${sc.uName}] = ${sc.du}`;
+                    document.getElementById('vDist').textContent = `d[${sc.vName}] = ${newDist}`;
+                    nodeV.classList.add('updated');
+                    compBox.style.display = 'block';
+                    formula.textContent = `d[${sc.vName}] ← ${newDist}`;
+                    result.textContent = `Updated!`;
+                    result.className = 'result result-yes';
+                    status.textContent = `Update d[${sc.vName}] = ${newDist}. We found a shorter path to ${sc.vName} through ${sc.uName}.`;
+                } else {
+                    // Done — no update
+                    document.getElementById('uDist').textContent = `d[${sc.uName}] = ${sc.du}`;
+                    document.getElementById('vDist').textContent = `d[${sc.vName}] = ${dvDisplay}`;
+                    nodeV.classList.add('no-update');
+                    compBox.style.display = 'block';
+                    formula.textContent = `d[${sc.vName}] unchanged = ${dvDisplay}`;
+                    result.textContent = `No update needed.`;
+                    result.className = 'result result-no';
+                    status.textContent = `✅ Done. The existing path to ${sc.vName} (d=${dvDisplay}) is already as good or better. No relaxation.`;
+                    maxSteps = 2;
+                }
+            } else if (step === 3) {
+                // Update π[v]
+                document.getElementById('uDist').textContent = `d[${sc.uName}] = ${sc.du}`;
+                document.getElementById('vDist').textContent = `d[${sc.vName}] = ${newDist}`;
+                nodeV.classList.add('updated');
+                edgeLine.classList.add('relaxed');
+                compBox.style.display = 'block';
+                formula.textContent = `π[${sc.vName}] ← ${sc.uName}`;
+                result.textContent = `Predecessor updated!`;
+                result.className = 'result result-yes';
+                status.textContent = `✅ Set π[${sc.vName}] = ${sc.uName}. Relaxation complete: shortest known path to ${sc.vName} now goes through ${sc.uName} with cost ${newDist}.`;
+            }
+        }
+
+        function reset() {
+            step = 0;
+            maxSteps = scenarios[currentScenario].willUpdate ? 3 : 2;
+            stopAuto();
+            render();
+        }
+
+        function prevStep() {
+            if (step > 0) { step--; render(); }
+        }
+
+        function nextStep() {
+            if (step < maxSteps) { step++; render(); }
+            else stopAuto();
+        }
+
+        function toggleAuto() {
+            autoPlay = !autoPlay;
+            const btn = document.getElementById('autoBtn');
+            if (autoPlay) {
+                btn.textContent = 'Pause';
+                btn.classList.add('playing');
+                autoInterval = setInterval(() => {
+                    if (step >= maxSteps) stopAuto();
+                    else nextStep();
+                }, 1500);
+            } else { stopAuto(); }
+        }
+
+        function stopAuto() {
+            autoPlay = false;
+            clearInterval(autoInterval);
+            document.getElementById('autoBtn').textContent = 'Auto Play';
+            document.getElementById('autoBtn').classList.remove('playing');
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextStep(); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
+            else if (e.key === 'r' || e.key === 'R') { reset(); }
+            else if (e.key === 'a' || e.key === 'A') { toggleAuto(); }
+        });
+
+        // Initialize
+        maxSteps = scenarios[currentScenario].willUpdate ? 3 : 2;
+        render();
+    </script>
+
+    <!-- REQUIRED: Presentation tools -->
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

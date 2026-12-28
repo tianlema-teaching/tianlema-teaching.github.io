@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Sort - Interactive Visualization</title>
+    <script src="../../../../vendor/tailwind-browser-4.3.5/browser.js"></script>
+    <link rel="stylesheet" href="../../../../vendor/fontawesome-6.4.0/css/all.min.css">
+    <style>
+        
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        code, .code {
+            font-family: 'Fira Code', monospace;
+        }
+        
+        .array-bar {
+            transition: all 0.3s ease;
+        }
+        
+        .pivot {
+            background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+        }
+        
+        .comparing {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed) !important;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+        }
+        
+        .swapping {
+            background: linear-gradient(135deg, #ec4899, #db2777) !important;
+            box-shadow: 0 0 20px rgba(236, 72, 153, 0.5);
+        }
+        
+        .sorted {
+            background: linear-gradient(135deg, #10b981, #059669) !important;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .partition-zone {
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 8px;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .card-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .complexity-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .complexity-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-link {
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #667eea;
+        }
+        
+        .nav-link.active {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .section {
+            scroll-margin-top: 80px;
+        }
+        
+        .code-block {
+            background: #1e293b;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .code-header {
+            background: #334155;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .code-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .highlight-line {
+            background: rgba(102, 126, 234, 0.3);
+            border-left: 3px solid #667eea;
+        }
+        
+        .pointer-line {
+            stroke-dasharray: 5, 5;
+            animation: dash 1s linear infinite;
+        }
+        
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -10;
+            }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .tooltip {
+            position: relative;
+        }
+        
+        .tooltip:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 100;
+        }
+        
+        input[type="range"] {
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.4);
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .accordion-content.open {
+            max-height: 500px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 bg-white/90 backdrop-blur-md shadow-sm z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 card-gradient rounded-xl flex items-center justify-center">
+                        <i class="fas fa-bolt text-white"></i>
+                    </div>
+                    <span class="font-bold text-xl">QuickSort</span>
+                </div>
+                <div class="hidden md:flex items-center gap-6">
+                    <a href="#intro" class="nav-link text-sm font-medium">Introduction</a>
+                    <a href="#concept" class="nav-link text-sm font-medium">Core Concept</a>
+                    <a href="#visualization" class="nav-link text-sm font-medium">Visualization</a>
+                    <a href="#algorithm" class="nav-link text-sm font-medium">Algorithm</a>
+                    <a href="#complexity" class="nav-link text-sm font-medium">Complexity</a>
+                    <a href="#practice" class="nav-link text-sm font-medium">Practice</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-20 px-4 bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 bg-indigo-100 text-indigo-700 px-4 py-2 rounded-full text-sm font-medium mb-6">
+                <i class="fas fa-graduation-cap"></i>
+                DAA Course Material
+            </div>
+            <h1 class="text-5xl md:text-6xl font-extrabold mb-6">
+                <span class="gradient-text">Quick Sort</span>
+            </h1>
+            <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                A beautiful, interactive guide to understanding one of the most important sorting algorithms in computer science.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#visualization" class="card-gradient text-white px-8 py-4 rounded-xl font-semibold hover:opacity-90 transition flex items-center gap-2">
+                    <i class="fas fa-play"></i>
+                    Try Visualization
+                </a>
+                <a href="#intro" class="bg-white text-gray-800 px-8 py-4 rounded-xl font-semibold border-2 border-gray-200 hover:border-indigo-300 transition flex items-center gap-2">
+                    <i class="fas fa-book-open"></i>
+                    Start Learning
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Introduction Section -->
+    <section id="intro" class="section py-20 px-4">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">What is Quick Sort?</h2>
+                <p class="text-gray-600 text-lg max-w-2xl mx-auto">Let's break it down in the simplest way possible.</p>
+            </div>
+            
+            <!-- Real World Analogy -->
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-lightbulb text-amber-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold">Real-World Analogy</h3>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <p class="text-gray-600 mb-4">
+                            Imagine you have a <strong>stack of 100 exams</strong> and you need to arrange them by score (lowest to highest).
+                        </p>
+                        <p class="text-gray-600 mb-4">
+                            Here's what Quick Sort does:
+                        </p>
+                        <ol class="space-y-3">
+                            <li class="flex items-start gap-3">
+                                <span class="w-8 h-8 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center font-bold shrink-0">1</span>
+                                <span><strong>Pick a reference score</strong> (like 75). We call this the <span class="text-amber-600 font-semibold">"pivot"</span>.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-8 h-8 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center font-bold shrink-0">2</span>
+                                <span><strong>Divide</strong> exams into two piles: those below 75 and those above 75.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-8 h-8 bg-indigo-100 text-indigo-700 rounded-full flex items-center justify-center font-bold shrink-0">3</span>
+                                <span><strong>Repeat</strong> the same process for each pile until everything is sorted!</span>
+                            </li>
+                        </ol>
+                    </div>
+                    <div class="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl p-6">
+                        <div class="text-center mb-4">
+                            <span class="text-sm font-medium text-gray-500">THE IDEA IN ONE SENTENCE</span>
+                        </div>
+                        <p class="text-xl font-semibold text-center text-gray-800">
+                            "Pick a reference, divide into smaller groups, sort each group the same way."
+                        </p>
+                        <div class="mt-6 flex justify-center gap-4 flex-wrap">
+                            <span class="bg-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm">
+                                <i class="fas fa-check text-green-500 mr-2"></i>Divide
+                            </span>
+                            <span class="bg-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm">
+                                <i class="fas fa-check text-green-500 mr-2"></i>Conquer
+                            </span>
+                            <span class="bg-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm">
+                                <i class="fas fa-check text-green-500 mr-2"></i>Combine
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Why Quick Sort -->
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-rocket text-green-600 text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-lg mb-2">Fast in Practice</h4>
+                    <p class="text-gray-600 text-sm">One of the fastest sorting algorithms for real-world data. Used everywhere from databases to video games!</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-memory text-blue-600 text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-lg mb-2">Memory Efficient</h4>
+                    <p class="text-gray-600 text-sm">Can sort "in-place" - meaning it doesn't need extra memory proportional to the input size.</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-code text-purple-600 text-xl"></i>
+                    </div>
+                    <h4 class="font-bold text-lg mb-2">Elegant Code</h4>
+                    <p class="text-gray-600 text-sm">The algorithm is beautifully simple and can be implemented in just a few lines of code.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Concept Section -->
+    <section id="concept" class="section py-20 px-4 bg-white">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Core Concept</h2>
+                <p class="text-gray-600 text-lg">Understanding the two key ideas behind Quick Sort</p>
+            </div>
+
+            <!-- Divide and Conquer -->
+            <div class="mb-16">
+                <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-8 text-white mb-8">
+                    <div class="flex items-center gap-3 mb-4">
+                        <i class="fas fa-sitemap text-2xl"></i>
+                        <h3 class="text-2xl font-bold">Divide and Conquer Strategy</h3>
+                    </div>
+                    <p class="text-indigo-100 text-lg">
+                        Quick Sort uses a technique called "Divide and Conquer" - a powerful problem-solving approach.
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="border-2 border-indigo-200 rounded-xl p-6 text-center">
+                        <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl font-bold text-indigo-600">1</span>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2 text-indigo-700">Divide</h4>
+                        <p class="text-gray-600 text-sm">Split the problem into smaller, independent sub-problems</p>
+                    </div>
+                    <div class="border-2 border-purple-200 rounded-xl p-6 text-center">
+                        <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl font-bold text-purple-600">2</span>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2 text-purple-700">Conquer</h4>
+                        <p class="text-gray-600 text-sm">Solve each sub-problem recursively (the same way!)</p>
+                    </div>
+                    <div class="border-2 border-pink-200 rounded-xl p-6 text-center">
+                        <div class="w-16 h-16 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl font-bold text-pink-600">3</span>
+                        </div>
+                        <h4 class="font-bold text-lg mb-2 text-pink-700">Combine</h4>
+                        <p class="text-gray-600 text-sm">Combine the solutions (in Quick Sort, this is automatic!)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Partition -->
+            <div>
+                <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-cut text-amber-600"></i>
+                    </div>
+                    The Partition Process
+                </h3>
+                
+                <div class="bg-gray-50 rounded-2xl p-8">
+                    <p class="text-gray-600 mb-8">
+                        The heart of Quick Sort is the <strong>partition</strong> operation. Let's understand it step by step:
+                    </p>
+                    
+                    <div class="space-y-4" id="partition-demo">
+                        <div class="flex flex-wrap items-center gap-2 justify-center">
+                            <span class="text-sm text-gray-500 mr-4">Original array:</span>
+                            <div class="flex gap-2">
+                                <span class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center font-bold">7</span>
+                                <span class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center font-bold">2</span>
+                                <span class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center font-bold">1</span>
+                                <span class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center font-bold">6</span>
+                                <span class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center font-bold">8</span>
+                                <span class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center font-bold">5</span>
+                                <span class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center font-bold">3</span>
+                                <span class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center font-bold">4</span>
+                        </div>
+                    </div>
+                    </div>
+
+                    <div class="mt-8 grid md:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <h4 class="font-bold mb-4 flex items-center gap-2">
+                                <span class="w-6 h-6 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center text-sm">1</span>
+                                Choose the Pivot
+                            </h4>
+                            <p class="text-gray-600 text-sm mb-4">Lomuto partition uses the <strong>last element</strong> as the pivot. Here the pivot is 4.</p>
+                            <div class="flex flex-wrap gap-1 justify-center">
+                                <span class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center font-bold">7</span>
+                                <span class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center font-bold">2</span>
+                                <span class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center font-bold">1</span>
+                                <span class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center font-bold">6</span>
+                                <span class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center font-bold">8</span>
+                                <span class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center font-bold">5</span>
+                                <span class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center font-bold">3</span>
+                                <span class="w-10 h-10 bg-amber-400 ring-2 ring-amber-500 rounded-lg flex items-center justify-center font-bold">4</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <h4 class="font-bold mb-4 flex items-center gap-2">
+                                <span class="w-6 h-6 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-sm">2</span>
+                                Scan from Left to Right
+                            </h4>
+                            <p class="text-gray-600 text-sm mb-4">Move every element ≤ 4 to the front (green). The others stay behind it (purple).</p>
+                            <div class="flex flex-wrap gap-1 justify-center">
+                                <span class="w-10 h-10 bg-green-200 rounded-lg flex items-center justify-center font-bold">2</span>
+                                <span class="w-10 h-10 bg-green-200 rounded-lg flex items-center justify-center font-bold">1</span>
+                                <span class="w-10 h-10 bg-green-200 rounded-lg flex items-center justify-center font-bold">3</span>
+                                <span class="w-10 h-10 bg-purple-200 rounded-lg flex items-center justify-center font-bold">6</span>
+                                <span class="w-10 h-10 bg-purple-200 rounded-lg flex items-center justify-center font-bold">8</span>
+                                <span class="w-10 h-10 bg-purple-200 rounded-lg flex items-center justify-center font-bold">5</span>
+                                <span class="w-10 h-10 bg-purple-200 rounded-lg flex items-center justify-center font-bold">7</span>
+                                <span class="w-10 h-10 bg-amber-400 ring-2 ring-amber-500 rounded-lg flex items-center justify-center font-bold">4</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 bg-white rounded-xl p-6 shadow-sm">
+                        <h4 class="font-bold mb-4 flex items-center gap-2">
+                            <span class="w-6 h-6 bg-green-100 text-green-700 rounded-full flex items-center justify-center text-sm">3</span>
+                            Put the Pivot in Its Place
+                        </h4>
+                        <p class="text-gray-600 text-sm mb-4">Swap the pivot with the first purple element. Now 4 is at its final position.</p>
+                        <div class="flex flex-wrap gap-1 justify-center">
+                            <span class="w-10 h-10 bg-green-200 rounded-lg flex items-center justify-center font-bold">2</span>
+                                <span class="w-10 h-10 bg-green-200 rounded-lg flex items-center justify-center font-bold">1</span>
+                                <span class="w-10 h-10 bg-green-200 rounded-lg flex items-center justify-center font-bold">3</span>
+                                <span class="w-10 h-10 bg-amber-400 ring-2 ring-amber-500 rounded-lg flex items-center justify-center font-bold">4</span>
+                                <span class="w-10 h-10 bg-purple-200 rounded-lg flex items-center justify-center font-bold">8</span>
+                                <span class="w-10 h-10 bg-purple-200 rounded-lg flex items-center justify-center font-bold">5</span>
+                                <span class="w-10 h-10 bg-purple-200 rounded-lg flex items-center justify-center font-bold">7</span>
+                                <span class="w-10 h-10 bg-purple-200 rounded-lg flex items-center justify-center font-bold">6</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 bg-blue-50 rounded-xl p-6">
+                        <h4 class="font-bold mb-4 text-blue-800">📌 The Partition Rules:</h4>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="flex items-start gap-3">
+                                <span class="w-8 h-8 bg-blue-200 text-blue-700 rounded-full flex items-center justify-center font-bold shrink-0">i</span>
+                                <div>
+                                    <p class="font-semibold text-blue-800">Border (i)</p>
+                                    <p class="text-blue-700 text-sm">The last position of the "small" part: everything up to i is ≤ pivot</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="w-8 h-8 bg-purple-200 text-purple-700 rounded-full flex items-center justify-center font-bold shrink-0">j</span>
+                                <div>
+                                    <p class="font-semibold text-purple-800">Scanner (j)</p>
+                                    <p class="text-purple-700 text-sm">Moves right and looks at each element once</p>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-blue-800 mt-4 text-sm">
+                            <strong>When arr[j] ≤ pivot:</strong> move i one step right, then swap arr[i] and arr[j].
+                            <strong>At the end:</strong> swap the pivot with arr[i + 1].
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Visualization -->
+    <section id="visualization" class="section py-20 px-4 bg-gradient-to-br from-gray-50 to-indigo-50">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold mb-4">Interactive Visualization</h2>
+                <p class="text-gray-600 text-lg">Watch Quick Sort in action, step by step</p>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap justify-center gap-4 mb-8">
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded bg-gradient-to-r from-amber-400 to-amber-500"></div>
+                    <span class="text-sm">Pivot</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded bg-gradient-to-r from-violet-500 to-violet-600"></div>
+                    <span class="text-sm">Comparing</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded bg-gradient-to-r from-pink-500 to-pink-600"></div>
+                    <span class="text-sm">Swapping</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-6 h-6 rounded bg-gradient-to-r from-emerald-500 to-emerald-600"></div>
+                    <span class="text-sm">Sorted</span>
+                </div>
+            </div>
+
+            <!-- Visualization Area -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm font-medium text-gray-500">Array Size:</span>
+                        <input type="range" id="arraySize" min="5" max="30" value="10" class="w-32">
+                        <span id="arraySizeValue" class="font-bold text-indigo-600">10</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm font-medium text-gray-500">Speed:</span>
+                        <input type="range" id="speed" min="1" max="5" value="3" class="w-32">
+                        <span id="speedValue" class="font-bold text-indigo-600">3x</span>
+                    </div>
+                </div>
+
+                <!-- Array Display -->
+                <div id="arrayContainer" class="flex items-end justify-center gap-2 h-64 mb-6 bg-gray-50 rounded-xl p-4 partition-zone">
+                    <!-- Array bars will be generated here -->
+                </div>
+
+                <!-- Status Display -->
+                <div id="status" class="text-center mb-6">
+                    <p class="text-gray-600 font-medium">Click "Start Sorting" to begin</p>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button id="generateBtn" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-medium transition flex items-center gap-2">
+                        <i class="fas fa-random"></i>
+                        Generate New Array
+                    </button>
+                    <button id="startBtn" class="card-gradient text-white px-6 py-3 rounded-xl font-medium hover:opacity-90 transition flex items-center gap-2">
+                        <i class="fas fa-play"></i>
+                        Start Sorting
+                    </button>
+                    <button id="pauseBtn" class="bg-amber-100 hover:bg-amber-200 text-amber-700 px-6 py-3 rounded-xl font-medium transition flex items-center gap-2" disabled>
+                        <i class="fas fa-pause"></i>
+                        Pause
+                    </button>
+                    <button id="stepBtn" class="bg-blue-100 hover:bg-blue-200 text-blue-700 px-6 py-3 rounded-xl font-medium transition flex items-center gap-2" disabled>
+                        <i class="fas fa-step-forward"></i>
+                        Step Forward
+                    </button>
+                    <button id="resetBtn" class="bg-red-100 hover:bg-red-200 text-red-700 px-6 py-3 rounded-xl font-medium transition flex items-center gap-2">
+                        <i class="fas fa-redo"></i>
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="grid md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-xl p-6 shadow-sm text-center">
+                    <div class="text-3xl font-bold text-indigo-600" id="comparisons">0</div>
+                    <div class="text-sm text-gray-500">Comparisons</div>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-sm text-center">
+                    <div class="text-3xl font-bold text-pink-600" id="swaps">0</div>
+                    <div class="text-sm text-gray-500">Swaps</div>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-sm text-center">
+                    <div class="text-3xl font-bold text-amber-600" id="partitions">0</div>
+                    <div class="text-sm text-gray-500">Partitions</div>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-sm text-center">
+                    <div class="text-3xl font-bold text-green-600" id="timeElapsed">0.00s</div>
+                    <div class="text-sm text-gray-500">Time</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Algorithm Section -->
+    <section id="algorithm" class="section py-20 px-4 bg-white">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">The Algorithm</h2>
+                <p class="text-gray-600 text-lg">Pseudocode and implementation details</p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="flex flex-wrap gap-2 mb-8 justify-center">
+                <button class="tab-btn active px-6 py-3 rounded-xl font-medium transition" data-tab="pseudocode">
+                    Pseudocode
+                </button>
+                <button class="tab-btn px-6 py-3 rounded-xl font-medium bg-gray-100 hover:bg-gray-200 transition" data-tab="python">
+                    Python
+                </button>
+                <button class="tab-btn px-6 py-3 rounded-xl font-medium bg-gray-100 hover:bg-gray-200 transition" data-tab="cpp">
+                    C++
+                </button>
+                <button class="tab-btn px-6 py-3 rounded-xl font-medium bg-gray-100 hover:bg-gray-200 transition" data-tab="java">
+                    Java
+                </button>
+            </div>
+
+            <!-- Code Blocks -->
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div>
+                    <div id="pseudocode-tab" class="code-content">
+                        <div class="code-block">
+                            <div class="code-header">
+                                <div class="code-dot bg-red-500"></div>
+                                <div class="code-dot bg-yellow-500"></div>
+                                <div class="code-dot bg-green-500"></div>
+                                <span class="text-gray-400 ml-2 text-sm">pseudocode.txt</span>
+                            </div>
+                            <pre class="p-4 text-sm text-gray-300 overflow-x-auto"><code>// Main QuickSort function
+function quickSort(arr, low, high):
+    if low < high:
+        // Partition the array
+        pivotIndex = partition(arr, low, high)
+        
+        // Recursively sort left part
+        quickSort(arr, low, pivotIndex - 1)
+        
+        // Recursively sort right part
+        quickSort(arr, pivotIndex + 1, high)
+
+// Partition function
+function partition(arr, low, high):
+    // Choose last element as pivot
+    pivot = arr[high]
+    
+    // i tracks the boundary of "smaller" elements
+    i = low - 1
+    
+    // j scans through the array
+    for j = low to high - 1:
+        if arr[j] <= pivot:
+            i = i + 1
+            swap(arr[i], arr[j])
+    
+    // Place pivot in correct position
+    swap(arr[i + 1], arr[high])
+    return i + 1</code></pre>
+                        </div>
+                    </div>
+                    
+                    <div id="python-tab" class="code-content hidden">
+                        <div class="code-block">
+                            <div class="code-header">
+                                <div class="code-dot bg-red-500"></div>
+                                <div class="code-dot bg-yellow-500"></div>
+                                <div class="code-dot bg-green-500"></div>
+                                <span class="text-gray-400 ml-2 text-sm">quicksort.py</span>
+                            </div>
+                            <pre class="p-4 text-sm text-gray-300 overflow-x-auto"><code>def partition(arr, low, high):
+    """Partition the array around a pivot"""
+    pivot = arr[high]  # Choose last element as pivot
+    i = low - 1        # Index of smaller element
+    
+    for j in range(low, high):
+        # If current element is smaller than or equal to pivot
+        if arr[j] <= pivot:
+            i += 1
+            arr[i], arr[j] = arr[j], arr[i]  # Swap
+    
+    # Place pivot in correct position
+    arr[i + 1], arr[high] = arr[high], arr[i + 1]
+    return i + 1
+
+def quicksort(arr, low, high):
+    """Main QuickSort function"""
+    if low < high:
+        # Find partition index
+        pi = partition(arr, low, high)
+        
+        # Recursively sort elements before and after partition
+        quicksort(arr, low, pi - 1)
+        quicksort(arr, pi + 1, high)
+
+# Usage:
+arr = [10, 7, 8, 9, 1, 5]
+quicksort(arr, 0, len(arr) - 1)
+print(arr)  # [1, 5, 7, 8, 9, 10]</code></pre>
+                        </div>
+                    </div>
+                    
+                    <div id="cpp-tab" class="code-content hidden">
+                        <div class="code-block">
+                            <div class="code-header">
+                                <div class="code-dot bg-red-500"></div>
+                                <div class="code-dot bg-yellow-500"></div>
+                                <div class="code-dot bg-green-500"></div>
+                                <span class="text-gray-400 ml-2 text-sm">quicksort.cpp</span>
+                            </div>
+                            <pre class="p-4 text-sm text-gray-300 overflow-x-auto"><code>#include &lt;iostream&gt;
+using namespace std;
+
+int partition(int arr[], int low, int high) {
+    int pivot = arr[high];  // Choose last element as pivot
+    int i = low - 1;        // Index of smaller element
+    
+    for (int j = low; j <= high - 1; j++) {
+        // If current element is smaller than or equal to pivot
+        if (arr[j] <= pivot) {
+            i++;
+            swap(arr[i], arr[j]);
+        }
+    }
+    swap(arr[i + 1], arr[high]);
+    return i + 1;
+}
+
+void quickSort(int arr[], int low, int high) {
+    if (low < high) {
+        // Find partition index
+        int pi = partition(arr, low, high);
+        
+        // Recursively sort elements before and after partition
+        quickSort(arr, low, pi - 1);
+        quickSort(arr, pi + 1, high);
+    }
+}
+
+int main() {
+    int arr[] = {10, 7, 8, 9, 1, 5};
+    int n = sizeof(arr) / sizeof(arr[0]);
+    quickSort(arr, 0, n - 1);
+    
+    for (int i = 0; i < n; i++)
+        cout << arr[i] << " ";
+    return 0;
+}</code></pre>
+                        </div>
+                    </div>
+                    
+                    <div id="java-tab" class="code-content hidden">
+                        <div class="code-block">
+                            <div class="code-header">
+                                <div class="code-dot bg-red-500"></div>
+                                <div class="code-dot bg-yellow-500"></div>
+                                <div class="code-dot bg-green-500"></div>
+                                <span class="text-gray-400 ml-2 text-sm">QuickSort.java</span>
+                            </div>
+                            <pre class="p-4 text-sm text-gray-300 overflow-x-auto"><code>public class QuickSort {
+    
+    static int partition(int[] arr, int low, int high) {
+        int pivot = arr[high];  // Choose last element as pivot
+        int i = low - 1;        // Index of smaller element
+        
+        for (int j = low; j < high; j++) {
+            // If current element is smaller than or equal to pivot
+            if (arr[j] <= pivot) {
+                i++;
+                // Swap arr[i] and arr[j]
+                int temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
+            }
+        }
+        // Place pivot in correct position
+        int temp = arr[i + 1];
+        arr[i + 1] = arr[high];
+        arr[high] = temp;
+        
+        return i + 1;
+    }
+    
+    static void quickSort(int[] arr, int low, int high) {
+        if (low < high) {
+            // Find partition index
+            int pi = partition(arr, low, high);
+            
+            // Recursively sort elements before and after partition
+            quickSort(arr, low, pi - 1);
+            quickSort(arr, pi + 1, high);
+        }
+    }
+    
+    public static void main(String[] args) {
+        int[] arr = {10, 7, 8, 9, 1, 5};
+        quickSort(arr, 0, arr.length - 1);
+    }
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explanation -->
+                <div class="space-y-6">
+                    <div class="bg-indigo-50 rounded-xl p-6">
+                        <h4 class="font-bold text-indigo-800 mb-3 flex items-center gap-2">
+                            <i class="fas fa-list-ol"></i>
+                            Step-by-Step Explanation
+                        </h4>
+                        <ol class="space-y-3 text-indigo-900">
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 bg-indigo-200 rounded-full flex items-center justify-center font-bold text-sm shrink-0">1</span>
+                                <span><strong>Base Case:</strong> If the subarray has 0 or 1 elements, it's already sorted.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 bg-indigo-200 rounded-full flex items-center justify-center font-bold text-sm shrink-0">2</span>
+                                <span><strong>Partition:</strong> Rearrange elements so smaller ones are on the left, larger on the right.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 bg-indigo-200 rounded-full flex items-center justify-center font-bold text-sm shrink-0">3</span>
+                                <span><strong>Recursive Left:</strong> Apply QuickSort to the left subarray (elements smaller than pivot).</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-6 h-6 bg-indigo-200 rounded-full flex items-center justify-center font-bold text-sm shrink-0">4</span>
+                                <span><strong>Recursive Right:</strong> Apply QuickSort to the right subarray (elements larger than pivot).</span>
+                            </li>
+                        </ol>
+                    </div>
+
+                    <div class="bg-amber-50 rounded-xl p-6">
+                        <h4 class="font-bold text-amber-800 mb-3 flex items-center gap-2">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Key Points to Remember
+                        </h4>
+                        <ul class="space-y-2 text-amber-900">
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-check text-amber-600 mt-1"></i>
+                                <span>The pivot's final position is correct after each partition</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-check text-amber-600 mt-1"></i>
+                                <span>Elements left of pivot are ≤ pivot; right are > pivot</span>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <i class="fas fa-check text-amber-600 mt-1"></i>
+                                <span>No combine step needed - partitions are already in correct order!</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-green-50 rounded-xl p-6">
+                        <h4 class="font-bold text-green-800 mb-3 flex items-center gap-2">
+                            <i class="fas fa-lightbulb"></i>
+                            In-Place Sorting
+                        </h4>
+                        <p class="text-green-900">
+                            Quick Sort is an <strong>in-place</strong> algorithm, meaning it doesn't require extra space proportional to the input size. The partitioning rearranges elements within the original array!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pivot Selection -->
+            <div class="mt-16">
+                <h3 class="text-2xl font-bold mb-6 text-center">Pivot Selection Strategies</h3>
+                <div class="grid md:grid-cols-4 gap-4">
+                    <div class="bg-white border-2 border-gray-200 rounded-xl p-6 text-center hover:border-indigo-300 transition">
+                        <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="font-bold text-indigo-600">1st</span>
+                        </div>
+                        <h4 class="font-bold mb-2">First Element</h4>
+                        <p class="text-sm text-gray-600">Always pick arr[low]</p>
+                        <p class="text-xs text-red-500 mt-2">⚠️ Bad for sorted arrays</p>
+                    </div>
+                    <div class="bg-white border-2 border-gray-200 rounded-xl p-6 text-center hover:border-indigo-300 transition">
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="font-bold text-purple-600">Last</span>
+                        </div>
+                        <h4 class="font-bold mb-2">Last Element</h4>
+                        <p class="text-sm text-gray-600">Always pick arr[high]</p>
+                        <p class="text-xs text-blue-500 mt-2">✓ Most common in teaching</p>
+                    </div>
+                    <div class="bg-white border-2 border-gray-200 rounded-xl p-6 text-center hover:border-indigo-300 transition">
+                        <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-random text-amber-600"></i>
+                        </div>
+                        <h4 class="font-bold mb-2">Random</h4>
+                        <p class="text-sm text-gray-600">Pick a random element</p>
+                        <p class="text-xs text-green-500 mt-2">✓ Good average case</p>
+                    </div>
+                    <div class="bg-white border-2 border-gray-200 rounded-xl p-6 text-center hover:border-indigo-300 transition">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="font-bold text-green-600">Med</span>
+                        </div>
+                        <h4 class="font-bold mb-2">Median of 3</h4>
+                        <p class="text-sm text-gray-600">Median of first, middle, last</p>
+                        <p class="text-xs text-green-500 mt-2">✓ Best in practice</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Complexity Section -->
+    <section id="complexity" class="section py-20 px-4 bg-gradient-to-br from-gray-50 to-indigo-50">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Complexity Analysis</h2>
+                <p class="text-gray-600 text-lg">Understanding how efficient Quick Sort really is</p>
+            </div>
+
+            <!-- Time Complexity Cards -->
+            <div class="grid md:grid-cols-3 gap-6 mb-12">
+                <div class="complexity-card bg-white rounded-2xl p-8 shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-green-600 font-bold text-lg">Best Case</span>
+                        <i class="fas fa-smile text-green-500 text-2xl"></i>
+                    </div>
+                    <div class="code text-3xl font-bold text-green-600 mb-4">O(n log n)</div>
+                    <p class="text-gray-600 text-sm mb-4">
+                        When the pivot always divides the array into roughly equal halves.
+                    </p>
+                    <div class="bg-green-50 rounded-lg p-4">
+                        <p class="text-green-800 text-sm">
+                            <strong>When does this happen?</strong><br>
+                            When pivot is always (or nearly) the median element.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="complexity-card bg-white rounded-2xl p-8 shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-blue-600 font-bold text-lg">Average Case</span>
+                        <i class="fas fa-meh text-blue-500 text-2xl"></i>
+                    </div>
+                    <div class="code text-3xl font-bold text-blue-600 mb-4">O(n log n)</div>
+                    <p class="text-gray-600 text-sm mb-4">
+                        For randomly ordered arrays, or with a random pivot.
+                    </p>
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <p class="text-blue-800 text-sm">
+                            <strong>Why?</strong><br>
+                            O(log n) levels of recursion on average, each level does O(n) work.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="complexity-card bg-white rounded-2xl p-8 shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-red-600 font-bold text-lg">Worst Case</span>
+                        <i class="fas fa-frown text-red-500 text-2xl"></i>
+                    </div>
+                    <div class="code text-3xl font-bold text-red-600 mb-4">O(n²)</div>
+                    <p class="text-gray-600 text-sm mb-4">
+                        When pivot is always smallest or largest element.
+                    </p>
+                    <div class="bg-red-50 rounded-lg p-4">
+                        <p class="text-red-800 text-sm">
+                            <strong>When does this happen?</strong><br>
+                            Already sorted or reverse sorted array with first/last pivot. For Lomuto, also when all elements are equal.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Space Complexity & Other -->
+            <div class="grid md:grid-cols-2 gap-8 mb-12">
+                <div class="bg-white rounded-2xl p-8 shadow-lg">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-3">
+                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-memory text-purple-600"></i>
+                        </div>
+                        Space Complexity
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <span class="font-medium">Always handle the smaller side first</span>
+                            <span class="code text-purple-600 font-bold">O(log n)</span>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <span class="font-medium">Recursive (average)</span>
+                            <span class="code text-purple-600 font-bold">O(log n)</span>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <span class="font-medium">Recursive (worst)</span>
+                            <span class="code text-purple-600 font-bold">O(n)</span>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 text-sm mt-4">
+                        The extra space comes from the call stack in recursive implementation.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-8 shadow-lg">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-balance-scale text-blue-600"></i>
+                        </div>
+                        Properties
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <span class="font-medium">Stable</span>
+                            <span class="text-red-500 font-bold">❌ No</span>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <span class="font-medium">In-Place</span>
+                            <span class="text-green-500 font-bold">✓ Yes</span>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <span class="font-medium">Comparison-based</span>
+                            <span class="text-green-500 font-bold">✓ Yes</span>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                            <span class="font-medium">Adaptive</span>
+                            <span class="text-red-500 font-bold">❌ No</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comparison Table -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="p-6 border-b border-gray-100">
+                    <h3 class="text-xl font-bold">Comparison with Other Sorting Algorithms</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-4 text-left font-semibold">Algorithm</th>
+                                <th class="px-6 py-4 text-left font-semibold">Best</th>
+                                <th class="px-6 py-4 text-left font-semibold">Average</th>
+                                <th class="px-6 py-4 text-left font-semibold">Worst</th>
+                                <th class="px-6 py-4 text-left font-semibold">Space</th>
+                                <th class="px-6 py-4 text-left font-semibold">Stable</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr class="bg-indigo-50">
+                                <td class="px-6 py-4 font-semibold">Quick Sort</td>
+                                <td class="px-6 py-4 code">O(n log n)</td>
+                                <td class="px-6 py-4 code">O(n log n)</td>
+                                <td class="px-6 py-4 code text-red-600">O(n²)</td>
+                                <td class="px-6 py-4 code">O(log n)</td>
+                                <td class="px-6 py-4">No</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 font-semibold">Merge Sort</td>
+                                <td class="px-6 py-4 code">O(n log n)</td>
+                                <td class="px-6 py-4 code">O(n log n)</td>
+                                <td class="px-6 py-4 code">O(n log n)</td>
+                                <td class="px-6 py-4 code">O(n)</td>
+                                <td class="px-6 py-4">Yes</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 font-semibold">Heap Sort</td>
+                                <td class="px-6 py-4 code">O(n log n)</td>
+                                <td class="px-6 py-4 code">O(n log n)</td>
+                                <td class="px-6 py-4 code">O(n log n)</td>
+                                <td class="px-6 py-4 code">O(1)</td>
+                                <td class="px-6 py-4">No</td>
+                            </tr>
+                            <tr>
+                                <td class="px-6 py-4 font-semibold">Bubble Sort</td>
+                                <td class="px-6 py-4 code">O(n)</td>
+                                <td class="px-6 py-4 code">O(n²)</td>
+                                <td class="px-6 py-4 code">O(n²)</td>
+                                <td class="px-6 py-4 code">O(1)</td>
+                                <td class="px-6 py-4">Yes</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Practice Section -->
+    <section id="practice" class="section py-20 px-4 bg-white">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Test Your Understanding</h2>
+                <p class="text-gray-600 text-lg">Practice what you've learned</p>
+            </div>
+
+            <!-- Quiz -->
+            <div class="max-w-3xl mx-auto">
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold">Quick Quiz</h3>
+                        <span class="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-full text-sm font-medium">
+                            Question <span id="currentQ">1</span> of <span id="totalQ">5</span>
+                        </span>
+                    </div>
+
+                    <div id="quiz-container">
+                        <div id="question" class="text-lg font-medium mb-6"></div>
+                        <div id="options" class="space-y-3"></div>
+                        <div id="feedback" class="mt-6 hidden"></div>
+                        <button id="nextBtn" class="mt-6 card-gradient text-white px-6 py-3 rounded-xl font-medium hover:opacity-90 transition hidden">
+                            Next Question <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+
+                    <div id="quiz-results" class="hidden text-center">
+                        <div class="text-6xl mb-4">🎉</div>
+                        <h4 class="text-2xl font-bold mb-2">Quiz Complete!</h4>
+                        <p class="text-gray-600 mb-4">Your score: <span id="score" class="font-bold text-indigo-600"></span></p>
+                        <button id="restartQuiz" class="card-gradient text-white px-6 py-3 rounded-xl font-medium hover:opacity-90 transition">
+                            Try Again
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Common Interview Questions -->
+            <div class="mt-16">
+                <h3 class="text-2xl font-bold mb-8 text-center">Common Interview Questions</h3>
+                <div class="max-w-3xl mx-auto space-y-4">
+                    <div class="accordion bg-white rounded-xl shadow-md overflow-hidden">
+                        <button class="accordion-btn w-full px-6 py-4 text-left font-semibold flex items-center justify-between hover:bg-gray-50 transition">
+                            <span>Why is Quick Sort preferred over Merge Sort for arrays?</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="px-6 pb-4 text-gray-600">
+                                Quick Sort is preferred for arrays because: (1) It's in-place, requiring O(log n) extra space vs O(n) for Merge Sort; (2) It has better cache locality; (3) It's typically faster in practice despite the same average complexity. However, Merge Sort is preferred for linked lists.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion bg-white rounded-xl shadow-md overflow-hidden">
+                        <button class="accordion-btn w-full px-6 py-4 text-left font-semibold flex items-center justify-between hover:bg-gray-50 transition">
+                            <span>How can we avoid worst-case O(n²) time complexity?</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="px-6 pb-4 text-gray-600">
+                                Several strategies: (1) Use randomized pivot selection; (2) Use "median of three" pivot selection; (3) Switch to Heap Sort when recursion depth exceeds a threshold (IntroSort); (4) Shuffle the array before sorting.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion bg-white rounded-xl shadow-md overflow-hidden">
+                        <button class="accordion-btn w-full px-6 py-4 text-left font-semibold flex items-center justify-between hover:bg-gray-50 transition">
+                            <span>Is Quick Sort stable? Why or why not?</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="px-6 pb-4 text-gray-600">
+                            No, Quick Sort is not stable. The partitioning step can change the relative order of equal elements. For example, take [2a, 2b, 1]. The pivot is 1. No other element is ≤ 1, so the final swap exchanges 2a and 1: [1, 2b, 2a]. The two 2s are now in the opposite order.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion bg-white rounded-xl shadow-md overflow-hidden">
+                        <button class="accordion-btn w-full px-6 py-4 text-left font-semibold flex items-center justify-between hover:bg-gray-50 transition">
+                            <span>When does Quick Sort perform worse than Insertion Sort?</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="px-6 pb-4 text-gray-600">
+                            For small arrays (typically n < 10-20), Insertion Sort is faster due to lower overhead. This is why many implementations (like Java's Arrays.sort) use Insertion Sort for small subarrays within Quick Sort.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 px-4">
+        <div class="max-w-6xl mx-auto text-center">
+            <div class="flex items-center justify-center gap-3 mb-4">
+                <div class="w-10 h-10 card-gradient rounded-xl flex items-center justify-center">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <span class="font-bold text-xl">QuickSort Visualization</span>
+            </div>
+            <p class="text-gray-400 mb-6">Design and Analysis of Algorithms - Course Material</p>
+            <div class="flex justify-center gap-6 text-sm text-gray-500">
+                <span>Made with <i class="fas fa-heart text-red-500"></i> for students</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ============ QUIZ DATA ============
+        const quizQuestions = [
+            {
+                question: "What is the average time complexity of Quick Sort?",
+                options: ["O(n)", "O(n log n)", "O(n²)", "O(log n)"],
+                correct: 1
+            },
+            {
+                question: "What is the main idea behind Quick Sort's partition step?",
+                options: [
+                    "Divide the array into equal halves",
+                    "Place all elements smaller than pivot on one side",
+                    "Find the minimum element",
+                    "Sort adjacent elements"
+                ],
+                correct: 1
+            },
+            {
+                question: "When does Quick Sort perform worst (O(n²))?",
+                options: [
+                    "When array is randomly ordered",
+                    "When pivot is always smallest or largest element",
+                    "When pivot is always the median element",
+                    "When array size is small"
+                ],
+                correct: 1
+            },
+            {
+                question: "Is Quick Sort a stable sorting algorithm?",
+                options: [
+                    "Yes, always",
+                    "No, never",
+                    "It depends on the pivot selection",
+                    "Only for small arrays"
+                ],
+                correct: 1
+            },
+            {
+                question: "What is the space complexity of Quick Sort (average case)?",
+                options: ["O(1)", "O(n)", "O(log n)", "O(n log n)"],
+                correct: 2
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function loadQuestion() {
+            answered = false;
+            const q = quizQuestions[currentQuestion];
+            document.getElementById('currentQ').textContent = currentQuestion + 1;
+            document.getElementById('totalQ').textContent = quizQuestions.length;
+            document.getElementById('question').textContent = q.question;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left px-6 py-4 rounded-xl border-2 border-gray-200 hover:border-indigo-300 hover:bg-indigo-50 transition font-medium';
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(btn);
+            });
+            
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+        }
+
+        function selectAnswer(index) {
+            if (answered) return;
+            answered = true;
+            
+            const q = quizQuestions[currentQuestion];
+            const options = document.getElementById('options').children;
+            
+            for (let i = 0; i < options.length; i++) {
+                options[i].classList.remove('hover:border-indigo-300', 'hover:bg-indigo-50');
+                if (i === q.correct) {
+                    options[i].classList.add('border-green-500', 'bg-green-50');
+                } else if (i === index && i !== q.correct) {
+                    options[i].classList.add('border-red-500', 'bg-red-50');
+                }
+            }
+            
+            const feedback = document.getElementById('feedback');
+            feedback.classList.remove('hidden');
+            
+            if (index === q.correct) {
+                score++;
+                feedback.innerHTML = '<div class="bg-green-100 text-green-800 px-4 py-3 rounded-xl flex items-center gap-2"><i class="fas fa-check-circle"></i> Correct!</div>';
+            } else {
+                feedback.innerHTML = `<div class="bg-red-100 text-red-800 px-4 py-3 rounded-xl flex items-center gap-2"><i class="fas fa-times-circle"></i> Incorrect. The correct answer is: ${q.options[q.correct]}</div>`;
+            }
+            
+            document.getElementById('nextBtn').classList.remove('hidden');
+            
+            if (currentQuestion === quizQuestions.length - 1) {
+                document.getElementById('nextBtn').innerHTML = 'See Results <i class="fas fa-trophy ml-2"></i>';
+            }
+        }
+
+        document.getElementById('nextBtn').onclick = () => {
+            currentQuestion++;
+            if (currentQuestion < quizQuestions.length) {
+                loadQuestion();
+            } else {
+                document.getElementById('quiz-container').classList.add('hidden');
+                document.getElementById('quiz-results').classList.remove('hidden');
+                document.getElementById('score').textContent = `${score}/${quizQuestions.length}`;
+            }
+        };
+
+        document.getElementById('restartQuiz').onclick = () => {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('quiz-results').classList.add('hidden');
+            loadQuestion();
+        };
+
+        // Initialize quiz
+        loadQuestion();
+
+        // ============ ACCORDION ============
+        document.querySelectorAll('.accordion-btn').forEach(btn => {
+            btn.onclick = () => {
+                const content = btn.nextElementSibling;
+                const icon = btn.querySelector('i');
+                
+                content.classList.toggle('open');
+                icon.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : '';
+            };
+        });
+
+        // ============ CODE TABS ============
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.classList.add('bg-gray-100');
+                });
+                btn.classList.add('active');
+                btn.classList.remove('bg-gray-100');
+                
+                document.querySelectorAll('.code-content').forEach(content => {
+                    content.classList.add('hidden');
+                });
+                document.getElementById(`${btn.dataset.tab}-tab`).classList.remove('hidden');
+            };
+        });
+
+        // ============ QUICKSORT VISUALIZATION ============
+        let array = [];
+        let sortingSteps = [];
+        let currentStep = 0;
+        let isRunning = false;
+        let isPaused = false;
+        let animationInterval = null;
+        let stats = { comparisons: 0, swaps: 0, partitions: 0 };
+        let startTime = 0;
+
+        const arrayContainer = document.getElementById('arrayContainer');
+        const arraySizeSlider = document.getElementById('arraySize');
+        const speedSlider = document.getElementById('speed');
+
+        function generateArray() {
+            const size = parseInt(arraySizeSlider.value);
+            array = [];
+            for (let i = 0; i < size; i++) {
+                array.push(Math.floor(Math.random() * 90) + 10);
+            }
+            renderArray();
+            resetStats();
+        }
+
+        function renderArray(highlights = {}) {
+            const maxVal = Math.max(...array);
+            const barWidth = Math.max(20, Math.min(50, (arrayContainer.clientWidth - array.length * 8) / array.length));
+            
+            arrayContainer.innerHTML = '';
+            
+            array.forEach((val, idx) => {
+                const bar = document.createElement('div');
+                bar.className = 'array-bar rounded-t-lg flex items-end justify-center';
+                bar.style.width = `${barWidth}px`;
+                bar.style.height = `${(val / maxVal) * 200}px`;
+                bar.style.background = 'linear-gradient(135deg, #6366f1, #8b5cf6)';
+                bar.innerHTML = `<span class="text-white text-xs font-bold mb-1">${val}</span>`;
+                
+                if (highlights.pivot?.includes(idx)) {
+                    bar.classList.add('pivot');
+                }
+                if (highlights.comparing?.includes(idx)) {
+                    bar.classList.add('comparing');
+                }
+                if (highlights.swapping?.includes(idx)) {
+                    bar.classList.add('swapping');
+                }
+                if (highlights.sorted?.includes(idx)) {
+                    bar.classList.add('sorted');
+                }
+                
+                arrayContainer.appendChild(bar);
+            });
+        }
+
+        function resetStats() {
+            stats = { comparisons: 0, swaps: 0, partitions: 0 };
+            document.getElementById('comparisons').textContent = '0';
+            document.getElementById('swaps').textContent = '0';
+            document.getElementById('partitions').textContent = '0';
+            document.getElementById('timeElapsed').textContent = '0.00s';
+            currentStep = 0;
+            sortingSteps = [];
+            document.getElementById('status').innerHTML = '<p class="text-gray-600 font-medium">Click "Start Sorting" to begin</p>';
+        }
+
+        function generateSortingSteps() {
+            const arr = [...array];
+            const steps = [];
+            
+            function partition(arr, low, high, stepNum) {
+                const pivot = arr[high];
+                let i = low - 1;
+                
+                steps.push({
+                    array: [...arr],
+                    pivot: [high],
+                    comparing: [],
+                    swapping: [],
+                    sorted: [],
+                    message: `Pivot selected: ${pivot} (index ${high})`,
+                    low, high
+                });
+                
+                for (let j = low; j < high; j++) {
+                    steps.push({
+                        array: [...arr],
+                        pivot: [high],
+                        comparing: [j],
+                        swapping: [],
+                        sorted: [],
+                        message: `Comparing ${arr[j]} with pivot ${pivot}`,
+                        low, high
+                    });
+                    
+                    if (arr[j] <= pivot) {
+                        i++;
+                        if (i !== j) {
+                            [arr[i], arr[j]] = [arr[j], arr[i]];
+                            steps.push({
+                                array: [...arr],
+                                pivot: [high],
+                                comparing: [],
+                                swapping: [i, j],
+                                sorted: [],
+                                message: `Swapping ${arr[j]} with ${arr[i]}`,
+                                low, high
+                            });
+                        }
+                    }
+                }
+                
+                [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
+                steps.push({
+                    array: [...arr],
+                    pivot: [i + 1],
+                    comparing: [],
+                    swapping: [i + 1, high],
+                    sorted: [],
+                    message: `Placing pivot ${pivot} in correct position (index ${i + 1})`,
+                    low, high
+                });
+                
+                return i + 1;
+            }
+            
+            function quickSort(arr, low, high) {
+                if (low < high) {
+                    const pi = partition(arr, low, high, steps.length);
+                    quickSort(arr, low, pi - 1);
+                    quickSort(arr, pi + 1, high);
+                }
+            }
+            
+            quickSort(arr, 0, arr.length - 1);
+            
+            // Final step - all sorted
+            steps.push({
+                array: [...arr],
+                pivot: [],
+                comparing: [],
+                swapping: [],
+                sorted: arr.map((_, i) => i),
+                message: 'Sorting complete!',
+                low: 0, high: arr.length - 1
+            });
+            
+            return steps;
+        }
+
+        function updateStats(step) {
+            if (step.comparing.length > 0) {
+                stats.comparisons++;
+                document.getElementById('comparisons').textContent = stats.comparisons;
+            }
+            if (step.swapping.length > 0) {
+                stats.swaps++;
+                document.getElementById('swaps').textContent = stats.swaps;
+            }
+            if (step.message.includes('Placing pivot')) {
+                stats.partitions++;
+                document.getElementById('partitions').textContent = stats.partitions;
+            }
+            
+            if (startTime > 0) {
+                const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+                document.getElementById('timeElapsed').textContent = `${elapsed}s`;
+            }
+        }
+
+        function stepForward() {
+            if (currentStep >= sortingSteps.length) {
+                stopSorting();
+                document.getElementById('status').innerHTML = '<p class="text-green-600 font-medium text-lg"><i class="fas fa-check-circle mr-2"></i>Sorting Complete!</p>';
+                return;
+            }
+            
+            const step = sortingSteps[currentStep];
+            array = step.array;
+            renderArray(step);
+            updateStats(step);
+            document.getElementById('status').innerHTML = `<p class="text-indigo-600 font-medium">${step.message}</p>`;
+            
+            currentStep++;
+        }
+
+        function startSorting() {
+            if (sortingSteps.length === 0) {
+                sortingSteps = generateSortingSteps();
+            }
+            
+            isRunning = true;
+            isPaused = false;
+            startTime = Date.now();
+            
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = false;
+            document.getElementById('stepBtn').disabled = false;
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('arraySize').disabled = true;
+            
+            const speed = 6 - parseInt(speedSlider.value);
+            
+            function animate() {
+                if (!isRunning || isPaused) return;
+                
+                stepForward();
+                
+                if (currentStep < sortingSteps.length) {
+                    animationInterval = setTimeout(animate, speed * 100);
+                } else {
+                    stopSorting();
+                }
+            }
+            
+            animate();
+        }
+
+        function stopSorting() {
+            isRunning = false;
+            isPaused = false;
+            clearTimeout(animationInterval);
+            
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('stepBtn').disabled = true;
+            document.getElementById('generateBtn').disabled = false;
+            document.getElementById('arraySize').disabled = false;
+        }
+
+        function pauseSorting() {
+            isPaused = !isPaused;
+            const btn = document.getElementById('pauseBtn');
+            if (isPaused) {
+                btn.innerHTML = '<i class="fas fa-play mr-2"></i>Resume';
+                btn.classList.remove('bg-amber-100', 'hover:bg-amber-200', 'text-amber-700');
+                btn.classList.add('bg-green-100', 'hover:bg-green-200', 'text-green-700');
+                document.getElementById('status').innerHTML = '<p class="text-amber-600 font-medium">Paused</p>';
+            } else {
+                btn.innerHTML = '<i class="fas fa-pause mr-2"></i>Pause';
+                btn.classList.add('bg-amber-100', 'hover:bg-amber-200', 'text-amber-700');
+                btn.classList.remove('bg-green-100', 'hover:bg-green-200', 'text-green-700');
+                startSorting();
+            }
+        }
+
+        function resetVisualization() {
+            stopSorting();
+            generateArray();
+            document.getElementById('status').innerHTML = '<p class="text-gray-600 font-medium">Click "Start Sorting" to begin</p>';
+        }
+
+        // Event Listeners
+        document.getElementById('generateBtn').onclick = generateArray;
+        document.getElementById('startBtn').onclick = startSorting;
+        document.getElementById('pauseBtn').onclick = pauseSorting;
+        document.getElementById('stepBtn').onclick = () => {
+            if (!isRunning) {
+                if (sortingSteps.length === 0) {
+                    sortingSteps = generateSortingSteps();
+                    startTime = Date.now();
+                }
+                isRunning = true;
+                document.getElementById('startBtn').disabled = true;
+                document.getElementById('pauseBtn').disabled = false;
+                document.getElementById('stepBtn').disabled = false;
+                document.getElementById('generateBtn').disabled = true;
+                document.getElementById('arraySize').disabled = true;
+            }
+            stepForward();
+            
+            if (currentStep >= sortingSteps.length) {
+                stopSorting();
+                document.getElementById('status').innerHTML = '<p class="text-green-600 font-medium text-lg"><i class="fas fa-check-circle mr-2"></i>Sorting Complete!</p>';
+            }
+        };
+        document.getElementById('resetBtn').onclick = resetVisualization;
+
+        arraySizeSlider.oninput = () => {
+            document.getElementById('arraySizeValue').textContent = arraySizeSlider.value;
+            if (!isRunning) generateArray();
+        };
+
+        speedSlider.oninput = () => {
+            document.getElementById('speedValue').textContent = `${speedSlider.value}x`;
+        };
+
+        // Initialize
+        generateArray();
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.onclick = (e) => {
+                e.preventDefault();
+                const target = document.querySelector(anchor.getAttribute('href'));
+                target.scrollIntoView({ behavior: 'smooth' });
+            };
+        });
+
+        // Update active nav link on scroll
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('.section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

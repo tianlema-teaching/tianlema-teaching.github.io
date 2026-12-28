@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akra-Bazzi Theorem - The General Master Theorem</title>
+
+    <!-- MathJax for LaTeX rendering -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)'], ['$', '$']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']],
+                packages: { '[+]': ['bbox'] }
+            },
+            loader: { load: ['[tex]/bbox'] },
+            options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+        };
+    </script>
+    <script defer src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+
+    <!-- Proof Presenter Module -->
+    <script src="proof_presenter.js"></script>
+
+    <style>
+        body {
+            background: linear-gradient(180deg, #2b3e50, #1a252f);
+            color: #f0f0f0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .proof-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px 25px 120px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #f0f0f0;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a9b4d0;
+            font-size: 0.9em;
+            margin-bottom: 30px;
+        }
+
+        .case-header {
+            color: #fcd34d;
+            font-weight: 600;
+        }
+
+        .definition {
+            background: rgba(122, 162, 255, 0.15);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(122, 162, 255, 0.3);
+        }
+
+        .theorem-box {
+            background: rgba(252, 211, 77, 0.1);
+            border: 1px solid rgba(252, 211, 77, 0.3);
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 10px 0;
+        }
+
+        .lemma-box {
+            background: rgba(134, 239, 172, 0.1);
+            border: 1px solid rgba(134, 239, 172, 0.3);
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 10px 0;
+        }
+
+        .section-divider {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 20px 0;
+            padding-top: 15px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            text-align: left;
+        }
+
+        .comparison-table th {
+            background: rgba(122, 162, 255, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="proof-container">
+        <h1>The Akra-Bazzi Theorem</h1>
+        <p class="subtitle">The True Generalization of the Master Theorem (1998)</p>
+
+        <!-- Motivation -->
+        <div class="proof-step">
+            <strong>Why Generalize?</strong> The Master Theorem has limitations:
+            <br><br>
+            ✗ Requires equal-sized subproblems: $aT(n/b)$
+            <br>
+            ✗ Cannot handle $T(n) = T(n/3) + T(2n/3) + n$
+            <br>
+            ✗ Gaps exist (e.g., $f(n) = n^{\alpha}/\log n$ is not covered)
+            <br>
+            ✗ Floors/ceilings require careful handling
+            <br><br>
+            The <span class="definition">Akra-Bazzi theorem</span> solves ALL of these.
+        </div>
+
+        <!-- Theorem Statement -->
+        <div class="proof-step">
+            <div class="theorem-box">
+                <strong>Theorem (Akra-Bazzi, 1998):</strong> Consider the recurrence
+                $$T(n) = \sum_{i=1}^{k} a_i \, T(b_i n + h_i(n)) + g(n)$$
+                for sufficiently large $n$, where:
+                <br><br>
+                • $k \geq 1$ is the number of recursive terms
+                <br>
+                • $a_i > 0$ are constants (subproblem multipliers)
+                <br>
+                • $0 < b_i < 1$ are constants (size reduction factors)
+                <br>
+                • $|h_i(n)| = O(n/\log^2 n)$ (handles floors, ceilings, small perturbations)
+                <br>
+                • $g(n)$ is a non-negative function (the "driving function")
+            </div>
+        </div>
+
+        <!-- The Solution -->
+        <div class="proof-step">
+            <div class="theorem-box">
+                <strong>The Solution:</strong> Let $p$ be the unique real number satisfying:
+                $$\boxed{\sum_{i=1}^{k} a_i b_i^p = 1}$$
+                <br>
+                Then:
+                $$\boxed{T(n) = \Theta\left( n^p \left( 1 + \int_1^n \frac{g(u)}{u^{p+1}} \, du \right) \right)}$$
+            </div>
+        </div>
+
+        <!-- Understanding p -->
+        <div class="proof-step">
+            <strong>Understanding the Critical Exponent $p$:</strong>
+            <br><br>
+            The equation $\sum a_i b_i^p = 1$ is the <span class="definition">characteristic equation</span>.
+            <br><br>
+            • Define $\phi(p) = \sum_{i=1}^{k} a_i b_i^p$
+            <br>
+            • $\phi(0) = \sum a_i \geq 1$ (we assume at least one full subproblem, $\sum a_i \geq 1$)
+            <br>
+            • $\phi(p) \to 0$ as $p \to \infty$ (since $0 < b_i < 1$)
+            <br>
+            • $\phi$ is continuous and strictly decreasing
+            <br><br>
+            By the Intermediate Value Theorem, a unique $p \geq 0$ exists with $\phi(p) = 1$. ($p = 0$ exactly when $\sum a_i = 1$, as in binary search.)
+        </div>
+
+        <!-- Connection to Master Theorem -->
+        <div class="proof-step">
+            <strong>Recovering the Master Theorem:</strong>
+            <br><br>
+            For $T(n) = aT(n/b) + f(n)$, we have $k=1$, $a_1 = a$, $b_1 = 1/b$:
+            $$a \cdot (1/b)^p = 1 \implies a = b^p \implies p = \log_b a$$
+            <br>
+            This is exactly the critical exponent $\alpha$ from the Master Theorem!
+        </div>
+
+        <div class="proof-step section-divider">
+            <strong style="color: #7aa2ff;">— PROOF OUTLINE —</strong>
+        </div>
+
+        <!-- Part 1: Homogeneous Solution -->
+        <div class="proof-step">
+            <span class="case-header">PART 1: The Homogeneous Case ($g(n) = 0$)</span>
+            <br><br>
+            First, we solve the simpler recurrence:
+            $$T(n) = \sum_{i=1}^{k} a_i \, T(b_i n)$$
+            (ignoring $h_i(n)$ for now)
+        </div>
+
+        <!-- Guess n^p -->
+        <div class="proof-step">
+            <strong>Step 1:</strong> Guess $T(n) = n^p$ for some $p$. Substituting:
+            $$n^p = \sum_{i=1}^{k} a_i (b_i n)^p = n^p \sum_{i=1}^{k} a_i b_i^p$$
+            <br>
+            This works if and only if $\sum a_i b_i^p = 1$.
+        </div>
+
+        <!-- Why p is correct -->
+        <div class="proof-step">
+            <strong>Step 2:</strong> More generally, $T(n) = C \cdot n^p$ works for any constant $C$.
+            <br><br>
+            <div class="lemma-box">
+                <strong>Lemma 1:</strong> For the homogeneous recurrence, $T(n) = \Theta(n^p)$.
+            </div>
+            <br>
+            The proof uses bounds: show $c_1 n^p \leq T(n) \leq c_2 n^p$ by induction.
+        </div>
+
+        <!-- Part 2: Handling Perturbations -->
+        <div class="proof-step section-divider">
+            <span class="case-header">PART 2: Handling Perturbations $h_i(n)$</span>
+            <br><br>
+            The terms $h_i(n)$ represent floors, ceilings, and rounding:
+            <br><br>
+            • $T(\lfloor n/2 \rfloor) = T(n \cdot \frac{1}{2} + h(n))$ where $|h(n)| \leq 1$
+            <br><br>
+            • $T(\lceil n/3 \rceil + 5) = T(n \cdot \frac{1}{3} + h(n))$ where $|h(n)| \leq 6$
+        </div>
+
+        <!-- Why h_i doesn't matter -->
+        <div class="proof-step">
+            <div class="lemma-box">
+                <strong>Lemma 2:</strong> If $|h_i(n)| = O(n/\log^2 n)$, then $h_i$ does not affect the asymptotic solution.
+            </div>
+            <br>
+            <strong>Intuition:</strong> The perturbation $h_i(n)$ is small relative to $b_i n$.
+            <br><br>
+            After $\log n$ levels of recursion, the accumulated error is bounded.
+            The $\log^2 n$ factor provides enough "slack" for the errors to remain negligible.
+        </div>
+
+        <!-- Part 3: The Transform -->
+        <div class="proof-step section-divider">
+            <span class="case-header">PART 3: The Transformation Technique</span>
+            <br><br>
+            Define the <span class="definition">normalized function</span>:
+            $$S(n) = \frac{T(n)}{n^p}$$
+            <br>
+            This "factors out" the homogeneous growth.
+        </div>
+
+        <!-- Transform the recurrence -->
+        <div class="proof-step">
+            <strong>Step 3:</strong> Transform the recurrence. Starting from:
+            $$T(n) = \sum_{i=1}^{k} a_i T(b_i n) + g(n)$$
+            <br>
+            Divide by $n^p$:
+            $$S(n) = \frac{T(n)}{n^p} = \sum_{i=1}^{k} a_i \frac{T(b_i n)}{n^p} + \frac{g(n)}{n^p}$$
+        </div>
+
+        <!-- Simplify -->
+        <div class="proof-step">
+            <strong>Step 4:</strong> Rewrite the recursive terms:
+            $$\frac{T(b_i n)}{n^p} = \frac{T(b_i n)}{(b_i n)^p} \cdot \frac{(b_i n)^p}{n^p} = S(b_i n) \cdot b_i^p$$
+            <br>
+            So:
+            $$S(n) = \sum_{i=1}^{k} a_i b_i^p \, S(b_i n) + \frac{g(n)}{n^p}$$
+        </div>
+
+        <!-- Use characteristic equation -->
+        <div class="proof-step">
+            <strong>Step 5:</strong> Use the characteristic equation $\sum a_i b_i^p = 1$:
+            $$S(n) = \sum_{i=1}^{k} a_i b_i^p \, S(b_i n) + \frac{g(n)}{n^p}$$
+            <br>
+            This is a <em>weighted average</em> of $S$ at smaller arguments, plus a "forcing term."
+        </div>
+
+        <!-- Unroll S -->
+        <div class="proof-step">
+            <strong>Step 6:</strong> Unroll the recurrence for $S(n)$:
+            <br><br>
+            At each level, $S$ collects contributions $g(u)/u^p$ from various points $u < n$.
+            <br><br>
+            The key insight: the total contribution from $g$ is captured by an integral.
+        </div>
+
+        <!-- The Integral -->
+        <div class="proof-step">
+            <div class="lemma-box">
+                <strong>Lemma 3 (Key Technical Lemma):</strong>
+                $$S(n) = \Theta\left(1 + \int_1^n \frac{g(u)}{u^{p+1}} \, du\right)$$
+            </div>
+            <br>
+            The integral sums up the "normalized work" $g(u)/u^p$ weighted by $1/u$ (accounting for how often each scale appears).
+        </div>
+
+        <!-- Recover T -->
+        <div class="proof-step">
+            <strong>Step 7:</strong> Recover $T(n) = n^p \cdot S(n)$:
+            $$\boxed{T(n) = \Theta\left(n^p \left(1 + \int_1^n \frac{g(u)}{u^{p+1}} \, du\right)\right)}$$
+        </div>
+
+        <div class="proof-step section-divider">
+            <strong style="color: #7aa2ff;">— EVALUATING THE INTEGRAL —</strong>
+        </div>
+
+        <!-- How to use the theorem -->
+        <div class="proof-step">
+            <strong>Practical Evaluation:</strong> For $g(n) = n^c (\log n)^k$:
+            $$\int_1^n \frac{u^c (\log u)^k}{u^{p+1}} \, du = \int_1^n u^{c-p-1} (\log u)^k \, du$$
+        </div>
+
+        <!-- Case c < p -->
+        <div class="proof-step">
+            <span class="case-header">Case A: $c < p$</span>
+            <br><br>
+            The exponent $c - p - 1 < -1$, so the integral converges:
+            $$\int_1^n u^{c-p-1} (\log u)^k \, du = O(1)$$
+            <br>
+            Result: $T(n) = \Theta(n^p)$ — <em>leaves dominate</em>
+        </div>
+
+        <!-- Case c = p -->
+        <div class="proof-step">
+            <span class="case-header">Case B: $c = p$</span>
+            <br><br>
+            $$\int_1^n u^{-1} (\log u)^k \, du = \int_0^{\log n} t^k \, dt = \frac{(\log n)^{k+1}}{k+1}$$
+            <br>
+            Result: $T(n) = \Theta(n^p (\log n)^{k+1})$ — <em>balanced</em>
+        </div>
+
+        <!-- Case c > p -->
+        <div class="proof-step">
+            <span class="case-header">Case C: $c > p$</span>
+            <br><br>
+            The integral is dominated by its upper limit:
+            $$\int_1^n u^{c-p-1} (\log u)^k \, du = \Theta\left(\frac{n^{c-p} (\log n)^k}{c-p}\right)$$
+            <br>
+            Result: $T(n) = \Theta(n^p \cdot n^{c-p} (\log n)^k) = \Theta(n^c (\log n)^k) = \Theta(g(n))$ — <em>root dominates</em>
+        </div>
+
+        <!-- Master Theorem Recovery -->
+        <div class="proof-step section-divider">
+            <strong>Recovering All Three Master Theorem Cases:</strong>
+            <br><br>
+            <table class="comparison-table">
+                <tr>
+                    <th>Condition</th>
+                    <th>Integral Behavior</th>
+                    <th>$T(n)$</th>
+                    <th>Master Case</th>
+                </tr>
+                <tr>
+                    <td>$c < p$</td>
+                    <td>$O(1)$</td>
+                    <td>$\Theta(n^p)$</td>
+                    <td>Case 1</td>
+                </tr>
+                <tr>
+                    <td>$c = p$</td>
+                    <td>$\Theta((\log n)^{k+1})$</td>
+                    <td>$\Theta(n^p \log^{k+1} n)$</td>
+                    <td>Case 2</td>
+                </tr>
+                <tr>
+                    <td>$c > p$</td>
+                    <td>$\Theta(n^{c-p} \log^k n)$</td>
+                    <td>$\Theta(g(n))$</td>
+                    <td>Case 3</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="proof-step section-divider">
+            <strong style="color: #7aa2ff;">— EXAMPLES —</strong>
+        </div>
+
+        <!-- Example 1: Unequal splits -->
+        <div class="proof-step">
+            <strong>Example 1:</strong> $T(n) = T(n/3) + T(2n/3) + n$
+            <br><br>
+            <em>Master Theorem fails</em> — unequal split sizes!
+            <br><br>
+            Akra-Bazzi: $a_1 = 1, b_1 = 1/3, a_2 = 1, b_2 = 2/3$
+            <br>
+            Solve $(1/3)^p + (2/3)^p = 1$
+            <br><br>
+            Numerical solution: $p = 1$ (verify: $1/3 + 2/3 = 1$ ✓)
+            <br><br>
+            $\int_1^n \frac{u}{u^2} du = \ln n$
+            <br><br>
+            <strong>Result:</strong> $T(n) = \Theta(n \log n)$
+        </div>
+
+        <!-- Example 2: Multiple unequal terms -->
+        <div class="proof-step">
+            <strong>Example 2:</strong> $T(n) = 2T(n/4) + T(n/2) + n^2$
+            <br><br>
+            Solve $2(1/4)^p + (1/2)^p = 1$
+            <br>
+            Let $x = (1/2)^p$, then $2x^2 + x = 1 \implies x = 1/2 \implies p = 1$
+            <br><br>
+            Since $g(n) = n^2$ and $c = 2 > p = 1$:
+            <br><br>
+            $\int_1^n \frac{u^2}{u^2} du = n - 1 = \Theta(n)$
+            <br><br>
+            <strong>Result:</strong> $T(n) = \Theta(n \cdot n) = \Theta(n^2)$
+        </div>
+
+        <!-- Example 3: Gap case -->
+        <div class="proof-step">
+            <strong>Example 3 (Gap Case):</strong> $T(n) = 2T(n/2) + \dfrac{n}{\log n}$
+            <br><br>
+            <em>Master Theorem fails</em> — $f(n) = n/\log n$ is in the "gap"!
+            <br><br>
+            Here $p = 1$ (since $2 \cdot (1/2)^1 = 1$).
+            <br>
+            $g(n) = n/\log n$, so $c = 1 = p$.
+            <br><br>
+            We start the integral at 2, because $\log 1 = 0$: $\int_2^n \frac{u/\log u}{u^2} du = \int_2^n \frac{1}{u \log u} du = \Theta(\log\log n)$
+            <br><br>
+            <strong>Result:</strong> $T(n) = \Theta(n \log\log n)$
+        </div>
+
+        <!-- Example 4: Strassen-like -->
+        <div class="proof-step">
+            <strong>Example 4:</strong> $T(n) = 7T(n/2) + n^2$
+            <br><br>
+            Solve $7 \cdot (1/2)^p = 1 \implies p = \log_2 7 \approx 2.807$
+            <br><br>
+            Since $c = 2 < p \approx 2.807$:
+            <br><br>
+            $\int_1^n u^{2-2.807-1} du = \int_1^n u^{-1.807} du = O(1)$
+            <br><br>
+            <strong>Result:</strong> $T(n) = \Theta(n^{\log_2 7})$ ✓ (matches Master Theorem)
+        </div>
+
+        <div class="proof-step section-divider">
+            <strong style="color: #7aa2ff;">— KEY TECHNICAL DETAILS —</strong>
+        </div>
+
+        <!-- Proof of Lemma 3 sketch -->
+        <div class="proof-step">
+            <strong>Sketch of Lemma 3 Proof:</strong>
+            <br><br>
+            Define the "density" of points visited during recursion.
+            At scale $u$, the recurrence visits $\Theta(n^p / u^p)$ subproblems.
+            <br><br>
+            The total work from $g$ at scale $u$ is:
+            $$\frac{n^p}{u^p} \cdot g(u) \cdot \frac{1}{u} \, du$$
+            (the $1/u$ comes from the logarithmic density of scales)
+            <br><br>
+            Integrating:
+            $$n^p \int_1^n \frac{g(u)}{u^{p+1}} du$$
+        </div>
+
+        <!-- Regularity not needed -->
+        <div class="proof-step">
+            <strong>No Regularity Condition Needed!</strong>
+            <br><br>
+            Unlike the Master Theorem's Case 3, Akra-Bazzi requires no "regularity condition."
+            <br><br>
+            The integral formulation automatically handles all well-behaved $g(n)$.
+            <br><br>
+            (Technical requirement: $g$ must be bounded by a polynomial and satisfy mild smoothness conditions.)
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="proof-step">
+            <strong>Master Theorem vs Akra-Bazzi:</strong>
+            <br><br>
+            <table class="comparison-table">
+                <tr>
+                    <th>Feature</th>
+                    <th>Master Theorem</th>
+                    <th>Akra-Bazzi</th>
+                </tr>
+                <tr>
+                    <td>Subproblem sizes</td>
+                    <td>All equal ($n/b$)</td>
+                    <td>Different sizes ($b_i n$)</td>
+                </tr>
+                <tr>
+                    <td>Number of terms</td>
+                    <td>Single ($aT(n/b)$)</td>
+                    <td>Multiple ($\sum a_i T(b_i n)$)</td>
+                </tr>
+                <tr>
+                    <td>Gap cases</td>
+                    <td>Not covered</td>
+                    <td>Fully handled</td>
+                </tr>
+                <tr>
+                    <td>Floors/ceilings</td>
+                    <td>Requires argument</td>
+                    <td>Built-in via $h_i(n)$</td>
+                </tr>
+                <tr>
+                    <td>Solution form</td>
+                    <td>Three discrete cases</td>
+                    <td>Single integral formula</td>
+                </tr>
+                <tr>
+                    <td>Regularity</td>
+                    <td>Required for Case 3</td>
+                    <td>Not needed</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Final Summary -->
+        <div class="proof-step section-divider">
+            <div class="theorem-box">
+                <strong>The Akra-Bazzi Theorem — Complete Statement:</strong>
+                <br><br>
+                For $T(n) = \sum_{i=1}^{k} a_i T(b_i n + h_i(n)) + g(n)$
+                <br><br>
+                where $a_i > 0$, $0 < b_i < 1$, $|h_i(n)| = O(n/\log^2 n)$:
+                <br><br>
+                $$\boxed{T(n) = \Theta\left(n^p \left(1 + \int_1^n \frac{g(u)}{u^{p+1}} du\right)\right)}$$
+                <br>
+                where $p$ is the unique solution to $\sum_{i=1}^{k} a_i b_i^p = 1$.
+            </div>
+        </div>
+
+        <!-- QED -->
+        <div class="proof-step">
+            <strong style="color: #7aa2ff;">End of the proof outline.</strong> The full proof is in the paper below.
+            <br><br>
+            <em>Reference: Akra, M. and Bazzi, L. "On the solution of linear recurrence equations." Computational Optimization and Applications, 1998.</em>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'ArrowLeft') {
+                setTimeout(() => {
+                    if (window.MathJax && MathJax.typesetPromise) {
+                        MathJax.typesetPromise();
+                    }
+                }, 100);
+            }
+        });
+    </script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

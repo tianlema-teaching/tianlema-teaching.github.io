@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Shortest Paths (Dijkstra) - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 12: Shortest Paths (Dijkstra)</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Dijkstra's Algorithm</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Learning Goals</h1><ul><li>Understand the Single-Source Shortest Path problem.</li><li>Master the <strong>Relaxation</strong> technique.</li><li>Learn Dijkstra's Algorithm and its correctness proof.</li><li>Analyze complexity with different priority queue implementations.</li><li>Understand why Dijkstra fails with negative edges.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>The Shortest Path Problem</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>Goal</h1><ul><li>Given weighted graph $G=(V,E)$ and source vertex $s$.</li><li>Find shortest path (minimum total weight) from $s$ to all $v \in V$.</li><li>Important: Directed or undirected. Weights must be <strong>non-negative</strong> for Dijkstra.</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Shortest Path Variants</h1><ul><li><strong>Single-Source (SSSP)</strong>: One start, all destinations. (Dijkstra, Bellman-Ford).</li><li><strong>Single-Destination</strong>: Reverse graph, run SSSP.</li><li><strong>All-Pairs (APSP)</strong>: All starts, all destinations. (Floyd-Warshall).</li><li><strong>Unweighted</strong>: Use BFS in $O(V+E)$.</li></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>Optimal Substructure</h1><ul><li><strong>Subpaths of shortest paths are shortest paths.</strong></li><li>If shortest path $s \to v$ goes through $u$, then $s \to u$ must also be a shortest path.</li><li>Proof by <strong>cut and paste</strong> argument (contradiction).</li><li>This property is what makes both greedy and DP approaches possible.</li></ul></div><div class="slide-container"><div class="slide-number">7</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Relaxation</h1></div></div><div class="slide-container"><div class="slide-number">8</div><h1>Interactive Demo</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="relaxation_demo.html" target="_blank">relaxation_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">9</div><h1>The Core Operation</h1><ul><li>Maintain an estimate $d[v]$ — an <strong>upper bound</strong> on the true distance.</li><li>Initially $d[s]=0$, all others $d[v]=\infty$.</li><li><strong>Relaxing edge $(u, v)$</strong>: Can we improve the path to $v$ by going through $u$?</li><li>If $d[u] + w(u, v) &lt; d[v]$, then update $d[v] = d[u] + w(u, v)$.</li><li>Also store predecessor: $\pi[v] = u$ (for path reconstruction).</li></ul></div><div class="slide-container"><div class="slide-number">10</div><h1>Relax(u, v, w)</h1><div class="algorithm-block"><pre>if d[v] &gt; d[u] + w(u, v)
+  d[v] = d[u] + w(u, v)
+  pi[v] = u</pre></div></div><div class="slide-container"><div class="slide-number">11</div><h1>Properties of Relaxation</h1><ul><li><strong>Upper-bound property</strong>: $d[v] \geq \delta(s, v)$ always (estimates never go below true distance).</li><li><strong>No-path property</strong>: If no path exists, $d[v] = \infty$ forever.</li><li><strong>Convergence</strong>: Once $d[v] = \delta(s, v)$, it never changes.</li><li>Relaxation is <strong>safe</strong> — it only improves estimates, never worsens them.</li></ul></div><div class="slide-container"><div class="slide-number">12</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Dijkstra's Algorithm</h1></div></div><div class="slide-container"><div class="slide-number">13</div><h1>Interactive Demo</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="dijkstra_demo.html" target="_blank">dijkstra_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">14</div><h1>Greedy Strategy</h1><ul><li>Maintain set $S$ of vertices whose <strong>final</strong> shortest-path weights are known.</li><li>Repeatedly select vertex $u \in V-S$ with <strong>minimum</strong> estimate $d[u]$.</li><li>Add $u$ to $S$ (finalize it).</li><li>Relax all edges leaving $u$.</li><li>Key insight: With non-negative weights, the minimum estimate is always correct.</li></ul></div><div class="slide-container"><div class="slide-number">15</div><h1>Dijkstra(G, s)</h1><div class="algorithm-block"><pre>Init-Single-Source(G, s) // d[s]=0, others inf
+S = empty
+Q = V // Min-Priority Queue keyed by d[]
+while Q not empty
+  u = Extract-Min(Q)
+  S = S U {u}
+  for each v in Adj[u]
+    Relax(u, v, w)</pre></div></div><div class="slide-container"><div class="slide-number">16</div><h1>Example Trace</h1><ul><li>Graph: $s \to A$ (weight 10), $s \to B$ (weight 5), $B \to A$ (weight 3).</li><li><strong>Init</strong>: $d[s]=0$, $d[A]=\infty$, $d[B]=\infty$.</li><li><strong>Pop $s$</strong>: Relax $s \to A$: $d[A]=10$. Relax $s \to B$: $d[B]=5$.</li><li><strong>Pop $B$</strong> (min=5): Relax $B \to A$: $5+3=8 &lt; 10$, update $d[A]=8$.</li><li><strong>Pop $A$</strong> (min=8): Done. Shortest paths: $s \to B = 5$, $s \to A = 8$.</li></ul></div><div class="slide-container"><div class="slide-number">17</div><h1>Similarity to Prim's MST</h1><ul><li>Both use a <strong>min-priority queue</strong> and greedy extraction.</li><li>Both process each vertex once.</li><li><strong>Prim</strong>: Key is edge weight to tree (closest edge to MST).</li><li><strong>Dijkstra</strong>: Key is total distance from source (shortest path so far).</li><li>Same structure, different comparison criteria.</li></ul></div><div class="slide-container"><div class="slide-number">18</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Analysis</h1></div></div><div class="slide-container"><div class="slide-number">19</div><h1>Complexity</h1><ul><li>Initialization: $O(V)$.</li><li>While loop: $V$ Extract-Min operations.</li><li>For loops: Total $E$ Relax (Decrease-Key) operations.</li><li><strong>Array implementation</strong>: $O(V^2)$ — good for <strong>dense</strong> graphs.</li><li><strong>Binary Heap</strong>: $O((V + E) \log V)$, which is $O(E \log V)$ for a connected graph — good for <strong>sparse</strong> graphs.</li><li><strong>Fibonacci Heap</strong>: $O(V \log V + E)$ — theoretical best.</li></ul></div><div class="slide-container"><div class="slide-number">20</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Correctness Proof</h1></div></div><div class="slide-container"><div class="slide-number">21</div><h1>Why the Minimum Is Final: an Example</h1><ul><li>Finalized so far: $s$. Estimates: $d[A] = 3$, $d[B] = 7$, $d[C] = \infty$.</li><li>Dijkstra now takes $A$ and says: 3 is final. Could a hidden path to $A$ be shorter?</li><li>Every other path from $s$ to $A$ must first leave $s$ by another edge, for example to $B$.</li><li>At that moment it already costs at least 7.</li><li>The rest of the path costs 0 or more, because no weight is negative.</li><li>So the hidden path costs at least $7 &gt; 3$. The value 3 is final.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><h1>Theorem</h1><ul><li><strong>Theorem</strong>: Dijkstra's algorithm terminates with $d[u] = \delta(s, u)$ for all $u \in V$.</li><li><strong>Requirement</strong>: All edge weights are non-negative, $w(e) \geq 0$.</li></ul></div><div class="slide-container"><div class="slide-number">23</div><h1>Proof Sketch (Loop Invariant)</h1><ul><li><strong>Invariant</strong>: For every $v \in S$, $d[v] = \delta(s, v)$.</li><li><strong>Base case</strong>: $S = \emptyset$, trivially true. The first vertex added is $s$ with $d[s] = 0$, which is correct.</li><li><strong>Inductive step</strong>: Let $u$ be the next vertex added. Suppose $d[u] &gt; \delta(s, u)$.</li><li>Let $P$ be a true shortest path from $s$ to $u$. It leaves $S$ for the first time by an edge $(x, y)$, with $x \in S$, $y \notin S$.</li><li>$d[x]$ is correct and $(x, y)$ was relaxed, so $d[y] = \delta(s, y)$.</li><li>The rest of $P$, from $y$ to $u$, costs at least 0. So $d[y] \le \delta(s, u) &lt; d[u]$.</li><li>But then Extract-Min would have taken $y$, not $u$. Contradiction.</li></ul></div><div class="slide-container"><div class="slide-number">24</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Limitations &amp; Negative Edges</h1></div></div><div class="slide-container"><div class="slide-number">25</div><h1>Interactive Demo</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="negative_edge_demo.html" target="_blank">negative_edge_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">26</div><h1>Negative Edge: a Small Trace</h1><ul><li>$s \to A$ (1), $s \to B$ (5), $A \to C$ (1), $B \to A$ ($-10$).</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Extract</th><th>Relax</th><th>d[A]</th><th>d[B]</th><th>d[C]</th></tr></thead><tbody><tr><td>s (0)</td><td>s→A, s→B</td><td>1</td><td>5</td><td>∞</td></tr><tr><td>A (1)</td><td>A→C</td><td>1</td><td>5</td><td>2</td></tr><tr><td>C (2)</td><td>nothing</td><td>1</td><td>5</td><td>2</td></tr><tr><td>B (5)</td><td>B→A: 5 − 10 = −5</td><td><strong>−5</strong></td><td>5</td><td>2</td></tr></tbody></table></div><li>$A$ gets a better value, but too late: $A$ was already processed, so $A \to C$ is not relaxed again.</li><li>Dijkstra ends with $d[C] = 2$. The true distance is $5 - 10 + 1 = -4$.</li></ul></div><div class="slide-container"><div class="slide-number">27</div><h1>Why Dijkstra Fails with Negatives</h1><ul><li>Dijkstra's greedy assumption: once a vertex is finalized, its distance is correct.</li><li>This needs: making a path longer never makes it cheaper. A negative edge breaks this.</li><li>The algorithm finalizes vertices too early. It never goes back to relax their edges again.</li><li>The answer is not always wrong, but it can be wrong. So we may not use it.</li><li>Adding a constant to all weights does <strong>not</strong> repair this: paths with more edges get a larger penalty.</li></ul></div><div class="slide-container"><div class="slide-number">28</div><h1>Negative Cycles</h1><ul><li>A <strong>negative-weight cycle</strong> makes shortest path undefined ($-\infty$).</li><li>We can keep going around the cycle to reduce cost indefinitely.</li><li><strong>Bellman-Ford</strong> algorithm handles negative edges and detects negative cycles.</li><li>We will study it in the next lecture.</li></ul></div><div class="slide-container"><div class="slide-number">29</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Path Reconstruction</h1></div></div><div class="slide-container"><div class="slide-number">30</div><h1>Building the Actual Path</h1><ul><li>Dijkstra gives distances $d[v]$, but how do we find the actual path?</li><li>During relaxation, store <strong>predecessor</strong> $\pi[v] = u$ whenever $d[v]$ is updated.</li><li>To reconstruct path to vertex $t$: backtrack $t \to \pi[t] \to \pi[\pi[t]] \to \ldots \to s$.</li><li>Reverse the sequence to get the forward path.</li><li>The predecessor array $\pi$ defines a <strong>shortest-path tree</strong> rooted at $s$.</li></ul></div><div class="slide-container"><div class="slide-number">31</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Common Pitfalls</h1></div></div><div class="slide-container"><div class="slide-number">32</div><h1>Watch Out For...</h1><ul><li><strong>Using Dijkstra with negative edge weights</strong> — use Bellman-Ford instead.</li><li><strong>Forgetting to initialize</strong> $d[s]=0$ and all other $d[v]=\infty$.</li><li><strong>Not using a proper min-priority queue</strong> — array is $O(V^2)$, heap is $O(E \log V)$.</li><li><strong>Confusing Dijkstra with Prim's</strong> — Prim uses edge weight to tree, Dijkstra uses total distance from source.</li><li><strong>Forgetting path reconstruction</strong> — store $\pi[v]$ during relaxation to recover the actual path.</li></ul></div><div class="slide-container"><div class="slide-number">33</div><h1>All Interactive Demos</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="relaxation_demo.html" target="_blank">relaxation_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="dijkstra_demo.html" target="_blank">dijkstra_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="negative_edge_demo.html" target="_blank">negative_edge_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">34</div><h1>Lecture Summary</h1><ul><li><strong>Shortest-Path Problem</strong>: Given weighted graph and source $s$, find minimum-cost paths. Requires non-negative weights for Dijkstra.</li><li><strong>Relaxation</strong>: Core operation — if $d[u] + w(u,v) &lt; d[v]$, update estimate and predecessor. Safe and monotonic.</li><li><strong>Dijkstra's Algorithm</strong>: Greedy extraction from min-priority queue. Finalize closest unvisited vertex, relax its edges.</li><li><strong>Complexity</strong>: Array $O(V^2)$ for dense, binary heap $O(E \log V)$ for sparse, Fibonacci heap $O(V \log V + E)$ best.</li><li><strong>Negative Edges</strong>: Dijkstra fails — it finalizes too early. Next lecture: Bellman-Ford and Floyd-Warshall.</li></ul></div><div class="slide-container"><div class="slide-number">35</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

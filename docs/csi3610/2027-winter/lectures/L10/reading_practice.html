@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading & Practice - Lecture 10</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .solution {
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            color: blue;
+            text-decoration: underline;
+        }
+
+        table { border-collapse: collapse; margin: 8px 0; }
+        th, td { border: 1px solid #bbb; padding: 4px 10px; text-align: center; }
+        td.l { text-align: left; }
+        svg.graph { display: block; margin: 8px 0; max-width: 100%; height: auto; }
+        .scroll { overflow-x: auto; }
+    </style>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 10: Topological Sort &amp; Review</a></nav>
+    <h1>Lecture 10: Reading and Practice</h1>
+    <p>Topic: Topological sort, strongly connected components, midterm review</p>
+
+    <h2>Reading</h2>
+    <p>Textbook: Cormen, Leiserson, Rivest, Stein, <em>Introduction to Algorithms</em>, 4th edition.</p>
+    <ul>
+        <li>Section 20.4, Topological sort</li>
+        <li>Section 20.5, Strongly connected components</li>
+        <li>For the midterm review: your notes and the summary slides of Lectures 1 to 9</li>
+    </ul>
+
+    <h2>Practice problems</h2>
+    <p>Try each problem on paper first. Then open the answer. The problems get harder.</p>
+
+    <div class="problem">
+        <h3>1. Valid or not?</h3>
+        <p>DAG: P→R, Q→R, R→S, Q→T. Which of these are topological orders? (a) P, Q, R, S, T (b) Q, T, P, R, S (c) P, R, Q, S, T</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>(a) yes. (b) yes. (c) no: Q→R is violated, because R comes before Q.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>2. Count the orders</h3>
+        <p>How many topological orders does the DAG with edges A→C, B→C, C→D have? And if we add the edge A→B?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Two: A, B, C, D and B, A, C, D. With A→B only the first one is left.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>3. Unique order</h3>
+        <p>When does a DAG have exactly one topological order?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Exactly when there is an edge between every two neighbors of the order, v1→v2→...→vn. In other words, one path visits all vertices. If two neighbors have no edge between them, they can be swapped.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>4. SCCs of a DAG</h3>
+        <p>How many strongly connected components does a DAG with n vertices have? How many can disappear if we add one edge?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>n: every vertex is its own component, because two vertices in one component would lie on a cycle.</p><p>One edge can reduce n components to 1: take the path v1→v2→...→vn and add vn→v1.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>5. Forgetting to reverse</h3>
+        <p>Edges: 1→2, 2→1, 2→3. Finish times of pass 1 are 1: 6, 2: 5, 3: 4. What does pass 2 return if we forget to reverse the edges? What is correct?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>DFS on the original graph from 1 reaches 1, 2 and 3: one tree {1, 2, 3}. Wrong.</p><p>On the reversed graph, 1 reaches only 2, and then 3 starts its own tree. Correct: {1, 2} and {3}.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>6. Alphabetical order</h3>
+        <p>We want the topological order that comes first in the dictionary. How do you change Kahn's algorithm, and what does it cost?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Use a min-priority queue instead of the FIFO queue, so that the alphabetically smallest source always leaves first. Each vertex enters and leaves the heap once: O(V log V + E).</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>7. Review: recurrences</h3>
+        <p>Solve with the Master Theorem: (a) T(n) = 25T(n/5) + n (b) T(n) = 9T(n/3) + n³ (c) T(n) = 36T(n/6) + n²</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>(a) n^(log₅ 25) = n² is larger than n: case 1, Θ(n²).</p><p>(b) n^(log₃ 9) = n² is smaller than n³, and 9 (n/3)³ = n³/3: case 3, Θ(n³).</p><p>(c) n^(log₆ 36) = n², a tie: case 2, Θ(n² log n).</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>8. Review: heaps</h3>
+        <p>Max-heap A[1..6] = 42, 31, 27, 12, 30, 9. Insert 35. Show the array.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Put 35 at index 7. Its parent is index 3 with 27. 35 &gt; 27: swap. Next parent is index 1 with 42. 35 &lt; 42: stop.</p><p>Result: 42, 31, 35, 12, 30, 9, 27.</p>
+            </div>
+        </details>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Search Loop Invariant</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            margin: 0 0 5px 0;
+            font-size: 1.8em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        .target-display {
+            text-align: center;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f0f9ff;
+            border-radius: 8px;
+            border: 2px solid #0ea5e9;
+        }
+
+        .target-display .value {
+            color: #0284c7;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 15px;
+            min-height: 50px;
+            line-height: 1.5;
+        }
+
+        .array-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            position: relative;
+            padding: 50px 0 40px 0;
+        }
+
+        .cell {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 3px;
+            font-weight: bold;
+            font-size: 16px;
+            border-radius: 8px;
+            position: relative;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .cell.active {
+            border-color: #3b82f6;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        }
+
+        .cell.target-found {
+            border-color: #22c55e;
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            color: #15803d;
+            animation: celebrate 0.5s ease;
+        }
+
+        @keyframes celebrate {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15);
+            }
+        }
+
+        .cell.eliminated {
+            opacity: 0.35;
+            background: #f1f5f9;
+            border-color: #e2e8f0;
+        }
+
+        .cell.mid-cell {
+            border-color: #8b5cf6;
+            border-width: 4px;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .cell .idx {
+            position: absolute;
+            bottom: -22px;
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: normal;
+        }
+
+        .pointer {
+            position: absolute;
+            transform: translateX(-50%);
+            font-weight: bold;
+            font-size: 12px;
+            text-align: center;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            white-space: nowrap;
+        }
+
+        .pointer.low {
+            color: #ec4899;
+            top: 8px;
+        }
+
+        .pointer.high {
+            color: #f97316;
+            top: 8px;
+        }
+
+        .pointer.mid {
+            color: #8b5cf6;
+            bottom: 0;
+        }
+
+        .pointer .arrow {
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        .pointer.low .arrow,
+        .pointer.high .arrow {
+            margin-top: 2px;
+        }
+
+        .pointer.mid .arrow {
+            margin-bottom: 2px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid;
+        }
+
+        .invariant-box {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 2px solid #0ea5e9;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .invariant-box strong {
+            color: #0369a1;
+        }
+
+        .invariant-box .state {
+            margin-top: 10px;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.4);
+        }
+
+        button:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .hl-low {
+            color: #ec4899;
+            font-weight: bold;
+        }
+
+        .hl-high {
+            color: #f97316;
+            font-weight: bold;
+        }
+
+        .hl-mid {
+            color: #8b5cf6;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔍 Binary Search Invariant</h1>
+        <p class="subtitle">Divide and conquer to find the target</p>
+
+        <div class="target-display">
+            Searching for target: <span class="value" id="target-val">42</span>
+        </div>
+
+        <div class="status" id="status">Click "Next Step" to begin the search.</div>
+
+        <div class="array-container" id="array-display"></div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #fce7f3; border-color: #ec4899;"></div> low pointer
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ffedd5; border-color: #f97316;"></div> high pointer
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f3e8ff; border-color: #8b5cf6;"></div> mid (checking)
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #dcfce7; border-color: #22c55e;"></div> Found!
+            </div>
+        </div>
+
+        <div class="invariant-box">
+            <strong>📐 Loop Invariant:</strong> If the target exists in the array, it must be located within A[<span
+                class="hl-low">low</span>...<span class="hl-high">high</span>].
+            <div class="state" id="invariant-status">✓ Invariant holds: Target could be anywhere in the full array.
+            </div>
+        </div>
+
+        <div class="controls">
+            <button onclick="reset()">🔄 Reset</button>
+            <button onclick="step()" id="btn-step">▶️ Next Step</button>
+            <button onclick="play()">⏩ Auto Play</button>
+        </div>
+    </div>
+
+    <script>
+        const ARRAY = [2, 5, 8, 12, 16, 23, 38, 42, 56, 72, 91];
+        const TARGET = 42;
+        let low = 0;
+        let high = ARRAY.length - 1;
+        let mid = -1;
+        let found = false;
+        let finished = false;
+        let stepPhase = 0; // 0: check bounds, 1: calc mid, 2: compare
+        let playInterval = null;
+
+        document.getElementById('target-val').textContent = TARGET;
+
+        function init() {
+            const container = document.getElementById('array-display');
+            container.innerHTML = '';
+
+            ARRAY.forEach((val, idx) => {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.textContent = val;
+                cell.id = `cell-${idx}`;
+
+                const idxLabel = document.createElement('span');
+                idxLabel.className = 'idx';
+                idxLabel.textContent = idx;
+                cell.appendChild(idxLabel);
+
+                container.appendChild(cell);
+            });
+
+            // Create pointers
+            ['low', 'high', 'mid'].forEach(name => {
+                const ptr = document.createElement('div');
+                ptr.className = `pointer ${name}`;
+                ptr.id = `ptr-${name}`;
+                if (name === 'low') ptr.innerHTML = '<div class="arrow">↓</div>low';
+                else if (name === 'high') ptr.innerHTML = '<div class="arrow">↓</div>high';
+                else ptr.innerHTML = 'mid<div class="arrow">↑</div>';
+                if (name === 'mid') ptr.style.opacity = 0;
+                container.appendChild(ptr);
+            });
+
+            updateVisuals();
+        }
+
+        function updateVisuals() {
+            const cellWidth = 56; // 50 + 6 margins
+            const containerWidth = ARRAY.length * cellWidth;
+            const startOffset = (document.getElementById('array-display').offsetWidth - containerWidth) / 2;
+
+            function getPos(idx) {
+                return startOffset + (idx * cellWidth) + cellWidth / 2;
+            }
+
+            document.getElementById('ptr-low').style.left = `${getPos(low)}px`;
+            document.getElementById('ptr-high').style.left = `${getPos(high)}px`;
+
+            if (mid !== -1) {
+                document.getElementById('ptr-mid').style.left = `${getPos(mid)}px`;
+                document.getElementById('ptr-mid').style.opacity = 1;
+            } else {
+                document.getElementById('ptr-mid').style.opacity = 0;
+            }
+
+            for (let i = 0; i < ARRAY.length; i++) {
+                const cell = document.getElementById(`cell-${i}`);
+                cell.className = 'cell';
+
+                if (i < low || i > high) {
+                    cell.classList.add('eliminated');
+                } else {
+                    cell.classList.add('active');
+                }
+                if (mid === i && !found) cell.classList.add('mid-cell');
+                if (found && i === mid) cell.classList.add('target-found');
+            }
+
+            const invStatus = document.getElementById('invariant-status');
+            if (!finished) {
+                invStatus.innerHTML = `✓ Invariant holds: If target exists, it's in A[<span class="hl-low">${low}</span>...<span class="hl-high">${high}</span>].`;
+            } else if (found) {
+                invStatus.innerHTML = `🎉 <b>Found!</b> Target ${TARGET} is at index <span class="hl-mid">${mid}</span>.`;
+            } else {
+                invStatus.innerHTML = `❌ Terminated: low > high. Target ${TARGET} is not in the array.`;
+            }
+        }
+
+        function step() {
+            if (finished) return;
+            const statusEl = document.getElementById('status');
+
+            if (low > high) {
+                statusEl.textContent = "❌ low > high. Target not found.";
+                finished = true;
+                document.getElementById('btn-step').disabled = true;
+                if (playInterval) clearInterval(playInterval);
+                updateVisuals();
+                return;
+            }
+
+            if (stepPhase === 0) {
+                statusEl.innerHTML = `Check: <span class="hl-low">low=${low}</span> ≤ <span class="hl-high">high=${high}</span>? ✓ Yes, enter loop.`;
+                stepPhase = 1;
+            } else if (stepPhase === 1) {
+                mid = Math.floor((low + high) / 2);
+                statusEl.innerHTML = `Calculate: <span class="hl-mid">mid</span> = floor((${low} + ${high}) / 2) = <b>${mid}</b>. Checking A[${mid}] = ${ARRAY[mid]}.`;
+                updateVisuals();
+                stepPhase = 2;
+            } else if (stepPhase === 2) {
+                const val = ARRAY[mid];
+                if (val === TARGET) {
+                    statusEl.innerHTML = `🎉 <b>Found!</b> A[${mid}] = ${val} == ${TARGET}. Return index ${mid}.`;
+                    found = true;
+                    finished = true;
+                    document.getElementById('btn-step').disabled = true;
+                    if (playInterval) clearInterval(playInterval);
+                } else if (val < TARGET) {
+                    statusEl.innerHTML = `${val} < ${TARGET}. Target must be in <b>right half</b>. Set <span class="hl-low">low = mid + 1 = ${mid + 1}</span>.`;
+                    low = mid + 1;
+                    mid = -1;
+                    stepPhase = 0;
+                } else {
+                    statusEl.innerHTML = `${val} > ${TARGET}. Target must be in <b>left half</b>. Set <span class="hl-high">high = mid - 1 = ${mid - 1}</span>.`;
+                    high = mid - 1;
+                    mid = -1;
+                    stepPhase = 0;
+                }
+                updateVisuals();
+            }
+        }
+
+        function reset() {
+            low = 0;
+            high = ARRAY.length - 1;
+            mid = -1;
+            found = false;
+            finished = false;
+            stepPhase = 0;
+            document.getElementById('btn-step').disabled = false;
+            document.getElementById('status').textContent = 'Click "Next Step" to begin the search.';
+            if (playInterval) { clearInterval(playInterval); playInterval = null; }
+            updateVisuals();
+        }
+
+        function play() {
+            if (playInterval) { clearInterval(playInterval); playInterval = null; return; }
+            playInterval = setInterval(() => {
+                if (finished) { clearInterval(playInterval); playInterval = null; }
+                else step();
+            }, 900);
+        }
+
+        // Initialize after a brief delay to ensure layout is ready
+        setTimeout(init, 50);
+        setTimeout(() => window.addEventListener('resize', updateVisuals), 60);
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

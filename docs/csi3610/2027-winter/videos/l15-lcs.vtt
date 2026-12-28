@@ -1,0 +1,160 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:01.500
+Here are two words.
+
+00:00:01.540 --> 00:00:05.280
+We look for letters that appear in both, in the same order.
+
+00:00:05.320 --> 00:00:06.520
+Gaps are allowed.
+
+00:00:06.560 --> 00:00:09.440
+The letters T and A, for example.
+
+00:00:09.480 --> 00:00:13.960
+There is no common row with three letters, so two is the best.
+
+00:00:14.000 --> 00:00:17.627
+We call this the longest common subsequence.
+
+00:00:17.667 --> 00:00:19.907
+Compare only the last letters.
+
+00:00:19.947 --> 00:00:21.527
+There are two cases.
+
+00:00:21.567 --> 00:00:23.787
+If they are equal, we match them.
+
+00:00:23.827 --> 00:00:28.407
+That gives one letter, plus the best answer for what stands before them.
+
+00:00:28.447 --> 00:00:31.867
+If they are different, at least one of them is not needed.
+
+00:00:31.907 --> 00:00:35.833
+So we drop one or the other, and keep the better answer.
+
+00:00:35.873 --> 00:00:39.193
+Both cases ask the same question about shorter words.
+
+00:00:39.233 --> 00:00:42.753
+So we write all the answers into a table.
+
+00:00:42.793 --> 00:00:45.713
+This cell is the answer for the first two letters on the left,
+
+00:00:45.753 --> 00:00:48.873
+and the first three letters on top.
+
+00:00:48.913 --> 00:00:52.109
+If one word is empty, the answer is zero.
+
+00:00:52.149 --> 00:00:54.429
+Row one, with the letter T.
+
+00:00:54.469 --> 00:00:56.109
+T and A are different.
+
+00:00:56.149 --> 00:01:01.709
+Above is zero, and on the left is zero, so we write zero.
+
+00:01:01.749 --> 00:01:03.189
+T and T are equal.
+
+00:01:03.229 --> 00:01:07.549
+We take the number diagonally above, and add one.
+
+00:01:07.589 --> 00:01:09.009
+Now different again.
+
+00:01:09.049 --> 00:01:10.909
+The better neighbor is one.
+
+00:01:10.949 --> 00:01:13.112
+And one again.
+
+00:01:13.152 --> 00:01:15.332
+Row two, with the letter A.
+
+00:01:15.372 --> 00:01:18.752
+Equal letters: zero plus one is one.
+
+00:01:18.792 --> 00:01:22.092
+Two times different, so we copy the better neighbor.
+
+00:01:22.132 --> 00:01:23.392
+Then equal again.
+
+00:01:23.432 --> 00:01:27.230
+The number diagonally above is one, so we write two.
+
+00:01:27.270 --> 00:01:29.710
+Row three, with the letter G.
+
+00:01:29.750 --> 00:01:31.490
+Different, and different.
+
+00:01:31.530 --> 00:01:36.010
+Then equal, so one plus one is two.
+
+00:01:36.050 --> 00:01:38.970
+In the last cell, the better neighbor is two.
+
+00:01:39.010 --> 00:01:41.669
+That is the answer: two letters.
+
+00:01:41.709 --> 00:01:42.949
+Which letters are they?
+
+00:01:42.989 --> 00:01:45.689
+We walk back from the last cell.
+
+00:01:45.729 --> 00:01:48.909
+G and A are different, and both neighbors are two.
+
+00:01:48.949 --> 00:01:50.169
+We go up.
+
+00:01:50.209 --> 00:01:52.129
+A and A are equal.
+
+00:01:52.169 --> 00:01:55.129
+We keep the A, and go diagonally.
+
+00:01:55.169 --> 00:01:55.749
+Different.
+
+00:01:55.789 --> 00:01:57.969
+The better neighbor is on the left.
+
+00:01:58.009 --> 00:01:59.689
+T and T are equal.
+
+00:01:59.729 --> 00:02:00.949
+We keep the T.
+
+00:02:00.989 --> 00:02:03.929
+The letters come out from last to first.
+
+00:02:03.991 --> 00:02:08.611
+A word with m letters has two to the power m subsequences.
+
+00:02:08.651 --> 00:02:10.551
+That is too many to try.
+
+00:02:10.591 --> 00:02:15.651
+The table has only m times n cells, and every cell needs a few steps.
+
+00:02:15.691 --> 00:02:19.589
+So the time is big O of m times n.
+
+00:02:19.629 --> 00:02:20.589
+So remember.
+
+00:02:20.629 --> 00:02:24.229
+Equal letters: go diagonally, and add one.
+
+00:02:24.269 --> 00:02:27.169
+Different letters: take the better neighbor, above or left.

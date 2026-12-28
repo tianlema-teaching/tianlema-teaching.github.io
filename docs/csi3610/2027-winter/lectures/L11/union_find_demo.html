@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Union-Find Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e5e5e5;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #a5b4fc;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+            min-height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.4;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .panel h3 {
+            color: #a5b4fc;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Forest visualization */
+        #forest-svg {
+            width: 100%;
+            height: 340px;
+            display: block;
+        }
+
+        /* Arrays table */
+        .array-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .array-table th {
+            color: #a5b4fc;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+            text-align: center;
+        }
+
+        .array-table td {
+            padding: 6px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            transition: all 0.3s;
+        }
+
+        .array-table tr.highlight td {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+
+        /* Operation log */
+        .log-area {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            max-height: 160px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        .log-area div {
+            padding: 2px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .log-area div:first-child {
+            font-weight: 600;
+            color: #e5e5e5;
+        }
+
+        .log-area .log-find {
+            color: #60a5fa;
+        }
+
+        .log-area .log-union {
+            color: #34d399;
+        }
+
+        .log-area .log-compress {
+            color: #fbbf24;
+        }
+
+        .log-area .log-init {
+            color: #a5b4fc;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        .legend-line {
+            width: 20px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-prev {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-next {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-auto {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-auto.playing {
+            background: #f59e0b;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        @media (max-width: 850px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .step-counter {
+            text-align: center;
+            color: #a5b4fc;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Union-Find (Disjoint Set Union)</h1>
+            <p class="subtitle">Path Compression & Union by Rank — Step by Step</p>
+        </header>
+
+        <div class="status-bar" id="status">
+            Click "Next Step" to begin the Union-Find demonstration
+        </div>
+
+        <div class="main-layout">
+            <div class="panel">
+                <h3>🌳 Parent Pointer Forest</h3>
+                <svg id="forest-svg" viewBox="0 0 560 340"></svg>
+            </div>
+
+            <div class="panel">
+                <h3>📋 Arrays</h3>
+                <table class="array-table" id="arrayTable">
+                    <thead>
+                        <tr>
+                            <th>Vertex</th>
+                            <th>parent[]</th>
+                            <th>rank[]</th>
+                        </tr>
+                    </thead>
+                    <tbody id="arrayBody"></tbody>
+                </table>
+
+                <h3>📝 Operation Log</h3>
+                <div class="log-area" id="logArea"></div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #22c55e"></div>
+                <span>Root node</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3b82f6"></div>
+                <span>Regular node</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #fbbf24"></div>
+                <span>Path being followed</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f97316"></div>
+                <span>Compressed by Find</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-line" style="background: #a5b4fc"></div>
+                <span>Parent pointer</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">Reset</button>
+            <button class="btn-prev" id="prevBtn" onclick="prevStep()">← Previous</button>
+            <button class="btn-next" id="nextBtn" onclick="nextStep()">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+        </div>
+
+        <div class="step-counter" id="stepCounter"></div>
+    </div>
+
+    <script>
+        // ===== Configuration =====
+        const VERTICES = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+        // Pre-scripted operations to demonstrate path compression & union by rank
+        const OPERATIONS = [
+            { type: 'init', desc: 'Make-Set for all vertices. Each vertex is its own component.', logClass: 'log-init' },
+            { type: 'union', a: 'A', b: 'B', desc: 'Union(A, B): Roots A and B have equal rank 0 → attach B under A. Increment rank[A] to 1.', logClass: 'log-union' },
+            { type: 'union', a: 'C', b: 'D', desc: 'Union(C, D): Roots C and D have equal rank 0 → attach D under C. Increment rank[C] to 1.', logClass: 'log-union' },
+            { type: 'union', a: 'E', b: 'F', desc: 'Union(E, F): Roots E and F have equal rank 0 → attach F under E. Increment rank[E] to 1.', logClass: 'log-union' },
+            { type: 'union', a: 'A', b: 'C', desc: 'Union(A, C): Roots A (rank 1) and C (rank 1) have equal rank → attach C under A. Increment rank[A] to 2.', logClass: 'log-union' },
+            { type: 'union', a: 'A', b: 'E', desc: 'Union(A, E): Root A has rank 2, root E has rank 1. Higher rank wins → attach E under A.', logClass: 'log-union' },
+            { type: 'find', x: 'D', desc: 'Find(D): Follow path D → C → A. Path compression flattens: parent[D] = A, parent[C] already = A.', logClass: 'log-find' },
+            { type: 'find', x: 'F', desc: 'Find(F): Follow path F → E → A. Path compression flattens: parent[F] = A, parent[E] already = A.', logClass: 'log-find' },
+            { type: 'find', x: 'B', desc: 'Find(B): Follow path B → A. Already just one hop — no compression needed.', logClass: 'log-find' },
+            { type: 'done', desc: '✅ All vertices now in a single flat tree. Every node points directly to root A. Future Finds are O(1)!', logClass: 'log-init' }
+        ];
+
+        // ===== State =====
+        let step = 0;
+        let snapshots = []; // Each snapshot: { parent: {}, rank: {}, highlights: {}, paths: [], compressed: [] }
+        let autoPlay = false;
+        let autoInterval = null;
+
+        // ===== Build all snapshots upfront =====
+        function buildSnapshots() {
+            snapshots = [];
+            const parent = {};
+            const rank = {};
+            VERTICES.forEach(v => { parent[v] = v; rank[v] = 0; });
+
+            function snap(highlights = {}, paths = [], compressed = []) {
+                snapshots.push({
+                    parent: { ...parent },
+                    rank: { ...rank },
+                    highlights: { ...highlights },
+                    paths: [...paths],
+                    compressed: [...compressed]
+                });
+            }
+
+            // Step 0: init
+            snap();
+
+            // Step 1: Union(A, B)
+            parent['B'] = 'A'; rank['A'] = 1;
+            snap({ A: 'root', B: 'changed' });
+
+            // Step 2: Union(C, D)
+            parent['D'] = 'C'; rank['C'] = 1;
+            snap({ C: 'root', D: 'changed' });
+
+            // Step 3: Union(E, F)
+            parent['F'] = 'E'; rank['E'] = 1;
+            snap({ E: 'root', F: 'changed' });
+
+            // Step 4: Union(A, C) — equal rank, C under A
+            parent['C'] = 'A'; rank['A'] = 2;
+            snap({ A: 'root', C: 'changed' });
+
+            // Step 5: Union(A, E) — rank 2 vs 1, E under A
+            parent['E'] = 'A';
+            snap({ A: 'root', E: 'changed' });
+
+            // Step 6: Find(D) — path D → C → A, compress D
+            // D's parent is C, C's parent is A. After compression: D→A
+            parent['D'] = 'A';
+            snap({}, ['D', 'C', 'A'], ['D']);
+
+            // Step 7: Find(F) — path F → E → A, compress F
+            parent['F'] = 'A';
+            snap({}, ['F', 'E', 'A'], ['F']);
+
+            // Step 8: Find(B) — path B → A, no compression needed
+            snap({}, ['B', 'A'], []);
+
+            // Step 9: done
+            snap({ A: 'root' });
+        }
+
+        // ===== Tree layout computation =====
+        function computeLayout(parentMap) {
+            const children = {};
+            let roots = [];
+            VERTICES.forEach(v => { children[v] = []; });
+            VERTICES.forEach(v => {
+                if (parentMap[v] === v) roots.push(v);
+                else children[parentMap[v]].push(v);
+            });
+
+            const positions = {};
+            const svgW = 560, svgH = 340;
+            const nodeR = 22;
+
+            if (roots.length === 0) return positions;
+
+            // Give each root equal horizontal space
+            const spacing = svgW / (roots.length + 1);
+
+            function layoutTree(node, cx, cy, availW) {
+                positions[node] = { x: cx, y: cy };
+                const kids = children[node];
+                if (kids.length === 0) return;
+                const kidW = availW / kids.length;
+                kids.forEach((kid, i) => {
+                    const kx = cx - availW / 2 + kidW / 2 + i * kidW;
+                    layoutTree(kid, kx, cy + 85, kidW);
+                });
+            }
+
+            roots.forEach((root, i) => {
+                const cx = spacing * (i + 1);
+                layoutTree(root, cx, 55, spacing * 0.9);
+            });
+
+            return positions;
+        }
+
+        // ===== Render =====
+        function render() {
+            const snap = snapshots[step];
+            const op = OPERATIONS[step];
+            const parentMap = snap.parent;
+            const rankMap = snap.rank;
+            const positions = computeLayout(parentMap);
+
+            // Status bar
+            document.getElementById('status').textContent = op.desc;
+
+            // Step counter
+            document.getElementById('stepCounter').textContent = `Step ${step + 1} of ${OPERATIONS.length}`;
+
+            // Buttons
+            document.getElementById('prevBtn').disabled = step === 0;
+            document.getElementById('nextBtn').disabled = step === OPERATIONS.length - 1;
+
+            // SVG Forest
+            const svg = document.getElementById('forest-svg');
+            let svgHTML = `
+                <defs>
+                    <marker id="arrowNormal" viewBox="0 0 10 10" refX="8" refY="5"
+                        markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M0,0 L10,5 L0,10 z" fill="#a5b4fc"/>
+                    </marker>
+                    <marker id="arrowPath" viewBox="0 0 10 10" refX="8" refY="5"
+                        markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M0,0 L10,5 L0,10 z" fill="#fbbf24"/>
+                    </marker>
+                    <marker id="arrowCompress" viewBox="0 0 10 10" refX="8" refY="5"
+                        markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M0,0 L10,5 L0,10 z" fill="#f97316"/>
+                    </marker>
+                </defs>
+            `;
+
+            const pathSet = new Set();
+            for (let i = 0; i < snap.paths.length - 1; i++) {
+                pathSet.add(snap.paths[i] + '->' + snap.paths[i + 1]);
+            }
+
+            // Draw edges (parent pointers)
+            VERTICES.forEach(v => {
+                if (parentMap[v] !== v && positions[v] && positions[parentMap[v]]) {
+                    const from = positions[v];
+                    const to = positions[parentMap[v]];
+
+                    const dx = to.x - from.x;
+                    const dy = to.y - from.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    const nx = dx / dist, ny = dy / dist;
+                    const r = 22;
+                    const x1 = from.x + nx * r;
+                    const y1 = from.y + ny * r;
+                    const x2 = to.x - nx * r;
+                    const y2 = to.y - ny * r;
+
+                    const isOnPath = pathSet.has(v + '->' + parentMap[v]);
+                    const isCompressed = snap.compressed.includes(v);
+
+                    let stroke = '#a5b4fc';
+                    let marker = 'url(#arrowNormal)';
+                    let sw = 2;
+
+                    if (isCompressed) {
+                        stroke = '#f97316'; marker = 'url(#arrowCompress)'; sw = 3;
+                    } else if (isOnPath) {
+                        stroke = '#fbbf24'; marker = 'url(#arrowPath)'; sw = 3;
+                    }
+
+                    svgHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                        stroke="${stroke}" stroke-width="${sw}" marker-end="${marker}"
+                        stroke-linecap="round"/>`;
+                }
+            });
+
+            // Draw nodes
+            VERTICES.forEach(v => {
+                if (!positions[v]) return;
+                const p = positions[v];
+                const isRoot = parentMap[v] === v;
+                const isOnPath = snap.paths.includes(v);
+                const isCompressed = snap.compressed.includes(v);
+                const isChanged = snap.highlights[v] === 'changed';
+
+                let fill = 'rgba(59, 130, 246, 0.25)';
+                let stroke = '#3b82f6';
+                let sw = 2.5;
+
+                if (isRoot) {
+                    fill = 'rgba(34, 197, 94, 0.25)';
+                    stroke = '#22c55e';
+                    sw = 3;
+                }
+                if (isCompressed) {
+                    fill = 'rgba(249, 115, 22, 0.3)';
+                    stroke = '#f97316';
+                    sw = 3;
+                } else if (isOnPath) {
+                    fill = 'rgba(251, 191, 36, 0.3)';
+                    stroke = '#fbbf24';
+                    sw = 3;
+                }
+                if (isChanged) {
+                    fill = 'rgba(251, 191, 36, 0.3)';
+                    stroke = '#fbbf24';
+                    sw = 3.5;
+                }
+
+                svgHTML += `<circle cx="${p.x}" cy="${p.y}" r="22"
+                    fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+                svgHTML += `<text x="${p.x}" y="${p.y + 1}" text-anchor="middle"
+                    dominant-baseline="central" fill="#e5e5e5"
+                    font-size="15" font-weight="700">${v}</text>`;
+
+                // Show rank below root nodes
+                if (isRoot) {
+                    svgHTML += `<text x="${p.x}" y="${p.y + 36}" text-anchor="middle"
+                        fill="#a5b4fc" font-size="11"
+                        font-family="'JetBrains Mono',monospace">rank=${rankMap[v]}</text>`;
+                }
+            });
+
+            svg.innerHTML = svgHTML;
+
+            // Array table
+            let tableHTML = '';
+            VERTICES.forEach(v => {
+                const isHighlighted = snap.highlights[v] || snap.paths.includes(v) || snap.compressed.includes(v);
+                tableHTML += `<tr class="${isHighlighted ? 'highlight' : ''}">
+                    <td>${v}</td>
+                    <td>${parentMap[v]}</td>
+                    <td>${rankMap[v]}</td>
+                </tr>`;
+            });
+            document.getElementById('arrayBody').innerHTML = tableHTML;
+
+            // Log
+            renderLog();
+        }
+
+        function renderLog() {
+            const logArea = document.getElementById('logArea');
+            let html = '';
+            for (let i = step; i >= 0; i--) {
+                const op = OPERATIONS[i];
+                html += `<div class="${op.logClass}">${i + 1}. ${op.desc}</div>`;
+            }
+            logArea.innerHTML = html;
+        }
+
+        // ===== Controls =====
+        function reset() {
+            step = 0;
+            stopAuto();
+            buildSnapshots();
+            render();
+        }
+
+        function prevStep() {
+            if (step > 0) {
+                step--;
+                render();
+            }
+        }
+
+        function nextStep() {
+            if (step < OPERATIONS.length - 1) {
+                step++;
+                render();
+            } else {
+                stopAuto();
+            }
+        }
+
+        function toggleAuto() {
+            autoPlay = !autoPlay;
+            const btn = document.getElementById('autoBtn');
+            if (autoPlay) {
+                btn.textContent = 'Pause';
+                btn.classList.add('playing');
+                autoInterval = setInterval(() => {
+                    if (step >= OPERATIONS.length - 1) {
+                        stopAuto();
+                    } else {
+                        nextStep();
+                    }
+                }, 1500);
+            } else {
+                stopAuto();
+            }
+        }
+
+        function stopAuto() {
+            autoPlay = false;
+            clearInterval(autoInterval);
+            autoInterval = null;
+            const btn = document.getElementById('autoBtn');
+            btn.textContent = 'Auto Play';
+            btn.classList.remove('playing');
+        }
+
+        // ===== Keyboard Navigation =====
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextStep();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevStep();
+            } else if (e.key === 'r' || e.key === 'R') {
+                reset();
+            } else if (e.key === 'a' || e.key === 'A') {
+                toggleAuto();
+            }
+        });
+
+        // ===== Init =====
+        buildSnapshots();
+        render();
+    </script>
+
+    <!-- REQUIRED: Presentation tools (laser, spotlight, draw) -->
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

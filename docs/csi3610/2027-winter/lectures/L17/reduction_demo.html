@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polynomial-Time Reduction</title>
+    
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] }
+        };
+    </script>
+    <script defer src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+    
+    <style>
+        /* === Base Styles === */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e5e5e5;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header { text-align: center; margin-bottom: 2rem; }
+        
+        h1 {
+            font-size: 2rem; font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle { color: #a5b4fc; margin-top: 0.5rem; font-size: 1.1rem; }
+        
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1); padding: 1rem 1.5rem;
+            border-radius: 8px; text-align: center; margin-bottom: 1.5rem;
+            font-size: 1.1rem; min-height: 3rem; display: flex; align-items: center; justify-content: center;
+        }
+        
+        .visualization {
+            background: rgba(255, 255, 255, 0.05); border-radius: 12px;
+            padding: 2rem; min-height: 400px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 2rem; position: relative;
+        }
+        
+        .box-container {
+            display: flex; gap: 4rem; width: 100%; justify-content: center; align-items: center;
+        }
+
+        .problem-box {
+            width: 250px; height: 180px; border-radius: 12px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: 3px solid #6b7280; background: rgba(0,0,0,0.2); transition: all 0.5s ease;
+            position: relative;
+        }
+
+        .problem-box h3 { margin-bottom: 10px; }
+        
+        .problem-box.active { border-color: #3b82f6; box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); }
+        .problem-box.complete { border-color: #22c55e; background: rgba(34, 197, 94, 0.1); }
+        .problem-box.mapping { border-color: #f59e0b; }
+
+        .arrow {
+            width: 100px; height: 4px; background: #6b7280; position: relative; transition: all 0.5s;
+        }
+        .arrow::after {
+            content: ''; position: absolute; right: 0; top: -6px;
+            border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+            border-left: 12px solid #6b7280; transition: all 0.5s;
+        }
+        
+        .arrow.active { background: #f59e0b; }
+        .arrow.active::after { border-left-color: #f59e0b; }
+
+        .instance {
+            background: white; color: black; padding: 5px 10px; border-radius: 4px; font-family: monospace;
+            position: absolute; bottom: 20px; opacity: 0; transition: all 0.5s ease;
+        }
+
+        .solver {
+            position: absolute; top: -20px; right: -20px; background: #ef4444; color: white;
+            padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        .controls { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+        button { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; transition: all 0.2s ease; }
+        button:hover { transform: translateY(-2px); }
+        .btn-reset { background: #ef4444; color: white; }
+        .btn-prev { background: #6b7280; color: white; }
+        .btn-next { background: #3b82f6; color: white; }
+        .btn-auto { background: #22c55e; color: white; }
+        .btn-auto.playing { background: #f59e0b; }
+        
+        .legend { display: flex; gap: 1.5rem; justify-content: center; margin: 1rem 0; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+        .legend-color { width: 16px; height: 16px; border-radius: 4px; }
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Polynomial-Time Reduction</h1>
+            <p class="subtitle">Visualizing $A \le_p B$</p>
+        </header>
+        
+        <div class="status-bar" id="status">Click "Next Step" to begin</div>
+        
+        <main class="visualization" id="viz">
+            <div class="box-container">
+                <div class="problem-box" id="box-A">
+                    <h3>Problem A</h3>
+                    <span>(e.g., 3-SAT)</span>
+                    <div class="instance" id="inst-A">$(x_1 \lor x_2 \lor x_3) \dots$</div>
+                </div>
+                
+                <div class="arrow" id="reduction-arrow">
+                    <div style="position:absolute; top:-25px; left:10%; text-align:center; width:100%; color:#f59e0b; font-size:0.9rem; opacity:0; transition:all 0.5s;" id="reduction-text">Poly-time $f(x)$</div>
+                </div>
+                
+                <div class="problem-box" id="box-B">
+                    <h3>Problem B</h3>
+                    <span>(e.g., Clique)</span>
+                    <div class="solver" id="solver-B">Black-Box Solver</div>
+                    <div class="instance" id="inst-B">$G = (V,E), k=3$</div>
+                </div>
+            </div>
+            
+            <div style="height: 60px; font-size: 1.2rem; font-weight:bold; color:#22c55e; opacity:0; transition:all 0.5s; text-align:center;" id="result-text">
+                Answer for B is YES $\iff$ Answer for A is YES.
+            </div>
+        </main>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3b82f6"></div><span>Current/Active</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f59e0b"></div><span>Mapping/Reducing</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #22c55e"></div><span>Complete/Solved</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">Reset</button>
+            <button class="btn-prev" onclick="prevStep()">← Previous</button>
+            <button class="btn-next" onclick="nextStep()">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+        </div>
+    </div>
+    
+    <script>
+        const states = [
+            { s: 'Start with an instance of Problem A that we want to solve.', a:'active', b:'', arr:'', inA:1, inB:0, solB:0, t:0, res:0 },
+            { s: 'We have no solver for A, but we do have one for B. So we translate the instance.', a:'mapping', b:'', arr:'active', inA:1, inB:0, solB:0, t:1, res:0 },
+            { s: 'A polynomial-time function f turns the instance x of A into an instance f(x) of B.', a:'', b:'mapping', arr:'active', inA:1, inB:1, solB:0, t:1, res:0 },
+            { s: 'We now have a valid instance of Problem B.', a:'', b:'active', arr:'', inA:1, inB:1, solB:0, t:0, res:0 },
+            { s: 'Feed it to the black-box solver for Problem B.', a:'', b:'active', arr:'', inA:1, inB:1, solB:1, t:0, res:0 },
+            { s: 'The solver returns YES or NO.', a:'', b:'complete', arr:'', inA:1, inB:1, solB:1, t:0, res:0 },
+            { s: 'The reduction is correct if the two answers always agree: x is a YES-instance of A if and only if f(x) is a YES-instance of B.', a:'complete', b:'complete', arr:'', inA:1, inB:1, solB:1, t:0, res:1 }
+        ];
+
+        let step = 0;
+        let maxSteps = states.length - 1;
+        let autoPlay = false, autoInterval = null;
+        
+        function reset() { step = 0; autoPlay = false; clearInterval(autoInterval); document.getElementById('autoBtn').textContent = 'Auto Play'; document.getElementById('autoBtn').classList.remove('playing'); render(); }
+        function prevStep() { if (step > 0) { step--; render(); } }
+        function nextStep() { if (step < maxSteps) { step++; render(); } else { stopAuto(); } }
+        function toggleAuto() { autoPlay = !autoPlay; const btn = document.getElementById('autoBtn'); if (autoPlay) { btn.textContent = 'Pause'; btn.classList.add('playing'); autoInterval = setInterval(nextStep, 2000); } else { stopAuto(); } }
+        function stopAuto() { autoPlay = false; clearInterval(autoInterval); document.getElementById('autoBtn').textContent = 'Auto Play'; document.getElementById('autoBtn').classList.remove('playing'); }
+        
+        function render() {
+            const st = states[step];
+            document.getElementById('status').textContent = `Step ${step}: ${st.s}`;
+            
+            const bA = document.getElementById('box-A');
+            bA.className = 'problem-box';
+            if(st.a) bA.classList.add(st.a);
+            
+            const bB = document.getElementById('box-B');
+            bB.className = 'problem-box';
+            if(st.b) bB.classList.add(st.b);
+            
+            const arr = document.getElementById('reduction-arrow');
+            arr.className = 'arrow';
+            if(st.arr) arr.classList.add(st.arr);
+            
+            document.getElementById('inst-A').style.opacity = st.inA;
+            document.getElementById('inst-B').style.opacity = st.inB;
+            document.getElementById('solver-B').style.opacity = st.solB;
+            document.getElementById('reduction-text').style.opacity = st.t;
+            document.getElementById('result-text').style.opacity = st.res;
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextStep(); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
+            else if (e.key === 'r' || e.key === 'R') { reset(); }
+            else if (e.key === 'a' || e.key === 'A') { toggleAuto(); }
+        });
+        
+        render();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worked Examples - Lecture 21</title>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        h1 {
+            color: #2c3e50;
+        }
+
+        h2 {
+            color: #16a085;
+            margin-top: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .example {
+            background: #f9f9f9;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .solution {
+            background: #e8f8f5;
+            padding: 15px;
+            margin-top: 10px;
+            border-left: 3px solid #1abc9c;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 21: Problem-Solving Workshop I</a></nav>
+    <h1>Worked Examples: Problem-Solving Workshop I</h1>
+
+    <h2>Example 1: Master Theorem with Case 3</h2>
+    <div class="example">
+        <p><strong>Problem:</strong> Solve \(T(n) = 3T(n/4) + n \log n\).</p>
+        <div class="solution">
+            <p><strong>Step 1:</strong> Identify parameters: \(a = 3\), \(b = 4\), \(f(n) = n \log n\).</p>
+            <p><strong>Step 2:</strong> Compute watershed: \(\log_4 3 \approx 0.79\).</p>
+            <p><strong>Step 3:</strong> Compare: \(f(n) = n \log n = \Omega(n^{0.79 + \epsilon})\) for \(\epsilon = 0.2\).</p>
+                    <p><strong>Step 4:</strong> Check regularity: \(3 \cdot \frac{n}{4} \log \frac{n}{4} \le c \cdot n
+                        \log n\) for \(c = 3/4 < 1\). ✓</p>
+                            <p><strong>Answer:</strong> Case 3 applies. \(T(n) = \Theta(n \log n)\).</p>
+        </div>
+    </div>
+
+    <h2>Example 2: Counting Inversions</h2>
+    <div class="example">
+        <p><strong>Problem:</strong> Count inversions in \([5, 3, 8, 6, 2]\).</p>
+        <div class="solution">
+            <p><strong>Inversions:</strong> Pairs \((i, j)\) where \(i < j\) but \(A[i]> A[j]\).</p>
+            <ul>
+                <li>(5, 3): 5 > 3 ✓</li>
+                <li>(5, 2): 5 > 2 ✓</li>
+                <li>(3, 2): 3 > 2 ✓</li>
+                <li>(8, 6): 8 > 6 ✓</li>
+                <li>(8, 2): 8 > 2 ✓</li>
+                <li>(6, 2): 6 > 2 ✓</li>
+            </ul>
+            <p><strong>Total:</strong> 6 inversions.</p>
+            <p><strong>Note:</strong> Merge Sort-based algorithm counts these in \(O(n \log n)\) by counting when right
+                element is taken before left during merge.</p>
+        </div>
+    </div>
+
+    <h2>Example 3: Partition Trace</h2>
+    <div class="example">
+        <p><strong>Problem:</strong> Partition \([7, 2, 1, 6, 8, 5, 3, 4]\) with Lomuto (pivot = last).</p>
+        <div class="solution">
+            <p><strong>Pivot:</strong> 4</p>
+            <table border="1" cellpadding="5" style="border-collapse: collapse;">
+                <tr>
+                    <th>j</th>
+                    <th>A[j]</th>
+                    <th>A[j] ≤ 4?</th>
+                    <th>Action</th>
+                    <th>i</th>
+                    <th>Array State</th>
+                </tr>
+                <tr>
+                    <td>0</td>
+                    <td>7</td>
+                    <td>No</td>
+                    <td>Skip</td>
+                    <td>-1</td>
+                    <td>[7,2,1,6,8,5,3,4]</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>2</td>
+                    <td>Yes</td>
+                    <td>i++, swap A[0]↔A[1]</td>
+                    <td>0</td>
+                    <td>[2,7,1,6,8,5,3,4]</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>1</td>
+                    <td>Yes</td>
+                    <td>i++, swap A[1]↔A[2]</td>
+                    <td>1</td>
+                    <td>[2,1,7,6,8,5,3,4]</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>6</td>
+                    <td>No</td>
+                    <td>Skip</td>
+                    <td>1</td>
+                    <td>[2,1,7,6,8,5,3,4]</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>8</td>
+                    <td>No</td>
+                    <td>Skip</td>
+                    <td>1</td>
+                    <td>[2,1,7,6,8,5,3,4]</td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td>5</td>
+                    <td>No</td>
+                    <td>Skip</td>
+                    <td>1</td>
+                    <td>[2,1,7,6,8,5,3,4]</td>
+                </tr>
+                <tr>
+                    <td>6</td>
+                    <td>3</td>
+                    <td>Yes</td>
+                    <td>i++, swap A[2]↔A[6]</td>
+                    <td>2</td>
+                    <td>[2,1,3,6,8,5,7,4]</td>
+                </tr>
+            </table>
+            <p><strong>Final swap:</strong> A[i+1]↔A[7]: [2,1,3,<strong>4</strong>,8,5,7,6]</p>
+            <p><strong>Pivot index:</strong> 3</p>
+        </div>
+    </div>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

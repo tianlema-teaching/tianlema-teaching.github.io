@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Worked Examples - Course Review</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1 { border-bottom: 3px solid #10b981; padding-bottom: 10px; color: #064e3b; }
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+        .example-title { font-size: 1.2em; font-weight: bold; color: #047857; }
+        .example-body { padding: 20px; }
+        .problem { margin-bottom: 15px; color: #1f2937; }
+        .solution { background: #f9fafb; padding: 15px; border-radius: 6px; border-left: 4px solid #10b981; }
+        .takeaway { margin-top: 15px; font-weight: 600; color: #064e3b; }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: center; }
+        th { background: #f5f5f5; }
+        td.l, th.l { text-align: left; }
+        td.hit { background: #d1fae5; font-weight: bold; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 19: Course Review</a></nav>
+    <h1>Worked Examples: Course Review</h1>
+    <p>One example for each big topic. Name the method first, then solve.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: Recurrences: three cases of the Master Theorem</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Solve (a) $T(n) = 8T(n/2) + n^2$, (b) $T(n) = 2T(n/4) + \sqrt{n}$, (c) $T(n) = T(n/2) + n$.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>Compare $f(n)$ with $n^{\log_b a}$:</p>
+                <table><tr><th class=l></th><th>a</th><th>b</th><th>n<sup>log<sub>b</sub> a</sup></th><th>f(n)</th><th>compare</th><th>T(n)</th></tr><tr><td class=l>(a)</td><td>8</td><td>2</td><td>$n^3$</td><td>$n^2$</td><td>f is smaller: Case 1</td><td>$\Theta(n^3)$</td></tr><tr><td class=l>(b)</td><td>2</td><td>4</td><td>$n^{1/2}$</td><td>$n^{1/2}$</td><td>same: Case 2</td><td>$\Theta(\sqrt{n} \log n)$</td></tr><tr><td class=l>(c)</td><td>1</td><td>2</td><td>$n^0 = 1$</td><td>$n$</td><td>f is larger: Case 3</td><td>$\Theta(n)$</td></tr></table>
+                <p>In (c) we also check the regularity condition: $a f(n/b) = n/2 \le c\,n$ with $c = 1/2 \lt 1$ ✓</p>
+            </div>
+            <div class="takeaway">Takeaway: The larger side wins. If both sides are the same, multiply by log n.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: Greedy: Huffman codes</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>The frequencies are m: 4, n: 6, o: 9, p: 11, q: 20. Build the Huffman code. (Equal frequencies: single letter before merged node, then alphabetical. First removed goes left = 0.)</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <table><tr><th>step</th><th>removed first (0)</th><th>removed second (1)</th><th>new node</th></tr><tr><td>1</td><td>{m}: 4</td><td>{n}: 6</td><td>10</td></tr><tr><td>2</td><td>{o}: 9</td><td>{mn}: 10</td><td>19</td></tr><tr><td>3</td><td>{p}: 11</td><td>{omn}: 19</td><td>30</td></tr><tr><td>4</td><td>{q}: 20</td><td>{pomn}: 30</td><td>50</td></tr></table>
+                <table><tr><th class=l>letter</th><th>m</th><th>n</th><th>o</th><th>p</th><th>q</th></tr><tr><td class=l>code</td><td>1110</td><td>1111</td><td>110</td><td>10</td><td>0</td></tr><tr><td class=l>bits × frequency</td><td>4 · 4 = 16</td><td>4 · 6 = 24</td><td>3 · 9 = 27</td><td>2 · 11 = 22</td><td>1 · 20 = 20</td></tr></table>
+                <p>Total: 109 bits. Check: the sum of all new nodes is 10 + 19 + 30 + 50 = 109 ✓. A code with 3 bits for each letter needs $3 \cdot 50 = 150$ bits.</p>
+            </div>
+            <div class="takeaway">Takeaway: Merge the two smallest again and again. Rare letters get long codes.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: Shortest paths with a negative edge</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Directed edges: S→A 7, S→B 5, A→B −3, A→D 9, B→C 4, C→D 1. Find all distances from S. Which algorithm do we need?</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>There is a negative edge, so Dijkstra is not safe. Use <b>Bellman-Ford</b>: $|V| - 1 = 4$ passes. We relax in this order: A→B, B→C, S→A, S→B, C→D, A→D.</p>
+                <table><tr><th class=l></th><th>S</th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><td class=l>start</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr><tr><td class=l>after pass 1</td><td>0</td><td>7</td><td>5</td><td>∞</td><td>16</td></tr><tr><td class=l>after pass 2</td><td>0</td><td>7</td><td>4</td><td>8</td><td>9</td></tr><tr><td class=l>after pass 3</td><td>0</td><td>7</td><td>4</td><td>8</td><td>9</td></tr><tr><td class=l>after pass 4</td><td>0</td><td>7</td><td>4</td><td>8</td><td>9</td></tr></table>
+                <p>Pass 2 makes the last change. One more pass changes nothing: no negative cycle. Shortest path to D: S → A → B → C → D with length $7 - 3 + 4 + 1 = 9$.</p>
+            </div>
+            <div class="takeaway">Takeaway: Negative edges: Bellman-Ford, O(VE). No negative edges: Dijkstra, which is faster.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: Dynamic programming: LCS</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Find a longest common subsequence of X = NIGHT and Y = THING.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p>Same letters: diagonal + 1. Different letters: the larger of up and left (up if equal).</p>
+                <table><tr><th class=l></th><th>–</th><th>T</th><th>H</th><th>I</th><th>N</th><th>G</th></tr><tr><td class=l>–</td><td>0</td><td>0</td><td>0</td><td class=hit>0</td><td>0</td><td>0</td></tr><tr><td class=l><b>N</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td class=hit>1</td><td>1</td></tr><tr><td class=l><b>I</b></td><td>0</td><td>0</td><td>0</td><td>1</td><td class=hit>1</td><td>1</td></tr><tr><td class=l><b>G</b></td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td class=hit>2</td></tr><tr><td class=l><b>H</b></td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td class=hit>2</td></tr><tr><td class=l><b>T</b></td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td class=hit>2</td></tr></table>
+                <ul><li>(5,5): T ≠ G, go up</li><li>(4,5): H ≠ G, go up</li><li>(3,5): G = G, keep G, go diagonal</li><li>(2,4): I ≠ N, go up</li><li>(1,4): N = N, keep N, go diagonal</li></ul>
+                <p>Result: <b>NG</b>, length 2.</p>
+            </div>
+            <div class="takeaway">Takeaway: State, recurrence, base cases, order, then trace back.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: Which algorithm fits?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Choose an algorithm for each task and give its running time.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <table><tr><th class=l>task</th><th class=l>algorithm</th><th class=l>time</th></tr><tr><td class=l>fewest edges from s to t, no weights</td><td class=l>BFS</td><td class=l>$O(V + E)$</td></tr><tr><td class=l>order of tasks when some tasks must come before others</td><td class=l>topological sort with DFS</td><td class=l>$O(V + E)$</td></tr><tr><td class=l>connect all houses with the least cable</td><td class=l>Kruskal or Prim</td><td class=l>$O(E \log V)$</td></tr><tr><td class=l>distances between all pairs of cities, few hundred cities</td><td class=l>Floyd-Warshall</td><td class=l>$O(V^3)$</td></tr><tr><td class=l>sort one million ages (0 to 120)</td><td class=l>Counting Sort</td><td class=l>$O(n + k)$</td></tr><tr><td class=l>the 10 largest of $n$ numbers</td><td class=l>build a max-heap, extract 10 times</td><td class=l>$O(n + 10 \log n) = O(n)$</td></tr><tr><td class=l>best set of whole items for a small knapsack</td><td class=l>dynamic programming</td><td class=l>$O(nW)$</td></tr></table>
+            </div>
+            <div class="takeaway">Takeaway: Look for the key words: weights or not, negative or not, one source or all pairs, whole items or parts.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 6: Is it hard?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>A museum has rooms that are joined by corridors. A camera in a room watches all corridors that start at this room. Can $k$ cameras watch all corridors? Show that this YES/NO problem is NP-complete.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p><b>Model:</b> rooms = vertices, corridors = edges. The rooms with cameras must touch every edge: a vertex cover with at most $k$ vertices.</p>
+                <p><b>(1) In NP:</b> certificate = the rooms with cameras. Count them, and check every corridor: polynomial ✓</p>
+                <p><b>(2) Hard:</b> Vertex Cover is NP-complete, and Vertex Cover $\le_p$ our problem: every graph $G$ becomes a museum with one room for each vertex and one corridor for each edge. The answers are the same ✓</p>
+                <p>What now? Solve small cases exactly, use special structure of the building, or accept a few cameras more than the best solution.</p>
+            </div>
+            <div class="takeaway">Takeaway: NP-complete does not mean "give up". It means: do not promise a fast exact algorithm for all inputs.</div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

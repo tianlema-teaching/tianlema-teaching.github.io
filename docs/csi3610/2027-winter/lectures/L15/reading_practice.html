@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Reading &amp; Practice - Lecture 15</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .solution {
+            display: none;
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            color: blue;
+            text-decoration: underline;
+        }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: center; }
+        th { background: #f5f5f5; }
+        td.l, th.l { text-align: left; }
+        td.hit { background: #d1fae5; font-weight: bold; }
+    </style>
+    <script>
+        function toggle(id) {
+            var x = document.getElementById(id);
+            x.style.display = x.style.display === "block" ? "none" : "block";
+        }
+    </script>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 15: Dynamic Programming: Classic Problems &amp; Patterns</a></nav>
+    <h1>Lecture 15: Reading &amp; Practice</h1>
+    <p>Topic: 0/1 knapsack and longest common subsequence</p>
+
+    <h2>What to Read</h2>
+    <ul>
+        <li>CLRS, 4th edition, <b>Chapter 14</b>, Section 14.4: longest common subsequence.</li>
+        <li>Section 14.3: elements of dynamic programming. Compare it with the DP checklist in the slides.</li>
+        <li>Section 15.2 compares the 0/1 knapsack problem with the fractional knapsack problem. Exercise 15.2-2 asks for the DP algorithm from the lecture.</li>
+    </ul>
+
+    <h2>Practice Problems</h2>
+    <p>Try each problem first. Then click to open the short answer. The problems get harder from top to bottom.</p>
+
+    <div class="problem">
+        <h3>1. Read a cell</h3>
+        <p>Say in one sentence what $K[3][7]$ means, and what $C[4][2]$ means.</p>
+        <div class="show-btn" onclick="toggle('sol1')">Show / hide answer</div>
+        <div id="sol1" class="solution">
+            <p>$K[3][7]$: the best value with items 1, 2, 3 and capacity 7. $C[4][2]$: the length of an LCS of the first 4 letters of X and the first 2 letters of Y.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>2. A small knapsack</h3>
+        <p>Capacity 4, items (weight, value): (1, 1), (2, 6), (3, 7). Fill in the table. Which items do you take?</p>
+        <div class="show-btn" onclick="toggle('sol2')">Show / hide answer</div>
+        <div id="sol2" class="solution">
+            <table><tr><th class=l>items 1..i \ w</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td class=l>0 (no items)</td><td class=hit>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td class=l>1 (w=1, v=1)</td><td>0</td><td class=hit>1</td><td>1</td><td>1</td><td>1</td></tr><tr><td class=l>2 (w=2, v=6)</td><td>0</td><td class=hit>1</td><td>6</td><td>7</td><td>7</td></tr><tr><td class=l>3 (w=3, v=7)</td><td>0</td><td>1</td><td>6</td><td>7</td><td class=hit>8</td></tr></table>
+            <p>Best value 8 with items 1 and 3. (Items 1 and 2 give 7. Items 2 and 3 are too heavy.)</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>3. A small LCS</h3>
+        <p>Find an LCS of CAB and ABC.</p>
+        <div class="show-btn" onclick="toggle('sol3')">Show / hide answer</div>
+        <div id="sol3" class="solution">
+            <p>Length 2: AB. Three equal letters do not help if the order is different: C comes first in one word and last in the other.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>4. Find the items</h3>
+        <p>Here is a finished table for the items (2, 4), (3, 5), (4, 7) and capacity 6. Which items are taken?</p>
+        <table><tr><th class=l>i \ w</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr><tr><td class=l>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td class=l>1</td><td>0</td><td>0</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td></tr><tr><td class=l>2</td><td>0</td><td>0</td><td>4</td><td>5</td><td>5</td><td>9</td><td>9</td></tr><tr><td class=l>3</td><td>0</td><td>0</td><td>4</td><td>5</td><td>7</td><td>9</td><td>11</td></tr></table>
+        <div class="show-btn" onclick="toggle('sol4')">Show / hide answer</div>
+        <div id="sol4" class="solution">
+            <p>$K[3][6] = 11 \neq 9$: take item 3, capacity 2 is left. $K[2][2] = K[1][2] = 4$: item 2 is not taken. $K[1][2] = 4 \neq 0$: take item 1. Items 1 and 3: $4 + 7 = 11$ ✓</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>5. Unlimited copies</h3>
+        <p>Now you may take every item as often as you want. Which one index in the recurrence changes?</p>
+        <div class="show-btn" onclick="toggle('sol5')">Show / hide answer</div>
+        <div id="sol5" class="solution">
+            <p>After we take item $i$, we may take it again, so we stay in row $i$: $K[i][w] = \max(K[i-1][w],\ v_i + K[i][w - w_i])$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>6. Less memory</h3>
+        <p>We only need the <b>length</b> of the LCS of a word with 1,000,000 letters and a word with 100 letters. How many numbers must we keep at the same time?</p>
+        <div class="show-btn" onclick="toggle('sol6')">Show / hide answer</div>
+        <div id="sol6" class="solution">
+            <p>Each row needs only the row above. Use the short word for the columns: two rows with 101 numbers each. (To get the letters themselves we need more than this.)</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>7. Longest palindrome inside a word</h3>
+        <p>A palindrome reads the same in both directions. Find the longest subsequence of BANANA that is a palindrome. How can the LCS algorithm solve this for any word?</p>
+        <div class="show-btn" onclick="toggle('sol7')">Show / hide answer</div>
+        <div id="sol7" class="solution">
+            <p>ANANA, length 5. In general, compute the LCS of the word and the reversed word (BANANA and ANANAB). Its length is the length of the longest palindromic subsequence. Time $O(n^2)$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>8. Three words</h3>
+        <p>Find a longest common subsequence of <b>three</b> words with lengths $m$, $n$, $p$. Give the subproblem, the recurrence and the running time.</p>
+        <div class="show-btn" onclick="toggle('sol8')">Show / hide answer</div>
+        <div id="sol8" class="solution">
+            <p>$C[i][j][k]$ is the LCS length of the first $i$, $j$, $k$ letters. All three last letters equal: $C[i-1][j-1][k-1] + 1$. Otherwise: $\max(C[i-1][j][k],\ C[i][j-1][k],\ C[i][j][k-1])$. If one index is 0, the value is 0. Time $O(mnp)$.</p>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

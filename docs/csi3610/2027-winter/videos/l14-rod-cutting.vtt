@@ -1,0 +1,154 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.360
+Here is a rod of length four.
+
+00:00:02.400 --> 00:00:04.660
+For every length there is a price.
+
+00:00:04.700 --> 00:00:07.320
+Sell the rod in one piece, and you get nine.
+
+00:00:07.360 --> 00:00:11.000
+Cut it into two halves, and you get five plus five.
+
+00:00:11.040 --> 00:00:12.120
+That is ten.
+
+00:00:12.160 --> 00:00:15.068
+How do we find the best way, for any length?
+
+00:00:15.108 --> 00:00:16.708
+We could try all the ways.
+
+00:00:16.748 --> 00:00:20.008
+At every mark, we can cut or not cut.
+
+00:00:20.048 --> 00:00:23.668
+So every extra unit of length doubles the number of ways.
+
+00:00:23.708 --> 00:00:26.008
+For length four, there are eight.
+
+00:00:26.048 --> 00:00:28.828
+For length thirty, there are more than five hundred million.
+
+00:00:30.510 --> 00:00:32.190
+So we ask only one question.
+
+00:00:32.230 --> 00:00:34.030
+How long is the first piece?
+
+00:00:34.070 --> 00:00:34.710
+One.
+
+00:00:34.750 --> 00:00:37.810
+It sells for one, and three is left.
+
+00:00:37.850 --> 00:00:38.590
+Two.
+
+00:00:38.630 --> 00:00:42.130
+It sells for five, and two is left.
+
+00:00:42.170 --> 00:00:42.790
+Three.
+
+00:00:42.830 --> 00:00:45.730
+It sells for eight, and one is left.
+
+00:00:45.770 --> 00:00:48.597
+Or four, and nothing is left.
+
+00:00:48.637 --> 00:00:52.097
+What is left is the same problem again, only shorter.
+
+00:00:52.137 --> 00:00:55.457
+If we already know the best value for every shorter rod,
+
+00:00:55.497 --> 00:00:56.597
+we just add it.
+
+00:00:56.637 --> 00:01:00.437
+So we get nine, ten, nine and nine.
+
+00:01:00.477 --> 00:01:04.237
+The best first piece is two, and the value is ten.
+
+00:01:04.277 --> 00:01:06.277
+So we begin with the shortest rods.
+
+00:01:06.317 --> 00:01:08.257
+Length zero gives zero.
+
+00:01:08.297 --> 00:01:10.217
+Length one gives one.
+
+00:01:10.257 --> 00:01:15.957
+For length two, we compare one plus one with five, and keep five.
+
+00:01:15.997 --> 00:01:17.877
+Length three gives eight.
+
+00:01:17.917 --> 00:01:18.997
+And so on.
+
+00:01:19.037 --> 00:01:23.437
+Each new length only looks back at the shorter ones.
+
+00:01:23.806 --> 00:01:28.126
+Under every best value, we also write the first piece that gave it.
+
+00:01:28.166 --> 00:01:30.426
+For length four, it was two.
+
+00:01:30.466 --> 00:01:33.006
+For length six, it is six.
+
+00:01:33.046 --> 00:01:34.926
+That means, do not cut.
+
+00:01:34.966 --> 00:01:36.766
+Now we can read the answer.
+
+00:01:36.806 --> 00:01:38.506
+Take a rod of length seven.
+
+00:01:38.546 --> 00:01:41.066
+The table says that the first piece is one.
+
+00:01:41.106 --> 00:01:42.986
+Then six is left.
+
+00:01:43.026 --> 00:01:46.206
+For six, the table says six.
+
+00:01:46.246 --> 00:01:47.446
+Nothing is left.
+
+00:01:47.486 --> 00:01:52.399
+One plus seventeen is eighteen, the best value for length seven.
+
+00:01:52.439 --> 00:01:57.379
+For length one we try one first piece, for length two we try two,
+
+00:01:57.419 --> 00:01:59.239
+and so on, up to n.
+
+00:01:59.279 --> 00:02:01.339
+That is about half of n squared.
+
+00:02:01.379 --> 00:02:07.131
+So the time is big O of n squared, instead of two to the power n.
+
+00:02:07.171 --> 00:02:07.991
+So remember.
+
+00:02:08.031 --> 00:02:10.011
+Make one decision.
+
+00:02:10.051 --> 00:02:12.691
+Look up the best value for what is left.
+
+00:02:12.731 --> 00:02:17.571
+And store every answer, so that you compute it only once.

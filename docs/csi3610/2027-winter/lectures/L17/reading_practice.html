@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Reading &amp; Practice - Lecture 17</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .solution {
+            display: none;
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            color: blue;
+            text-decoration: underline;
+        }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: center; }
+        th { background: #f5f5f5; }
+        td.l, th.l { text-align: left; }
+        td.hit { background: #d1fae5; font-weight: bold; }
+    </style>
+    <script>
+        function toggle(id) {
+            var x = document.getElementById(id);
+            x.style.display = x.style.display === "block" ? "none" : "block";
+        }
+    </script>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 17: NP-Completeness</a></nav>
+    <h1>Lecture 17: Reading &amp; Practice</h1>
+    <p>Topic: polynomial-time reductions, NP-hard and NP-complete, Cook-Levin theorem</p>
+
+    <h2>What to Read</h2>
+    <ul>
+        <li>CLRS, 4th edition, <b>Chapter 34</b>: the parts about reducibility, about the first NP-complete problem, and about NP-completeness proofs.</li>
+        <li>Section 34.5: NP-complete problems. Read the reductions for clique and vertex cover first.</li>
+        <li>Section 34.5.6 collects strategies for finding reductions. It is short and useful.</li>
+    </ul>
+
+    <h2>Practice Problems</h2>
+    <p>Try each problem first. Then click to open the short answer. The problems get harder from top to bottom.</p>
+
+    <div class="problem">
+        <h3>1. Choose the direction</h3>
+        <p>You want to show that problem $Y$ is NP-hard. You know that Clique is NP-hard. Which one do you need: Clique $\le_p Y$ or $Y \le_p$ Clique? What is the input of your translation, and what is the output?</p>
+        <div class="show-btn" onclick="toggle('sol1')">Show / hide answer</div>
+        <div id="sol1" class="solution">
+            <p>Clique $\le_p Y$. Input: any graph and any $k$ (a Clique instance). Output: an instance of $Y$ with the same YES/NO answer.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>2. Numbers for one graph</h3>
+        <p>A graph has 10 vertices. Its largest independent set has 4 vertices. How large is its smallest vertex cover?</p>
+        <div class="show-btn" onclick="toggle('sol2')">Show / hide answer</div>
+        <div id="sol2" class="solution">
+            <p>$10 - 4 = 6$. The vertices outside a largest independent set form a smallest vertex cover.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>3. How long does it take together?</h3>
+        <p>A reduction from $A$ to $B$ runs in $O(n^2)$ time and writes an instance of size at most $n^2$. A program solves $B$ in $O(N^3)$ time for inputs of size $N$. How fast can we solve $A$?</p>
+        <div class="show-btn" onclick="toggle('sol3')">Show / hide answer</div>
+        <div id="sol3" class="solution">
+            <p>Translate: $O(n^2)$. Then solve an instance of size $N = n^2$: $O((n^2)^3) = O(n^6)$. Together $O(n^6)$, which is polynomial.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>4. A broken reduction</h3>
+        <p>For Hamiltonian Cycle → TSP a student uses distance 1 for edges and distance <b>0</b> for pairs that are not edges, with $K = |V|$. What goes wrong?</p>
+        <div class="show-btn" onclick="toggle('sol4')">Show / hide answer</div>
+        <div id="sol4" class="solution">
+            <p>Every tour now costs at most $|V|$, so the TSP answer is always YES, also for graphs without a Hamiltonian cycle. NO instances must become NO instances.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>5. Hard, but not in NP</h3>
+        <p>The Halting Problem is NP-hard. Why is it not NP-complete?</p>
+        <div class="show-btn" onclick="toggle('sol5')">Show / hide answer</div>
+        <div id="sol5" class="solution">
+            <p>It is not in NP. Every problem in NP can be decided by trying all certificates (slow, but it always ends). No program decides the Halting Problem.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>6. Small numbers are easy</h3>
+        <p>Subset Sum is NP-complete. Your numbers are all smaller than 1000, and you have $n$ of them. Can you solve the problem fast? Is this a contradiction?</p>
+        <div class="show-btn" onclick="toggle('sol6')">Show / hide answer</div>
+        <div id="sol6" class="solution">
+            <p>Yes, fast: the target is at most $1000n$ (otherwise the answer is NO), so the table has at most about $1000 n^2$ cells. No contradiction: Subset Sum is hard when the numbers may have many digits.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>7. Subset Sum → Partition</h3>
+        <p>Now translate the other way. Given numbers with sum $S$ and a target $T \le S$, add two numbers: $2S - T$ and $S + T$. Show that the new list can be split into two equal groups exactly if some of the old numbers have sum $T$. Try 4, 7, 9 with $T = 13$.</p>
+        <div class="show-btn" onclick="toggle('sol7')">Show / hide answer</div>
+        <div id="sol7" class="solution">
+            <p>The new total is $S + (2S - T) + (S + T) = 4S$, so each group must have sum $2S$. The two new numbers add up to $3S \gt 2S$, so they are in different groups. The group with $2S - T$ needs exactly $T$ from the old numbers ✓ In the other direction, put a subset with sum $T$ together with $2S - T$.</p>
+            <p>Example: $S = 20$, new numbers 27 and 33. Groups: $4 + 9 + 27 = 40$ and $7 + 33 = 40$.</p>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

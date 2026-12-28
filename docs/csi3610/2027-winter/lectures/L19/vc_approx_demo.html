@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vertex Cover Approximation</title>
+    
+    <script>
+        window.MathJax = { tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] } };
+    </script>
+    <script defer src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e5e5e5; min-height: 100vh; line-height: 1.6;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        header { text-align: center; margin-bottom: 2rem; }
+        
+        h1 {
+            font-size: 2rem; font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle { color: #a5b4fc; margin-top: 0.5rem; font-size: 1.1rem; }
+        
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1); padding: 1rem 1.5rem; border-radius: 8px;
+            text-align: center; margin-bottom: 1.5rem; font-size: 1.1rem; min-height: 3rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+        
+        .visualization {
+            background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 2rem;
+            min-height: 450px; display: flex; align-items: center; justify-content: center; position: relative;
+        }
+        
+        .graph-area { position: relative; width: 600px; height: 400px; }
+
+        .node {
+            position: absolute; width: 40px; height: 40px; border-radius: 50%;
+            background: #374151; border: 3px solid #6b7280; display: flex;
+            align-items: center; justify-content: center; font-weight: bold;
+            transform: translate(-50%, -50%); transition: all 0.5s; z-index: 10;
+        }
+
+        .node.covered {
+            background: #22c55e; border-color: #16a34a; box-shadow: 0 0 15px rgba(34, 197, 94, 0.5);
+            transform: translate(-50%, -50%) scale(1.1); color: white;
+        }
+
+        .node.active {
+            background: #3b82f6; border-color: #2563eb;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+
+        .edge {
+            position: absolute; height: 4px; background: #4b5563;
+            transform-origin: 0 50%; transition: all 0.5s; z-index: 5;
+        }
+
+        .edge.active { background: #3b82f6; height: 6px; box-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+        .edge.matched { background: #ef4444; height: 6px; }
+        .edge.removed { opacity: 0.2; border-top: 2px dashed #9ca3af; background: transparent; }
+
+        .legend { display: flex; gap: 1.5rem; justify-content: center; margin: 1rem 0; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+        .legend-color { width: 16px; height: 16px; border-radius: 4px; }
+        
+        .controls { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+        button { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; transition: all 0.2s ease; }
+        button:hover { transform: translateY(-2px); }
+        .btn-reset { background: #ef4444; color: white; }
+        .btn-prev { background: #6b7280; color: white; }
+        .btn-next { background: #3b82f6; color: white; }
+        .btn-auto { background: #22c55e; color: white; }
+        .btn-auto.playing { background: #f59e0b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Vertex Cover Approximation</h1>
+            <p class="subtitle">A 2-Approximation Algorithm via Maximal Matching</p>
+        </header>
+        
+        <div class="status-bar" id="status">Click "Next Step" to begin</div>
+        
+        <main class="visualization" id="viz">
+            <div class="graph-area" id="graph"></div>
+        </main>
+        
+        <div class="legend">
+            <div class="legend-item"><div class="legend-color" style="background: #374151"></div><span>Uncovered Node</span></div>
+            <div class="legend-item"><div class="legend-color" style="background: #22c55e"></div><span>Covered Node</span></div>
+            <div class="legend-item"><div class="legend-color" style="background: #ef4444"></div><span>Picked Edge (Matching)</span></div>
+            <div class="legend-item"><div class="legend-color" style="height:4px; background: #4b5563"></div><span>Available Edge</span></div>
+            <div class="legend-item"><div class="legend-color" style="height:2px; border-top: 2px dashed #9ca3af; background: transparent"></div><span>Removed Edge</span></div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">Reset</button>
+            <button class="btn-prev" onclick="prevStep()">← Previous</button>
+            <button class="btn-next" onclick="nextStep()">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+        </div>
+    </div>
+    
+    <script>
+        const nodes = [
+            { id: 0, x: 100, y: 100 }, { id: 1, x: 300, y: 50 },
+            { id: 2, x: 500, y: 100 }, { id: 3, x: 100, y: 300 },
+            { id: 4, x: 300, y: 200 }, { id: 5, x: 500, y: 300 },
+            { id: 6, x: 300, y: 350 }
+        ];
+
+        // Edges between nodes
+        const edges = [
+            { id:'e1', u:0, v:1 }, { id:'e2', u:0, v:3 }, { id:'e3', u:1, v:4 },
+            { id:'e4', u:1, v:2 }, { id:'e5', u:2, v:5 }, { id:'e6', u:3, v:4 },
+            { id:'e7', u:4, v:5 }, { id:'e8', u:3, v:6 }, { id:'e9', u:5, v:6 },
+            { id:'e10', u:4, v:6 }
+        ];
+
+        const states = [
+            { s: 'Initial Graph. Goal: Pick minimum nodes to cover all edges.', cov: [], rem: [], match: [], active: [] },
+            
+            // Step 1: Pick e3 (1, 4)
+            { s: 'Algorithm: Pick an arbitrary remaining edge (e.g. edge 1-4).', cov: [], rem: [], match: [], active: ['e3'] },
+            { s: 'Add BOTH endpoints (1 and 4) to our Vertex Cover.', cov: [1, 4], rem: [], match: ['e3'], active: [] },
+            { s: 'Remove all edges incident to 1 or 4.', cov: [1, 4], rem: ['e1', 'e3', 'e4', 'e6', 'e7', 'e10'], match: ['e3'], active: [] },
+            
+            // Step 2: Pick e8 (3, 6)
+            { s: 'Pick another arbitrary edge from the remaining ones (e.g. edge 3-6).', cov: [1, 4], rem: ['e1', 'e3', 'e4', 'e6', 'e7', 'e10'], match: ['e3'], active: ['e8'] },
+            { s: 'Add BOTH endpoints (3 and 6) to the Vertex Cover.', cov: [1, 4, 3, 6], rem: ['e1', 'e3', 'e4', 'e6', 'e7', 'e10'], match: ['e3', 'e8'], active: [] },
+            { s: 'Remove all edges incident to 3 or 6.', cov: [1, 4, 3, 6], rem: ['e1', 'e3', 'e4', 'e6', 'e7', 'e10', 'e2', 'e8', 'e9'], match: ['e3', 'e8'], active: [] },
+            
+            // Step 3: Pick e5 (2, 5)
+            { s: 'Pick remaining edge 2-5.', cov: [1, 4, 3, 6], rem: ['e1', 'e2', 'e3', 'e4', 'e6', 'e7', 'e8', 'e9', 'e10'], match: ['e3', 'e8'], active: ['e5'] },
+            { s: 'Add nodes 2 and 5 to the Vertex Cover.', cov: [1, 4, 3, 6, 2, 5], rem: ['e1', 'e2', 'e3', 'e4', 'e6', 'e7', 'e8', 'e9', 'e10'], match: ['e3', 'e8', 'e5'], active: [] },
+            { s: 'Remove incident edges. No edges remain!', cov: [1, 4, 3, 6, 2, 5], rem: ['e1','e2','e3','e4','e5','e6','e7','e8','e9','e10'], match: ['e3', 'e8', 'e5'], active: [] },
+            
+            { s: 'Done. We picked a Matching of 3 edges (Red) and added 6 nodes. The optimal solution must pick at least 1 node per matching edge (>=3). So our size 6 is <= 2*OPT.', cov: [1, 4, 3, 6, 2, 5], rem: ['e1','e2','e3','e4','e5','e6','e7','e8','e9','e10'], match: ['e3', 'e8', 'e5'], active: [] }
+        ];
+
+        let step = 0;
+        let maxSteps = states.length - 1;
+        let autoPlay = false, autoInterval = null;
+
+        function initGraph() {
+            const wrap = document.getElementById('graph');
+            wrap.innerHTML = '';
+            
+            // Draw edges
+            edges.forEach(e => {
+                const n1 = nodes[e.u]; const n2 = nodes[e.v];
+                const dx = n2.x - n1.x; const dy = n2.y - n1.y;
+                const len = Math.sqrt(dx*dx + dy*dy);
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                
+                let html = `<div class="edge" id="${e.id}" style="width: ${len}px; left: ${n1.x}px; top: ${n1.y}px; transform: rotate(${angle}deg);"></div>`;
+                wrap.innerHTML += html;
+            });
+            
+            // Draw nodes
+            nodes.forEach(n => {
+                wrap.innerHTML += `<div class="node" id="n${n.id}" style="left: ${n.x}px; top: ${n.y}px;">${n.id}</div>`;
+            });
+        }
+        
+        function reset() { step = 0; autoPlay = false; clearInterval(autoInterval); document.getElementById('autoBtn').textContent = 'Auto Play'; document.getElementById('autoBtn').classList.remove('playing'); render(); }
+        function prevStep() { if (step > 0) { step--; render(); } }
+        function nextStep() { if (step < maxSteps) { step++; render(); } else { stopAuto(); } }
+        function toggleAuto() { autoPlay = !autoPlay; const btn = document.getElementById('autoBtn'); if (autoPlay) { btn.textContent = 'Pause'; btn.classList.add('playing'); autoInterval = setInterval(nextStep, 2500); } else { stopAuto(); } }
+        function stopAuto() { autoPlay = false; clearInterval(autoInterval); document.getElementById('autoBtn').textContent = 'Auto Play'; document.getElementById('autoBtn').classList.remove('playing'); }
+        
+        function render() {
+            const st = states[step];
+            document.getElementById('status').textContent = `Step ${step}: ${st.s}`;
+            
+            // Reset nodes
+            nodes.forEach(n => {
+                const el = document.getElementById(`n${n.id}`);
+                el.className = 'node';
+                if(st.cov.includes(n.id)) el.classList.add('covered');
+            });
+            
+            // Reset edges
+            edges.forEach(e => {
+                const el = document.getElementById(e.id);
+                el.className = 'edge';
+                if(st.active.includes(e.id)) el.classList.add('active');
+                if(st.match.includes(e.id)) el.classList.add('matched');
+                if(st.rem.includes(e.id) && !st.match.includes(e.id)) el.classList.add('removed');
+            });
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextStep(); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
+            else if (e.key === 'r' || e.key === 'R') { reset(); }
+            else if (e.key === 'a' || e.key === 'A') { toggleAuto(); }
+        });
+        
+        initGraph();
+        render();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

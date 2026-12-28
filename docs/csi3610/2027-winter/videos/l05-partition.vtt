@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.280
+Quicksort is built on one small step.
+
+00:00:03.320 --> 00:00:04.560
+Choose one item.
+
+00:00:04.600 --> 00:00:06.320
+We call it the pivot.
+
+00:00:06.360 --> 00:00:09.220
+Here it is the last one, the six.
+
+00:00:09.260 --> 00:00:14.080
+Then bring every item that is at most six to the left side,
+
+00:00:14.120 --> 00:00:16.780
+and every larger item to the right side.
+
+00:00:16.820 --> 00:00:19.544
+This step is called partition.
+
+00:00:19.584 --> 00:00:20.644
+Why does this help?
+
+00:00:20.684 --> 00:00:23.044
+The pivot stands between the two sides.
+
+00:00:23.084 --> 00:00:27.504
+So it is already in its final place, and it never has to move again.
+
+00:00:27.544 --> 00:00:30.324
+And the two sides can be sorted separately.
+
+00:00:30.364 --> 00:00:33.420
+No item ever has to cross over.
+
+00:00:33.460 --> 00:00:36.900
+We can do it in one pass, without a second list.
+
+00:00:36.940 --> 00:00:41.160
+j walks from left to right, and looks at one item at a time.
+
+00:00:41.200 --> 00:00:43.460
+i marks the end of the small zone.
+
+00:00:43.500 --> 00:00:46.098
+At the start, this zone is empty.
+
+00:00:46.138 --> 00:00:50.738
+Four is at most six, so the small zone grows by one.
+
+00:00:50.778 --> 00:00:51.958
+Eight is larger.
+
+00:00:51.998 --> 00:00:53.498
+It stays where it is.
+
+00:00:53.538 --> 00:00:56.238
+Seven is larger, and it stays too.
+
+00:00:56.278 --> 00:01:02.462
+So now there are two zones: small items up to i, and large items after it.
+
+00:01:02.502 --> 00:01:03.822
+The next item is one.
+
+00:01:03.862 --> 00:01:07.622
+It is small, but it stands behind the large zone.
+
+00:01:07.662 --> 00:01:12.082
+So i moves one place to the right, and the one trades places with the eight.
+
+00:01:12.122 --> 00:01:15.460
+Now both zones are in one piece again.
+
+00:01:15.500 --> 00:01:19.000
+The three is small, so it trades places with the seven.
+
+00:01:19.040 --> 00:01:21.440
+The five trades places with the eight.
+
+00:01:21.480 --> 00:01:22.320
+And the two trades places with the seven.
+
+00:01:22.360 --> 00:01:23.580
+Now j has seen every item except the pivot.
+
+00:01:29.295 --> 00:01:30.575
+One swap is left.
+
+00:01:30.615 --> 00:01:34.595
+The pivot trades places with the first large item, the eight.
+
+00:01:34.635 --> 00:01:37.875
+Every item on its left is at most six.
+
+00:01:37.915 --> 00:01:40.455
+Every item on its right is larger.
+
+00:01:40.495 --> 00:01:43.451
+The six is in its final place.
+
+00:01:43.491 --> 00:01:45.051
+What did this cost?
+
+00:01:45.091 --> 00:01:48.151
+j looked once at every item except the pivot.
+
+00:01:48.191 --> 00:01:52.551
+That is n minus one comparisons, and no second list.
+
+00:01:52.591 --> 00:01:56.931
+Now quicksort does the same with the left side, and with the right side,
+
+00:01:56.971 --> 00:01:59.572
+until everything is in place.
+
+00:01:59.612 --> 00:02:01.872
+So keep this picture in mind.
+
+00:02:01.912 --> 00:02:09.032
+First the small items, then the large items, then the items that j has not seen.
+
+00:02:09.072 --> 00:02:15.492
+Every step keeps this order, and at the end, the pivot goes between the two zones.

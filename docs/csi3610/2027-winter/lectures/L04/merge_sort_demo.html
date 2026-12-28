@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge Sort Visualization</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            margin: 0 0 10px 0;
+            font-size: 1.7em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            background: #f0f9ff;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 15px;
+            min-height: 50px;
+            border: 1px solid #bae6fd;
+        }
+
+        .viz-area {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 300px;
+        }
+
+        .array-row {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .cell {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .cell.unsorted {
+            background: #cbd5e1;
+            color: #475569;
+        }
+
+        .cell.dividing {
+            background: #fbbf24;
+            color: #78350f;
+        }
+
+        .cell.merging {
+            background: #60a5fa;
+            color: white;
+        }
+
+        .cell.sorted {
+            background: #4ade80;
+            color: #166534;
+        }
+
+        .level-label {
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
+        .tree-level {
+            margin-bottom: 20px;
+        }
+
+        .subarrays {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .subarray {
+            display: flex;
+            gap: 2px;
+            padding: 5px;
+            border-radius: 8px;
+            border: 2px dashed #e2e8f0;
+        }
+
+        .subarray.active {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .subarray.merged {
+            border-color: #22c55e;
+            border-style: solid;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        button:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .info-box {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔀 Merge Sort Visualization</h1>
+        <p class="subtitle">Divide and Conquer: Split, Sort, Merge</p>
+
+        <div class="info-box">
+            <strong>How Merge Sort Works:</strong>
+            1) <strong>Divide</strong> the array into halves until each piece has 1 element.
+            2) <strong>Conquer</strong> by recognizing single elements are sorted.
+            3) <strong>Combine</strong> by merging sorted pieces back together.
+        </div>
+
+        <div class="status" id="status">Click "Start" to begin the Merge Sort visualization.</div>
+
+        <div class="viz-area" id="viz"></div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #cbd5e1;"></div> Unsorted
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #fbbf24;"></div> Dividing
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #60a5fa;"></div> Merging
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #4ade80;"></div> Sorted
+            </div>
+        </div>
+
+        <div class="controls">
+            <button onclick="reset()">🔄 Reset</button>
+            <button onclick="step()" id="btn-next">▶️ Next Step</button>
+            <button onclick="play()">⏩ Auto Play</button>
+        </div>
+    </div>
+
+    <script>
+        const INITIAL = [38, 27, 43, 3, 9, 82, 10, 15]; // 8 elements: every level splits evenly
+        let steps = [];
+        let currentStep = 0;
+        let playInterval = null;
+
+        // Pre-compute all steps of merge sort
+        function computeSteps() {
+            steps = [];
+            const arr = [...INITIAL];
+
+            // Add initial state
+            steps.push({ type: 'init', arrays: [[...arr]], desc: 'Initial array. We will recursively divide it.' });
+
+            // Simulate the divide phase
+            let levels = [[[...arr]]];
+
+            // Level 1: split into 2
+            let level1 = [];
+            let mid = Math.floor(arr.length / 2);
+            level1.push(arr.slice(0, mid));
+            level1.push(arr.slice(mid));
+            levels.push(level1);
+            steps.push({ type: 'divide', level: 1, arrays: level1.map(a => [...a]), desc: `Divide into two halves: [${level1[0]}] and [${level1[1]}]` });
+
+            // Level 2: split each
+            let level2 = [];
+            for (let sub of level1) {
+                if (sub.length > 1) {
+                    let m = Math.floor(sub.length / 2);
+                    level2.push(sub.slice(0, m));
+                    level2.push(sub.slice(m));
+                } else {
+                    level2.push([...sub]);
+                }
+            }
+            levels.push(level2);
+            steps.push({ type: 'divide', level: 2, arrays: level2.map(a => [...a]), desc: 'Continue dividing each subarray.' });
+
+            // Level 3: split further
+            let level3 = [];
+            for (let sub of level2) {
+                if (sub.length > 1) {
+                    let m = Math.floor(sub.length / 2);
+                    level3.push(sub.slice(0, m));
+                    level3.push(sub.slice(m));
+                } else {
+                    level3.push([...sub]);
+                }
+            }
+            levels.push(level3);
+            steps.push({ type: 'divide', level: 3, arrays: level3.map(a => [...a]), desc: 'Base case reached: every subarray has 1 element.' });
+
+            // Now merge back
+            // Merge level 3 -> level 2 equivalent
+            let merged2 = [];
+            for (let i = 0; i < level3.length; i += 2) {
+                if (i + 1 < level3.length) {
+                    merged2.push(merge(level3[i], level3[i + 1]));
+                } else {
+                    merged2.push([...level3[i]]);
+                }
+            }
+            steps.push({ type: 'merge', level: 2, arrays: merged2.map(a => [...a]), desc: 'Merge pairs: compare and combine in sorted order.' });
+
+            // Merge level 2 -> level 1 equivalent
+            let merged1 = [];
+            for (let i = 0; i < merged2.length; i += 2) {
+                if (i + 1 < merged2.length) {
+                    merged1.push(merge(merged2[i], merged2[i + 1]));
+                } else {
+                    merged1.push([...merged2[i]]);
+                }
+            }
+            steps.push({ type: 'merge', level: 1, arrays: merged1.map(a => [...a]), desc: 'Merge larger pieces together.' });
+
+            // Final merge
+            let final = merge(merged1[0], merged1[1] || []);
+            steps.push({ type: 'done', arrays: [[...final]], desc: '✅ Merge Sort complete! Array is now sorted.' });
+        }
+
+        function merge(a, b) {
+            let result = [];
+            let i = 0, j = 0;
+            while (i < a.length && j < b.length) {
+                if (a[i] <= b[j]) result.push(a[i++]);
+                else result.push(b[j++]);
+            }
+            while (i < a.length) result.push(a[i++]);
+            while (j < b.length) result.push(b[j++]);
+            return result;
+        }
+
+        function render() {
+            const viz = document.getElementById('viz');
+            const status = document.getElementById('status');
+
+            if (currentStep >= steps.length) {
+                document.getElementById('btn-next').disabled = true;
+                if (playInterval) clearInterval(playInterval);
+                return;
+            }
+
+            const s = steps[currentStep];
+            status.innerHTML = s.desc;
+
+            viz.innerHTML = '';
+
+            // Render arrays
+            const level = document.createElement('div');
+            level.className = 'tree-level';
+
+            const label = document.createElement('div');
+            label.className = 'level-label';
+            if (s.type === 'init') label.textContent = 'Original Array';
+            else if (s.type === 'divide') label.textContent = `Divide Step (Level ${s.level})`;
+            else if (s.type === 'merge') label.textContent = `Merge Step (Level ${s.level})`;
+            else label.textContent = 'Final Sorted Array';
+            level.appendChild(label);
+
+            const container = document.createElement('div');
+            container.className = 'subarrays';
+
+            for (const arr of s.arrays) {
+                const sub = document.createElement('div');
+                sub.className = 'subarray';
+                if (s.type === 'divide') sub.classList.add('active');
+                if (s.type === 'merge' || s.type === 'done') sub.classList.add('merged');
+
+                for (const val of arr) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.textContent = val;
+                    if (s.type === 'init') cell.classList.add('unsorted');
+                    else if (s.type === 'divide') cell.classList.add('dividing');
+                    else if (s.type === 'merge') cell.classList.add('merging');
+                    else cell.classList.add('sorted');
+                    sub.appendChild(cell);
+                }
+                container.appendChild(sub);
+            }
+            level.appendChild(container);
+            viz.appendChild(level);
+        }
+
+        function step() {
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                render();
+            } else {
+                document.getElementById('btn-next').disabled = true;
+                if (playInterval) clearInterval(playInterval);
+            }
+        }
+
+        function reset() {
+            currentStep = 0;
+            document.getElementById('btn-next').disabled = false;
+            if (playInterval) { clearInterval(playInterval); playInterval = null; }
+            render();
+        }
+
+        function play() {
+            if (playInterval) { clearInterval(playInterval); playInterval = null; return; }
+            playInterval = setInterval(() => {
+                if (currentStep >= steps.length - 1) { clearInterval(playInterval); playInterval = null; }
+                else step();
+            }, 1200);
+        }
+
+        computeSteps();
+        render();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

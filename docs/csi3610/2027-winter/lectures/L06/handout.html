@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Heaps and Priority Queues - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 6: Heaps and Priority Queues</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Heaps, Heapsort, and Priority Queues</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Learning Goals</h1><ul><li>Understand heap property (min-heap and max-heap).</li><li>Master array representation of heaps.</li><li>Learn Heapify and BuildHeap operations.</li><li>Analyze Heapsort and Priority Queue operations.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Background Review: Trees &amp; Complexity</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>What is a Tree?</h1><ul><li>A <strong>Tree</strong> is a hierarchical data structure.</li><li>Consists of <strong>nodes</strong> connected by <strong>edges</strong>.</li><li>Has a single <strong>root</strong> node at the top.</li><li>Each node can have zero or more <strong>children</strong>.</li><li>Nodes with no children are called <strong>leaves</strong>.</li><li>No cycles: exactly one path between any two nodes.</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Tree Terminology</h1><ul><li><strong>Root</strong>: The topmost node (has no parent).</li><li><strong>Parent</strong>: The node directly above a given node.</li><li><strong>Child</strong>: A node directly below a given node.</li><li><strong>Siblings</strong>: Nodes sharing the same parent.</li><li><strong>Leaf</strong>: A node with no children.</li><li><strong>Depth</strong>: Distance (edges) from root to a node.</li><li><strong>Height</strong>: Maximum depth among all nodes.</li></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>What is a Binary Tree?</h1><ul><li>A <strong>Binary Tree</strong> is a tree where each node has <strong>at most 2 children</strong>.</li><li>Children are called <strong>left child</strong> and <strong>right child</strong>.</li><li>Very common in CS: search trees, expression trees, heaps.</li><li>Simple navigation: go left or go right.</li><li>Many operations are $O(h)$, where $h$ is the height — we want short trees!</li></ul></div><div class="slide-container"><div class="slide-number">7</div><h1>Types of Binary Trees</h1><ul><li><strong>Full Binary Tree</strong>: Every node has 0 or 2 children (never just 1).</li><li><strong>Perfect Binary Tree</strong>: All levels completely filled.</li><li><strong>Complete Binary Tree</strong>: Filled level by level, left to right.</li><li>In a complete tree, the last level may be incomplete but has no gaps.</li><li>Complete trees are essential for heaps!</li></ul></div><div class="slide-container"><div class="slide-number">8</div><h1>Why Complete Binary Trees Matter</h1><ul><li>Guaranteed balanced: Height is always $\lfloor \log n \rfloor$.</li><li>No wasted space when stored in an array.</li><li>Shape is predictable — only one possible shape for $n$ nodes.</li><li>Example: 10 nodes → height 3 (levels 0,1,2,3).</li><li>This makes heaps very efficient!</li></ul></div><div class="slide-container"><div class="slide-number">9</div><h1>Quick Review: Big-O Notation</h1><ul><li>Describes how runtime <strong>grows</strong> with input size $n$.</li><li>$O(1)$: <strong>Constant</strong> — same time regardless of $n$.</li><li>$O(\log n)$: <strong>Logarithmic</strong> — very fast (halving each step).</li><li>$O(n)$: <strong>Linear</strong> — proportional to input size.</li><li>$O(n \log n)$: <strong>Log-linear</strong> — efficient sorting algorithms.</li><li>$O(n^2)$: <strong>Quadratic</strong> — nested loops, gets slow fast.</li></ul></div><div class="slide-container"><div class="slide-number">10</div><h1>Why $\log n$ Appears Often</h1><ul><li>When we halve the problem size each step: $n \to n/2 \to n/4 \to \ldots \to 1$.</li><li>Number of halvings to reach 1 is $\log_2 n$.</li><li>Tree height of $n$ nodes (complete binary tree) = $\lfloor \log_2 n \rfloor$.</li><li>Operations that traverse root-to-leaf are $O(\log n)$.</li><li>$n = 1000 \Rightarrow \log_2 n \approx 10$. Very efficient!</li></ul></div><div class="slide-container"><div class="slide-number">11</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>The Heap Data Structure</h1></div></div><div class="slide-container"><div class="slide-number">12</div><h1>What is a Heap?</h1><ul><li>A heap keeps the largest (or smallest) element easy to find.</li><li>We use the <strong>Binary Heap</strong>. It must satisfy two rules:</li><li>1. <strong>Shape</strong>: it is a complete binary tree.</li><li>2. <strong>Order</strong>: it satisfies the <strong>heap property</strong> (next slides).</li><li>It is the usual way to build a <strong>priority queue</strong> (end of this lecture).</li></ul></div><div class="slide-container"><div class="slide-number">13</div><h1>Binary Tree Concepts</h1><ul><li><strong>Complete</strong>: Filled from top to bottom, left to right. No gaps.</li><li>Height is $\lfloor \log_2 n \rfloor$.</li><li>Key advantage: Can be stored in an <strong>Array</strong>.</li></ul></div><div class="slide-container"><div class="slide-number">14</div><h1>Array Representation (1-indexed)</h1><ul><li><strong>Textbook convention</strong>: Root at index 1.</li><li>Left Child of $i$: $2i$</li><li>Right Child of $i$: $2i + 1$</li><li>Parent of $i$: $\lfloor i/2 \rfloor$</li><li>Index 0 is unused (wasted space).</li><li>Advantage: Clean formulas, easy bit operations.</li></ul></div><div class="slide-container"><div class="slide-number">15</div><h1>Array Representation (0-indexed)</h1><ul><li><strong>Programming convention</strong>: Root at index 0.</li><li>Left Child of $i$: $2i + 1$</li><li>Right Child of $i$: $2i + 2$</li><li>Parent of $i$: $\lfloor (i-1)/2 \rfloor$</li><li>No wasted space.</li><li>This is what you'll use in actual code (C, Java, Python).</li></ul></div><div class="slide-container"><div class="slide-number">16</div><h1>Why Two Conventions?</h1><ul><li><strong>1-indexed</strong>: Cleaner math, used in textbooks (CLRS).</li><li>  - Bit tricks: left = $i &lt;&lt; 1$, right = $(i &lt;&lt; 1) | 1$, parent = $i &gt;&gt; 1$</li><li><strong>0-indexed</strong>: Matches real programming languages.</li><li>  - No wasted array slot.</li><li>Both are correct! Just be consistent.</li><li>We'll use <strong>1-indexed for teaching</strong>, note differences for coding.</li></ul></div><div class="slide-container"><div class="slide-number">17</div><h1>Array Representation: Visual Example</h1><ul><li>Tree: Root=16, Left=14, Right=10, etc.</li><li><strong>1-indexed</strong>: [_, 16, 14, 10, 8, 7, 9, 3, 2, 4, 1]</li><li><strong>0-indexed</strong>: [16, 14, 10, 8, 7, 9, 3, 2, 4, 1]</li><li>Node 14: 1-indexed at 2, 0-indexed at 1.</li><li>Same tree, different index arithmetic!</li><li>Simple arithmetic replaces pointer chasing.</li></ul></div><div class="slide-container"><div class="slide-number">18</div><h1>Index Formulas: Quick Reference</h1><ul><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Operation</th><th>1-indexed</th><th>0-indexed</th></tr></thead><tbody><tr><td>Left child</td><td>$2i$</td><td>$2i + 1$</td></tr><tr><td>Right child</td><td>$2i + 1$</td><td>$2i + 2$</td></tr><tr><td>Parent</td><td>$\lfloor i/2 \rfloor$</td><td>$\lfloor (i-1)/2 \rfloor$</td></tr><tr><td>Is it a leaf?</td><td>$i &gt; \lfloor n/2 \rfloor$</td><td>$i \ge \lfloor n/2 \rfloor$</td></tr></tbody></table></div></ul></div><div class="slide-container"><div class="slide-number">19</div><h1>Heap Property</h1><ul><li><strong>Max-Heap Property</strong>: For every node $i$ except the root, $A[parent(i)] \ge A[i]$.</li><li>Largest element is at the Root.</li><li><strong>Min-Heap Property</strong>: $A[parent(i)] \le A[i]$.</li><li>Smallest element is at the Root.</li></ul></div><div class="slide-container"><div class="slide-number">20</div><h1>Heap vs. Sorted Array</h1><ul><li>Heap is <strong>partially ordered</strong>, not fully sorted.</li><li>We only know parent ≥ children (max-heap).</li><li>We do NOT know left child vs. right child ordering.</li><li>This weaker constraint allows $O(\log n)$ insert/delete.</li><li>Sorted array: $O(n)$ insert, $O(1)$ find-max.</li></ul></div><div class="slide-container"><div class="slide-number">21</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Maintaining the Heap</h1></div></div><div class="slide-container"><div class="slide-number">22</div><h1>Quick Review: Recursion</h1><ul><li>A function that <strong>calls itself</strong> to solve smaller subproblems.</li><li>Needs a <strong>base case</strong> to stop (e.g., reaching a leaf).</li><li><strong>Recursive case</strong>: solve smaller version, combine results.</li><li>Heapify is recursive: fix current node, then fix affected subtree.</li><li>Alternative: can also be written iteratively with a loop.</li></ul></div><div class="slide-container"><div class="slide-number">23</div><h1>Max-Heapify</h1><ul><li>Assume Left and Right subtrees are heaps.</li><li>But Root might violate the property (too small).</li><li>Goal: "Float down" the root to its correct place.</li><li>Time: $O(\log n)$ (Height of tree).</li></ul></div><div class="slide-container"><div class="slide-number">24</div><h1>Max-Heapify: Intuition</h1><ul><li>Compare node with its two children.</li><li>Find the <strong>largest</strong> among node, left child, right child.</li><li>If node is not largest, <strong>swap</strong> with the largest child.</li><li>Recursively fix the subtree where we swapped.</li><li>Stop when node is larger than both children (or is a leaf).</li></ul></div><div class="slide-container"><div class="slide-number">25</div><h1>Max-Heapify(A, i) — 1-indexed</h1><div class="algorithm-block"><pre>l = 2*i          // left child
+r = 2*i + 1      // right child
+largest = i
+if l &lt;= heap_size and A[l] &gt; A[largest]
+  largest = l
+if r &lt;= heap_size and A[r] &gt; A[largest]
+  largest = r
+if largest != i
+  swap A[i] with A[largest]
+  Max-Heapify(A, largest)</pre></div></div><div class="slide-container"><div class="slide-number">26</div><h1>Max-Heapify(A, i) — 0-indexed</h1><div class="algorithm-block"><pre>l = 2*i + 1      // left child
+r = 2*i + 2      // right child
+largest = i
+if l &lt; heap_size and A[l] &gt; A[largest]
+  largest = l
+if r &lt; heap_size and A[r] &gt; A[largest]
+  largest = r
+if largest != i
+  swap A[i] with A[largest]
+  Max-Heapify(A, largest)</pre></div></div><div class="slide-container"><div class="slide-number">27</div><h1>Heapify by Hand</h1><ul><li>Max-Heapify($A$, 1) on $A = [4, 14, 10, 8, 7, 9, 3, 2, 1]$ (1-indexed). Both subtrees of the root are already heaps.</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>$i$</th><th>$A[i]$</th><th>Children</th><th>Action</th><th>Array</th></tr></thead><tbody><tr><td>1</td><td>4</td><td>14 and 10</td><td>swap with 14</td><td>[14, 4, 10, 8, 7, 9, 3, 2, 1]</td></tr><tr><td>2</td><td>4</td><td>8 and 7</td><td>swap with 8</td><td>[14, 8, 10, 4, 7, 9, 3, 2, 1]</td></tr><tr><td>4</td><td>4</td><td>2 and 1</td><td>4 is larger: stop</td><td>no change</td></tr></tbody></table></div><li>Always swap with the <strong>larger</strong> child. If 4 were swapped with 10, then 10 would be the parent of 14: wrong.</li><li>The value 4 moved down 2 levels. The height is 3, so at most 3 swaps were possible.</li></ul></div><div class="slide-container"><div class="slide-number">28</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Building a Heap</h1></div></div><div class="slide-container"><div class="slide-number">29</div><h1>Build-Max-Heap</h1><ul><li>Given an unsorted array.</li><li>Convert it into a Max-Heap.</li><li>Strategy: Call Heapify from bottom up.</li><li>Leaves are already heaps (size 1). Start at parent of last leaf.</li></ul></div><div class="slide-container"><div class="slide-number">30</div><h1>Why Bottom-Up?</h1><ul><li>Heapify assumes children are already heaps.</li><li>Leaves (no children) trivially satisfy heap property.</li><li>Process internal nodes from bottom to top.</li><li>When we reach a node, its subtrees are already fixed!</li><li>Start index: $\lfloor n/2 \rfloor$ (last internal node).</li></ul></div><div class="slide-container"><div class="slide-number">31</div><h1>Build-Max-Heap(A) — 1-indexed</h1><div class="algorithm-block"><pre>heap_size = A.length
+for i = floor(A.length / 2) down to 1
+  Max-Heapify(A, i)</pre></div></div><div class="slide-container"><div class="slide-number">32</div><h1>Build-Max-Heap(A) — 0-indexed</h1><div class="algorithm-block"><pre>heap_size = A.length
+for i = floor(A.length / 2) - 1 down to 0
+  Max-Heapify(A, i)</pre></div></div><div class="slide-container"><div class="slide-number">33</div><h1>Build-Max-Heap by Hand</h1><ul><li>$A = [3, 9, 2, 1, 4, 5]$, $n = 6$ (1-indexed). Start at $i = \lfloor 6/2 \rfloor = 3$.</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>$i$</th><th>What happens</th><th>Array</th></tr></thead><tbody><tr><td>3</td><td>2 has child 5: swap</td><td>[3, 9, 5, 1, 4, 2]</td></tr><tr><td>2</td><td>9 has children 1 and 4: nothing to do</td><td>[3, 9, 5, 1, 4, 2]</td></tr><tr><td>1</td><td>3 has children 9 and 5: swap with 9</td><td>[9, 3, 5, 1, 4, 2]</td></tr><tr><td>1, one level down</td><td>3 has children 1 and 4: swap with 4</td><td>[9, 4, 5, 1, 3, 2]</td></tr></tbody></table></div><li>Result: $[9, 4, 5, 1, 3, 2]$. Every parent is at least as large as its children.</li></ul></div><div class="slide-container"><div class="slide-number">34</div><h1>Complexity of Build-Heap</h1><ul><li>Simple bound: $n$ calls times $O(\log n) = O(n \log n)$.</li><li>Correct bound: <strong>Linear Time</strong> $O(n)$.</li><li>Why? Most nodes are near leaves (height 0).</li><li>Only a few nodes are near the root, where Heapify may need $\log n$ steps.</li></ul></div><div class="slide-container"><div class="slide-number">35</div><h1>Count the Swaps for $n = 15$</h1><ul><li>A full tree with 15 nodes has height 3. A node of height $h$ can move down at most $h$ levels.</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Height $h$</th><th>Number of nodes</th><th>Most swaps per node</th><th>Total</th></tr></thead><tbody><tr><td>0 (leaves)</td><td>8</td><td>0</td><td>0</td></tr><tr><td>1</td><td>4</td><td>1</td><td>4</td></tr><tr><td>2</td><td>2</td><td>2</td><td>4</td></tr><tr><td>3 (root)</td><td>1</td><td>3</td><td>3</td></tr><tr><td><strong>Sum</strong></td><td><strong>15</strong></td><td></td><td><strong>11</strong></td></tr></tbody></table></div><li>The simple bound says $15 \times 3 = 45$ swaps. The true maximum is 11, which is less than $n = 15$.</li><li>Reason: half of the nodes do no work, and only one node can do the most work.</li></ul></div><div class="slide-container"><div class="slide-number">36</div><h1>Proof of Linear Build Time</h1><ul><li>At most $\lceil \frac{n}{2^{h+1}} \rceil$ nodes have height $h$. (For $n = 15$: 8, 4, 2, 1.)</li><li>Each one costs $O(h)$. Total cost = $\sum_{h=0}^{\lfloor \log n \rfloor} \lceil \frac{n}{2^{h+1}} \rceil \cdot O(h)$.</li><li>The sum $\frac{1}{2} + \frac{2}{4} + \frac{3}{8} + \frac{4}{16} + \dots = \sum \frac{h}{2^h}$ never gets larger than 2, no matter how many terms we add.</li><li>So the total is about $\frac{n}{2} \cdot 2 = n$ swaps: <strong>$O(n)$</strong>.</li></ul></div><div class="slide-container"><div class="slide-number">37</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Heapsort Algorithm</h1></div></div><div class="slide-container"><div class="slide-number">38</div><h1>Sorting: The Goal</h1><ul><li>Given $n$ elements, arrange them in order.</li><li>Comparison-based sorting: lower bound $\Omega(n \log n)$ (Quicksort lecture).</li><li>Heapsort achieves this bound: $O(n \log n)$ worst case.</li><li>Key insight: Max element is always at root of max-heap.</li></ul></div><div class="slide-container"><div class="slide-number">39</div><h1>Heapsort Strategy</h1><ul><li>1. Build Max Heap.</li><li>2. Swap Root (Max) with Last Element.</li><li>3. Decrement Heap Size (Max is "frozen" in sorted position).</li><li>4. Fix the new root (Heapify).</li><li>5. Repeat.</li></ul></div><div class="slide-container"><div class="slide-number">40</div><h1>Heapsort(A) — 1-indexed</h1><div class="algorithm-block"><pre>Build-Max-Heap(A)
+for i = A.length down to 2
+  swap A[1] with A[i]
+  heap_size = heap_size - 1
+  Max-Heapify(A, 1)</pre></div></div><div class="slide-container"><div class="slide-number">41</div><h1>Heapsort(A) — 0-indexed</h1><div class="algorithm-block"><pre>Build-Max-Heap(A)
+for i = A.length - 1 down to 1
+  swap A[0] with A[i]
+  heap_size = heap_size - 1
+  Max-Heapify(A, 0)</pre></div></div><div class="slide-container"><div class="slide-number">42</div><h1>Heapsort Analysis</h1><ul><li>Build Heap: $O(n)$.</li><li>Loop runs $n-1$ times.</li><li>Inside loop: Swap $O(1)$, Heapify $O(\log n)$.</li><li>Total: $O(n + n \log n) = O(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">43</div><h1>Comparison</h1><ul><li>Like Merge Sort: Guaranteed $O(n \log n)$.</li><li>Like Insertion Sort: In-Place.</li><li>Not Stable.</li><li>Usually slower than Quicksort (poor locality, jumping indices).</li></ul></div><div class="slide-container"><div class="slide-number">44</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Priority Queues</h1></div></div><div class="slide-container"><div class="slide-number">45</div><h1>Review: What is a Queue?</h1><ul><li>A <strong>Queue</strong> is a First-In-First-Out (FIFO) data structure.</li><li>Like a line at a store: first in line is served first.</li><li><strong>Enqueue</strong>: Add element to the back.</li><li><strong>Dequeue</strong>: Remove element from the front.</li><li>Fair, but what if some items are more urgent?</li></ul></div><div class="slide-container"><div class="slide-number">46</div><h1>Motivation: Why Priority Queues?</h1><ul><li>Sometimes we process by <strong>importance</strong>, not arrival order.</li><li>Hospital ER: Critical patients first, not first-come-first-served.</li><li>CPU scheduling: High-priority processes run first.</li><li>Airline boarding: First class before economy.</li><li>We need quick access to the "most important" item.</li></ul></div><div class="slide-container"><div class="slide-number">47</div><h1>Priority Queue: The Concept</h1><ul><li>Each element has an associated <strong>priority</strong> (a key).</li><li><strong>Highest priority</strong> element is served first.</li><li>Not FIFO — order depends on priority values.</li><li>Can implement with: unsorted list, sorted list, or <strong>heap</strong>.</li><li>Heap gives best balance: $O(\log n)$ insert and extract.</li></ul></div><div class="slide-container"><div class="slide-number">48</div><h1>Implementation Comparison</h1><ul><li><strong>Unsorted Array</strong>: Insert $O(1)$, Extract-Max $O(n)$.</li><li><strong>Sorted Array</strong>: Insert $O(n)$, Extract-Max $O(1)$.</li><li><strong>Heap</strong>: Insert $O(\log n)$, Extract-Max $O(\log n)$.</li><li>A heap is a good choice when both operations are frequent.</li><li>This is why heaps are the standard PQ implementation.</li></ul></div><div class="slide-container"><div class="slide-number">49</div><h1>The Interface</h1><ul><li>A Data Structure maintaining a set of elements with keys.</li><li><strong>Insert(S, x)</strong>: Add element x.</li><li><strong>Maximum(S)</strong>: Return max.</li><li><strong>Extract-Max(S)</strong>: Remove and return max.</li><li><strong>Increase-Key(S, x, k)</strong>: Update key of x to k.</li></ul></div><div class="slide-container"><div class="slide-number">50</div><h1>Implementing with Heap</h1><ul><li>Maximum: Return A[1]. $O(1)$.</li><li>Extract-Max: Save A[1], swap with last, discard last, Heapify root. $O(\log n)$.</li><li>Insert: Add at the end, then "float up" towards the root (same as Increase-Key). $O(\log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">51</div><h1>Insert: Float Up</h1><ul><li>Add new element at the <strong>end</strong> of the array (next available spot).</li><li>This maintains the complete tree shape.</li><li>New element might be larger than its parent → violates heap property.</li><li><strong>Float up</strong>: Compare with parent, swap if larger, repeat.</li><li>Stop when parent is larger or we reach the root.</li></ul></div><div class="slide-container"><div class="slide-number">52</div><h1>Increase-Key Logic</h1><ul><li>Change the value at index $i$ to a <strong>larger</strong> value.</li><li>If the new value is larger than its parent, swap with the parent.</li><li>Repeat until the parent is at least as large, or we reach the root. $O(\log n)$.</li><li>Heapify moves a small value <strong>down</strong>. Increase-Key moves a large value <strong>up</strong>.</li></ul></div><div class="slide-container"><div class="slide-number">53</div><h1>Applications</h1><ul><li>Job Scheduling (OS).</li><li>Event Simulation (Next event time).</li><li>Dijkstra's Algorithm (Shortest Path).</li><li>Prim's Algorithm (MST).</li><li>Huffman Coding.</li></ul></div><div class="slide-container"><div class="slide-number">54</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Summary: Key Takeaways</h1></div></div><div class="slide-container"><div class="slide-number">55</div><h1>What We Learned</h1><ul><li><strong>Heap</strong> = Complete binary tree + heap property.</li><li>Array representation: two conventions (0-indexed vs 1-indexed).</li><li><strong>Heapify</strong>: Fix one violation in $O(\log n)$.</li><li><strong>Build-Heap</strong>: Create heap from array in $O(n)$.</li><li><strong>Heapsort</strong>: $O(n \log n)$ in-place sorting.</li><li><strong>Priority Queue</strong>: Efficient insert/extract with heaps.</li></ul></div><div class="slide-container"><div class="slide-number">56</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Practice Problems</h1></div></div><div class="slide-container"><div class="slide-number">57</div><h1>Problem 1</h1><ul><li>Where is the smallest element in a Max-Heap? (All elements are different.)</li><li>It must be at a leaf: a node with a child is larger than that child.</li><li>Which leaves? Any of them.</li><li>To find it, we must scan all leaves, about $n/2$ of them: $\Theta(n)$.</li></ul></div><div class="slide-container"><div class="slide-number">58</div><h1>Problem 2</h1><ul><li>Is a sorted array a Heap?</li><li>Ascending: [1, 2, 3]. Min-Heap? Yes. Max-Heap? No.</li><li>Descending: [3, 2, 1]. Max-Heap? Yes.</li></ul></div><div class="slide-container"><div class="slide-number">59</div><h1>Problem 3</h1><ul><li>Height of a node.</li><li>Leaves have height 0.</li><li>Root has height $\lfloor \log n \rfloor$.</li></ul></div><div class="slide-container"><div class="slide-number">60</div><h1>Problem 4: K-ary Heaps</h1><ul><li>What if every node has 3 children?</li><li>The tree is shallower: $\log_3 n \approx 0.63 \log n$ levels.</li><li>Float up (Insert, Increase-Key): 1 comparison per level, so fewer comparisons than a binary heap.</li><li>Float down (Heapify): 3 comparisons per level instead of 2, but fewer levels: $3 \cdot 0.63 \log n \approx 1.9 \log n$ instead of $2 \log n$. About the same.</li><li>With many more children, float down gets slower: 10 children cost about $3 \log n$.</li><li>So more children help when there are many inserts and few extracts.</li></ul></div><div class="slide-container"><div class="slide-number">61</div><h1>Interactive: Binary Heap</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="heap_demo.html" target="_blank">heap_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">62</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Understanding DFS & Kosaraju's Algorithm</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a2e;
+            color: #e0e0e0;
+            line-height: 1.7;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #00d2ff, #7b2ff7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .chapter {
+            background: #12123a;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid #2a2a5a;
+        }
+
+        .chapter h2 {
+            font-size: 1.6em;
+            margin-bottom: 20px;
+            color: #00d2ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chapter h2 .emoji {
+            font-size: 1.3em;
+        }
+
+        h3 {
+            color: #b388ff;
+            font-size: 1.2em;
+            margin: 20px 0 10px 0;
+        }
+
+        p {
+            margin-bottom: 14px;
+        }
+
+        .analogy {
+            background: #1a1a4a;
+            border-left: 4px solid #ffab40;
+            padding: 16px 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 16px 0;
+        }
+
+        .analogy .label {
+            color: #ffab40;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .definition {
+            background: #1a1a4a;
+            border-left: 4px solid #00d2ff;
+            padding: 16px 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 16px 0;
+        }
+
+        .definition .label {
+            color: #00d2ff;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .key-idea {
+            background: #1a1a4a;
+            border-left: 4px solid #69f0ae;
+            padding: 16px 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 16px 0;
+        }
+
+        .key-idea .label {
+            color: #69f0ae;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .warning {
+            background: #2a1a1a;
+            border-left: 4px solid #ff5252;
+            padding: 16px 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 16px 0;
+        }
+
+        .warning .label {
+            color: #ff5252;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .proof {
+            background: #1a2a1a;
+            border-left: 4px solid #b2ff59;
+            padding: 16px 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 16px 0;
+        }
+
+        .proof .label {
+            color: #b2ff59;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .graph-demo {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .graph-demo svg {
+            background: #0d0d30;
+            border-radius: 12px;
+            border: 1px solid #2a2a5a;
+        }
+
+        .step-through {
+            margin: 20px 0;
+        }
+
+        .step-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 16px 0;
+            flex-wrap: wrap;
+        }
+
+        .step-btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .step-btn.next {
+            background: #7b2ff7;
+            color: white;
+        }
+
+        .step-btn.next:hover {
+            background: #9c5fff;
+        }
+
+        .step-btn.prev {
+            background: #333;
+            color: white;
+        }
+
+        .step-btn.prev:hover {
+            background: #555;
+        }
+
+        .step-btn.reset {
+            background: #ff5252;
+            color: white;
+        }
+
+        .step-btn.reset:hover {
+            background: #ff7979;
+        }
+
+        .step-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .narration {
+            background: #1a1a4a;
+            border-radius: 12px;
+            padding: 16px 20px;
+            min-height: 60px;
+            margin: 10px 0;
+            font-size: 1.05em;
+            line-height: 1.6;
+        }
+
+        .timeline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 10px 0;
+            justify-content: center;
+        }
+
+        .timeline-item {
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: 600;
+            background: #222;
+            color: #888;
+            transition: all 0.3s;
+        }
+
+        .timeline-item.discovered {
+            background: #1a3a5a;
+            color: #64b5f6;
+        }
+
+        .timeline-item.finished {
+            background: #1a3a1a;
+            color: #69f0ae;
+        }
+
+        .timeline-item.active {
+            background: #3a3a1a;
+            color: #ffab40;
+            box-shadow: 0 0 10px rgba(255, 171, 64, 0.3);
+        }
+
+        .color-legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95em;
+        }
+
+        .legend-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #555;
+        }
+
+        .dot-white { background: #ffffff; }
+        .dot-gray { background: #ffab40; }
+        .dot-black { background: #333333; border-color: #69f0ae; }
+
+        .pseudocode {
+            background: #0d0d30;
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.8;
+            margin: 16px 0;
+            overflow-x: auto;
+            border: 1px solid #2a2a5a;
+        }
+
+        .pseudocode .keyword {
+            color: #ff79c6;
+        }
+
+        .pseudocode .func {
+            color: #50fa7b;
+        }
+
+        .pseudocode .comment {
+            color: #6272a4;
+        }
+
+        .pseudocode .var {
+            color: #f1fa8c;
+        }
+
+        .pseudocode .line {
+            padding: 2px 0;
+        }
+
+        .pseudocode .line.highlighted {
+            background: rgba(255, 171, 64, 0.15);
+            border-left: 3px solid #ffab40;
+            padding-left: 10px;
+            margin-left: -10px;
+        }
+
+        ol, ul {
+            margin: 10px 0 10px 24px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        strong {
+            color: #fff;
+        }
+
+        .node-label {
+            font-family: 'Segoe UI', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            text-anchor: middle;
+            dominant-baseline: central;
+            pointer-events: none;
+        }
+
+        .time-label {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            fill: #888;
+            text-anchor: middle;
+        }
+
+        .edge-arrow {
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        th, td {
+            padding: 10px 14px;
+            text-align: center;
+            border: 1px solid #2a2a5a;
+        }
+
+        th {
+            background: #1a1a4a;
+            color: #00d2ff;
+            font-weight: 600;
+        }
+
+        td {
+            background: #12123a;
+        }
+
+        .toc {
+            background: #12123a;
+            border-radius: 16px;
+            padding: 24px 30px;
+            margin-bottom: 30px;
+            border: 1px solid #2a2a5a;
+        }
+
+        .toc h2 {
+            color: #00d2ff;
+            margin-bottom: 14px;
+        }
+
+        .toc ol {
+            margin-left: 20px;
+        }
+
+        .toc li {
+            margin-bottom: 6px;
+        }
+
+        .toc a {
+            color: #b388ff;
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        .scc-group {
+            rx: 12;
+            ry: 12;
+            fill-opacity: 0.15;
+            stroke-width: 2;
+            stroke-dasharray: 6 3;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .chapter { padding: 18px; }
+            h1 { font-size: 1.6em; }
+            .step-controls { flex-direction: column; }
+            .step-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+<h1>🧭 DFS, Finish Times & Kosaraju's Algorithm</h1>
+<p class="subtitle">A rigorous explanation that anyone can follow</p>
+
+<nav class="toc">
+    <h2>📋 Table of Contents</h2>
+    <ol>
+        <li><a href="#ch1">What Is a Directed Graph?</a></li>
+        <li><a href="#ch2">DFS: Exploring a Maze</a></li>
+        <li><a href="#ch3">Colors: White, Gray, Black</a></li>
+        <li><a href="#ch4">Discovery & Finish Times</a></li>
+        <li><a href="#ch5">Interactive DFS Walkthrough</a></li>
+        <li><a href="#ch6">What Are Strongly Connected Components?</a></li>
+        <li><a href="#ch7">Kosaraju's Algorithm — The Steps</a></li>
+        <li><a href="#ch8">WHY Kosaraju's Works — The Full Proof</a></li>
+        <li><a href="#ch9">Interactive Kosaraju's Walkthrough</a></li>
+        <li><a href="#ch10">Summary</a></li>
+    </ol>
+</nav>
+
+<!-- ============================================ -->
+<!-- CHAPTER 1 -->
+<!-- ============================================ -->
+<div class="chapter" id="ch1">
+    <h2><span class="emoji">🗺️</span> Chapter 1: What Is a Directed Graph?</h2>
+
+    <div class="analogy">
+        <div class="label">🌍 Real-Life Analogy</div>
+        Imagine a city where some streets are <strong>one-way</strong>. You can drive from A to B, but that doesn't mean you can drive from B back to A. A directed graph is like a map of one-way streets.
+    </div>
+
+    <p>A <strong>directed graph</strong> (or <strong>digraph</strong>) has two things:</p>
+    <ul>
+        <li><strong>Vertices</strong> (also called <strong>nodes</strong>) — like intersections in the city.</li>
+        <li><strong>Directed edges</strong> (also called <strong>arcs</strong>) — like one-way streets. Each edge has a <strong>start</strong> and an <strong>end</strong>. We write an edge from u to v as (u, v), and we draw it as an arrow: u → v.</li>
+    </ul>
+
+    <div class="graph-demo">
+        <svg width="400" height="200" viewBox="0 0 400 200">
+            <defs>
+                <marker id="arrow1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#64b5f6"/>
+                </marker>
+            </defs>
+            <line x1="80" y1="100" x2="178" y2="60" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow1)"/>
+            <line x1="80" y1="100" x2="178" y2="140" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow1)"/>
+            <line x1="220" y1="60" x2="318" y2="100" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow1)"/>
+            <line x1="220" y1="140" x2="318" y2="100" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow1)"/>
+
+            <circle cx="60" cy="100" r="22" fill="#1a1a4a" stroke="#64b5f6" stroke-width="2"/>
+            <text x="60" y="100" class="node-label" fill="#fff">A</text>
+
+            <circle cx="200" cy="50" r="22" fill="#1a1a4a" stroke="#64b5f6" stroke-width="2"/>
+            <text x="200" y="50" class="node-label" fill="#fff">B</text>
+
+            <circle cx="200" cy="150" r="22" fill="#1a1a4a" stroke="#64b5f6" stroke-width="2"/>
+            <text x="200" y="150" class="node-label" fill="#fff">C</text>
+
+            <circle cx="340" cy="100" r="22" fill="#1a1a4a" stroke="#64b5f6" stroke-width="2"/>
+            <text x="340" y="100" class="node-label" fill="#fff">D</text>
+        </svg>
+        <p style="font-size:0.9em; color:#888;">A → B, A → C, B → D, C → D</p>
+    </div>
+
+    <p>Two important terms we'll need:</p>
+    <ul>
+        <li><strong>Neighbors of u</strong> (or <strong>adjacency list of u</strong>): all vertices v such that there is an edge u → v. We call these the <strong>out-neighbors</strong>.</li>
+        <li><strong>Path from u to v</strong>: a sequence of edges that takes you from u to v, following the arrow directions.</li>
+    </ul>
+</div>
+
+<!-- ============================================ -->
+<!-- CHAPTER 2 -->
+<!-- ============================================ -->
+<div class="chapter" id="ch2">
+    <h2><span class="emoji">🔦</span> Chapter 2: DFS — Exploring a Maze</h2>
+
+    <div class="analogy">
+        <div class="label">🌍 Real-Life Analogy</div>
+        <p>Imagine you're exploring a dark cave with a flashlight and a ball of string. Your strategy:</p>
+        <ol>
+            <li>Walk into a tunnel you haven't explored yet. Unroll string behind you.</li>
+            <li>Keep going deeper into new tunnels whenever you can.</li>
+            <li>When you hit a dead end (or only see tunnels you've already visited), <strong>backtrack</strong> along your string to the last fork, and try another tunnel.</li>
+            <li>Repeat until you've explored everything reachable.</li>
+        </ol>
+        <p>That's DFS: <strong>go as deep as possible first, then backtrack.</strong></p>
+    </div>
+
+    <h3>The DFS Procedure (Pseudocode)</h3>
+
+    <p>DFS has two parts: a <strong>main loop</strong> and a <strong>recursive visit function</strong>.</p>
+
+    <div class="pseudocode">
+        <div class="line"><span class="comment">// Global clock — starts at 0</span></div>
+        <div class="line"><span class="var">time</span> = 0</div>
+        <div class="line"></div>
+        <div class="line"><span class="func">DFS</span>(Graph G):</div>
+        <div class="line">&nbsp;&nbsp;<span class="keyword">for each</span> vertex u <span class="keyword">in</span> G:</div>
+        <div class="line">&nbsp;&nbsp;&nbsp;&nbsp;color[u] = <span class="var">WHITE</span></div>
+        <div class="line">&nbsp;&nbsp;<span class="keyword">for each</span> vertex u <span class="keyword">in</span> G:</div>
+        <div class="line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> color[u] == <span class="var">WHITE</span>:</div>
+        <div class="line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="func">DFS-Visit</span>(u)</div>
+        <div class="line"></div>
+        <div class="line"><span class="func">DFS-Visit</span>(u):</div>
+        <div class="line">&nbsp;&nbsp;<span class="var">time</span> = <span class="var">time</span> + 1</div>
+        <div class="line">&nbsp;&nbsp;d[u] = <span class="var">time</span> <span class="comment">// discovery time</span></div>
+        <div class="line">&nbsp;&nbsp;color[u] = <span class="var">GRAY</span> <span class="comment">// "I'm working on u"</span></div>
+        <div class="line">&nbsp;&nbsp;<span class="keyword">for each</span> neighbor v <span class="keyword">of</span> u:</div>
+        <div class="line">&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> color[v] == <span class="var">WHITE</span>:</div>
+        <div class="line">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="func">DFS-Visit</span>(v) <span class="comment">// go deeper!</span></div>
+        <div class="line">&nbsp;&nbsp;<span class="var">time</span> = <span class="var">time</span> + 1</div>
+        <div class="line">&nbsp;&nbsp;f[u] = <span class="var">time</span> <span class="comment">// finish time</span></div>
+        <div class="line">&nbsp;&nbsp;color[u] = <span class="var">BLACK</span> <span class="comment">// "I'm completely done with u"</span></div>
+    </div>
+
+    <p>Let's break down what happens when we call <code>DFS-Visit(u)</code>:</p>
+    <ol>
+        <li><strong>Tick the clock</strong>, record the <strong>discovery time</strong> d[u].</li>
+        <li><strong>Paint u GRAY</strong> — this means "I've started exploring u, but I'm not done yet."</li>
+        <li><strong>Look at each neighbor v</strong> of u. If v is WHITE (unexplored), dive into it by calling DFS-Visit(v). This is the <strong>recursion</strong> — we go deeper before finishing u.</li>
+        <li>Once ALL of u's neighbors have been handled (either they were already visited or we recursed and came back), <strong>tick the clock</strong> again and record the <strong>finish time</strong> f[u].</li>
+        <li><strong>Paint u BLACK</strong> — this means "I'm completely finished with u and all its descendants."</li>
+    </ol>
+</div>
+
+<!-- ============================================ -->
+<!-- CHAPTER 3 -->
+<!-- ============================================ -->
+<div class="chapter" id="ch3">
+    <h2><span class="emoji">🎨</span> Chapter 3: The Three Colors</h2>
+
+    <p>Every vertex is in exactly one of three states at any moment during DFS:</p>
+
+    <div class="color-legend" style="margin: 24px 0;">
+        <div class="legend-item">
+            <div class="legend-dot dot-white"></div>
+            <div><strong>WHITE</strong> — "Haven't visited yet"</div>
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot dot-gray"></div>
+            <div><strong>GRAY</strong> — "Currently exploring (on the stack)"</div>
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot dot-black"></div>
+            <div><strong>BLACK</strong> — "Completely finished"</div>
+        </div>
+    </div>
+
+    <div class="analogy">
+        <div class="label">🌍 Real-Life Analogy</div>
+        <p>Think of coloring rooms in a house as you explore:</p>
+        <ul>
+            <li><strong>WHITE room</strong>: You've never entered it. The door is closed.</li>
+            <li><strong>GRAY room</strong>: You walked in, you're currently in there (or you left to explore a room deeper inside, but you haven't come back to close the door yet). Your string is still trailing through it.</li>
+            <li><strong>BLACK room</strong>: You've explored everything accessible from that room and walked back out. Door is closed and locked. Done.</li>
+        </ul>
+    </div>
+
+    <div class="key-idea">
+        <div class="label">🔑 Key Fact: The Gray Path</div>
+        <p>At any moment during DFS, the <strong>GRAY vertices form a path</strong> from the starting vertex down to the vertex currently being explored. This is exactly the <strong>recursion stack</strong> — the trail of rooms you've entered but haven't finished yet.</p>
+        <p>If you ever encounter a GRAY vertex while exploring, you've found a <strong>cycle</strong> (a back edge), because you've walked in a circle back to a room you're still inside.</p>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CHAPTER 4 -->
+<!-- ============================================ -->
+<div class="chapter" id="ch4">
+    <h2><span class="emoji">⏱️</span> Chapter 4: Discovery Time & Finish Time</h2>
+
+    <p>We keep a global <strong>clock</strong> (a counter that starts at 0 and goes up by 1 each tick). We tick the clock at two moments for each vertex:</p>
+
+    <div class="definition">
+        <div class="label">📖 Discovery Time d[u]</div>
+        <p>The clock value when we <strong>first visit</strong> u (paint it GRAY). This is when we "open the door" to room u.</p>
+    </div>
+
+    <div class="definition">
+        <div class="label">📖 Finish Time f[u]</div>
+        <p>The clock value when we <strong>finish</strong> u (paint it BLACK). This is when we've explored everything reachable from u and "lock the door" behind us.</p>
+    </div>
+
+    <p>Since the clock ticks once for each discovery and once for each finish, and there are n vertices, the clock goes from 0 up to 2n.</p>
+
+    <div class="key-idea">
+        <div class="label">🔑 The Parenthesis Theorem</div>
+        <p>For any two vertices u and v, their discovery/finish intervals [d[u], f[u]] and [d[v], f[v]] are either:</p>
+        <ul>
+            <li><strong>Completely nested</strong>: one interval is entirely inside the other, OR</li>
+            <li><strong>Completely separate</strong>: they don't overlap at all.</li>
+        </ul>
+        <p>They <strong>never partially overlap</strong>. Think of it like matching parentheses: ( ( ) ) is OK, ( ) ( ) is OK, but a crossing such as ( [ ) ] is impossible.</p>
+        <p><strong>Why?</strong> If we discover u first and then discover v before finishing u, that means we called DFS-Visit(v) from within the recursive call chain starting at u. So v must finish before u finishes. The interval for v is nested inside u's interval.</p>
+    </div>
+
+    <div class="key-idea">
+        <div class="label">🔑 The Key Rule for Edges</div>
+        <p>If there is an edge u → v in the graph, what can we say about finish times?</p>
+        <p>When we're exploring u (u is GRAY) and we look at the edge u → v, there are three cases:</p>
+        <ol>
+            <li><strong>v is WHITE</strong>: We haven't visited v yet. We recurse into v. v will finish before u. So <strong>f[v] &lt; f[u]</strong>. ✓</li>
+            <li><strong>v is BLACK</strong>: v is already completely done. Its finish time was recorded earlier. So <strong>f[v] &lt; f[u]</strong>. ✓</li>
+            <li><strong>v is GRAY</strong>: v is an ancestor of u in the DFS tree — we're inside v's exploration! This edge u → v goes "back" to an ancestor. This is called a <strong>back edge</strong>, and it means there's a <strong>cycle</strong> v → ... → u → v.</li>
+        </ol>
+        <p><strong>Bottom line:</strong> In a DAG (no cycles), for every edge u → v, we always have <strong>f[v] &lt; f[u]</strong>.</p>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CHAPTER 5 -->
+<!-- ============================================ -->
+<div class="chapter" id="ch5">
+    <h2><span class="emoji">🎮</span> Chapter 5: Interactive DFS Walkthrough</h2>
+
+    <p>Let's trace DFS on this graph step by step. Watch the colors and timestamps change!</p>
+    <p style="color:#888; font-size:0.9em;">Graph: A → B, A → C, B → D, C → D, D → E</p>
+
+    <div class="graph-demo" id="dfs-demo">
+        <svg id="dfs-svg" width="520" height="200" viewBox="0 0 520 200">
+            <defs>
+                <marker id="arrow-dfs" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#64b5f6"/>
+                </marker>
+            </defs>
+            <!-- Edges -->
+            <line x1="82" y1="90" x2="168" y2="52" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow-dfs)"/>
+            <line x1="82" y1="110" x2="168" y2="148" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow-dfs)"/>
+            <line x1="210" y1="45" x2="288" y2="88" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow-dfs)"/>
+            <line x1="210" y1="155" x2="288" y2="112" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow-dfs)"/>
+            <line x1="330" y1="100" x2="418" y2="100" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow-dfs)"/>
+
+            <!-- Nodes -->
+            <circle id="dfs-n-A" cx="60" cy="100" r="24" fill="#1a1a4a" stroke="#ffffff" stroke-width="3"/>
+            <text x="60" y="100" class="node-label" fill="#fff">A</text>
+            <text id="dfs-t-A" x="60" y="135" class="time-label"></text>
+
+            <circle id="dfs-n-B" cx="190" cy="40" r="24" fill="#1a1a4a" stroke="#ffffff" stroke-width="3"/>
+            <text x="190" y="40" class="node-label" fill="#fff">B</text>
+            <text id="dfs-t-B" x="190" y="75" class="time-label"></text>
+
+            <circle id="dfs-n-C" cx="190" cy="160" r="24" fill="#1a1a4a" stroke="#ffffff" stroke-width="3"/>
+            <text x="190" y="160" class="node-label" fill="#fff">C</text>
+            <text id="dfs-t-C" x="190" y="195" class="time-label"></text>
+
+            <circle id="dfs-n-D" cx="310" cy="100" r="24" fill="#1a1a4a" stroke="#ffffff" stroke-width="3"/>
+            <text x="310" y="100" class="node-label" fill="#fff">D</text>
+            <text id="dfs-t-D" x="310" y="135" class="time-label"></text>
+
+            <circle id="dfs-n-E" cx="440" cy="100" r="24" fill="#1a1a4a" stroke="#ffffff" stroke-width="3"/>
+            <text x="440" y="100" class="node-label" fill="#fff">E</text>
+            <text id="dfs-t-E" x="440" y="135" class="time-label"></text>
+        </svg>
+    </div>
+
+    <div class="color-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#fff;border-color:#fff;"></div> White</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ffab40;border-color:#ffab40;"></div> Gray</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#333;border-color:#69f0ae;"></div> Black</div>
+    </div>
+
+    <div class="narration" id="dfs-narration">
+        Press <strong>Next Step</strong> to begin DFS from vertex A. We'll process neighbors in alphabetical order.
+    </div>
+
+    <div class="step-controls">
+        <button class="step-btn prev" id="dfs-prev" onclick="dfsPrev()" disabled>← Previous</button>
+        <button class="step-btn next" id="dfs-next" onclick="dfsNext()">Next Step →</button>
+        <button class="step-btn reset" onclick="dfsReset()">Reset</button>
+    </div>
+
+    <h3>Timestamps Table</h3>
+    <div class="table-wrapper">
+        <table id="dfs-table">
+            <tr><th>Vertex</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>
+            <tr><td><strong>d[v]</strong></td><td id="dfs-d-A">—</td><td id="dfs-d-B">—</td><td id="dfs-d-C">—</td><td id="dfs-d-D">—</td><td id="dfs-d-E">—</td></tr>
+            <tr><td><strong>f[v]</strong></td><td id="dfs-f-A">—</td><td id="dfs-f-B">—</td><td id="dfs-f-C">—</td><td id="dfs-f-D">—</td><td id="dfs-f-E">—</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CHAPTER 6 -->
+<!-- ============================================ -->
+<div class="chapter" id="ch6">
+    <h2><span class="emoji">🏘️</span> Chapter 6: Strongly Connected Components (SCCs)</h2>
+
+    <div class="analogy">
+        <div class="label">🌍 Real-Life Analogy</div>
+        <p>Imagine neighborhoods in a city with one-way streets. A <strong>strongly connected component</strong> is a neighborhood where, starting from any house, you can drive to any other house in that same neighborhood and drive back, following the one-way streets.</p>
+    </div>
+
+    <div class="definition">
+        <div class="label">📖 Formal Definition</div>
+        <p>A <strong>Strongly Connected Component (SCC)</strong> of a directed graph G is a <strong>maximal</strong> set of vertices C ⊆ V such that for every pair of vertices u, v ∈ C:</p>
+        <ul>
+            <li>There exists a path from u to v, <strong>AND</strong></li>
+            <li>There exists a path from v to u.</li>
+        </ul>
+        <p><strong>Maximal</strong> means you can't add any more vertices and still have the property hold.</p>
+    </div>
+
+    <p>Let's see an example:</p>
+
+    <div class="graph-demo">
+        <svg width="500" height="260" viewBox="0 0 500 260">
+            <defs>
+                <marker id="arrow-scc-ex" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#64b5f6"/>
+                </marker>
+            </defs>
+
+            <!-- SCC groups -->
+            <rect class="scc-group" x="30" y="25" width="200" height="210" fill="#7b2ff7" stroke="#7b2ff7" rx="16"/>
+            <rect class="scc-group" x="290" y="60" width="180" height="140" fill="#00bcd4" stroke="#00bcd4" rx="16"/>
+
+            <text x="130" y="20" font-size="13" fill="#b388ff" text-anchor="middle" font-weight="600">SCC 1</text>
+            <text x="380" y="55" font-size="13" fill="#4dd0e1" text-anchor="middle" font-weight="600">SCC 2</text>
+
+            <!-- Edges within SCC 1 -->
+            <line x1="102" y1="75" x2="178" y2="120" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow-scc-ex)"/>
+            <line x1="182" y1="145" x2="112" y2="190" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow-scc-ex)"/>
+            <line x1="86" y1="190" x2="78" y2="108" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow-scc-ex)"/>
+
+            <!-- Edge between SCCs -->
+            <line x1="205" y1="135" x2="308" y2="115" stroke="#ff5252" stroke-width="2" marker-end="url(#arrow-scc-ex)" stroke-dasharray="6 3"/>
+
+            <!-- Edges within SCC 2 -->
+            <line x1="340" y1="102" x2="418" y2="155" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow-scc-ex)"/>
+            <line x1="418" y1="155" x2="340" y2="150" stroke="#64b5f6" stroke-width="2" marker-end="url(#arrow-scc-ex)"/>
+
+            <!-- Nodes SCC 1 -->
+            <circle cx="80" cy="80" r="22" fill="#1a1a4a" stroke="#b388ff" stroke-width="2.5"/>
+            <text x="80" y="80" class="node-label" fill="#fff">1</text>
+
+            <circle cx="195" cy="130" r="22" fill="#1a1a4a" stroke="#b388ff" stroke-width="2.5"/>
+            <text x="195" y="130" class="node-label" fill="#fff">2</text>
+
+            <circle cx="95" cy="200" r="22" fill="#1a1a4a" stroke="#b388ff" stroke-width="2.5"/>
+            <text x="95" y="200" class="node-label" fill="#fff">3</text>
+
+            <!-- Nodes SCC 2 -->
+            <circle cx="330" cy="100" r="22" fill="#1a1a4a" stroke="#4dd0e1" stroke-width="2.5"/>
+            <text x="330" y="100" class="node-label" fill="#fff">4</text>
+
+            <circle cx="430" cy="160" r="22" fill="#1a1a4a" stroke="#4dd0e1" stroke-width="2.5"/>
+            <text x="430" y="160" class="node-label" fill="#fff">5</text>
+        </svg>
+        <p style="font-size:0.9em; color:#888;">Edges: 1→2, 2→3, 3→1, 2→4, 4→5, 5→4. <span style="color:#ff5252;">Red dashed = cross-SCC edge.</span></p>
+    </div>
+
+    <ul>
+        <li><strong>SCC 1 = {1, 2, 3}</strong>: From 1, go to 2, go to 3, go back to 1. Every pair can reach each other.</li>
+        <li><strong>SCC 2 = {4, 5}</strong>: From 4, go to 5. From 5, go back to 4. They can reach each other.</li>
+        <li>Can we merge them? No! You can go from SCC 1 to SCC 2 (via 2→4), but you <strong>cannot</strong> go from SCC 2 back to SCC 1. So they're separate SCCs.</li>
+    </ul>
+
+    <div class="key-idea">
+        <div class="label">🔑 The Component Graph Is a DAG</div>
+        <p>If you shrink each SCC into a single "super-vertex", the resulting graph (called the <strong>Component Graph</strong>) is always a <strong>DAG</strong> — it has no cycles.</p>
+        <p><strong>Why?</strong> If there were a cycle among super-vertices, say SCC_A → SCC_B → ... → SCC_A, then every vertex in all those SCCs could reach every other vertex, so they should all be in the <strong>same</strong> SCC. That contradicts them being in separate SCCs.</p>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CHAPTER 7 -->
+<!-- ============================================ -->
+<div class="chapter" id="ch7">
+    <h2><span class="emoji">🔧</span> Chapter 7: Kosaraju's Algorithm — The Steps</h2>
+
+    <p>Kosaraju's algorithm finds <strong>all SCCs</strong> in a directed graph in O(V + E) time. Here are the three steps:</p>
+
+    <div class="pseudocode">
+        <div class="line"><span class="func">Kosaraju</span>(Graph G):</div>
+        <div class="line"></div>
+        <div class="line">&nbsp;&nbsp;<span class="comment">// STEP 1: Run DFS on original graph G.</span></div>
+        <div class="line">&nbsp;&nbsp;<span class="comment">//         Record finish times f[v] for all vertices.</span></div>
+        <div class="line">&nbsp;&nbsp;Run <span class="func">DFS</span>(G)</div>
+        <div class="line"></div>
+        <div class="line">&nbsp;&nbsp;<span class="comment">// STEP 2: Build the transpose graph G^T.</span></div>
+        <div class="line">&nbsp;&nbsp;<span class="comment">//         (Reverse every edge: if G has u→v, G^T has v→u)</span></div>
+        <div class="line">&nbsp;&nbsp;Compute G<sup>T</sup></div>
+        <div class="line"></div>
+        <div class="line">&nbsp;&nbsp;<span class="comment">// STEP 3: Run DFS on G^T, but in the main loop,</span></div>
+        <div class="line">&nbsp;&nbsp;<span class="comment">//         process vertices in DECREASING f[v] order.</span></div>
+        <div class="line">&nbsp;&nbsp;<span class="comment">//         Each DFS tree = one SCC.</span></div>
+        <div class="line">&nbsp;&nbsp;Run <span class="func">DFS</span>(G<sup>T</sup>) with vertices sorted by decreasing f[v]</div>
+        <div class="line">&nbsp;&nbsp;<span class="keyword">return</span> each tree from Step 3 as an SCC</div>
+    </div>
+
+    <div class="analogy">
+        <div class="label">🌍 Step-by-Step Analogy</div>
+        <p><strong>Step 1:</strong> Explore the whole city, noting what time you finish exploring each neighborhood. The neighborhoods you finish last are the ones you started from or that are "upstream" — they have roads leading out to other places.</p>
+        <p><strong>Step 2:</strong> Magically reverse every one-way street in the city.</p>
+        <p><strong>Step 3:</strong> Now explore again, but start from the neighborhood that finished last in Step 1. With the roads reversed, you can only reach vertices in the same SCC — the reversed roads that used to go OUT now go IN, so you can't "escape" to other SCCs. Each connected chunk you find is exactly one SCC.</p>
+    </div>
+
+    <div class="definition">
+        <div class="label">📖 What is the Transpose Graph G<sup>T</sup>?</div>
+        <p>G<sup>T</sup> has the same vertices as G, but every edge is <strong>reversed</strong>.</p>
+        <p>If G has edge u → v, then G<sup>T</sup> has edge v → u.</p>
+        <p><strong>Crucial property:</strong> G and G<sup>T</sup> have <strong>exactly the same SCCs</strong>. If you can go from u to v and back in G, you can also go from u to v and back in G<sup>T</sup> (just using the reversed path).</p>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CHAPTER 8 -->
+<!-- ============================================ -->
+<div class="chapter" id="ch8">
+    <h2><span class="emoji">🧮</span> Chapter 8: WHY Kosaraju's Works — The Full Proof</h2>
+
+    <p>This is the most important chapter. We'll build the proof step by step, like stacking bricks.</p>
+
+    <h3>Brick 1: Define what we need to show</h3>
+
+    <p>We need to prove that in Step 3, each DFS tree in the forest is <strong>exactly</strong> one SCC. This means two things:</p>
+    <ol>
+        <li><strong>Every vertex in a DFS tree belongs to the same SCC</strong> (we don't mix vertices from different SCCs in one tree).</li>
+        <li><strong>Every vertex of an SCC ends up in the same DFS tree</strong> (we don't split an SCC across trees).</li>
+    </ol>
+
+    <h3>Brick 2: Finish times and SCCs in Step 1</h3>
+
+    <div class="definition">
+        <div class="label">📖 Definition: Finish time of an SCC</div>
+        <p>For an SCC C, define <strong>f(C) = max { f[u] : u ∈ C }</strong>. That is, the finish time of the SCC is the <strong>largest</strong> finish time among all its vertices.</p>
+    </div>
+
+    <div class="key-idea">
+        <div class="label">🔑 Lemma 1: If there's an edge between SCCs, the "source" SCC finishes later</div>
+        <p><strong>Claim:</strong> If there is an edge from a vertex in SCC C to a vertex in SCC C' (where C ≠ C'), then <strong>f(C) &gt; f(C')</strong>.</p>
+        <p><strong>Why?</strong> Consider the DFS in Step 1. There are two sub-cases depending on which SCC gets discovered first:</p>
+        <p><strong>Sub-case A:</strong> Some vertex in C is discovered before any vertex in C'. Everything in C and C' is reachable from that first vertex, so DFS explores all of C' before it finishes that vertex. So every vertex in C' finishes before the first-discovered vertex of C does. Therefore f(C) > f(C').</p>
+        <p><strong>Sub-case B:</strong> Some vertex in C' is discovered first. But there is no path from C' to C (if there were, combined with the edge from C to C', they'd be in the same SCC!). So when DFS finishes all of C', no vertex of C has been discovered yet. C is discovered, and finished, later. So again, f(C) > f(C').</p>
+    </div>
+
+    <p>In short: <strong>in the component graph (the DAG of SCCs), "upstream" SCCs have larger finish times.</strong></p>
+
+    <h3>Brick 3: Step 3 processes SCCs in the right order</h3>
+
+    <p>In Step 3, we process vertices in <strong>decreasing</strong> order of their Step 1 finish times. By Lemma 1, this means:</p>
+
+    <div class="key-idea">
+        <div class="label">🔑 Consequence</div>
+        <p>We start Step 3's DFS from a vertex in the SCC with the <strong>highest</strong> finish time. By Lemma 1, this is an SCC that has no incoming edges from other SCCs in the component graph — it's a <strong>source</strong> in the component DAG.</p>
+    </div>
+
+    <h3>Brick 4: In G<sup>T</sup>, source SCCs become sinks</h3>
+
+    <p>Remember, Step 3 runs on the <strong>transpose</strong> graph G<sup>T</sup>. When we reverse all edges:</p>
+    <ul>
+        <li>In G, if there's a cross-SCC edge from C to C', then in G<sup>T</sup>, that edge goes from C' to C.</li>
+        <li>So in G<sup>T</sup>'s component DAG, the arrows between SCCs are all reversed.</li>
+        <li>An SCC with the <strong>highest</strong> f(C) was a source in G's component DAG (no incoming cross-SCC edges in G).</li>
+        <li>In G<sup>T</sup>'s component DAG, this SCC has <strong>no outgoing</strong> cross-SCC edges — it's a <strong>sink</strong>.</li>
+    </ul>
+
+    <div class="key-idea">
+        <div class="label">🔑 Critical Insight</div>
+        <p>When we start a DFS from a vertex u in this "sink SCC" of G<sup>T</sup>, the DFS can reach all other vertices in u's SCC (since SCCs are the same in G and G<sup>T</sup>), but it <strong>cannot escape to any other SCC</strong> (because there are no outgoing cross-SCC edges from this SCC in G<sup>T</sup>).</p>
+        <p><strong>Therefore, the DFS tree rooted at u contains exactly the vertices of u's SCC. Nothing more, nothing less.</strong></p>
+    </div>
+
+    <h3>Brick 5: After peeling off one SCC, the argument repeats</h3>
+
+    <p>Once we've identified the first SCC and colored all its vertices BLACK, the next unvisited vertex we try (the one with the next-highest finish time) belongs to the SCC with the next-highest f(C). By the same argument:</p>
+
+    <ul>
+        <li>This SCC is now a sink in the remaining transposed component graph (the previous sink has been removed).</li>
+        <li>DFS from here can only reach vertices in this SCC (in G<sup>T</sup>).</li>
+        <li>So again, the DFS tree = exactly this SCC.</li>
+    </ul>
+
+    <p>This keeps repeating until all vertices are processed. Each DFS tree is exactly one SCC. ∎</p>
+
+    <h3>Putting it all together</h3>
+
+    <div class="proof">
+        <div class="label">📜 Complete Proof Summary</div>
+        <ol>
+            <li><strong>Step 1 gives us finish times.</strong> Lemma 1 tells us that if SCC C has an edge to SCC C', then f(C) > f(C'). So SCCs are "sorted" by finish time in the component DAG, with sources having the highest times.</li>
+            <li><strong>Step 2 reverses edges.</strong> The SCCs don't change (mutual reachability is symmetric to reversal). But in the transposed component DAG, all arrows between SCCs flip.</li>
+            <li><strong>Step 3 processes vertices in decreasing f[v] order on G<sup>T</sup>.</strong> The first vertex we pick is in the SCC with the highest finish time — a source in G's component DAG, hence a <strong>sink in G<sup>T</sup>'s component DAG</strong>. DFS from here explores exactly that SCC and nothing else (can't escape a sink). We mark those vertices done.</li>
+            <li><strong>Induction:</strong> After removing the found SCC, the next-highest-finish-time SCC becomes a sink in the remaining transposed component DAG. Repeat. Each DFS tree = one SCC.</li>
+            <li><strong>Complexity:</strong> Two DFS calls + one graph transposition = O(V + E) + O(V + E) + O(V + E) = <strong>O(V + E)</strong>.</li>
+        </ol>
+    </div>
+
+    <div class="warning">
+        <div class="label">⚠️ Common Mistake</div>
+        <p>"Why can't we just run DFS on G (without transposing) and call each tree an SCC?"</p>
+        <p>Because DFS on the original graph can <strong>escape</strong> from one SCC to another! If SCC C has an edge to SCC C', DFS starting in C will wander into C'. The transpose prevents this escape by flipping the cross-SCC edges.</p>
+    </div>
+
+    <div class="warning">
+        <div class="label">⚠️ Another Common Mistake</div>
+        <p>"Why not just run DFS on G<sup>T</sup> in any order?"</p>
+        <p>Because if you start from a vertex in a <strong>non-sink</strong> SCC of G<sup>T</sup>, DFS could escape to other SCCs (following the transposed cross-SCC edges that now point outward). The decreasing-finish-time order ensures you always start from a <strong>sink</strong> of the remaining transposed component DAG.</p>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CHAPTER 9 -->
+<!-- ============================================ -->
+<div class="chapter" id="ch9">
+    <h2><span class="emoji">🎮</span> Chapter 9: Interactive Kosaraju's Walkthrough</h2>
+
+    <p>Let's trace Kosaraju's algorithm on the graph: 1→2, 2→3, 3→1, 3→4, 4→5, 5→4.</p>
+
+    <div class="step-through">
+        <div class="graph-demo" id="kos-demo">
+            <svg id="kos-svg" width="520" height="250" viewBox="0 0 520 250">
+                <defs>
+                    <marker id="arrow-kos" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#64b5f6"/>
+                    </marker>
+                    <marker id="arrow-kos-rev" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                        <polygon points="0 0, 10 3.5, 0 7" fill="#ff79c6"/>
+                    </marker>
+                </defs>
+                <!-- Will be drawn by JS -->
+            </svg>
+        </div>
+
+        <div class="narration" id="kos-narration">
+            Press <strong>Next Step</strong> to begin Kosaraju's algorithm.
+        </div>
+
+        <div class="step-controls">
+            <button class="step-btn prev" id="kos-prev" onclick="kosPrev()" disabled>← Previous</button>
+            <button class="step-btn next" id="kos-next" onclick="kosNext()">Next Step →</button>
+            <button class="step-btn reset" onclick="kosReset()">Reset</button>
+        </div>
+
+        <h3>Tracking Table</h3>
+        <div class="table-wrapper">
+            <table id="kos-table">
+                <tr><th>Vertex</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+                <tr><td><strong>d[v] (Step 1)</strong></td><td id="kos-d-1">—</td><td id="kos-d-2">—</td><td id="kos-d-3">—</td><td id="kos-d-4">—</td><td id="kos-d-5">—</td></tr>
+                <tr><td><strong>f[v] (Step 1)</strong></td><td id="kos-f-1">—</td><td id="kos-f-2">—</td><td id="kos-f-3">—</td><td id="kos-f-4">—</td><td id="kos-f-5">—</td></tr>
+                <tr><td><strong>SCC</strong></td><td id="kos-s-1">—</td><td id="kos-s-2">—</td><td id="kos-s-3">—</td><td id="kos-s-4">—</td><td id="kos-s-5">—</td></tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- CHAPTER 10 -->
+<!-- ============================================ -->
+<div class="chapter" id="ch10">
+    <h2><span class="emoji">🎯</span> Chapter 10: Summary</h2>
+
+    <h3>DFS Recap</h3>
+    <ul>
+        <li><strong>Colors:</strong> WHITE (unvisited) → GRAY (in progress) → BLACK (done).</li>
+        <li><strong>Discovery time d[u]:</strong> When we first visit u (turn it GRAY).</li>
+        <li><strong>Finish time f[u]:</strong> When we're completely done with u and all its descendants (turn it BLACK).</li>
+        <li><strong>Parenthesis Theorem:</strong> Intervals [d[u], f[u]] are properly nested or disjoint.</li>
+        <li><strong>Edge u→v in a DAG:</strong> Always f[v] < f[u].</li>
+    </ul>
+
+    <h3>Kosaraju's Algorithm Recap</h3>
+    <ol>
+        <li><strong>DFS on G</strong> → get finish times.</li>
+        <li><strong>Transpose G</strong> → reverse all edges → same SCCs.</li>
+        <li><strong>DFS on G<sup>T</sup></strong> in decreasing finish time order → each tree = one SCC.</li>
+    </ol>
+
+    <h3>Why It Works (One-Paragraph Version)</h3>
+    <p>
+        In Step 1, SCCs that can reach other SCCs get <strong>higher</strong> finish times (Lemma 1). In Step 3, we process high-finish-time vertices first on the <strong>reversed</strong> graph. On the reversed graph, the SCC with the highest finish time is a <strong>sink</strong> — it has no outgoing cross-SCC edges. So DFS from there can only reach vertices in that same SCC. After removing them, the next SCC becomes a sink, and the process repeats. Each DFS tree captures exactly one SCC.
+    </p>
+
+    <div class="key-idea">
+        <div class="label">🔑 The Genius of Kosaraju's</div>
+        <p>The algorithm is just two DFS calls and one edge reversal. The magic lies in the <strong>ordering</strong>: Step 1's finish times tell us which SCC to peel off first, and the <strong>transpose</strong> ensures DFS can't wander across SCC boundaries. Together, they give us all SCCs in linear time.</p>
+    </div>
+</div>
+
+</div> <!-- end container -->
+
+<script>
+// ========================================
+// DFS INTERACTIVE DEMO
+// ========================================
+const dfsSteps = [
+    {
+        colors: {A:'white',B:'white',C:'white',D:'white',E:'white'},
+        d:{}, f:{},
+        text: "All vertices start <strong>WHITE</strong> (unvisited). The global clock is at 0. We'll start DFS from vertex A."
+    },
+    {
+        colors: {A:'gray',B:'white',C:'white',D:'white',E:'white'},
+        d:{A:1}, f:{},
+        text: "🕐 Clock ticks to 1. <strong>Discover A</strong>: d[A] = 1. Paint A <strong>GRAY</strong>. A is now \"in progress\". We look at A's neighbors: B and C. B comes first alphabetically, and B is WHITE, so we recurse into B."
+    },
+    {
+        colors: {A:'gray',B:'gray',C:'white',D:'white',E:'white'},
+        d:{A:1,B:2}, f:{},
+        text: "🕐 Clock ticks to 2. <strong>Discover B</strong>: d[B] = 2. Paint B <strong>GRAY</strong>. Notice: A and B are both GRAY — they're both on the recursion stack. B's neighbor is D. D is WHITE, so we recurse into D."
+    },
+    {
+        colors: {A:'gray',B:'gray',C:'white',D:'gray',E:'white'},
+        d:{A:1,B:2,D:3}, f:{},
+        text: "🕐 Clock ticks to 3. <strong>Discover D</strong>: d[D] = 3. Paint D <strong>GRAY</strong>. Three vertices are GRAY now (A→B→D is our recursion stack). D's neighbor is E. E is WHITE, so we recurse into E."
+    },
+    {
+        colors: {A:'gray',B:'gray',C:'white',D:'gray',E:'gray'},
+        d:{A:1,B:2,D:3,E:4}, f:{},
+        text: "🕐 Clock ticks to 4. <strong>Discover E</strong>: d[E] = 4. Paint E <strong>GRAY</strong>. E has <strong>no neighbors</strong>. Dead end! We've gone as deep as possible. Time to finish E and backtrack."
+    },
+    {
+        colors: {A:'gray',B:'gray',C:'white',D:'gray',E:'black'},
+        d:{A:1,B:2,D:3,E:4}, f:{E:5},
+        text: "🕐 Clock ticks to 5. <strong>Finish E</strong>: f[E] = 5. Paint E <strong>BLACK</strong>. E is completely done. We backtrack to D. D has no more WHITE neighbors (E was its only neighbor). So we finish D too."
+    },
+    {
+        colors: {A:'gray',B:'gray',C:'white',D:'black',E:'black'},
+        d:{A:1,B:2,D:3,E:4}, f:{E:5,D:6},
+        text: "🕐 Clock ticks to 6. <strong>Finish D</strong>: f[D] = 6. Paint D <strong>BLACK</strong>. D is completely done. We backtrack to B. B has no more WHITE neighbors (D was its only neighbor). So we finish B."
+    },
+    {
+        colors: {A:'gray',B:'black',C:'white',D:'black',E:'black'},
+        d:{A:1,B:2,D:3,E:4}, f:{E:5,D:6,B:7},
+        text: "🕐 Clock ticks to 7. <strong>Finish B</strong>: f[B] = 7. Paint B <strong>BLACK</strong>. B is completely done. We backtrack to A. A still has another neighbor: C! C is WHITE, so we recurse into C."
+    },
+    {
+        colors: {A:'gray',B:'black',C:'gray',D:'black',E:'black'},
+        d:{A:1,B:2,D:3,E:4,C:8}, f:{E:5,D:6,B:7},
+        text: "🕐 Clock ticks to 8. <strong>Discover C</strong>: d[C] = 8. Paint C <strong>GRAY</strong>. C's neighbor is D. But D is already <strong>BLACK</strong> (finished). So we skip D — no need to visit it again. C has no more neighbors."
+    },
+    {
+        colors: {A:'gray',B:'black',C:'black',D:'black',E:'black'},
+        d:{A:1,B:2,D:3,E:4,C:8}, f:{E:5,D:6,B:7,C:9},
+        text: "🕐 Clock ticks to 9. <strong>Finish C</strong>: f[C] = 9. Paint C <strong>BLACK</strong>. C is done. We backtrack to A. A has no more WHITE neighbors (B and C are both done). So we finish A."
+    },
+    {
+        colors: {A:'black',B:'black',C:'black',D:'black',E:'black'},
+        d:{A:1,B:2,D:3,E:4,C:8}, f:{E:5,D:6,B:7,C:9,A:10},
+        text: "🕐 Clock ticks to 10. <strong>Finish A</strong>: f[A] = 10. Paint A <strong>BLACK</strong>. 🎉 <strong>DFS is complete!</strong> Final finish times: f[E]=5, f[D]=6, f[B]=7, f[C]=9, f[A]=10. Notice: for every edge u→v, we have f[u] > f[v]. For example, edge A→B: f[A]=10 > f[B]=7. ✓"
+    }
+];
+
+let dfsStep = 0;
+
+function dfsRender() {
+    const s = dfsSteps[dfsStep];
+    const colorMap = {white:'#ffffff', gray:'#ffab40', black:'#333333'};
+    const strokeMap = {white:'#ffffff', gray:'#ffab40', black:'#69f0ae'};
+
+    ['A','B','C','D','E'].forEach(v => {
+        const node = document.getElementById('dfs-n-' + v);
+        node.setAttribute('fill', v === 'A' && s.colors[v] === 'white' ? '#1a1a4a' : (s.colors[v] === 'white' ? '#1a1a4a' : (s.colors[v] === 'gray' ? '#3d2e00' : '#1a2a1a')));
+        node.setAttribute('stroke', strokeMap[s.colors[v]]);
+
+        const dCell = document.getElementById('dfs-d-' + v);
+        const fCell = document.getElementById('dfs-f-' + v);
+        dCell.textContent = s.d[v] || '—';
+        fCell.textContent = s.f[v] || '—';
+
+        const tLabel = document.getElementById('dfs-t-' + v);
+        let tText = '';
+        if (s.d[v]) tText += 'd=' + s.d[v];
+        if (s.f[v]) tText += ' f=' + s.f[v];
+        tLabel.textContent = tText;
+    });
+
+    document.getElementById('dfs-narration').innerHTML = s.text;
+    document.getElementById('dfs-prev').disabled = (dfsStep === 0);
+    document.getElementById('dfs-next').disabled = (dfsStep === dfsSteps.length - 1);
+}
+
+function dfsNext() { if (dfsStep < dfsSteps.length - 1) { dfsStep++; dfsRender(); } }
+function dfsPrev() { if (dfsStep > 0) { dfsStep--; dfsRender(); } }
+function dfsReset() { dfsStep = 0; dfsRender(); }
+
+dfsRender();
+
+// ========================================
+// KOSARAJU'S INTERACTIVE DEMO
+// ========================================
+
+const kosNodes = [
+    {id:'1', x:70, y:80},
+    {id:'2', x:200, y:80},
+    {id:'3', x:135, y:190},
+    {id:'4', x:340, y:120},
+    {id:'5', x:460, y:120}
+];
+
+const kosEdgesOrig = [
+    ['1','2'],['2','3'],['3','1'],['3','4'],['4','5'],['5','4']
+];
+
+const kosEdgesRev = [
+    ['2','1'],['3','2'],['1','3'],['4','3'],['5','4'],['4','5']
+];
+
+const kosSteps = [
+    {
+        phase: 'orig',
+        colors: {1:'white',2:'white',3:'white',4:'white',5:'white'},
+        d:{}, f:{}, scc:{},
+        text: "<strong>STEP 1: DFS on original graph G.</strong> All vertices WHITE. We start DFS from vertex 1. Edges: 1→2, 2→3, 3→1, 3→4, 4→5, 5→4."
+    },
+    {
+        phase: 'orig',
+        colors: {1:'gray',2:'white',3:'white',4:'white',5:'white'},
+        d:{1:1}, f:{}, scc:{},
+        text: "🕐 d[1]=1. <strong>Discover 1</strong>, paint GRAY. Neighbor: 2 is WHITE → recurse into 2."
+    },
+    {
+        phase: 'orig',
+        colors: {1:'gray',2:'gray',3:'white',4:'white',5:'white'},
+        d:{1:1,2:2}, f:{}, scc:{},
+        text: "🕐 d[2]=2. <strong>Discover 2</strong>, paint GRAY. Neighbor: 3 is WHITE → recurse into 3."
+    },
+    {
+        phase: 'orig',
+        colors: {1:'gray',2:'gray',3:'gray',4:'white',5:'white'},
+        d:{1:1,2:2,3:3}, f:{}, scc:{},
+        text: "🕐 d[3]=3. <strong>Discover 3</strong>, paint GRAY. Neighbors: 1 and 4. Check 1: 1 is <strong>GRAY</strong>! 🔄 This is a <strong>back edge</strong> — confirms a cycle (1→2→3→1). Skip 1. Check 4: WHITE → recurse into 4."
+    },
+    {
+        phase: 'orig',
+        colors: {1:'gray',2:'gray',3:'gray',4:'gray',5:'white'},
+        d:{1:1,2:2,3:3,4:4}, f:{}, scc:{},
+        text: "🕐 d[4]=4. <strong>Discover 4</strong>, paint GRAY. Neighbor: 5 is WHITE → recurse into 5."
+    },
+    {
+        phase: 'orig',
+        colors: {1:'gray',2:'gray',3:'gray',4:'gray',5:'gray'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{}, scc:{},
+        text: "🕐 d[5]=5. <strong>Discover 5</strong>, paint GRAY. Neighbor: 4. But 4 is GRAY (back edge! cycle 4→5→4). No WHITE neighbors. <strong>Finish 5.</strong>"
+    },
+    {
+        phase: 'orig',
+        colors: {1:'gray',2:'gray',3:'gray',4:'gray',5:'black'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{5:6}, scc:{},
+        text: "🕐 f[5]=6. <strong>Finish 5</strong>, paint BLACK. Backtrack to 4. 4 has no more WHITE neighbors. <strong>Finish 4.</strong>"
+    },
+    {
+        phase: 'orig',
+        colors: {1:'gray',2:'gray',3:'gray',4:'black',5:'black'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{5:6,4:7}, scc:{},
+        text: "🕐 f[4]=7. <strong>Finish 4</strong>, paint BLACK. Backtrack to 3. 3's neighbors (1=GRAY, 4=BLACK) — no WHITE. <strong>Finish 3.</strong>"
+    },
+    {
+        phase: 'orig',
+        colors: {1:'gray',2:'gray',3:'black',4:'black',5:'black'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{5:6,4:7,3:8}, scc:{},
+        text: "🕐 f[3]=8. <strong>Finish 3</strong>, paint BLACK. Backtrack to 2. 2's neighbor 3=BLACK. No WHITE. <strong>Finish 2.</strong>"
+    },
+    {
+        phase: 'orig',
+        colors: {1:'gray',2:'black',3:'black',4:'black',5:'black'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{5:6,4:7,3:8,2:9}, scc:{},
+        text: "🕐 f[2]=9. <strong>Finish 2</strong>, paint BLACK. Backtrack to 1. 1's neighbor 2=BLACK. No WHITE. <strong>Finish 1.</strong>"
+    },
+    {
+        phase: 'orig',
+        colors: {1:'black',2:'black',3:'black',4:'black',5:'black'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{5:6,4:7,3:8,2:9,1:10}, scc:{},
+        text: "🕐 f[1]=10. <strong>Finish 1</strong>, paint BLACK. ✅ <strong>Step 1 complete!</strong> Finish times: f[5]=6, f[4]=7, f[3]=8, f[2]=9, f[1]=10. Decreasing order: <strong>1, 2, 3, 4, 5</strong>."
+    },
+    {
+        phase: 'transpose',
+        colors: {1:'white',2:'white',3:'white',4:'white',5:'white'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{5:6,4:7,3:8,2:9,1:10}, scc:{},
+        text: "<strong>STEP 2: Build G<sup>T</sup></strong> (reverse all edges). New edges: 2→1, 3→2, 1→3, 4→3, 5→4, 4→5. <strong>STEP 3: DFS on G<sup>T</sup></strong> in order: 1, 2, 3, 4, 5 (decreasing finish time). All vertices reset to WHITE."
+    },
+    {
+        phase: 'transpose',
+        colors: {1:'gray',2:'white',3:'white',4:'white',5:'white'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{5:6,4:7,3:8,2:9,1:10}, scc:{},
+        text: "Start DFS from vertex <strong>1</strong> (highest f=10). In G<sup>T</sup>, 1's neighbor is 3 (from reversed edge 3→1 becoming 1→3). 3 is WHITE → recurse."
+    },
+    {
+        phase: 'transpose',
+        colors: {1:'gray',2:'white',3:'gray',4:'white',5:'white'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{5:6,4:7,3:8,2:9,1:10}, scc:{},
+        text: "Visit 3 in G<sup>T</sup>. 3's neighbor in G<sup>T</sup> is 2 (from reversed edge 2→3). 2 is WHITE → recurse."
+    },
+    {
+        phase: 'transpose',
+        colors: {1:'gray',2:'gray',3:'gray',4:'white',5:'white'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{5:6,4:7,3:8,2:9,1:10}, scc:{},
+        text: "Visit 2 in G<sup>T</sup>. 2's neighbor in G<sup>T</sup> is 1 (from reversed edge 1→2). 1 is <strong>GRAY</strong> → skip (back edge). No more WHITE neighbors. Finish 2, then 3, then 1."
+    },
+    {
+        phase: 'transpose',
+        colors: {1:'black',2:'black',3:'black',4:'white',5:'white'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{5:6,4:7,3:8,2:9,1:10}, scc:{1:'A',2:'A',3:'A'},
+        text: "🎉 <strong>SCC #1 found: {1, 2, 3}!</strong> This DFS tree from vertex 1 reached exactly 1, 3, 2 — and couldn't escape to 4 or 5 because in G<sup>T</sup>, the edge 3→4 became 4→3 (pointing IN, not out). The SCC is a <strong>sink</strong> in G<sup>T</sup>'s component DAG, just as the proof predicted!"
+    },
+    {
+        phase: 'transpose',
+        colors: {1:'black',2:'black',3:'black',4:'gray',5:'white'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{5:6,4:7,3:8,2:9,1:10}, scc:{1:'A',2:'A',3:'A'},
+        text: "Next unvisited vertex in order: <strong>4</strong> (f=7). Start new DFS tree from 4. In G<sup>T</sup>, 4's neighbors: 3 (BLACK, skip) and 5 (WHITE → recurse)."
+    },
+    {
+        phase: 'transpose',
+        colors: {1:'black',2:'black',3:'black',4:'gray',5:'gray'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{5:6,4:7,3:8,2:9,1:10}, scc:{1:'A',2:'A',3:'A'},
+        text: "Visit 5 in G<sup>T</sup>. 5's neighbor in G<sup>T</sup> is 4 (from reversed 4→5). 4 is <strong>GRAY</strong> → skip. No WHITE neighbors. Finish 5, then 4."
+    },
+    {
+        phase: 'transpose',
+        colors: {1:'black',2:'black',3:'black',4:'black',5:'black'},
+        d:{1:1,2:2,3:3,4:4,5:5}, f:{5:6,4:7,3:8,2:9,1:10}, scc:{1:'A',2:'A',3:'A',4:'B',5:'B'},
+        text: "🎉 <strong>SCC #2 found: {4, 5}!</strong> All vertices are now BLACK. <strong>Kosaraju's algorithm is complete!</strong><br><br>Final result: <strong>SCC 1 = {1, 2, 3}</strong>, <strong>SCC 2 = {4, 5}</strong>. The component graph is: SCC1 → SCC2 (a DAG). ✓"
+    }
+];
+
+let kosStep = 0;
+
+function kosDrawGraph(phase) {
+    const svg = document.getElementById('kos-svg');
+    // Clear
+    while (svg.childNodes.length > 1) {
+        svg.removeChild(svg.lastChild);
+    }
+
+    const edges = phase === 'transpose' ? kosEdgesRev : kosEdgesOrig;
+    const arrowId = phase === 'transpose' ? 'arrow-kos-rev' : 'arrow-kos';
+    const edgeColor = phase === 'transpose' ? '#ff79c6' : '#64b5f6';
+
+    // Title
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    title.setAttribute('x', '260');
+    title.setAttribute('y', '22');
+    title.setAttribute('text-anchor', 'middle');
+    title.setAttribute('fill', phase === 'transpose' ? '#ff79c6' : '#64b5f6');
+    title.setAttribute('font-size', '14');
+    title.setAttribute('font-weight', '600');
+    title.textContent = phase === 'transpose' ? 'Transpose Graph G\u1D40' : 'Original Graph G';
+    svg.appendChild(title);
+
+    const nodeMap = {};
+    kosNodes.forEach(n => nodeMap[n.id] = n);
+
+    // Draw edges
+    edges.forEach(([from, to]) => {
+        const f = nodeMap[from], t = nodeMap[to];
+        const dx = t.x - f.x, dy = t.y - f.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        const ux = dx/dist, uy = dy/dist;
+        const x1 = f.x + ux * 26, y1 = f.y + uy * 26;
+        const x2 = t.x - ux * 26, y2 = t.y - uy * 26;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+        line.setAttribute('stroke', edgeColor);
+        line.setAttribute('stroke-width', '2');
+        line.setAttribute('marker-end', `url(#${arrowId})`);
+        svg.appendChild(line);
+    });
+
+    return svg;
+}
+
+function kosRender() {
+    const s = kosSteps[kosStep];
+    const svg = kosDrawGraph(s.phase);
+    const colorFill = {white:'#1a1a4a', gray:'#3d2e00', black:'#1a2a1a'};
+    const colorStroke = {white:'#ffffff', gray:'#ffab40', black:'#69f0ae'};
+
+    const sccColors = {A:'#b388ff', B:'#4dd0e1'};
+    const nodeMap = {};
+    kosNodes.forEach(n => nodeMap[n.id] = n);
+
+    // Draw SCC background if assigned
+    if (s.scc && Object.keys(s.scc).length > 0) {
+        const groups = {};
+        Object.entries(s.scc).forEach(([v, g]) => {
+            if (!groups[g]) groups[g] = [];
+            groups[g].push(v);
+        });
+        Object.entries(groups).forEach(([g, verts]) => {
+            const xs = verts.map(v => nodeMap[v].x);
+            const ys = verts.map(v => nodeMap[v].y);
+            const minX = Math.min(...xs) - 36, maxX = Math.max(...xs) + 36;
+            const minY = Math.min(...ys) - 36, maxY = Math.max(...ys) + 36;
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', minX); rect.setAttribute('y', minY);
+            rect.setAttribute('width', maxX - minX); rect.setAttribute('height', maxY - minY);
+            rect.setAttribute('rx', '14');
+            rect.setAttribute('fill', sccColors[g]);
+            rect.setAttribute('fill-opacity', '0.12');
+            rect.setAttribute('stroke', sccColors[g]);
+            rect.setAttribute('stroke-width', '2');
+            rect.setAttribute('stroke-dasharray', '6 3');
+            svg.appendChild(rect);
+
+            const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            label.setAttribute('x', (minX + maxX) / 2);
+            label.setAttribute('y', minY - 6);
+            label.setAttribute('text-anchor', 'middle');
+            label.setAttribute('fill', sccColors[g]);
+            label.setAttribute('font-size', '12');
+            label.setAttribute('font-weight', '600');
+            label.textContent = 'SCC ' + (g === 'A' ? '1' : '2');
+            svg.appendChild(label);
+        });
+    }
+
+    // Draw nodes
+    kosNodes.forEach(n => {
+        const c = s.colors[n.id];
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', n.x); circle.setAttribute('cy', n.y);
+        circle.setAttribute('r', '24');
+        circle.setAttribute('fill', colorFill[c]);
+        circle.setAttribute('stroke', s.scc[n.id] ? sccColors[s.scc[n.id]] : colorStroke[c]);
+        circle.setAttribute('stroke-width', '3');
+        svg.appendChild(circle);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', n.x); text.setAttribute('y', n.y);
+        text.setAttribute('class', 'node-label');
+        text.setAttribute('fill', '#fff');
+        text.textContent = n.id;
+        svg.appendChild(text);
+
+        // Time labels
+        let tStr = '';
+        if (s.d[n.id]) tStr += 'd=' + s.d[n.id];
+        if (s.f[n.id]) tStr += ' f=' + s.f[n.id];
+        if (tStr) {
+            const tLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            tLabel.setAttribute('x', n.x); tLabel.setAttribute('y', n.y + 38);
+            tLabel.setAttribute('class', 'time-label');
+            tLabel.textContent = tStr.trim();
+            svg.appendChild(tLabel);
+        }
+    });
+
+    // Update table
+    ['1','2','3','4','5'].forEach(v => {
+        document.getElementById('kos-d-' + v).textContent = s.d[v] || '—';
+        document.getElementById('kos-f-' + v).textContent = s.f[v] || '—';
+        const sccCell = document.getElementById('kos-s-' + v);
+        if (s.scc[v]) {
+            sccCell.textContent = s.scc[v] === 'A' ? '{1,2,3}' : '{4,5}';
+            sccCell.style.color = sccColors[s.scc[v]];
+        } else {
+            sccCell.textContent = '—';
+            sccCell.style.color = '';
+        }
+    });
+
+    document.getElementById('kos-narration').innerHTML = s.text;
+    document.getElementById('kos-prev').disabled = (kosStep === 0);
+    document.getElementById('kos-next').disabled = (kosStep === kosSteps.length - 1);
+}
+
+function kosNext() { if (kosStep < kosSteps.length - 1) { kosStep++; kosRender(); } }
+function kosPrev() { if (kosStep > 0) { kosStep--; kosRender(); } }
+function kosReset() { kosStep = 0; kosRender(); }
+
+kosRender();
+</script>
+
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

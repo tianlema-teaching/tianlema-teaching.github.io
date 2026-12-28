@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recursion Tree Visualizer</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #065f46 0%, #064e3b 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #4ade80, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .input-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85em;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1em;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #4ade80;
+        }
+
+        .formula-display {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(74, 222, 128, 0.1), rgba(34, 211, 238, 0.1));
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            border-radius: 12px;
+            padding: 15px 25px;
+            font-size: 1.3em;
+        }
+
+        .presets {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .preset-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            color: #e0e0e0;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            background: rgba(74, 222, 128, 0.2);
+            border-color: #4ade80;
+        }
+
+        .viz-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .tree-viz {
+            min-height: 400px;
+            overflow-x: auto;
+        }
+
+        .tree-level {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.5s ease;
+        }
+
+        .tree-level.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .level-info {
+            width: 100px;
+            flex-shrink: 0;
+        }
+
+        .level-num {
+            font-size: 0.75em;
+            color: #64748b;
+        }
+
+        .level-size {
+            font-size: 0.9em;
+            color: #94a3b8;
+        }
+
+        .nodes-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tree-node {
+            background: rgba(74, 222, 128, 0.15);
+            border: 2px solid rgba(74, 222, 128, 0.4);
+            border-radius: 10px;
+            padding: 12px 18px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .tree-node.active {
+            border-color: #4ade80;
+            box-shadow: 0 0 20px rgba(74, 222, 128, 0.4);
+        }
+
+        .node-size {
+            font-size: 0.8em;
+            color: #4ade80;
+        }
+
+        .node-work {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .level-sum {
+            width: 150px;
+            flex-shrink: 0;
+            text-align: right;
+        }
+
+        .sum-label {
+            font-size: 0.75em;
+            color: #64748b;
+        }
+
+        .sum-value {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #fbbf24;
+            background: rgba(251, 191, 36, 0.15);
+            padding: 6px 12px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .total-section {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.1));
+            border: 2px solid rgba(251, 191, 36, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .calculation {
+            font-size: 1.1em;
+            line-height: 2;
+            text-align: center;
+        }
+
+        .calc-step {
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .calc-step.visible {
+            opacity: 1;
+        }
+
+        .final-result {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #4ade80;
+            text-align: center;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(74, 222, 128, 0.1);
+            border-radius: 8px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4ade80, #22c55e);
+            color: #064e3b;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(74, 222, 128, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .info-box {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #60a5fa;
+        }
+
+        .height-annotation {
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 8px;
+            color: #a78bfa;
+        }
+    </style>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script src="../../../../vendor/mathjax-3.2.2/tex-svg.js" async></script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🌳 Recursion Tree Visualizer</h1>
+        <p class="subtitle">Build and analyze recursion trees step by step</p>
+
+        <div class="input-panel">
+            <div class="info-box">
+                <strong>How it works:</strong> For a recurrence T(n) = aT(n/b) + f(n), we build a tree where:
+                <br>• Each node has <strong>a children</strong> (recursive calls)
+                <br>• Children problems are <strong>n/b</strong> in size
+                <br>• Each node does <strong>f(n)</strong> work besides recursion
+            </div>
+
+            <div class="input-row">
+                <div class="input-group">
+                    <label>a (# of subproblems)</label>
+                    <input type="number" id="paramA" value="2" min="1" max="4">
+                </div>
+                <div class="input-group">
+                    <label>b (shrink factor)</label>
+                    <input type="number" id="paramB" value="2" min="2" max="4">
+                </div>
+                <div class="input-group">
+                    <label>f(n) work</label>
+                    <select id="paramF">
+                        <option value="1">1 (constant)</option>
+                        <option value="n" selected>n (linear)</option>
+                        <option value="n2">n² (quadratic)</option>
+                        <option value="logn">log n</option>
+                        <option value="nlogn">n log n</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>n (input size)</label>
+                    <input type="number" id="paramN" value="16" min="4" max="64">
+                </div>
+            </div>
+
+            <div class="formula-display" id="formulaDisplay">
+                T(n) = 2T(n/2) + n
+            </div>
+
+            <div class="presets">
+                <span style="color: #64748b; font-size: 0.85em; margin-right: 10px;">Presets:</span>
+                <button class="preset-btn" onclick="setPreset(2, 2, 'n', 16)">Merge Sort</button>
+                <button class="preset-btn" onclick="setPreset(1, 2, '1', 16)">Binary Search</button>
+                <button class="preset-btn" onclick="setPreset(7, 2, 'n2', 8)">Strassen</button>
+                <button class="preset-btn" onclick="setPreset(3, 2, 'n', 8)">Karatsuba</button>
+                <button class="preset-btn" onclick="setPreset(4, 2, 'n', 16)">Case 1 Example</button>
+                <button class="preset-btn" onclick="setPreset(2, 2, 'n2', 16)">Case 3 Example</button>
+            </div>
+        </div>
+
+        <div class="viz-panel">
+            <div class="tree-viz" id="treeViz"></div>
+
+            <div class="height-annotation" id="heightAnnotation" style="display: none;">
+                Tree height: h = &lfloor;log<sub id="baseB">2</sub>(<span id="valueN">16</span>)&rfloor; = <span
+                    id="heightValue">4</span>, so there are <span id="levelCount">5</span> levels (h + 1)
+            </div>
+
+            <div class="total-section" id="totalSection" style="display: none;">
+                <div class="calculation" id="calculation"></div>
+                <div class="final-result" id="finalResult"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn-secondary" onclick="reset()">🔄 Reset</button>
+                <button class="btn-primary" onclick="buildStep()" id="btnBuild">▶️ Build Next Level</button>
+                <button class="btn-secondary" onclick="buildAll()">⏩ Build All</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 0;
+        let maxLevels = 0;
+        let buildInterval = null;
+        let params = { a: 2, b: 2, f: 'n', n: 16 };
+
+        function setPreset(a, b, f, n) {
+            document.getElementById('paramA').value = a;
+            document.getElementById('paramB').value = b;
+            document.getElementById('paramF').value = f;
+            document.getElementById('paramN').value = n;
+            updateFormula();
+            reset();
+        }
+
+        function updateFormula() {
+            params.a = Math.max(1, parseInt(document.getElementById('paramA').value) || 2);
+            params.b = Math.max(2, parseInt(document.getElementById('paramB').value) || 2);
+            params.f = document.getElementById('paramF').value;
+            params.n = Math.max(1, parseInt(document.getElementById('paramN').value) || 16);
+
+            let fDisplay;
+            switch (params.f) {
+                case '1': fDisplay = '1'; break;
+                case 'n': fDisplay = 'n'; break;
+                case 'n2': fDisplay = 'n²'; break;
+                case 'logn': fDisplay = 'log n'; break;
+                case 'nlogn': fDisplay = 'n log n'; break;
+                default: fDisplay = 'n';
+            }
+
+            const formula = `T(n) = ${params.a}T(n/${params.b}) + ${fDisplay}`;
+            document.getElementById('formulaDisplay').textContent = formula;
+
+            // Levels 0..h, where h is the last level whose problem size is still at least 1
+            maxLevels = 1;
+            for (let size = params.n / params.b; size >= 1; size /= params.b) maxLevels++;
+
+            return params;
+        }
+
+        function getWorkAtSize(size) {
+            switch (params.f) {
+                case '1': return 1;
+                case 'n': return size;
+                case 'n2': return size * size;
+                case 'logn': return Math.max(1, Math.log2(size));
+                case 'nlogn': return size * Math.max(1, Math.log2(size));
+                default: return size;
+            }
+        }
+
+        function formatWork(val) {
+            if (Number.isInteger(val)) return val.toString();
+            return val.toFixed(1);
+        }
+
+        function buildTreeLevel(level) {
+            const numNodes = Math.pow(params.a, level);
+            const nodeSize = params.n / Math.pow(params.b, level);
+            const workPerNode = getWorkAtSize(nodeSize);
+            const totalWork = numNodes * workPerNode;
+
+            return {
+                level: level,
+                numNodes: numNodes,
+                nodeSize: nodeSize,
+                workPerNode: workPerNode,
+                totalWork: totalWork
+            };
+        }
+
+        function renderTree() {
+            const viz = document.getElementById('treeViz');
+            viz.innerHTML = '';
+
+            for (let i = 0; i <= Math.min(currentLevel, maxLevels - 1); i++) {
+                const levelData = buildTreeLevel(i);
+                if (levelData.nodeSize < 1) continue;
+
+                const levelDiv = document.createElement('div');
+                levelDiv.className = 'tree-level';
+                levelDiv.id = `level-${i}`;
+
+                // Level info
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'level-info';
+                infoDiv.innerHTML = `
+                    <div class="level-num">Level ${i}</div>
+                    <div class="level-size">Size: ${formatWork(levelData.nodeSize)}</div>
+                `;
+                levelDiv.appendChild(infoDiv);
+
+                // Nodes
+                const nodesDiv = document.createElement('div');
+                nodesDiv.className = 'nodes-container';
+
+                const displayNodes = Math.min(levelData.numNodes, 8);
+                for (let j = 0; j < displayNodes; j++) {
+                    const nodeDiv = document.createElement('div');
+                    nodeDiv.className = 'tree-node';
+                    if (i === currentLevel) nodeDiv.classList.add('active');
+                    nodeDiv.innerHTML = `
+                        <div class="node-size">n/${Math.pow(params.b, i)}</div>
+                        <div class="node-work">${formatWork(levelData.workPerNode)}</div>
+                    `;
+                    nodesDiv.appendChild(nodeDiv);
+                }
+
+                if (levelData.numNodes > 8) {
+                    const moreDiv = document.createElement('div');
+                    moreDiv.className = 'tree-node';
+                    moreDiv.innerHTML = `<div class="node-work">... +${levelData.numNodes - 8}</div>`;
+                    nodesDiv.appendChild(moreDiv);
+                }
+
+                levelDiv.appendChild(nodesDiv);
+
+                // Level sum
+                const sumDiv = document.createElement('div');
+                sumDiv.className = 'level-sum';
+                sumDiv.innerHTML = `
+                    <div class="sum-label">${levelData.numNodes} × ${formatWork(levelData.workPerNode)} =</div>
+                    <div class="sum-value">${formatWork(levelData.totalWork)}</div>
+                `;
+                levelDiv.appendChild(sumDiv);
+
+                viz.appendChild(levelDiv);
+
+                // Animate in
+                setTimeout(() => levelDiv.classList.add('visible'), 50 * i);
+            }
+
+            // Height annotation
+            if (currentLevel >= maxLevels - 1) {
+                document.getElementById('heightAnnotation').style.display = 'block';
+                document.getElementById('baseB').textContent = params.b;
+                document.getElementById('valueN').textContent = params.n;
+                document.getElementById('heightValue').textContent = maxLevels - 1;
+                document.getElementById('levelCount').textContent = maxLevels;
+            }
+        }
+
+        function showTotal() {
+            const totalSection = document.getElementById('totalSection');
+            const calcDiv = document.getElementById('calculation');
+            const resultDiv = document.getElementById('finalResult');
+
+            totalSection.style.display = 'block';
+
+            let steps = [];
+            let runningTotal = 0;
+
+            for (let i = 0; i < maxLevels; i++) {
+                const levelData = buildTreeLevel(i);
+                if (levelData.nodeSize < 1) break;
+                runningTotal += levelData.totalWork;
+                steps.push(`Level ${i}: ${formatWork(levelData.totalWork)}`);
+            }
+
+            calcDiv.innerHTML = `
+                <div class="calc-step" id="calc-sum">Total = ${steps.join(' + ')}</div>
+                <div class="calc-step" id="calc-total">= ${formatWork(runningTotal)}</div>
+            `;
+
+            setTimeout(() => document.getElementById('calc-sum').classList.add('visible'), 100);
+            setTimeout(() => document.getElementById('calc-total').classList.add('visible'), 600);
+
+            // Determine complexity
+            const logba = Math.log(params.a) / Math.log(params.b);
+            let complexity;
+            let fExp;
+
+            switch (params.f) {
+                case '1': fExp = 0; break;
+                case 'n': fExp = 1; break;
+                case 'n2': fExp = 2; break;
+                case 'logn': fExp = 0; break;
+                case 'nlogn': fExp = 1; break;
+                default: fExp = 1;
+            }
+
+            if (fExp < logba - 0.01) {
+                const exp = logba === Math.round(logba) ? Math.round(logba) : logba.toFixed(2);
+                complexity = `Θ(n^${exp})`;
+                resultDiv.innerHTML = `<strong>Case 1 (Leaves Win):</strong> ${complexity}`;
+            } else if (fExp > logba + 0.01) {
+                complexity = params.f === 'n2' ? 'Θ(n²)' : params.f === 'nlogn' ? 'Θ(n log n)' : 'Θ(n)';
+                resultDiv.innerHTML = `<strong>Case 3 (Root Wins):</strong> ${complexity}`;
+            } else {
+                complexity = fExp === 0 ? 'Θ(log n)' : fExp === 1 ? 'Θ(n log n)' : `Θ(n^${fExp} log n)`;
+                if (params.f === 'logn' || params.f === 'nlogn') {
+                    // f(n) is the watershed times log n: the levels add up to one more log factor
+                    complexity = params.f === 'logn' ? 'Θ(log² n)' : 'Θ(n log² n)';
+                    resultDiv.innerHTML = `<strong>Between Case 2 and Case 3 (extra log factor):</strong> ${complexity}`;
+                } else {
+                    resultDiv.innerHTML = `<strong>Case 2 (Tie):</strong> ${complexity}`;
+                }
+            }
+        }
+
+        function buildStep() {
+            updateFormula();
+
+            if (currentLevel < maxLevels) {
+                renderTree();
+                currentLevel++;
+            }
+
+            if (currentLevel >= maxLevels) {
+                document.getElementById('btnBuild').disabled = true;
+                showTotal();
+            }
+        }
+
+        function buildAll() {
+            if (buildInterval) {
+                clearInterval(buildInterval);
+                buildInterval = null;
+                return;
+            }
+
+            buildInterval = setInterval(() => {
+                if (currentLevel >= maxLevels) {
+                    clearInterval(buildInterval);
+                    buildInterval = null;
+                } else {
+                    buildStep();
+                }
+            }, 600);
+        }
+
+        function reset() {
+            if (buildInterval) {
+                clearInterval(buildInterval);
+                buildInterval = null;
+            }
+            currentLevel = 0;
+            updateFormula();
+            document.getElementById('treeViz').innerHTML = '';
+            document.getElementById('heightAnnotation').style.display = 'none';
+            document.getElementById('totalSection').style.display = 'none';
+            document.getElementById('btnBuild').disabled = false;
+        }
+
+        // Event listeners
+        document.querySelectorAll('input, select').forEach(el => {
+            el.addEventListener('change', () => {
+                updateFormula();
+                reset();
+            });
+        });
+
+        // Initialize
+        updateFormula();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

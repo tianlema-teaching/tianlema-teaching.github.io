@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worked Examples - Lecture 24</title>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        h1 {
+            color: #2c3e50;
+        }
+
+        h2 {
+            color: #16a085;
+            margin-top: 30px;
+        }
+
+        .example {
+            background: #f9f9f9;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .solution {
+            background: #e8f8f5;
+            padding: 15px;
+            margin-top: 10px;
+            border-left: 3px solid #1abc9c;
+        }
+    </style>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 24: Comprehensive Final Review</a></nav>
+    <h1>Worked Examples: Final Review</h1>
+
+    <h2>Example 1: Algorithm Selection</h2>
+    <div class="example">
+        <p><strong>Problem:</strong> You need to find the shortest path from a source to all vertices in a graph with
+            some negative edge weights (no negative cycles). Which algorithm?</p>
+        <div class="solution">
+            <p><strong>Analysis:</strong></p>
+            <ul>
+                <li>Dijkstra? ❌ Doesn't work with negative edges.</li>
+                <li>BFS? ❌ Only for unweighted graphs.</li>
+                <li>Floyd-Warshall? ✓ Works, but \(O(V^3)\) is overkill for single-source.</li>
+                <li><strong>Bellman-Ford? ✓ Best choice.</strong> Handles negative edges, \(O(VE)\).</li>
+            </ul>
+        </div>
+    </div>
+
+    <h2>Example 2: Paradigm Identification</h2>
+    <div class="example">
+        <p><strong>Problem:</strong> Given n activities with start and end times, find maximum number of non-overlapping
+            activities.</p>
+        <div class="solution">
+            <p><strong>Paradigm:</strong> Greedy!</p>
+            <p><strong>Why?</strong> The greedy choice property holds: selecting the activity that ends earliest leaves
+                maximum room for others.</p>
+            <p><strong>Algorithm:</strong> Sort by end time. Greedily pick earliest-ending non-conflicting activity.</p>
+            <p><strong>Time:</strong> \(O(n \log n)\) for sorting.</p>
+        </div>
+    </div>
+
+    <h2>Example 3: NP-Completeness Proof Outline</h2>
+    <div class="example">
+        <p><strong>Problem:</strong> Show that Vertex Cover is NP-Complete.</p>
+        <div class="solution">
+            <p><strong>Step 1:</strong> Show Vertex Cover ∈ NP.</p>
+            <ul>
+                <li>Given a set S, verify in \(O(E)\) time that every edge has at least one endpoint in S.</li>
+            </ul>
+            <p><strong>Step 2:</strong> Reduce from known NPC problem (e.g., 3-SAT or Independent Set).</p>
+            <ul>
+                <li>Common reduction: Independent Set ≤ Vertex Cover.</li>
+                <li>S is independent set ⟺ V-S is vertex cover.</li>
+            </ul>
+            <p><strong>Conclusion:</strong> Vertex Cover is NP-Complete. ✓</p>
+        </div>
+    </div>
+
+    <h2>Example 4: DP vs Greedy</h2>
+    <div class="example">
+        <p><strong>Problem:</strong> Coin change with coins [1, 3, 4]. Make amount 6.</p>
+        <div class="solution">
+            <p><strong>Greedy attempt:</strong> Pick largest coin ≤ 6: 4. Remaining: 2. Pick 1+1.</p>
+            <p>Greedy answer: 4+1+1 = 3 coins.</p>
+            <p><strong>DP solution:</strong> dp[6] = min(dp[5]+1, dp[3]+1, dp[2]+1) = min(2+1, 1+1, 2+1) = 2.</p>
+            <p>Optimal: 3+3 = 2 coins.</p>
+            <p><strong>Conclusion:</strong> Greedy fails! Must use DP for this problem.</p>
+        </div>
+    </div>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

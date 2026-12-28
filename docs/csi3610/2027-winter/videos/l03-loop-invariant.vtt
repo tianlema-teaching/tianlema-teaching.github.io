@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.800
+A loop runs many times, and every turn changes something.
+
+00:00:04.840 --> 00:00:08.380
+How can we be sure that its answer is right, for every list,
+
+00:00:08.420 --> 00:00:09.660
+of every length?
+
+00:00:09.700 --> 00:00:12.420
+We can test a few lists.
+
+00:00:12.460 --> 00:00:14.140
+But we can never test them all.
+
+00:00:14.180 --> 00:00:16.098
+So we need a reason.
+
+00:00:16.138 --> 00:00:18.658
+Here is a loop that adds up a list.
+
+00:00:18.698 --> 00:00:21.238
+i is the position of the next number.
+
+00:00:21.278 --> 00:00:23.758
+The variable sum starts at zero.
+
+00:00:23.798 --> 00:00:29.340
+Every turn adds one number to sum, and then moves i one step to the right.
+
+00:00:29.380 --> 00:00:30.840
+Now we make a promise.
+
+00:00:30.880 --> 00:00:38.240
+Each time the loop asks, is i less than n, sum holds the total of all the numbers before position
+
+00:00:38.280 --> 00:00:38.900
+i.
+
+00:00:38.940 --> 00:00:42.480
+A promise like this is called a loop invariant.
+
+00:00:42.520 --> 00:00:45.707
+Invariant means that it stays true.
+
+00:00:45.747 --> 00:00:49.087
+First: is the promise true before the first turn?
+
+00:00:49.127 --> 00:00:50.787
+i is zero.
+
+00:00:50.827 --> 00:00:54.687
+There are no numbers before position zero, so their total is zero.
+
+00:00:54.727 --> 00:00:57.347
+And sum is zero too.
+
+00:00:57.387 --> 00:00:58.954
+The promise is true.
+
+00:00:58.994 --> 00:01:01.934
+Second: does every turn keep it?
+
+00:01:01.974 --> 00:01:06.274
+The first turn adds the four, and i moves past the four.
+
+00:01:06.314 --> 00:01:08.014
+The promise is true again.
+
+00:01:08.054 --> 00:01:12.514
+The next turn adds the nine, and i moves past the nine.
+
+00:01:12.554 --> 00:01:13.594
+True again.
+
+00:01:13.634 --> 00:01:18.414
+A turn always adds exactly the number that i moves past.
+
+00:01:18.454 --> 00:01:21.161
+So no turn can break the promise.
+
+00:01:21.201 --> 00:01:23.761
+Third: what does it tell us at the end?
+
+00:01:23.801 --> 00:01:26.241
+The last turn adds the two.
+
+00:01:26.281 --> 00:01:29.741
+Now i equals n, and the loop stops.
+
+00:01:29.781 --> 00:01:35.041
+The promise says that sum holds the total of all the numbers before position n.
+
+00:01:35.081 --> 00:01:37.081
+That is the whole list.
+
+00:01:37.121 --> 00:01:39.127
+So the answer is right.
+
+00:01:39.167 --> 00:01:41.087
+Now a small mistake.
+
+00:01:41.127 --> 00:01:43.347
+We let i start at one.
+
+00:01:43.387 --> 00:01:47.767
+The total before position one is four, but sum is zero.
+
+00:01:47.807 --> 00:01:50.547
+The promise is broken before the first turn.
+
+00:01:50.587 --> 00:01:54.917
+And indeed, the answer is eleven, not fifteen.
+
+00:01:54.957 --> 00:01:57.297
+Other loops make other promises.
+
+00:01:57.337 --> 00:02:03.257
+In insertion sort, the promise is: the numbers before position i are in order.
+
+00:02:03.297 --> 00:02:06.617
+Every turn puts one more number into its place.
+
+00:02:06.657 --> 00:02:09.351
+At the end, the whole list is in order.
+
+00:02:09.391 --> 00:02:12.431
+So a loop invariant is a promise.
+
+00:02:12.471 --> 00:02:14.351
+It is true before the loop.
+
+00:02:14.391 --> 00:02:15.611
+Every turn keeps it.
+
+00:02:15.651 --> 00:02:19.731
+And at the end, it tells us what we wanted to know.

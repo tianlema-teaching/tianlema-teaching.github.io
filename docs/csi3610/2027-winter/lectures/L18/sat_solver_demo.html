@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAT Solver Basics: DPLL Algorithm</title>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e5e5e5;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header { text-align: center; margin-bottom: 2rem; }
+        
+        h1 {
+            font-size: 2rem; font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle { color: #a5b4fc; margin-top: 0.5rem; font-size: 1.1rem; }
+        
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1); padding: 1rem 1.5rem;
+            border-radius: 8px; text-align: center; margin-bottom: 1.5rem;
+            font-size: 1.1rem; min-height: 3rem; display: flex; align-items: center; justify-content: center;
+        }
+        
+        .visualization {
+            background: rgba(255, 255, 255, 0.05); border-radius: 12px;
+            padding: 2rem; min-height: 400px; display: flex; flex-direction: column;
+            align-items: center; gap: 2rem; position: relative;
+        }
+        
+        .formula-container {
+            display: flex; gap: 1rem; align-items: center; justify-content: center; font-size: 1.5rem;
+            flex-wrap: wrap; background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px;
+            border: 2px solid #4b5563; min-width: 80%;
+        }
+
+        .clause {
+            display: flex; gap: 0.5rem; padding: 10px 15px; border-radius: 8px;
+            background: rgba(255,255,255,0.05); border: 2px solid #6b7280; transition: all 0.5s;
+        }
+
+        .literal {
+            padding: 5px 10px; border-radius: 4px; font-weight: bold; background: #374151;
+            transition: all 0.5s; min-width: 40px; text-align: center;
+        }
+
+        .literal.true-eval { background: #22c55e; color: white; }
+        .literal.false-eval { background: #ef4444; color: white; opacity: 0.5; text-decoration: line-through; }
+        .literal.unit { background: #f59e0b; color: white; transform: scale(1.1); box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
+
+        .clause.satisfied { border-color: #22c55e; background: rgba(34, 197, 94, 0.1); }
+        .clause.conflict { border-color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+        .clause.unit-clause { border-color: #f59e0b; box-shadow: 0 0 15px rgba(245, 158, 11, 0.3); }
+
+        .variables {
+            display: flex; gap: 2rem; margin-top: 1rem;
+        }
+
+        .var-badge {
+            padding: 10px 20px; border-radius: 8px; font-size: 1.2rem; font-weight: bold;
+            background: #1f2937; border: 2px solid #4b5563; transition: all 0.5s;
+        }
+        .var-badge.true { border-color: #22c55e; background: rgba(34, 197, 94, 0.2); }
+        .var-badge.false { border-color: #ef4444; background: rgba(239, 68, 68, 0.2); }
+
+        .controls { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+        button { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; transition: all 0.2s ease; }
+        button:hover { transform: translateY(-2px); }
+        .btn-reset { background: #ef4444; color: white; }
+        .btn-prev { background: #6b7280; color: white; }
+        .btn-next { background: #3b82f6; color: white; }
+        .btn-auto { background: #22c55e; color: white; }
+        .btn-auto.playing { background: #f59e0b; }
+        
+        .legend { display: flex; gap: 1.5rem; justify-content: center; margin: 1rem 0; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+        .legend-color { width: 16px; height: 16px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>DPLL Algorithm: Unit Propagation</h1>
+            <p class="subtitle">Solving $(A \lor B) \land (\neg A \lor C) \land (\neg B)$</p>
+        </header>
+        
+        <div class="status-bar" id="status">Click "Next Step" to begin</div>
+        
+        <main class="visualization" id="viz">
+            <div class="formula-container" id="formula">
+                <!-- Generating dynamically -->
+            </div>
+            
+            <div class="variables">
+                <div class="var-badge" id="var-a">A = ?</div>
+                <div class="var-badge" id="var-b">B = ?</div>
+                <div class="var-badge" id="var-c">C = ?</div>
+            </div>
+        </main>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #22c55e"></div><span>Satisfied/True</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ef4444"></div><span>False/Conflict</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f59e0b"></div><span>Unit Clause / Forced</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">Reset</button>
+            <button class="btn-prev" onclick="prevStep()">← Previous</button>
+            <button class="btn-next" onclick="nextStep()">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+        </div>
+    </div>
+    
+    <script>
+        // Formula: C1=(A|B), C2=(!A|C), C3=(!B)
+        const clauses = [
+            { id: 'c1', lits: [{id:'l1a', name:'A', sign:1}, {id:'l1b', name:'B', sign:1}] },
+            { id: 'c2', lits: [{id:'l2a', name:'A', sign:-1}, {id:'l2c', name:'C', sign:1}] },
+            { id: 'c3', lits: [{id:'l3b', name:'B', sign:-1}] }
+        ];
+
+        const states = [
+            { s: 'Initial Formula. We look for any unit clauses (clauses with exactly 1 unassigned literal).', vars: {A:0, B:0, C:0}, c_cls: {}, l_cls: {} },
+            { s: 'Clause 3 is a unit clause: (!B). For the formula to be true, this clause MUST be true.', vars: {A:0, B:0, C:0}, c_cls: {'c3':'unit-clause'}, l_cls: {'l3b':'unit'} },
+            { s: 'We are forced to assign B = False. Let\'s propagate this assignment.', vars: {A:0, B:-1, C:0}, c_cls: {'c3':'satisfied'}, l_cls: {'l3b':'true-eval', 'l1b':'false-eval'} },
+            { s: 'With B=False, Clause 1 becomes (A | False), which leaves just (A). It is now a unit clause!', vars: {A:0, B:-1, C:0}, c_cls: {'c1':'unit-clause', 'c3':'satisfied'}, l_cls: {'l1a':'unit', 'l1b':'false-eval', 'l3b':'true-eval'} },
+            { s: 'We are forced to assign A = True. Let\'s propagate this.', vars: {A:1, B:-1, C:0}, c_cls: {'c1':'satisfied', 'c3':'satisfied'}, l_cls: {'l1a':'true-eval', 'l1b':'false-eval', 'l2a':'false-eval', 'l3b':'true-eval'} },
+            { s: 'With A=True, Clause 2 becomes (False | C). Only (C) is left, so it is now a unit clause.', vars: {A:1, B:-1, C:0}, c_cls: {'c1':'satisfied', 'c2':'unit-clause', 'c3':'satisfied'}, l_cls: {'l1a':'true-eval','l1b':'false-eval', 'l2a':'false-eval', 'l2c':'unit', 'l3b':'true-eval'} },
+            { s: 'We assign C = True and propagate.', vars: {A:1, B:-1, C:1}, c_cls: {'c1':'satisfied', 'c2':'satisfied', 'c3':'satisfied'}, l_cls: {'l1a':'true-eval','l1b':'false-eval', 'l2a':'false-eval', 'l2c':'true-eval', 'l3b':'true-eval'} },
+            { s: 'All clauses are satisfied! We found a valid model: A=True, B=False, C=True.', vars: {A:1, B:-1, C:1}, c_cls: {'c1':'satisfied', 'c2':'satisfied', 'c3':'satisfied'}, l_cls: {'l1a':'true-eval','l1b':'false-eval', 'l2a':'false-eval', 'l2c':'true-eval', 'l3b':'true-eval'} }
+        ];
+
+        let step = 0;
+        let maxSteps = states.length - 1;
+        let autoPlay = false, autoInterval = null;
+        
+        function initFormula() {
+            const f = document.getElementById('formula');
+            f.innerHTML = '';
+            clauses.forEach((c, idx) => {
+                let html = `<div class="clause" id="${c.id}">`;
+                html += `<span>(</span>`;
+                c.lits.forEach((l, i) => {
+                    const txt = l.sign === 1 ? l.name : `&not;${l.name}`;
+                    html += `<div class="literal" id="${l.id}">${txt}</div>`;
+                    if(i < c.lits.length - 1) html += `<span>&or;</span>`;
+                });
+                html += `<span>)</span></div>`;
+                f.innerHTML += html;
+                if(idx < clauses.length - 1) f.innerHTML += `<span>&and;</span>`;
+            });
+        }
+
+        function reset() { step = 0; autoPlay = false; clearInterval(autoInterval); document.getElementById('autoBtn').textContent = 'Auto Play'; document.getElementById('autoBtn').classList.remove('playing'); render(); }
+        function prevStep() { if (step > 0) { step--; render(); } }
+        function nextStep() { if (step < maxSteps) { step++; render(); } else { stopAuto(); } }
+        function toggleAuto() { autoPlay = !autoPlay; const btn = document.getElementById('autoBtn'); if (autoPlay) { btn.textContent = 'Pause'; btn.classList.add('playing'); autoInterval = setInterval(nextStep, 2500); } else { stopAuto(); } }
+        function stopAuto() { autoPlay = false; clearInterval(autoInterval); document.getElementById('autoBtn').textContent = 'Auto Play'; document.getElementById('autoBtn').classList.remove('playing'); }
+        
+        function render() {
+            const st = states[step];
+            document.getElementById('status').textContent = `Step ${step}: ${st.s}`;
+            
+            // Vars
+            ['A','B','C'].forEach(v => {
+                const el = document.getElementById(`var-${v.toLowerCase()}`);
+                el.className = 'var-badge';
+                if(st.vars[v] === 1) { el.textContent = `${v} = True`; el.classList.add('true'); }
+                else if(st.vars[v] === -1) { el.textContent = `${v} = False`; el.classList.add('false'); }
+                else { el.textContent = `${v} = ?`; }
+            });
+
+            // Reset classes
+            document.querySelectorAll('.clause').forEach(el => el.className = 'clause');
+            document.querySelectorAll('.literal').forEach(el => el.className = 'literal');
+
+            // Apply state classes
+            for(let c in st.c_cls) {
+                document.getElementById(c).classList.add(st.c_cls[c]);
+            }
+            for(let l in st.l_cls) {
+                document.getElementById(l).classList.add(st.l_cls[l]);
+            }
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextStep(); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
+            else if (e.key === 'r' || e.key === 'R') { reset(); }
+            else if (e.key === 'a' || e.key === 'A') { toggleAuto(); }
+        });
+        
+        initFormula();
+        render();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

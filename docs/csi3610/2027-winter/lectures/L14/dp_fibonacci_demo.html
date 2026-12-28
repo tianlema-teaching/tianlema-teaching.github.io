@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DP Fibonacci: Memoization vs Naive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e5e5e5;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #a5b4fc;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .mode-btn {
+            padding: 0.6rem 1.4rem;
+            border: 2px solid #667eea;
+            background: transparent;
+            color: #a5b4fc;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn:hover {
+            background: rgba(102, 126, 234, 0.2);
+            color: white;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #a5b4fc;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            min-height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .visualization {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 2rem;
+            min-height: 200px;
+        }
+
+        .memo-table {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .memo-cell {
+            width: 60px;
+            height: 65px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .memo-cell .idx {
+            font-size: 0.7rem;
+            color: #9ca3af;
+        }
+
+        .memo-cell .val {
+            font-size: 1rem;
+        }
+
+        .memo-cell.empty {
+            background: rgba(107, 114, 128, 0.2);
+            color: #6b7280;
+        }
+
+        .memo-cell.computing {
+            background: rgba(245, 158, 11, 0.35);
+            border-color: #f59e0b;
+            color: #fbbf24;
+        }
+
+        .memo-cell.filled {
+            background: rgba(34, 197, 94, 0.3);
+            border-color: #22c55e;
+            color: #4ade80;
+        }
+
+        .memo-cell.using {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #3b82f6;
+            color: #93c5fd;
+        }
+
+        .call-stack {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            min-height: 60px;
+        }
+
+        .call-stack h4 {
+            margin: 0 0 0.75rem 0;
+            color: #a5b4fc;
+            font-size: 0.9rem;
+        }
+
+        .calls {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .call-tag {
+            padding: 4px 10px;
+            background: rgba(99, 102, 241, 0.25);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #a5b4fc;
+            transition: all 0.3s ease;
+        }
+
+        .call-tag.active {
+            background: rgba(245, 158, 11, 0.4);
+            color: #fbbf24;
+        }
+
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn-reset {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-prev {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-next {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-auto {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-auto.playing {
+            background: #f59e0b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>DP Fibonacci: Memoization vs Naive</h1>
+            <p class="subtitle">Same recursion, with and without a table of stored results</p>
+        </header>
+
+        <div class="mode-toggle">
+            <button class="mode-btn" id="btn-naive" onclick="setMode('naive')">Naive Recursion</button>
+            <button class="mode-btn active" id="btn-memo" onclick="setMode('memo')">With Memoization</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="stat-calls">0</div>
+                <div class="stat-label">Function Calls</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="stat-target">F(6)</div>
+                <div class="stat-label">Computing</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="stat-result">?</div>
+                <div class="stat-label">Result</div>
+            </div>
+        </div>
+
+        <div class="status-bar" id="status">Click "Next Step" to compute F(6) step by step</div>
+
+        <main class="visualization">
+            <h4 id="table-label"></h4>
+            <div class="memo-table" id="memo"></div>
+            <div class="call-stack">
+                <h4>Call Stack:</h4>
+                <div class="calls" id="calls"></div>
+            </div>
+        </main>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(245, 158, 11, 0.5)"></div>
+                <span>New call</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(34, 197, 94, 0.5)"></div>
+                <span>Stored (memo) / already called (naive)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(59, 130, 246, 0.5)"></div>
+                <span>Returning a value</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(107, 114, 128, 0.3)"></div>
+                <span>Empty</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">Reset</button>
+            <button class="btn-prev" onclick="prevStep()">← Previous</button>
+            <button class="btn-next" id="btn-next" onclick="nextStep()">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+        </div>
+    </div>
+
+    <script>
+        const TARGET = 6;
+        let mode = 'memo';
+        let history = [];
+        let step = 0;
+        let autoPlay = false;
+        let autoInterval = null;
+
+        // State at each step. A stack frame is { n, vals }: vals holds the values its finished calls returned.
+        let memo, calls, callStack, callCount, result, done, computing, using;
+
+        function initState() {
+            memo = new Array(TARGET + 1).fill(null);
+            calls = new Array(TARGET + 1).fill(0);
+            callStack = [];
+            callCount = 0;
+            result = null;
+            done = false;
+            computing = new Set();
+            using = new Set();
+        }
+
+        function cloneState() {
+            return {
+                memo: [...memo],
+                calls: [...calls],
+                callStack: callStack.map(f => ({ n: f.n, vals: [...f.vals] })),
+                callCount,
+                result,
+                done,
+                computing: new Set(computing),
+                using: new Set(using),
+                statusText: document.getElementById('status').textContent
+            };
+        }
+
+        function restoreState(s) {
+            memo = [...s.memo];
+            calls = [...s.calls];
+            callStack = s.callStack.map(f => ({ n: f.n, vals: [...f.vals] }));
+            callCount = s.callCount;
+            result = s.result;
+            done = s.done;
+            computing = new Set(s.computing);
+            using = new Set(s.using);
+            document.getElementById('status').textContent = s.statusText;
+        }
+
+        function setMode(m) {
+            mode = m;
+            document.getElementById('btn-naive').classList.toggle('active', m === 'naive');
+            document.getElementById('btn-memo').classList.toggle('active', m === 'memo');
+            reset();
+        }
+
+        // With memoization a cell shows the stored value; without it, how often F(i) was called.
+        function cellText(i) {
+            if (mode === 'memo') return memo[i] !== null ? memo[i] : '?';
+            return calls[i] > 0 ? '×' + calls[i] : '–';
+        }
+
+        function render() {
+            const memoDiv = document.getElementById('memo');
+            memoDiv.innerHTML = '';
+            for (let i = 0; i <= TARGET; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'memo-cell';
+                if (computing.has(i)) cell.classList.add('computing');
+                else if (using.has(i)) cell.classList.add('using');
+                else if (mode === 'memo' ? memo[i] !== null : calls[i] > 0) cell.classList.add('filled');
+                else cell.classList.add('empty');
+                cell.innerHTML = `<span class="idx">F(${i})</span><span class="val">${cellText(i)}</span>`;
+                memoDiv.appendChild(cell);
+            }
+
+            const callsDiv = document.getElementById('calls');
+            callsDiv.innerHTML = '';
+            callStack.forEach((f, idx) => {
+                const el = document.createElement('div');
+                el.className = 'call-tag';
+                if (idx === callStack.length - 1) el.classList.add('active');
+                el.textContent = `F(${f.n})`;
+                callsDiv.appendChild(el);
+            });
+
+            document.getElementById('table-label').textContent = mode === 'memo'
+                ? 'Memo table: the stored value of F(i)'
+                : 'No table: how many times F(i) has been called';
+            document.getElementById('stat-target').textContent = `F(${TARGET})`;
+            document.getElementById('stat-calls').textContent = callCount;
+            document.getElementById('stat-result').textContent = result !== null ? result : '?';
+            document.getElementById('btn-next').disabled = done;
+        }
+
+        function call(n) {
+            callStack.push({ n, vals: [] });
+            calls[n]++;
+            callCount++;
+            computing.add(n);
+        }
+
+        // The top call returns v to the call below it.
+        function giveBack(v) {
+            callStack.pop();
+            if (callStack.length > 0) callStack[callStack.length - 1].vals.push(v);
+            else result = v;
+        }
+
+        function nextStep() {
+            if (done) return;
+            history.push(cloneState());
+            step++;
+            computing.clear();
+            using.clear();
+            const status = document.getElementById('status');
+
+            if (callStack.length === 0) {
+                call(TARGET);
+                status.textContent = `Call F(${TARGET}) [call #${callCount}]`;
+                render();
+                return;
+            }
+
+            const top = callStack[callStack.length - 1];
+            const n = top.n;
+
+            if (mode === 'memo' && top.vals.length === 0 && memo[n] !== null) {
+                using.add(n);
+                giveBack(memo[n]);
+                status.textContent = `Memo hit: F(${n}) = ${memo[n]} is already in the table. Return it, no more calls`;
+            } else if (n <= 1) {
+                if (mode === 'memo') memo[n] = n;
+                giveBack(n);
+                status.textContent = `Base case: F(${n}) = ${n}. Return`;
+            } else if (top.vals.length < 2) {
+                const child = n - 1 - top.vals.length;
+                call(child);
+                status.textContent = `F(${n}) needs F(${child}). Call F(${child}) [call #${callCount}]`;
+            } else {
+                const [a, b] = top.vals;
+                if (mode === 'memo') memo[n] = a + b;
+                using.add(n);
+                giveBack(a + b);
+                status.textContent = `F(${n}) = F(${n - 1}) + F(${n - 2}) = ${a} + ${b} = ${a + b}` +
+                    (mode === 'memo' ? '. Store it' : '. Nothing is stored');
+            }
+            checkDone();
+            render();
+        }
+
+        function prevStep() {
+            if (history.length === 0) return;
+            step--;
+            restoreState(history.pop());
+            render();
+        }
+
+        function checkDone() {
+            if (result === null) return;
+            done = true;
+            document.getElementById('status').textContent = `✅ Done! F(${TARGET}) = ${result} with ${callCount} calls. ` +
+                (mode === 'memo'
+                    ? 'With a memo, F(n) needs 2n − 1 calls: F(30) takes 59.'
+                    : 'Without a memo the number of calls explodes: F(30) takes 2,692,537.');
+            stopAuto();
+        }
+
+        function reset() {
+            initState();
+            history = [];
+            step = 0;
+            stopAuto();
+            document.getElementById('status').textContent = `Click "Next Step" to compute F(${TARGET}) step by step`;
+            render();
+        }
+
+        function toggleAuto() {
+            autoPlay = !autoPlay;
+            const btn = document.getElementById('autoBtn');
+            if (autoPlay) {
+                btn.textContent = 'Pause';
+                btn.classList.add('playing');
+                autoInterval = setInterval(() => {
+                    if (done) { stopAuto(); }
+                    else nextStep();
+                }, 600);
+            } else {
+                stopAuto();
+            }
+        }
+
+        function stopAuto() {
+            autoPlay = false;
+            clearInterval(autoInterval);
+            autoInterval = null;
+            document.getElementById('autoBtn').textContent = 'Auto Play';
+            document.getElementById('autoBtn').classList.remove('playing');
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextStep();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevStep();
+            } else if (e.key === 'r' || e.key === 'R') {
+                reset();
+            } else if (e.key === 'a' || e.key === 'A') {
+                toggleAuto();
+            }
+        });
+
+        // Initialize
+        reset();
+    </script>
+
+    <!-- Presentation tools (laser, spotlight, draw) -->
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

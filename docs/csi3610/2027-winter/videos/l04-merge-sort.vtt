@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.040
+Sorting a long list is hard.
+
+00:00:02.080 --> 00:00:05.680
+But here are two short lists that are already in order.
+
+00:00:05.720 --> 00:00:09.040
+Joining them into one sorted list is easy.
+
+00:00:09.080 --> 00:00:11.949
+Merge sort is built on this one step.
+
+00:00:11.989 --> 00:00:17.489
+The smallest item of all must be at the front of one of the two lists.
+
+00:00:17.529 --> 00:00:19.429
+So we compare only the two fronts.
+
+00:00:19.469 --> 00:00:21.689
+The smaller one goes down.
+
+00:00:21.729 --> 00:00:26.209
+Then we compare the new fronts, and again the smaller one goes down.
+
+00:00:26.249 --> 00:00:29.129
+Every step puts one item in its place.
+
+00:00:29.169 --> 00:00:33.188
+So merging n items takes about n steps.
+
+00:00:33.228 --> 00:00:36.828
+But where do two sorted lists come from?
+
+00:00:36.868 --> 00:00:38.328
+Cut the list in half.
+
+00:00:38.368 --> 00:00:45.848
+Cut each half in half again, and again, until every piece is a single item.
+
+00:00:45.888 --> 00:00:48.987
+One item alone is always in order.
+
+00:00:49.027 --> 00:00:50.187
+Now we go back up.
+
+00:00:50.227 --> 00:00:52.747
+Merge the single items into sorted pairs.
+
+00:00:52.787 --> 00:00:55.807
+Merge the pairs into sorted groups of four.
+
+00:00:55.847 --> 00:00:59.824
+Merge the two groups of four, and the whole list is in order.
+
+00:00:59.864 --> 00:01:02.224
+The program says the same in a few lines.
+
+00:01:02.264 --> 00:01:03.284
+Find the middle.
+
+00:01:03.324 --> 00:01:06.964
+Sort the left half and the right half, with the same program.
+
+00:01:07.004 --> 00:01:09.305
+Then merge the two halves.
+
+00:01:09.345 --> 00:01:10.445
+What does this cost?
+
+00:01:10.485 --> 00:01:13.525
+The last merge puts eight items in place.
+
+00:01:13.565 --> 00:01:17.625
+One level lower, there are two merges, with four items each.
+
+00:01:17.665 --> 00:01:18.785
+That is eight again.
+
+00:01:18.825 --> 00:01:21.725
+Then four merges with two items each.
+
+00:01:21.765 --> 00:01:23.665
+Eight again.
+
+00:01:23.705 --> 00:01:26.285
+The pieces get smaller, but there are more of them.
+
+00:01:26.325 --> 00:01:30.782
+So every level costs the same: n steps.
+
+00:01:30.822 --> 00:01:32.162
+And how many levels are there?
+
+00:01:32.202 --> 00:01:36.862
+We can cut eight in half three times: four, two, one.
+
+00:01:36.902 --> 00:01:39.402
+That is log n.
+
+00:01:39.442 --> 00:01:41.962
+The single items at the bottom need no merging.
+
+00:01:42.002 --> 00:01:45.042
+So the total is about n times log n.
+
+00:01:45.082 --> 00:01:48.910
+Here it is eight times three, twenty-four steps.
+
+00:01:48.950 --> 00:01:51.950
+One million items need only twenty levels.
+
+00:01:51.990 --> 00:01:54.890
+That is about twenty million steps.
+
+00:01:54.930 --> 00:01:59.770
+Insertion sort, on a reversed list, would need about five hundred billion.
+
+00:02:00.270 --> 00:02:03.030
+Divide, conquer, combine.
+
+00:02:03.070 --> 00:02:08.390
+Cutting in half gives only log n levels, and every level costs n.
+
+00:02:08.430 --> 00:02:13.810
+So merge sort takes n log n steps, whatever the order of the list.

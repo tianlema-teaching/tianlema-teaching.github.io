@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insertion Sort Visualization</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            margin: 0 0 10px 0;
+            font-size: 1.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background: #f5f3ff;
+            border: 1px solid #c4b5fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            min-height: 55px;
+        }
+
+        .viz-area {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 6px;
+            padding: 30px 10px;
+            background: #f8fafc;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            min-height: 220px;
+        }
+
+        .bar {
+            width: 55px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .bar.unsorted {
+            background: linear-gradient(180deg, #94a3b8, #64748b);
+        }
+
+        .bar.sorted {
+            background: linear-gradient(180deg, #4ade80, #22c55e);
+        }
+
+        .bar.current {
+            background: linear-gradient(180deg, #f97316, #ea580c);
+            box-shadow: 0 0 15px rgba(249, 115, 22, 0.5);
+        }
+
+        .bar.comparing {
+            background: linear-gradient(180deg, #60a5fa, #3b82f6);
+        }
+
+        .bar.shifting {
+            animation: shiftRight 0.3s;
+        }
+
+        @keyframes shiftRight {
+            0% {
+                transform: translateX(-30px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        .bar .idx {
+            position: absolute;
+            bottom: -22px;
+            font-size: 11px;
+            color: #64748b;
+            font-weight: normal;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #7c3aed;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #64748b;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-color {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        button:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📊 Insertion Sort</h1>
+        <p class="subtitle">Sort by inserting each element into its correct position</p>
+
+        <div class="info-box">
+            <strong>How it works:</strong>
+            Start from position 1. Take the current element (key) and insert it into the sorted portion on the left by
+            shifting larger elements to the right.
+        </div>
+
+        <div class="status" id="status">Click "Next Step" to start sorting.</div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="comparisons">0</div>
+                <div class="stat-label">Comparisons</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="shifts">0</div>
+                <div class="stat-label">Shifts</div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(180deg, #4ade80, #22c55e);"></div> Sorted
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(180deg, #f97316, #ea580c);"></div> Key
+                (inserting)
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(180deg, #60a5fa, #3b82f6);"></div>
+                Comparing
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(180deg, #94a3b8, #64748b);"></div> Unsorted
+            </div>
+        </div>
+
+        <p style="text-align: center; font-size: 0.85rem; color: #64748b;">Positions start at 0, as in Java.</p>
+        <div class="viz-area" id="viz"></div>
+
+        <div class="controls">
+            <button onclick="reset()">🔄 Reset</button>
+            <button onclick="step()" id="btn-next">▶️ Next Step</button>
+            <button onclick="play()">⏩ Auto Play</button>
+        </div>
+    </div>
+
+    <script>
+        const INITIAL = [64, 34, 25, 12, 22, 11, 90];
+        let arr = [...INITIAL];
+        const MAX_H = 150;
+
+        let i = 1;           // current position
+        let j = 0;           // comparison index
+        let key = null;      // current key being inserted
+        let phase = 'pick';  // 'pick', 'compare', 'shift', 'insert', 'done'
+        let comparisons = 0;
+        let shifts = 0;
+        let playInterval = null;
+
+        function render() {
+            const viz = document.getElementById('viz');
+            viz.innerHTML = '';
+            const maxVal = Math.max(...INITIAL);
+
+            arr.forEach((val, idx) => {
+                const h = (val / maxVal) * MAX_H + 30;
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.height = `${h}px`;
+                bar.textContent = val;
+
+                if (idx === j && phase === 'compare') bar.classList.add('comparing');
+                else if (idx < i && phase !== 'done') bar.classList.add('sorted');
+                else if (idx === i && phase !== 'done' && phase !== 'insert') bar.classList.add('current');
+                else if (phase === 'done') bar.classList.add('sorted');
+                else bar.classList.add('unsorted');
+
+                const idxLabel = document.createElement('span');
+                idxLabel.className = 'idx';
+                idxLabel.textContent = idx;
+                bar.appendChild(idxLabel);
+
+                viz.appendChild(bar);
+            });
+
+            document.getElementById('comparisons').textContent = comparisons;
+            document.getElementById('shifts').textContent = shifts;
+        }
+
+        function step() {
+            if (phase === 'done') return;
+            const status = document.getElementById('status');
+
+            if (phase === 'pick') {
+                if (i >= arr.length) {
+                    phase = 'done';
+                    status.textContent = `✅ Sorted! Total: ${comparisons} comparisons, ${shifts} shifts.`;
+                    document.getElementById('btn-next').disabled = true;
+                    if (playInterval) clearInterval(playInterval);
+                    render();
+                    return;
+                }
+                key = arr[i];
+                j = i - 1;
+                status.textContent = `Pick key = ${key} at position ${i}. Will insert into sorted portion [0..${i - 1}].`;
+                phase = 'compare';
+            } else if (phase === 'compare') {
+                if (j >= 0) {
+                    comparisons++;
+                    if (arr[j] > key) {
+                        status.textContent = `Compare: ${arr[j]} > ${key}? YES. Shift ${arr[j]} right.`;
+                        phase = 'shift';
+                    } else {
+                        status.textContent = `Compare: ${arr[j]} > ${key}? NO. Insert ${key} at position ${j + 1}.`;
+                        phase = 'insert';
+                    }
+                } else {
+                    status.textContent = `Reached start. Insert ${key} at position 0.`;
+                    phase = 'insert';
+                }
+            } else if (phase === 'shift') {
+                arr[j + 1] = arr[j];
+                shifts++;
+                j--;
+                status.textContent = j >= 0 ? `Shifted. Now check position ${j}.` : 'Shifted. No elements left to compare.';
+                phase = 'compare';
+            } else if (phase === 'insert') {
+                arr[j + 1] = key;
+                status.textContent = `Inserted ${key} at position ${j + 1}. ✓`;
+                i++;
+                phase = 'pick';
+            }
+
+            render();
+        }
+
+        function reset() {
+            arr = [...INITIAL];
+            i = 1;
+            j = 0;
+            key = null;
+            phase = 'pick';
+            comparisons = 0;
+            shifts = 0;
+            document.getElementById('btn-next').disabled = false;
+            document.getElementById('status').textContent = 'Click "Next Step" to start sorting.';
+            if (playInterval) { clearInterval(playInterval); playInterval = null; }
+            render();
+        }
+
+        function play() {
+            if (playInterval) { clearInterval(playInterval); playInterval = null; return; }
+            playInterval = setInterval(() => {
+                if (phase === 'done') { clearInterval(playInterval); playInterval = null; }
+                else step();
+            }, 700);
+        }
+
+        render();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

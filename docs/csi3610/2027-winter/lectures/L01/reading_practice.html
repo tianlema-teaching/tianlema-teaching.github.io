@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reading &amp; Practice - Lecture 01: Introduction</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .solution {
+            display: none;
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 0;
+            font: inherit;
+            color: blue;
+            text-decoration: underline;
+        }
+
+        pre {
+            background: #f3f4f6;
+            padding: 10px 14px;
+            border-radius: 4px;
+            overflow-x: auto;
+            line-height: 1.45;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 10px 0;
+            background: #fff;
+        }
+
+        th,
+        td {
+            border: 1px solid #d1d5db;
+            padding: 5px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #ecfdf5;
+        }
+    </style>
+    <script>
+        function toggle(id, button) {
+            var x = document.getElementById(id);
+            var show = x.style.display !== "block";
+            x.style.display = show ? "block" : "none";
+            button.textContent = show ? "Hide Answer" : "Show Answer";
+        }
+    </script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            options: { ignoreHtmlClass: 'no-math' }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 1: Course Introduction &amp; Fundamentals</a></nav>
+    <h1>Lecture 01: Reading &amp; Practice</h1>
+    <h2>What to Read</h2>
+    <p>Textbook: <em>Introduction to Algorithms</em>, 4th edition (Cormen, Leiserson, Rivest, Stein).</p>
+    <ul>
+        <li>Chapter 1: the role of algorithms in computing</li>
+        <li>Section 2.1: insertion sort (the pseudocode conventions are there too)</li>
+        <li>Section 2.2: analyzing algorithms</li>
+        <li>Appendix A: summations (arithmetic and geometric series)</li>
+    </ul>
+    <h2>Practice Problems</h2>
+    <p>The problems get harder. Try each one on paper before you open the answer.</p>
+
+    <div class="problem">
+        <h3>1. Estimate a Logarithm</h3>
+        <p>Between which two whole numbers is $\lg 100$?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol1', this)">Show Answer</button>
+        <div id="sol1" class="solution">
+            <p><strong>Between 6 and 7</strong>, because $2^6 = 64 \lt 100 \lt 128 = 2^7$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>2. Input, Output, Edge Cases</h3>
+        <p>Describe the problem "is this number prime?" as input and output. Which small input is easy to get wrong?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol2', this)">Show Answer</button>
+        <div id="sol2" class="solution">
+            <p><strong>Input:</strong> a positive integer $n$. <strong>Output:</strong> true if $n$ is prime, false otherwise.</p>
+            <p><strong>Edge case:</strong> $n = 1$ is not prime. ($n = 2$ is prime, and it is the only even one.)</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>3. Splitting an Odd-Sized Array</h3>
+        <p>An array has 13 elements. Split it into two halves, keep the <strong>larger</strong> half, and repeat until 1 element is left. How many splits?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol3', this)">Show Answer</button>
+        <div id="sol3" class="solution">
+            <p>$13 \to 7 \to 4 \to 2 \to 1$: <strong>4 splits</strong>. This is $\lceil \lg 13 \rceil = 4$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>4. Best and Worst Input for Insertion Sort</h3>
+        <p>How many comparisons does Insertion Sort make on 100 different numbers that are (a) already sorted, (b) sorted in reverse?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol4', this)">Show Answer</button>
+        <div id="sol4" class="solution">
+            <p><strong>(a) 99.</strong> Each key is compared once with its left neighbour.</p>
+            <p><strong>(b) 4950.</strong> The keys need $1 + 2 + \dots + 99 = \frac{99 \cdot 100}{2}$ comparisons.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>5. Equal Elements</h3>
+        <p>Sort $[3a, 1, 3b, 2]$ with Insertion Sort. $3a$ and $3b$ are both the number 3; the letters only show which is which. Do they keep their order?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol5', this)">Show Answer</button>
+        <div id="sol5" class="solution">
+            <p>$[1, 3a, 3b, 2]$, then $3b$ stays (the test $3a \gt 3b$ is false), then 2 moves in front of both: $[1, 2, 3a, 3b]$.</p>
+            <p><strong>Yes.</strong> A sort that keeps the order of equal elements is called <strong>stable</strong>. If the test were $\ge$ instead of $\gt$, $3b$ would move in front of $3a$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>6. Find a Counterexample</h3>
+        <p>Someone finds the largest element like this: "Look at each pair of neighbours. Whenever $A[i] \gt A[i+1]$, remember $A[i]$. Return the last number that you remembered." Show that this is wrong.</p>
+        <button type="button" class="show-btn" onclick="toggle('sol6', this)">Show Answer</button>
+        <div id="sol6" class="solution">
+            <p>$[5, 1, 3, 2]$: $5 \gt 1$, remember 5. $1 \gt 3$ is false. $3 \gt 2$, remember 3. It returns <strong>3</strong>, but the largest is 5.</p>
+            <p>One counterexample is enough to show that an algorithm is incorrect. Many good examples are not enough to show that it is correct.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>7. Random Order</h3>
+        <p>Four different numbers are in random order. What is the chance that Insertion Sort makes no shift at all?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol7', this)">Show Answer</button>
+        <div id="sol7" class="solution">
+            <p>No shift happens only if the array is already sorted. There are $4! = 24$ orders, and one of them is sorted: <strong>1/24</strong>.</p>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

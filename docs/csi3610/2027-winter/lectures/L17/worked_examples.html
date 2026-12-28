@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Worked Examples - Reductions and NP-Completeness</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1 { border-bottom: 3px solid #10b981; padding-bottom: 10px; color: #064e3b; }
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+        .example-title { font-size: 1.2em; font-weight: bold; color: #047857; }
+        .example-body { padding: 20px; }
+        .problem { margin-bottom: 15px; color: #1f2937; }
+        .solution { background: #f9fafb; padding: 15px; border-radius: 6px; border-left: 4px solid #10b981; }
+        .takeaway { margin-top: 15px; font-weight: 600; color: #064e3b; }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: center; }
+        th { background: #f5f5f5; }
+        td.l, th.l { text-align: left; }
+        td.hit { background: #d1fae5; font-weight: bold; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 17: NP-Completeness</a></nav>
+    <h1>Worked Examples: Reductions and NP-Completeness</h1>
+    <p>Before you read a solution, say aloud: which problem do we translate, and into which one?</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: Which direction do we need?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Vertex Cover is known to be NP-hard. We want to show that a new problem $X$ is NP-hard. A student gives a correct polynomial-time reduction from $X$ to Vertex Cover ($X \le_p$ Vertex Cover). Is the proof finished?</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p><b>No.</b> $X \le_p$ Vertex Cover says: whoever can solve Vertex Cover can solve $X$. So $X$ is <b>not harder</b> than Vertex Cover. $X$ could still be very easy.</p>
+                <p>Example: let $X$ be "Is the number $x$ even?". Look at $x$. If it is even, output a small graph that has a vertex cover of size 1 (one edge, $k = 1$). If it is odd, output a graph that has none (a triangle, $k = 1$). This is a correct reduction $X \le_p$ Vertex Cover, and still $X$ is trivial.</p>
+                <p>We need the other direction: Vertex Cover $\le_p X$. Take <b>any</b> graph and number $k$, and build an instance of $X$ with the same YES/NO answer.</p>
+            </div>
+            <div class="takeaway">Takeaway: Start from the known hard problem and translate it INTO the new problem.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: Independent Set → Vertex Cover</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Graph $G$ has vertices 1 to 6 and edges 1–2, 2–3, 3–4, 1–4, 4–5, 5–6. Question: does $G$ have an independent set of size 3? Translate this into a Vertex Cover question and check both directions.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p><b>Translation:</b> keep the graph, and ask for a vertex cover of size $|V| - k = 6 - 3 = 3$.</p>
+                <p><b>⟹</b> $\{1, 3, 5\}$ is independent: no edge has both ends in it. So every edge has at least one end in the rest, $\{2, 4, 6\}$:</p>
+                <table><tr><th class=l>edge</th><th>1–2</th><th>2–3</th><th>3–4</th><th>1–4</th><th>4–5</th><th>5–6</th></tr><tr><td class=l>end in {2, 4, 6}</td><td>2</td><td>2</td><td>4</td><td>4</td><td>4</td><td>6</td></tr></table>
+                <p>So $\{2, 4, 6\}$ is a vertex cover of size 3 ✓</p>
+                <p><b>⟸</b> Start with a vertex cover. Two vertices <b>outside</b> the cover cannot be joined, because nobody would cover that edge. So the vertices outside form an independent set ✓</p>
+            </div>
+            <div class="takeaway">Takeaway: Same graph, other side: S is independent exactly if V without S is a vertex cover.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: Hamiltonian Cycle → TSP</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p>Translate the two graphs into TSP instances with cost limit $K = 5$. $G_1$: A–C, B–C, B–E, D–E, A–D, A–B. $G_2$: A–C, B–C, C–D, D–E, C–E.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p><b>Translation:</b> the cities are the vertices. Distance 1 for an edge of $G$, distance 2 for a pair that is not an edge. $K = |V| = 5$.</p>
+                <p>$G_1$:</p>
+                <table><tr><th class=l></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr><tr><td class=l><b>A</b></td><td>–</td><td>1</td><td>1</td><td>1</td><td>2</td></tr><tr><td class=l><b>B</b></td><td>1</td><td>–</td><td>1</td><td>2</td><td>1</td></tr><tr><td class=l><b>C</b></td><td>1</td><td>1</td><td>–</td><td>2</td><td>2</td></tr><tr><td class=l><b>D</b></td><td>1</td><td>2</td><td>2</td><td>–</td><td>1</td></tr><tr><td class=l><b>E</b></td><td>2</td><td>1</td><td>2</td><td>1</td><td>–</td></tr></table>
+                <p>The tour A, C, B, E, D, A uses only edges of $G_1$. Cost $1+1+1+1+1 = 5 \le K$: <b>YES</b>. The tour is a Hamiltonian cycle of $G_1$ ✓</p>
+                <p>$G_2$:</p>
+                <table><tr><th class=l></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr><tr><td class=l><b>A</b></td><td>–</td><td>2</td><td>1</td><td>2</td><td>2</td></tr><tr><td class=l><b>B</b></td><td>2</td><td>–</td><td>1</td><td>2</td><td>2</td></tr><tr><td class=l><b>C</b></td><td>1</td><td>1</td><td>–</td><td>1</td><td>1</td></tr><tr><td class=l><b>D</b></td><td>2</td><td>2</td><td>1</td><td>–</td><td>1</td></tr><tr><td class=l><b>E</b></td><td>2</td><td>2</td><td>1</td><td>1</td><td>–</td></tr></table>
+                <p>In $G_2$, vertex A has only one edge, so no cycle can go through A. No Hamiltonian cycle. The cheapest tour costs 7 (for example A, C, E, D, B, A: $1+1+1+2+2$). $7 \gt 5$: <b>NO</b> ✓</p>
+                <p>Why it always works: a tour has 5 steps and each costs at least 1. Cost 5 is possible only if every step is an edge of $G$.</p>
+            </div>
+            <div class="takeaway">Takeaway: Both answers agree in both cases. A reduction must translate YES to YES and NO to NO.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: Partition → Subset Sum</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p><b>Partition:</b> can we split the numbers 3, 5, 7, 9, 10 into two groups with the same sum? Translate this into Subset Sum. What does this reduction prove?</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p><b>Translation:</b> the sum of all numbers is 34. Keep the numbers and set the target $T = 34 / 2 = 17$. (If the sum is odd, the answer is NO. Then output any NO instance, for example the number 2 with target 1.)</p>
+                <p><b>⟹</b> If two groups have the same sum, each group has sum 17. So there is a subset with sum 17.</p>
+                <p><b>⟸</b> If a subset has sum 17, the other numbers have sum $34 - 17 = 17$. So we have two equal groups.</p>
+                <p>Here: $7 + 10 = 17$ and $3 + 5 + 9 = 17$. Both answers are YES ✓</p>
+                <p>We proved Partition $\le_p$ Subset Sum. So Subset Sum is <b>at least as hard as</b> Partition.</p>
+            </div>
+            <div class="takeaway">Takeaway: Partition is a special case of Subset Sum. A reduction from a special case to the general problem is often easy.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: A complete NP-completeness proof: Set Cover</span>
+        </div>
+        <div class="example-body">
+            <div class="problem"><strong>❓ Problem</strong>
+                <p><b>Set Cover:</b> given a set $U$, some subsets of $U$, and a number $k$. Can we choose at most $k$ of the subsets so that together they contain every element of $U$? Prove that Set Cover is NP-complete. Use Vertex Cover.</p>
+            </div>
+            <div class="solution"><strong>💡 Solution</strong>
+                <p><b>Step 1: Set Cover is in NP.</b> Certificate: the chosen subsets. Check that there are at most $k$ and that every element of $U$ is in one of them. Polynomial ✓</p>
+                <p><b>Step 2: Vertex Cover $\le_p$ Set Cover.</b> Given a graph $G$ and $k$. Let $U$ be the set of <b>edges</b>. For each <b>vertex</b> $v$ make one subset: all edges that touch $v$. Keep $k$.</p>
+                <p>Example: $G$ has the edges e1 = p–q, e2 = q–r, e3 = p–r, e4 = r–s, e5 = s–t, and $k = 3$.</p>
+                <table><tr><th>vertex</th><th>subset of edges</th></tr><tr><td>p</td><td class=hit>{e1, e3}</td></tr><tr><td>q</td><td>{e1, e2}</td></tr><tr><td>r</td><td class=hit>{e2, e3, e4}</td></tr><tr><td>s</td><td class=hit>{e4, e5}</td></tr><tr><td>t</td><td>{e5}</td></tr></table>
+                <p>Vertex cover $\{p, r, s\}$ ↔ the three green subsets, which contain e1 to e5 ✓</p>
+                <p><b>⟹</b> If $k$ vertices touch all edges, their $k$ subsets contain all edges. <b>⟸</b> If $k$ subsets contain all edges, their $k$ vertices touch all edges.</p>
+                <p>The translation reads the graph once: polynomial ✓</p>
+            </div>
+            <div class="takeaway">Takeaway: A complete proof has: in NP, the translation, both directions, polynomial time.</div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

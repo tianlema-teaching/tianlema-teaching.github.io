@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Substitution Method - Step by Step Proof</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #11111b 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #cdd6f4;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #f5c2e7, #cba6f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a6adc8;
+            margin-bottom: 25px;
+        }
+
+        .problem-panel {
+            background: rgba(203, 166, 247, 0.1);
+            border: 1px solid rgba(203, 166, 247, 0.3);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .problem-title {
+            font-size: 0.9em;
+            color: #cba6f7;
+            margin-bottom: 10px;
+        }
+
+        .recurrence {
+            font-size: 1.4em;
+            text-align: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .guess-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .guess-label {
+            color: #a6adc8;
+        }
+
+        .guess-display {
+            background: rgba(166, 227, 161, 0.1);
+            border: 1px solid rgba(166, 227, 161, 0.3);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1.2em;
+            color: #a6e3a1;
+        }
+
+        .presets-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .preset-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            color: #cdd6f4;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            background: rgba(203, 166, 247, 0.2);
+            border-color: #cba6f7;
+        }
+
+        .whiteboard {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            min-height: 500px;
+        }
+
+        .whiteboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.1em;
+            color: #89b4fa;
+        }
+
+        .step-indicator {
+            background: rgba(137, 180, 250, 0.1);
+            border: 1px solid rgba(137, 180, 250, 0.3);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            color: #89b4fa;
+        }
+
+        .proof-content {
+            font-size: 1.1em;
+            line-height: 2.2;
+        }
+
+        .proof-line {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.5s ease;
+        }
+
+        .proof-line.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .line-number {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(137, 180, 250, 0.15);
+            border-radius: 50%;
+            font-size: 0.8em;
+            color: #89b4fa;
+            flex-shrink: 0;
+        }
+
+        .line-content {
+            flex: 1;
+        }
+
+        .math {
+            font-family: 'Times New Roman', serif;
+            font-size: 1.15em;
+        }
+
+        .annotation {
+            display: inline-block;
+            background: rgba(249, 226, 175, 0.1);
+            border: 1px solid rgba(249, 226, 175, 0.3);
+            color: #f9e2af;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            margin-left: 15px;
+        }
+
+        .highlight {
+            background: rgba(250, 179, 135, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #fab387;
+        }
+
+        .success-box {
+            background: rgba(166, 227, 161, 0.1);
+            border: 1px solid rgba(166, 227, 161, 0.3);
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-top: 20px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .success-box.visible {
+            opacity: 1;
+        }
+
+        .success-box .check {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .success-text {
+            color: #a6e3a1;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #cba6f7, #a855f7);
+            color: #1e1e2e;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(203, 166, 247, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #cdd6f4;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .method-intro {
+            background: rgba(137, 180, 250, 0.1);
+            border: 1px solid rgba(137, 180, 250, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .method-intro h3 {
+            color: #89b4fa;
+            margin-bottom: 10px;
+        }
+
+        .method-intro ol {
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+
+        .section-box {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .section-label {
+            font-size: 0.8em;
+            color: #a6adc8;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script src="../../../../vendor/mathjax-3.2.2/tex-svg.js" async></script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📝 Substitution Method</h1>
+        <p class="subtitle">Like a whiteboard proof: Guess, then verify with induction</p>
+
+        <div class="method-intro">
+            <h3>How Substitution Method Works</h3>
+            <ol>
+                <li><strong>Guess</strong> the form of the solution (e.g., O(n log n))</li>
+                <li><strong>Assume</strong> it holds for smaller values (Inductive Hypothesis)</li>
+                <li><strong>Substitute</strong> into the recurrence</li>
+                <li><strong>Prove</strong> it holds for n (find constants that work)</li>
+                <li><strong>Check the base case</strong> with the same constants</li>
+            </ol>
+        </div>
+
+        <div class="problem-panel">
+            <div class="problem-title">📌 Problem: Solve this recurrence</div>
+            <div class="recurrence" id="recurrence">T(n) = 2T(n/2) + n</div>
+            <div class="guess-section">
+                <span class="guess-label">Our guess:</span>
+                <span class="guess-display" id="guess">T(n) = O(n log n)</span>
+            </div>
+            <div class="presets-row">
+                <button class="preset-btn" onclick="setExample('mergesort')">Merge Sort: 2T(n/2) + n</button>
+                <button class="preset-btn" onclick="setExample('binsearch')">Binary Search: T(n/2) + 1</button>
+                <button class="preset-btn" onclick="setExample('quadratic')">Root-Heavy: 2T(n/2) + n²</button>
+            </div>
+        </div>
+
+        <div class="whiteboard">
+            <div class="whiteboard-header">
+                <div class="section-title">✏️ Proof Walkthrough</div>
+                <div class="step-indicator" id="stepIndicator">Step 0 / 0</div>
+            </div>
+
+            <div class="proof-content" id="proofContent">
+                <!-- Proof lines will be dynamically inserted -->
+            </div>
+
+            <div class="success-box" id="successBox">
+                <div class="check">✅</div>
+                <div class="success-text">Proof Complete! We have shown T(n) = O(n log n)</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-secondary" onclick="reset()">🔄 Reset</button>
+            <button class="btn-primary" onclick="nextStep()" id="btnNext">▶️ Next Line</button>
+            <button class="btn-secondary" onclick="showAll()">⏩ Show All</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        let proofSteps = [];
+        let currentExample = 'mergesort';
+
+        const examples = {
+            mergesort: {
+                recurrence: 'T(n) = 2T(n/2) + n',
+                guess: 'T(n) = O(n log n)',
+                result: 'T(n) = O(n log n)',
+                steps: [
+                    {
+                        section: 'Inductive Hypothesis',
+                        content: 'Assume T(k) ≤ c·k·log(k) for all 2 ≤ k < n',
+                        annotation: 'This is our guess for smaller inputs'
+                    },
+                    {
+                        section: 'Goal',
+                        content: 'Show that T(n) ≤ c·n·log(n)',
+                        annotation: 'What we need to prove'
+                    },
+                    {
+                        section: 'Substitution',
+                        content: 'T(n) = 2T(n/2) + n',
+                        annotation: 'Start with the recurrence'
+                    },
+                    {
+                        content: 'T(n) ≤ 2·[c·(n/2)·log(n/2)] + n',
+                        annotation: 'Apply inductive hypothesis to T(n/2)'
+                    },
+                    {
+                        content: 'T(n) ≤ c·n·log(n/2) + n',
+                        annotation: 'Simplify: 2·(n/2) = n'
+                    },
+                    {
+                        content: 'T(n) ≤ c·n·(log n - log 2) + n',
+                        annotation: 'log(n/2) = log n - log 2 = log n - 1'
+                    },
+                    {
+                        content: 'T(n) ≤ c·n·log n - c·n + n',
+                        annotation: 'Distribute c·n'
+                    },
+                    {
+                        section: 'Key Step',
+                        content: 'T(n) ≤ c·n·log n - (c-1)·n',
+                        annotation: 'Factor out n'
+                    },
+                    {
+                        section: 'Constraint',
+                        content: 'Need: -(c-1)·n ≤ 0',
+                        annotation: 'For T(n) ≤ c·n·log n to hold'
+                    },
+                    {
+                        content: 'This requires: c ≥ 1',
+                        annotation: 'So c-1 ≥ 0, making -(c-1)·n ≤ 0'
+                    },
+                    {
+                        section: 'Base Case',
+                        content: 'T(1) = 1, so T(2) = 2·1 + 2 = 4. Need 4 ≤ c·2·log 2 = 2c, so c ≥ 2',
+                        annotation: 'Start at n = 2: at n = 1 the bound is c·1·log 1 = 0'
+                    },
+                    {
+                        section: 'Conclusion',
+                        content: 'T(n) ≤ 2·n·log n for all n ≥ 2 ✓',
+                        annotation: 'c = 2 satisfies both conditions (n a power of 2)'
+                    }
+                ]
+            },
+            binsearch: {
+                recurrence: 'T(n) = T(n/2) + 1',
+                guess: 'T(n) = O(log n)',
+                result: 'T(n) = O(log n)',
+                steps: [
+                    {
+                        section: 'Inductive Hypothesis',
+                        content: 'Assume T(k) ≤ c·log(k) for all 2 ≤ k < n',
+                        annotation: 'Our guess: logarithmic'
+                    },
+                    {
+                        section: 'Goal',
+                        content: 'Show that T(n) ≤ c·log(n)',
+                        annotation: 'What we need to prove'
+                    },
+                    {
+                        section: 'Substitution',
+                        content: 'T(n) = T(n/2) + 1',
+                        annotation: 'Start with the recurrence'
+                    },
+                    {
+                        content: 'T(n) ≤ c·log(n/2) + 1',
+                        annotation: 'Apply inductive hypothesis'
+                    },
+                    {
+                        content: 'T(n) ≤ c·(log n - 1) + 1',
+                        annotation: 'log(n/2) = log n - 1'
+                    },
+                    {
+                        content: 'T(n) ≤ c·log n - c + 1',
+                        annotation: 'Distribute'
+                    },
+                    {
+                        section: 'Constraint',
+                        content: 'Need: -c + 1 ≤ 0',
+                        annotation: 'For T(n) ≤ c·log n to hold'
+                    },
+                    {
+                        content: 'This requires: c ≥ 1',
+                        annotation: 'The induction step works for any c ≥ 1'
+                    },
+                    {
+                        section: 'Base Case',
+                        content: 'T(1) = 1, so T(2) = 1 + 1 = 2. Need 2 ≤ c·log 2 = c, so c ≥ 2',
+                        annotation: 'Start at n = 2: at n = 1 the bound is c·log 1 = 0'
+                    },
+                    {
+                        section: 'Conclusion',
+                        content: 'T(n) ≤ 2·log n for all n ≥ 2 ✓',
+                        annotation: 'c = 2 satisfies both conditions. Binary search is O(log n)!'
+                    }
+                ]
+            },
+            quadratic: {
+                recurrence: 'T(n) = 2T(n/2) + n²',
+                guess: 'T(n) = O(n²)',
+                result: 'T(n) = O(n²)',
+                steps: [
+                    {
+                        section: 'Inductive Hypothesis',
+                        content: 'Assume T(k) ≤ c·k² for all k < n',
+                        annotation: 'Guess: quadratic'
+                    },
+                    {
+                        section: 'Goal',
+                        content: 'Show that T(n) ≤ c·n²',
+                        annotation: 'What we need to prove'
+                    },
+                    {
+                        section: 'Substitution',
+                        content: 'T(n) = 2T(n/2) + n²',
+                        annotation: 'Start with the recurrence'
+                    },
+                    {
+                        content: 'T(n) ≤ 2·c·(n/2)² + n²',
+                        annotation: 'Apply inductive hypothesis'
+                    },
+                    {
+                        content: 'T(n) ≤ 2·c·(n²/4) + n²',
+                        annotation: '(n/2)² = n²/4'
+                    },
+                    {
+                        content: 'T(n) ≤ c·n²/2 + n²',
+                        annotation: '2·(1/4) = 1/2'
+                    },
+                    {
+                        content: 'T(n) ≤ (c/2 + 1)·n²',
+                        annotation: 'Factor out n²'
+                    },
+                    {
+                        section: 'Constraint',
+                        content: 'Need: c/2 + 1 ≤ c',
+                        annotation: 'For T(n) ≤ c·n² to hold'
+                    },
+                    {
+                        content: '1 ≤ c/2 → c ≥ 2',
+                        annotation: 'Solve for c'
+                    },
+                    {
+                        section: 'Base Case',
+                        content: 'T(1) = 1 ≤ c·1² holds for c ≥ 1',
+                        annotation: 'Here n = 1 is fine, because 1² = 1 is not 0'
+                    },
+                    {
+                        section: 'Conclusion',
+                        content: 'T(n) ≤ 2·n² for all n ≥ 1 ✓',
+                        annotation: 'c = 2 satisfies both conditions. This is O(n²)!'
+                    }
+                ]
+            }
+        };
+
+        function setExample(name) {
+            currentExample = name;
+            reset();
+        }
+
+        function renderProof() {
+            const example = examples[currentExample];
+            document.getElementById('recurrence').textContent = example.recurrence;
+            document.getElementById('guess').textContent = example.guess;
+
+            const container = document.getElementById('proofContent');
+            container.innerHTML = '';
+
+            proofSteps = example.steps;
+
+            proofSteps.forEach((step, idx) => {
+                const lineDiv = document.createElement('div');
+                lineDiv.className = 'proof-line';
+                lineDiv.id = `line-${idx}`;
+
+                let html = `<div class="line-number">${idx + 1}</div>`;
+                html += `<div class="line-content">`;
+
+                if (step.section) {
+                    html += `<div class="section-label">${step.section}</div>`;
+                }
+
+                html += `<span class="math">${step.content}</span>`;
+
+                if (step.annotation) {
+                    html += `<span class="annotation">${step.annotation}</span>`;
+                }
+
+                html += `</div>`;
+                lineDiv.innerHTML = html;
+                container.appendChild(lineDiv);
+            });
+
+            document.getElementById('stepIndicator').textContent = `Step 0 / ${proofSteps.length}`;
+            document.getElementById('successBox').classList.remove('visible');
+            document.getElementById('successBox').querySelector('.success-text').textContent =
+                `Proof Complete! We have shown ${example.result}`;
+        }
+
+        function nextStep() {
+            if (currentStep < proofSteps.length) {
+                const line = document.getElementById(`line-${currentStep}`);
+                line.classList.add('visible');
+                currentStep++;
+                document.getElementById('stepIndicator').textContent = `Step ${currentStep} / ${proofSteps.length}`;
+            }
+
+            if (currentStep >= proofSteps.length) {
+                document.getElementById('btnNext').disabled = true;
+                setTimeout(() => {
+                    document.getElementById('successBox').classList.add('visible');
+                }, 500);
+            }
+        }
+
+        function showAll() {
+            proofSteps.forEach((_, idx) => {
+                setTimeout(() => {
+                    const line = document.getElementById(`line-${idx}`);
+                    line.classList.add('visible');
+                    currentStep = idx + 1;
+                    document.getElementById('stepIndicator').textContent = `Step ${currentStep} / ${proofSteps.length}`;
+
+                    if (currentStep >= proofSteps.length) {
+                        document.getElementById('btnNext').disabled = true;
+                        setTimeout(() => {
+                            document.getElementById('successBox').classList.add('visible');
+                        }, 500);
+                    }
+                }, 300 * idx);
+            });
+        }
+
+        function reset() {
+            currentStep = 0;
+            document.getElementById('btnNext').disabled = false;
+            renderProof();
+        }
+
+        // Initialize
+        renderProof();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision Lab</title>
+<meta name="description" content="From belief to action: Bayes' rule, Bayesian networks, expected utility, value of information">
+<style>
+:root {
+  --bg: #000000; --fg: #FFFFFF; --muted: #D6D7D6; --gray: #7F7F7F; --rule: #595959;
+  --green: #92D050; --blue: #00A2FF; --yellow: #FAE232; --good: #1DB100; --bad: #EE220C;
+  --track: #2B2B2B;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: Arial, Helvetica, sans-serif; font-size: 20px; line-height: 1.35; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 10px 24px 16px; }
+header .titles { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 20px; row-gap: 2px; }
+h1 { margin: 0; font-size: 30px; line-height: 1.15; }
+.subtitle { margin: 0; color: var(--muted); font-size: 18px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+.tab { font: inherit; font-size: 19px; color: var(--muted); background: #000; border: 1px solid var(--rule); border-radius: 8px; padding: 6px 14px; cursor: pointer; line-height: 1.2; }
+.tab:hover { color: var(--fg); border-color: var(--muted); }
+.tab .key { color: var(--gray); font-size: 15px; margin-right: 6px; }
+.tab[aria-selected="true"] { background: var(--fg); color: #000; border-color: var(--fg); font-weight: bold; }
+.tab[aria-selected="true"] .key { color: #595959; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+h2 { margin: 12px 0 2px; font-size: 26px; line-height: 1.2; }
+.lead { margin: 0 0 10px; color: var(--muted); font-size: 18px; max-width: 1180px; }
+.how { margin: 6px 0 0; color: var(--gray); font-size: 16px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px 36px; align-items: start; }
+.cols.net { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+.ctl { margin: 0 0 6px; }
+.ctl .lab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.ctl label { color: var(--muted); font-size: 18px; }
+.ctl output { font-weight: bold; font-size: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+input[type=range] { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--blue); cursor: pointer; background: transparent; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 2px 0 10px; }
+.btnrow .lbl { color: var(--muted); font-size: 18px; margin-right: 2px; }
+.btn { font: inherit; font-size: 18px; color: var(--fg); background: #000; border: 1px solid var(--rule); border-radius: 6px; padding: 5px 12px; cursor: pointer; line-height: 1.25; }
+.btn:hover { border-color: var(--muted); }
+.btn[aria-pressed="true"] { background: var(--fg); color: #000; border-color: var(--fg); }
+.btn:disabled { opacity: .4; cursor: default; }
+select { font: inherit; font-size: 18px; color: var(--fg); background: #000; border: 1px solid var(--rule); border-radius: 6px; padding: 4px 8px; max-width: 100%; }
+.bigrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; }
+.biglab { font-size: 24px; color: var(--muted); }
+.big { font-size: 60px; font-weight: bold; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.mid { font-size: 30px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.y { color: var(--yellow); } .g { color: var(--green); } .b { color: var(--blue); } .r { color: var(--bad); }
+.m { color: var(--muted); } .gr { color: var(--gray); } .w { color: var(--fg); }
+.interp { margin: 4px 0 8px; font-size: 20px; }
+.math { font-size: 18px; color: var(--muted); line-height: 1.45; margin: 8px 0; }
+.math > div { margin: 0 0 2px; }
+.math .ind { padding-left: 1.4em; }
+.math b { color: var(--fg); }
+.note { font-size: 17px; color: var(--muted); margin: 4px 0; }
+.box { border: 1px solid var(--rule); border-radius: 8px; padding: 10px 14px; margin: 0 0 12px; }
+.box h3 { margin: 0 0 6px; font-size: 20px; }
+svg { display: block; }
+.chart { width: 100%; height: auto; }
+.chartwrap { width: 100%; }
+/* tab 1 */
+#b-grid { width: 100%; height: auto; max-width: 660px; margin: 4px 0; }
+#b-grid .c-sp { fill: #EE220C; }
+#b-grid .c-sn { fill: #000; stroke: #EE220C; stroke-width: 1.5; }
+#b-grid .c-hp { fill: #FAE232; }
+#b-grid .c-hn { fill: #3A3A3A; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 17px; color: var(--muted); margin: 4px 0; }
+.legend b { color: var(--fg); }
+.sw { display: inline-block; width: 15px; height: 15px; vertical-align: -2px; margin-right: 6px; border-radius: 2px; }
+.sw-sp { background: #EE220C; } .sw-sn { border: 2px solid #EE220C; } .sw-hp { background: #FAE232; } .sw-hn { background: #3A3A3A; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 6px 0 2px; }
+.chain .step { text-align: center; }
+.chain .v { font-size: 26px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.chain .l { font-size: 14px; color: var(--gray); }
+.chain .last .v { color: var(--yellow); }
+.chain .arr { color: var(--gray); font-size: 24px; }
+/* tab 2 */
+.netsvg { width: 100%; height: auto; max-height: 450px; }
+.netsvg .node { cursor: pointer; outline: none; }
+.netsvg .node:focus-visible .box { stroke: var(--blue); stroke-width: 5; }
+.hstrip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 18px; color: var(--muted); }
+.hstrip .hc b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.hstrip .hc.cur, .hstrip .hc.cur b { color: var(--yellow); }
+.hstrip .arr { color: var(--gray); }
+.sstats { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: baseline; margin: 6px 0; font-size: 18px; color: var(--muted); }
+.sstats b { font-size: 26px; font-variant-numeric: tabular-nums; }
+.cpts { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 10px; }
+.cpt { border: 1px solid var(--rule); border-radius: 6px; padding: 6px 10px; font-size: 16px; }
+.cpt .h { color: var(--muted); margin-bottom: 2px; }
+.cpt table { border-collapse: collapse; }
+.cpt td, .cpt th { padding: 1px 8px; text-align: center; font-variant-numeric: tabular-nums; }
+.cpt th { color: var(--gray); font-weight: normal; }
+.status { min-height: 1.4em; font-size: 17px; margin: 4px 0 0; }
+/* tables */
+.utable { border-collapse: collapse; font-size: 18px; margin: 2px 0 10px; }
+.utable th, .utable td { border: 1px solid var(--rule); padding: 4px 8px; text-align: center; }
+.utable thead th { color: var(--muted); font-weight: normal; }
+.utable tbody th { text-align: left; }
+.utable input { width: 4.2em; font: inherit; font-size: 20px; color: var(--fg); background: #000; border: 1px solid #3A3A3A; border-radius: 4px; padding: 2px 6px; text-align: right; }
+.utable input.invalid { border-color: var(--bad); }
+.ucap { font-size: 16px; color: var(--gray); margin: 0 0 2px; }
+.scroll-x { overflow-x: auto; max-width: 100%; }
+.rtable { border-collapse: collapse; font-size: 18px; width: 100%; margin: 4px 0; }
+.rtable th, .rtable td { border-bottom: 1px solid var(--rule); padding: 4px 8px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rtable th { color: var(--muted); font-weight: normal; }
+.rtable th:first-child, .rtable td:first-child { text-align: left; }
+.swl { display: inline-block; width: 22px; height: 4px; vertical-align: 5px; margin-right: 8px; }
+.swl-b { background: var(--blue); } .swl-w { background: var(--fg); } .swl-y { background: var(--yellow); } .swl-g { background: var(--gray); }
+.swd { display: inline-block; width: 13px; height: 13px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; }
+.chartleg { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 16px; color: var(--muted); margin: 0 0 4px; }
+footer { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--rule); color: var(--gray); font-size: 15px; }
+@media (max-width: 900px) {
+  .cols, .cols.net { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  body { font-size: 17px; }
+  .wrap { padding: 10px 16px 14px; }
+  h1 { font-size: 26px; }
+  .subtitle { font-size: 15px; }
+  .tabs { gap: 6px; }
+  .tab { font-size: 15px; padding: 5px 9px; }
+  .tab .key { font-size: 13px; margin-right: 4px; }
+  h2 { font-size: 21px; }
+  .lead { font-size: 16px; }
+  .big { font-size: 48px; }
+  .biglab { font-size: 19px; }
+  .mid { font-size: 24px; }
+  .math { font-size: 15.5px; }
+  .ctl label { font-size: 16px; }
+  .ctl output { font-size: 19px; }
+  .btn, select { font-size: 16px; padding: 4px 9px; }
+  .interp { font-size: 17px; }
+  .legend, .note, .hstrip, .sstats { font-size: 15px; }
+  .rtable, .utable { font-size: 15px; }
+  .rtable th, .rtable td:first-child { white-space: normal; }
+  .rtable th, .rtable td { padding: 3px 3px; }
+  .rtable { font-size: 14px; }
+  .sep { display: none; }
+  .utable input { font-size: 17px; width: 3.8em; }
+  .chain .v { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="titles">
+    <h1>Decision Lab</h1>
+    <p class="subtitle">From belief to action: Bayes' rule, Bayesian networks, expected utility, value of information</p>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Lab sections">
+    <button class="tab" role="tab" id="tab-bayes" aria-controls="panel-bayes" data-tab="bayes"><span class="key">1</span>Bayes: 1,000 people</button>
+    <button class="tab" role="tab" id="tab-network" aria-controls="panel-network" data-tab="network"><span class="key">2</span>Bayesian network</button>
+    <button class="tab" role="tab" id="tab-decide" aria-controls="panel-decide" data-tab="decide"><span class="key">3</span>Expected utility</button>
+    <button class="tab" role="tab" id="tab-risk" aria-controls="panel-risk" data-tab="risk"><span class="key">4</span>Risk</button>
+    <button class="tab" role="tab" id="tab-voi" aria-controls="panel-voi" data-tab="voi"><span class="key">5</span>Value of information</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============================================================ 1. Bayes -->
+<section id="panel-bayes" role="tabpanel" aria-labelledby="tab-bayes" hidden>
+  <h2>Bayes' rule: 1,000 people take a test</h2>
+  <p class="lead">A positive test raises the belief, but how far depends on how rare the disease is. Each square is one person.</p>
+  <div class="cols">
+    <div>
+      <div class="ctl"><div class="lab"><label for="b-prev">Prevalence P(sick)</label><output id="b-prev-out" for="b-prev"></output></div>
+        <input type="range" id="b-prev" min="0.001" max="0.2" step="0.001" value="0.01"></div>
+      <div class="ctl"><div class="lab"><label for="b-sens">Sensitivity P(+ | sick)</label><output id="b-sens-out" for="b-sens"></output></div>
+        <input type="range" id="b-sens" min="0.5" max="1" step="0.01" value="0.9"></div>
+      <div class="ctl"><div class="lab"><label for="b-fpr">False-positive rate P(+ | healthy)</label><output id="b-fpr-out" for="b-fpr"></output></div>
+        <input type="range" id="b-fpr" min="0" max="0.3" step="0.005" value="0.09"></div>
+      <div class="btnrow" id="b-k" role="group" aria-label="Positive tests in a row">
+        <span class="lbl">Positive tests in a row</span>
+        <button class="btn" data-k="1">1</button><button class="btn" data-k="2">2</button><button class="btn" data-k="3">3</button>
+      </div>
+      <div class="chain" id="b-chain"></div>
+      <div class="note" id="b-yest">Yesterday's posterior is today's prior (test errors independent given the disease).</div>
+      <div class="math" id="b-math" aria-live="polite"></div>
+      <div class="note" id="b-lr"></div>
+    </div>
+    <div>
+      <div class="bigrow"><span class="biglab" id="b-biglab">P(sick | +)</span><span class="big y" id="b-post" aria-live="polite"></span><span class="m" id="b-ratio"></span></div>
+      <p class="interp" id="b-interp"></p>
+      <div class="note" id="b-pop"></div>
+      <svg id="b-grid" viewBox="0 0 500 200" role="img" aria-label="Grid of 1,000 people coloured by disease and test result"></svg>
+      <div class="legend" id="b-legend"></div>
+      <p class="how">How to read this: only red and yellow squares tested positive; the big number is red / (red + yellow).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 2. Network -->
+<section id="panel-network" role="tabpanel" aria-labelledby="tab-network" hidden>
+  <h2>Bayesian network: evidence moves beliefs both ways</h2>
+  <p class="lead">Click a node to observe it: unknown → true → false → unknown. The others show P(true | evidence), summed exactly over every matching world.</p>
+  <div class="btnrow">
+    <span class="lbl">Network</span>
+    <span id="n-nets" class="btnrow" style="margin:0"><button class="btn" data-net="sprinkler">Sprinkler</button><button class="btn" data-net="alarm">Alarm (made-up numbers)</button></span>
+    <span class="gr sep" aria-hidden="true">|</span>
+    <span id="n-presets" class="btnrow" style="margin:0"></span>
+  </div>
+  <div class="cols net">
+    <div>
+      <svg id="n-graph" class="netsvg" viewBox="0 0 600 400" role="group" aria-label="Bayesian network graph"></svg>
+      <p class="status" id="n-status"></p>
+      <p class="how">How to read this: yellow = observed; blue bar = probability the node is true given what is observed.</p>
+    </div>
+    <div>
+      <div class="box">
+        <div class="btnrow" style="margin:0 0 4px"><label class="lbl" for="n-query">Query node</label><select id="n-query"></select><span class="gr" style="font-size:16px">history of this query, newest last</span></div>
+        <div id="n-hist" class="hstrip"></div>
+      </div>
+      <div class="box">
+        <h3>Sampling</h3>
+        <div class="note">Rejection sampling: draw from the network top-down, keep samples that match the evidence, count.</div>
+        <div class="btnrow" style="margin:6px 0 2px">
+          <button class="btn" id="n-s1">Draw 1,000 samples</button><button class="btn" id="n-s10">+10,000</button><button class="btn" id="n-s0">Reset</button>
+        </div>
+        <div class="sstats">
+          <span id="n-s-q" class="w"></span>
+          <span>estimate <b class="b" id="n-s-est">–</b></span>
+          <span>exact <b class="y" id="n-s-exact">–</b></span>
+        </div>
+        <div class="note" id="n-s-kept"></div>
+        <div class="chartwrap"><svg id="n-s-plot" class="chart" role="img" aria-label="Running estimate against the exact value"></svg></div>
+      </div>
+    </div>
+  </div>
+  <div class="cpts" id="n-cpts" aria-label="Conditional probability tables"></div>
+</section>
+
+<!-- ============================================================ 3. Expected utility -->
+<section id="panel-decide" role="tabpanel" aria-labelledby="tab-decide" hidden>
+  <h2>Expected utility: from belief to action</h2>
+  <p class="lead">A belief is not a decision. Weigh each action's utility by the probability of each state, then pick the action with the larger expected utility (EU).</p>
+  <div class="btnrow" id="d-presets"><span class="lbl">Preset</span><button class="btn" data-p="umbrella">Umbrella</button><button class="btn" data-p="treat">Treat</button></div>
+  <div class="cols">
+    <div>
+      <p class="ucap">Utility U(action, state): made-up 0-100 scores, editable</p>
+      <div class="scroll-x" id="d-table"></div>
+      <div class="ctl"><div class="lab"><label for="d-p" id="d-p-lab">Belief p</label><output id="d-p-out" for="d-p"></output></div>
+        <input type="range" id="d-p" min="0" max="1" step="0.001" value="0.3"></div>
+      <div class="btnrow" id="d-quick"></div>
+      <div class="math" id="d-eu"></div>
+      <div class="bigrow"><span class="biglab">Best action</span><span class="big g" id="d-best" style="font-size:52px" aria-live="polite"></span><span class="m" id="d-why"></span></div>
+      <div class="math" id="d-rule"></div>
+    </div>
+    <div>
+      <div class="chartleg" id="d-leg"></div>
+      <div class="chartwrap"><svg id="d-chart" class="chart" role="img" aria-label="Expected utility of each action against the belief"></svg></div>
+      <p class="how">How to read this: each line is one action's EU; at your belief (dashed line) pick the higher line. The lines cross at the threshold.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 4. Risk -->
+<section id="panel-risk" role="tabpanel" aria-labelledby="tab-risk" hidden>
+  <h2>Risk: the shape of the utility curve</h2>
+  <p class="lead">Win $X with probability q (else $0), or take a sure $S? With a concave utility, the sure thing can win at equal expected money.</p>
+  <div class="cols">
+    <div>
+      <div class="btnrow" id="r-shapes" role="group" aria-label="Utility shape">
+        <span class="lbl">U(x) =</span><button class="btn" data-s="sqrt">√x (risk-averse)</button><button class="btn" data-s="linear">x (risk-neutral)</button><button class="btn" data-s="square">x² (risk-seeking)</button>
+      </div>
+      <div class="ctl"><div class="lab"><label for="r-x">Prize X</label><output id="r-x-out" for="r-x"></output></div>
+        <input type="range" id="r-x" min="100" max="10000" step="100" value="1000"></div>
+      <div class="ctl"><div class="lab"><label for="r-q">Win probability q</label><output id="r-q-out" for="r-q"></output></div>
+        <input type="range" id="r-q" min="0" max="1" step="0.01" value="0.5"></div>
+      <div class="ctl"><div class="lab"><label for="r-s">Sure amount S</label><output id="r-s-out" for="r-s"></output></div>
+        <input type="range" id="r-s" min="0" max="1000" step="10" value="500"></div>
+      <div class="math" id="r-math"></div>
+      <div class="bigrow"><span class="biglab">Preferred</span><span class="mid g" id="r-choice" aria-live="polite"></span></div>
+      <div class="math" id="r-cemath"></div>
+    </div>
+    <div>
+      <div class="bigrow"><span class="biglab">Certainty equivalent CE</span><span class="big y" id="r-ce"></span></div>
+      <div class="chartleg"><span><span class="swl swl-b"></span>U(x)</span><span><span class="swl swl-g"></span>chord</span><span><span class="swd" style="background:#fff"></span>gamble</span><span><span class="swd" style="background:var(--yellow)"></span>CE</span><span><span class="swd" style="background:var(--green)"></span>sure amount (green if preferred)</span></div>
+      <div class="chartwrap"><svg id="r-chart" class="chart" role="img" aria-label="Utility curve with the gamble, the sure amount and the certainty equivalent"></svg></div>
+      <p class="how">How to read this: the gamble's EU lies on the straight chord; the CE is where the curve reaches the same height.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 5. VOI -->
+<section id="panel-voi" role="tabpanel" aria-labelledby="tab-voi" hidden>
+  <h2>Value of information: is it worth looking first?</h2>
+  <p class="lead">Looking is worth something only if a result could change what you do. VOI = best EU after looking − best EU now (never negative).</p>
+  <div class="btnrow" id="v-presets"><span class="lbl">Preset</span><button class="btn" data-p="umbrella">Umbrella + forecast</button><button class="btn" data-p="treat">Treat + test</button></div>
+  <div class="cols">
+    <div>
+      <div class="ctl"><div class="lab"><label for="v-prior" id="v-prior-lab">Prior</label><output id="v-prior-out" for="v-prior"></output></div>
+        <input type="range" id="v-prior" min="0" max="1" step="0.001" value="0.3"></div>
+      <div class="ctl"><div class="lab"><label for="v-a" id="v-a-lab">P(result 1 | bad)</label><output id="v-a-out" for="v-a"></output></div>
+        <input type="range" id="v-a" min="0" max="1" step="0.01" value="0.8"></div>
+      <div class="ctl"><div class="lab"><label for="v-b" id="v-b-lab">P(result 1 | good)</label><output id="v-b-out" for="v-b"></output></div>
+        <input type="range" id="v-b" min="0" max="1" step="0.01" value="0.1"></div>
+      <div class="chartleg" style="margin-top:8px"><span><span class="swl swl-y"></span>VOI of this test / forecast</span><span><span class="swl swl-g"></span>EVPI (perfect information)</span><span><span class="sw" style="background:#2A2A2A;border:1px solid #595959"></span>VOI = 0: the result cannot change the action</span></div>
+      <div class="chartwrap"><svg id="v-chart" class="chart" role="img" aria-label="Value of information and of perfect information against the prior"></svg></div>
+      <div class="note" id="v-zone"></div>
+    </div>
+    <div>
+      <div class="bigrow"><span class="biglab">VOI</span><span class="big y" id="v-voi" aria-live="polite"></span><span class="m">EVPI <b class="mid w" id="v-evpi"></b></span></div>
+      <p class="interp" id="v-expl"></p>
+      <div class="scroll-x"><table class="rtable" id="v-results"></table></div>
+      <div class="note" id="v-policy"></div>
+      <div class="math" id="v-math"></div>
+      <p class="ucap">Utility U(action, state), editable</p>
+      <div class="scroll-x" id="v-table"></div>
+    </div>
+  </div>
+  <p class="how">How to read this: x = prior belief in the bad state, dashed line = current prior. Looking is worth it only where the yellow curve is above zero.</p>
+</section>
+</main>
+
+<footer>CSI 4130/5130 Artificial Intelligence · Lecture 11</footer>
+</div>
+
+<!-- Pure math only (no page access, no randomness except an injected rand). support/lab/test_lab.mjs loads this block. -->
+<script id="lab-math">
+var LabMath = (function () {
+  'use strict';
+
+  /* ------------------------------------------------ formatting */
+  function fixed(x, d) {
+    if (typeof x !== 'number' || !isFinite(x)) return '–';
+    var s = x.toFixed(d);
+    if (/^-0(\.0+)?$/.test(s)) s = s.slice(1);
+    return s.replace('-', '−');
+  }
+  function trimNum(x, d) {
+    var s = fixed(x, d);
+    return s.indexOf('.') < 0 ? s : s.replace(/0+$/, '').replace(/\.$/, '');
+  }
+  function group(x) {
+    if (typeof x !== 'number' || !isFinite(x)) return '–';
+    var r = Math.round(Math.abs(x));
+    return (x < 0 && r > 0 ? '−' : '') + String(r).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  var fmt = {
+    fixed: fixed,
+    trimNum: trimNum,
+    group: group,
+    pct: function (x, d) { return fixed(100 * x, d == null ? 1 : d) + '%'; },
+    pctTrim: function (x, d) { return trimNum(100 * x, d == null ? 1 : d) + '%'; },
+    p2: function (x) { return fixed(x, 2); },
+    p3: function (x) { return fixed(x, 3); },
+    u1: function (x) { return fixed(x, 1); },
+    util: function (x) { return Math.abs(x) >= 10000 ? group(x) : fixed(x, 1); },
+    money: function (x) {
+      if (typeof x !== 'number' || !isFinite(x)) return '–';
+      var r = Math.round(Math.abs(x));
+      return (x < 0 && r > 0 ? '−' : '') + '$' + group(r);
+    }
+  };
+
+  /* ------------------------------------------------ 1. Bayes' rule (test errors independent given the disease) */
+  function pPositive(prior, sens, fpr) { return prior * sens + (1 - prior) * fpr; }
+
+  function posterior(prior, sens, fpr, positives, negatives) {
+    var k = positives == null ? 1 : positives, m = negatives || 0;
+    var a = prior * Math.pow(sens, k) * Math.pow(1 - sens, m);
+    var b = (1 - prior) * Math.pow(fpr, k) * Math.pow(1 - fpr, m);
+    return a + b > 0 ? a / (a + b) : NaN;
+  }
+
+  function posteriorChain(prior, sens, fpr, k) {
+    var out = [prior];
+    for (var i = 0; i < k; i++) out.push(posterior(out[i], sens, fpr, 1, 0));
+    return out;
+  }
+
+  // expected numbers out of n people; "positive" = positive on all k tests
+  function expectedCounts(prior, sens, fpr, k, n) {
+    var sick = n * prior, healthy = n - sick;
+    var sickPos = sick * Math.pow(sens, k), healthyPos = healthy * Math.pow(fpr, k);
+    return { sick: sick, healthy: healthy, sickPos: sickPos, sickNeg: sick - sickPos, healthyPos: healthyPos, healthyNeg: healthy - healthyPos };
+  }
+
+  // whole people for the picture (sick rounded first, then the positives inside each group)
+  function gridCounts(prior, sens, fpr, k, n) {
+    var sick = Math.round(n * prior), healthy = n - sick;
+    var sickPos = Math.min(sick, Math.round(sick * Math.pow(sens, k)));
+    var healthyPos = Math.min(healthy, Math.round(healthy * Math.pow(fpr, k)));
+    return { sick: sick, healthy: healthy, sickPos: sickPos, sickNeg: sick - sickPos, healthyPos: healthyPos, healthyNeg: healthy - healthyPos };
+  }
+
+  /* ------------------------------------------------ 2. Bayesian networks: exact enumeration and rejection sampling */
+  // vars are listed parents-first; cpt maps the parents' values ('T'/'F', in order) to P(var = true | parents)
+  var NETS = {
+    sprinkler: { title: 'Sprinkler', vars: [
+      { id: 'C', name: 'Cloudy', parents: [], cpt: { '': 0.5 } },
+      { id: 'S', name: 'Sprinkler', parents: ['C'], cpt: { T: 0.1, F: 0.5 } },
+      { id: 'R', name: 'Rain', parents: ['C'], cpt: { T: 0.8, F: 0.2 } },
+      { id: 'W', name: 'Wet grass', parents: ['S', 'R'], cpt: { TT: 0.99, TF: 0.90, FT: 0.90, FF: 0 } }
+    ] },
+    alarm: { title: 'Alarm', vars: [
+      { id: 'B', name: 'Burglary', parents: [], cpt: { '': 0.01 } },
+      { id: 'E', name: 'Earthquake', parents: [], cpt: { '': 0.02 } },
+      { id: 'A', name: 'Alarm', parents: ['B', 'E'], cpt: { TT: 0.95, TF: 0.94, FT: 0.29, FF: 0.001 } }
+    ] }
+  };
+
+  function cptKey(v, world) {
+    var s = '';
+    for (var i = 0; i < v.parents.length; i++) s += world[v.parents[i]] ? 'T' : 'F';
+    return s;
+  }
+  function pTrue(v, world) { return v.cpt[cptKey(v, world)]; }
+
+  function jointProbability(net, world) {
+    var p = 1;
+    for (var i = 0; i < net.vars.length; i++) {
+      var v = net.vars[i], t = pTrue(v, world);
+      p *= world[v.id] ? t : 1 - t;
+    }
+    return p;
+  }
+
+  // P(evidence) and P(X = true | evidence) for every X, summing the joint over all 2^n worlds
+  function enumerate(net, evidence) {
+    var vars = net.vars, n = vars.length, pe = 0, num = {}, i, m;
+    evidence = evidence || {};
+    for (i = 0; i < n; i++) num[vars[i].id] = 0;
+    for (m = 0; m < (1 << n); m++) {
+      var world = {}, ok = true;
+      for (i = 0; i < n; i++) {
+        var val = ((m >> i) & 1) === 1, id = vars[i].id;
+        if (Object.prototype.hasOwnProperty.call(evidence, id) && evidence[id] !== val) { ok = false; break; }
+        world[id] = val;
+      }
+      if (!ok) continue;
+      var p = jointProbability(net, world);
+      pe += p;
+      for (i = 0; i < n; i++) if (world[vars[i].id]) num[vars[i].id] += p;
+    }
+    var marg = {};
+    for (i = 0; i < n; i++) marg[vars[i].id] = pe > 0 ? num[vars[i].id] / pe : NaN;
+    return { pEvidence: pe, marginals: marg };
+  }
+
+  function query(net, q, evidence) { return enumerate(net, evidence).marginals[q]; }
+
+  function sampleWorld(net, rand) {
+    var w = {};
+    for (var i = 0; i < net.vars.length; i++) w[net.vars[i].id] = rand() < pTrue(net.vars[i], w);
+    return w;
+  }
+
+  // adds n draws to the accumulator {drawn, kept, hits}; estimate = hits / kept
+  function rejectionSample(net, q, evidence, n, rand, acc) {
+    acc = acc || { drawn: 0, kept: 0, hits: 0 };
+    var keys = Object.keys(evidence || {});
+    for (var j = 0; j < n; j++) {
+      var w = sampleWorld(net, rand), ok = true;
+      acc.drawn++;
+      for (var i = 0; i < keys.length; i++) if (w[keys[i]] !== evidence[keys[i]]) { ok = false; break; }
+      if (ok) { acc.kept++; if (w[q]) acc.hits++; }
+    }
+    return acc;
+  }
+
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ------------------------------------------------ 3. Expected utility: U[a] = [U(a, bad), U(a, good)], p = P(bad) */
+  function expectedUtility(row, p) { return p * row[0] + (1 - p) * row[1]; }
+
+  // index of the better action, or -1 for a tie
+  function bestAction(U, p) {
+    var e0 = expectedUtility(U[0], p), e1 = expectedUtility(U[1], p);
+    if (Math.abs(e0 - e1) <= 1e-9 * Math.max(1, Math.abs(e0), Math.abs(e1))) return -1;
+    return e0 > e1 ? 0 : 1;
+  }
+
+  // where the best action switches: t = F / (F + M)
+  function threshold(U) {
+    var dBad = U[0][0] - U[1][0], dGood = U[0][1] - U[1][1];
+    if (dBad === 0 && dGood === 0) return { kind: 'same' };
+    if (dBad * dGood >= 0) {
+      return { kind: 'dominant', best: (dBad > 0 || dGood > 0) ? 0 : 1, tieAt: dBad === 0 ? 1 : (dGood === 0 ? 0 : null) };
+    }
+    var prot = dBad > 0 ? 0 : 1, other = 1 - prot;
+    var F = U[other][1] - U[prot][1];   // cost of a false alarm: protecting when the state is good
+    var M = U[prot][0] - U[other][0];   // cost of a miss: not protecting when the state is bad
+    return { kind: 'cross', protective: prot, other: other, F: F, M: M, t: F / (F + M) };
+  }
+
+  /* ------------------------------------------------ 4. Risk */
+  var SHAPES = {
+    sqrt: { u: function (x) { return Math.sqrt(x); }, inv: function (y) { return y * y; } },
+    linear: { u: function (x) { return x; }, inv: function (y) { return y; } },
+    square: { u: function (x) { return x * x; }, inv: function (y) { return Math.sqrt(y); } }
+  };
+
+  // gamble: X with probability q, else 0; versus a sure amount S
+  function lottery(shape, X, q, S) {
+    var s = SHAPES[shape];
+    var uX = s.u(X), u0 = s.u(0), eu = q * uX + (1 - q) * u0, uS = s.u(S);
+    var em = q * X, ce = s.inv(eu);
+    var tol = 1e-9 * Math.max(1, Math.abs(uS));
+    return { uX: uX, u0: u0, euLottery: eu, uSure: uS, expectedMoney: em, ce: ce, premium: em - ce,
+      prefer: Math.abs(eu - uS) <= tol ? 'tie' : (eu > uS ? 'lottery' : 'sure') };
+  }
+
+  /* ------------------------------------------------ 5. Value of information
+     a = P(result 1 | bad), b = P(result 1 | good); result 0 is "result 1", result 1 is the other result */
+  function voiAnalysis(prior, a, b, U) {
+    var pS = [prior, 1 - prior];
+    var lik = [[a, b], [1 - a, 1 - b]];          // lik[result][state]
+    var euNow = [expectedUtility(U[0], prior), expectedUtility(U[1], prior)];
+    var aNow = euNow[0] >= euNow[1] ? 0 : 1;
+    var results = [], voi = 0;
+    for (var r = 0; r < 2; r++) {
+      // J[act] = sum over states of P(state) P(result | state) U(act, state)
+      var J = [0, 1].map(function (act) { return pS[0] * lik[r][0] * U[act][0] + pS[1] * lik[r][1] * U[act][1]; });
+      var pr = pS[0] * lik[r][0] + pS[1] * lik[r][1];
+      var best = J[0] === J[1] ? aNow : (J[0] > J[1] ? 0 : 1);
+      voi += J[best] - J[aNow];                  // regret form: exactly 0 when the result keeps the action
+      results.push({ pResult: pr, post: pr > 0 ? pS[0] * lik[r][0] / pr : NaN,
+        eu: pr > 0 ? [J[0] / pr, J[1] / pr] : [NaN, NaN], best: best });
+    }
+    var evpi = pS[0] * (Math.max(U[0][0], U[1][0]) - U[aNow][0]) + pS[1] * (Math.max(U[0][1], U[1][1]) - U[aNow][1]);
+    return { results: results, euNow: euNow, aNow: aNow, bestNow: euNow[aNow], voi: voi,
+      euWith: euNow[aNow] + voi, euPerfect: euNow[aNow] + evpi, evpi: evpi };
+  }
+
+  // the priors for which one look can change the action (VOI > 0), and the peak (at the threshold)
+  function testZone(U, a, b) {
+    var th = threshold(U);
+    if (th.kind !== 'cross' || a === b) return null;
+    var t = th.t;
+    var p1 = t * b / (t * b + (1 - t) * a);                     // posterior after result 1 equals t
+    var p2 = t * (1 - b) / (t * (1 - b) + (1 - t) * (1 - a));   // posterior after the other result equals t
+    return { lo: Math.min(p1, p2), hi: Math.max(p1, p2), peak: t, peakValue: voiAnalysis(t, a, b, U).voi };
+  }
+
+  function voiCurve(U, a, b, n) {
+    var xs = [], i;
+    for (i = 0; i <= n; i++) xs.push(i / n);
+    var z = testZone(U, a, b);
+    if (z) xs.push(z.lo, z.hi, z.peak);
+    var th = threshold(U);
+    if (th.kind === 'cross') xs.push(th.t);
+    xs.sort(function (x, y) { return x - y; });
+    var out = [];
+    for (i = 0; i < xs.length; i++) {
+      if (i > 0 && xs[i] - xs[i - 1] < 1e-12) continue;
+      var r = voiAnalysis(xs[i], a, b, U);
+      out.push({ p: xs[i], voi: r.voi, evpi: r.evpi });
+    }
+    return out;
+  }
+
+  return {
+    fmt: fmt,
+    pPositive: pPositive, posterior: posterior, posteriorChain: posteriorChain,
+    expectedCounts: expectedCounts, gridCounts: gridCounts,
+    NETS: NETS, pTrue: pTrue, jointProbability: jointProbability, enumerate: enumerate, query: query,
+    sampleWorld: sampleWorld, rejectionSample: rejectionSample, mulberry32: mulberry32,
+    expectedUtility: expectedUtility, bestAction: bestAction, threshold: threshold,
+    SHAPES: SHAPES, lottery: lottery,
+    voiAnalysis: voiAnalysis, testZone: testZone, voiCurve: voiCurve
+  };
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var L = window.LabMath, F = L.fmt;
+  var C = { fg: '#FFFFFF', muted: '#D6D7D6', gray: '#7F7F7F', rule: '#595959', green: '#92D050', blue: '#00A2FF',
+    yellow: '#FAE232', good: '#1DB100', bad: '#EE220C', grid: '#2B2B2B', shade: '#2A2A2A' };
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function num(x) { return F.trimNum(x, 2); }
+
+  /* ------------------------------------------------ SVG helpers */
+  function T(x, y, str, o) {
+    o = o || {};
+    return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" fill="' + (o.fill || C.muted) + '" font-size="' + (o.size || 16) +
+      '" text-anchor="' + (o.anchor || 'start') + '"' + (o.weight ? ' font-weight="' + o.weight + '"' : '') + '>' + esc(str) + '</text>';
+  }
+  function Ln(x1, y1, x2, y2, stroke, w, extra) {
+    return '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) +
+      '" stroke="' + stroke + '" stroke-width="' + w + '"' + (extra || '') + '/>';
+  }
+  function Dot(x, y, r, fill, stroke) {
+    return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + fill + '" stroke="' + (stroke || '#000') + '" stroke-width="2"/>';
+  }
+  function Poly(pts, stroke, w, extra) {
+    return '<polyline fill="none" stroke="' + stroke + '" stroke-width="' + w + '" stroke-linejoin="round" stroke-linecap="round" points="' +
+      pts.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '"' + (extra || '') + '/>';
+  }
+  function lin(d0, d1, r0, r1) { return function (v) { return r0 + (v - d0) * (r1 - r0) / (d1 - d0); }; }
+  function textW(str, size) { return String(str).length * size * 0.56; }
+  function ticks(lo, hi, count) {
+    var raw = (hi - lo) / count, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    var st = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p, out = [];
+    for (var v = Math.ceil(lo / st - 1e-9) * st; v <= hi + st * 1e-9; v += st) out.push(+v.toFixed(10));
+    return out;
+  }
+  // size the viewBox to the real pixel width so text stays at its true size
+  function fit(svg, ratio, minH, maxH) {
+    var w = svg.parentNode.getBoundingClientRect().width;
+    if (!w) return null;
+    var W = Math.max(260, Math.round(w)), H = Math.round(Math.min(maxH, Math.max(minH, W * ratio)));
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    return [W, H];
+  }
+  // keep a centred label inside [x0, x1]
+  function placeLabel(x, str, size, x0, x1) {
+    var half = textW(str, size) / 2;
+    if (x - half < x0) return { x: x0, anchor: 'start' };
+    if (x + half > x1) return { x: x1, anchor: 'end' };
+    return { x: x, anchor: 'middle' };
+  }
+  function compact(v) {
+    var a = Math.abs(v);
+    if (a >= 1e6) return F.trimNum(v / 1e6, 1) + 'M';
+    if (a >= 1e4) return F.trimNum(v / 1e3, 1) + 'k';
+    return F.trimNum(v, 1);
+  }
+  function moneyTick(v) { return v >= 10000 ? '$' + compact(v) : F.money(v); }
+
+  // editable 2 x 2 utility table (rows = actions, columns = bad, good)
+  function utilityTable(el, P, U, onChange) {
+    var h = '<table class="utable"><thead><tr><th></th><th>' + esc(P.states[0]) + ' <span class="gr">(bad)</span></th><th>' +
+      esc(P.states[1]) + ' <span class="gr">(good)</span></th></tr></thead><tbody>';
+    for (var a = 0; a < 2; a++) {
+      h += '<tr><th scope="row" class="' + (a === 0 ? 'b' : 'w') + '">' + esc(P.actions[a]) + '</th>';
+      for (var s = 0; s < 2; s++) {
+        h += '<td><input type="number" step="1" inputmode="decimal" value="' + U[a][s] + '" data-a="' + a + '" data-s="' + s +
+          '" aria-label="U(' + esc(P.actions[a]) + ', ' + esc(P.states[s]) + ')"></td>';
+      }
+      h += '</tr>';
+    }
+    el.innerHTML = h + '</tbody></table>';
+    Array.prototype.forEach.call(el.querySelectorAll('input'), function (inp) {
+      inp.addEventListener('input', function () {
+        var v = parseFloat(inp.value);
+        if (!isFinite(v)) { inp.classList.add('invalid'); return; }
+        inp.classList.remove('invalid');
+        U[+inp.dataset.a][+inp.dataset.s] = v;
+        onChange();
+      });
+    });
+  }
+
+  var views = {};
+
+  /* ================================================================ 1. Bayes */
+  views.bayes = (function () {
+    var k = 1, cells;
+    var prevEl = $('#b-prev'), sensEl = $('#b-sens'), fprEl = $('#b-fpr');
+    (function init() {
+      var s = '';
+      for (var i = 0; i < 1000; i++) {
+        var c = i % 50, r = Math.floor(i / 50);
+        s += '<rect x="' + (c * 10 + 1.25) + '" y="' + (r * 10 + 1.25) + '" width="7.5" height="7.5" rx="1"/>';
+      }
+      $('#b-grid').innerHTML = s;
+      cells = $('#b-grid').children;
+      [prevEl, sensEl, fprEl].forEach(function (el) { el.addEventListener('input', render); });
+      $$('#b-k .btn').forEach(function (b) { b.addEventListener('click', function () { k = +b.dataset.k; render(); }); });
+    })();
+
+    function cnt(ex, n) { return Math.abs(ex - n) < 0.05 ? String(n) : F.trimNum(ex, 1) + ' ≈ ' + n; }
+    function p4(x) { return F.trimNum(x, 4); }
+
+    function render() {
+      var prev = +prevEl.value, sens = +sensEl.value, fpr = +fprEl.value;
+      $('#b-prev-out').textContent = F.pctTrim(prev);
+      $('#b-sens-out').textContent = F.pctTrim(sens);
+      $('#b-fpr-out').textContent = F.pctTrim(fpr);
+      $$('#b-k .btn').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.k === k ? 'true' : 'false'); });
+
+      var g = L.gridCounts(prev, sens, fpr, k, 1000), e = L.expectedCounts(prev, sens, fpr, k, 1000);
+      var i = 0;
+      [['c-sn', g.sickNeg], ['c-sp', g.sickPos], ['c-hp', g.healthyPos], ['c-hn', g.healthyNeg]].forEach(function (pair) {
+        for (var j = 0; j < pair[1]; j++) cells[i++].setAttribute('class', pair[0]);
+      });
+
+      var chain = L.posteriorChain(prev, sens, fpr, k), post = chain[k];
+      var plus = new Array(k + 1).join('+, ').slice(0, -2);
+      $('#b-biglab').textContent = 'P(sick | ' + plus + ')';
+      $('#b-post').textContent = F.pct(post, 1);
+      var sp = F.trimNum(e.sickPos, 1), hp = F.trimNum(e.healthyPos, 1);
+      $('#b-ratio').innerHTML = '= <span class="r">' + sp + '</span> / (<span class="r">' + sp + '</span> + <span class="y">' + hp + '</span>)';
+
+      var low = post < 0.5;
+      $('#b-interp').textContent = k === 1
+        ? (low ? 'Most positives come from healthy people (more yellow than red).' : 'Most positives are truly sick (more red than yellow).')
+        : (low ? 'Even after ' + k + ' positives in a row, most of these people are healthy.'
+               : 'After ' + k + ' positives in a row, most of these people are truly sick.');
+      $('#b-pop').textContent = '1,000 people: ' + cnt(e.sick, g.sick) + ' sick, ' + cnt(e.healthy, g.healthy) + ' healthy' +
+        (k === 1 ? '' : '; "positive" = positive on all ' + k + ' tests');
+
+      var posL = k === 1 ? 'positive' : 'positive ' + k + '×', negL = k === 1 ? 'negative' : 'not all positive';
+      $('#b-legend').innerHTML = [
+        ['sw-sp', 'sick, ' + posL, e.sickPos, g.sickPos], ['sw-sn', 'sick, ' + negL, e.sickNeg, g.sickNeg],
+        ['sw-hp', 'healthy, ' + posL, e.healthyPos, g.healthyPos], ['sw-hn', 'healthy, ' + negL, e.healthyNeg, g.healthyNeg]
+      ].map(function (x) { return '<span><span class="sw ' + x[0] + '"></span>' + x[1] + ' <b>' + cnt(x[2], x[3]) + '</b></span>'; }).join('');
+
+      $('#b-chain').innerHTML = chain.map(function (v, j) {
+        return '<div class="step' + (j === k ? ' last' : '') + '"><div class="v">' + F.pct(v, 1) + '</div><div class="l">' +
+          (j === 0 ? 'prior' : 'after ' + j + ' positive' + (j > 1 ? 's' : '')) + '</div></div>';
+      }).join('<div class="arr" aria-hidden="true">→</div>');
+      $('#b-yest').hidden = k === 1;
+
+      var s = F.trimNum(sens, 3), f = F.trimNum(fpr, 3), h;
+      if (k === 1) {
+        var pp = L.pPositive(prev, sens, fpr);
+        h = '<div>P(+) = P(+ | sick) P(sick) + P(+ | healthy) P(healthy)</div>' +
+          '<div class="ind">= ' + s + ' × ' + p4(prev) + ' + ' + f + ' × ' + p4(1 - prev) + ' = <b>' + p4(pp) + '</b></div>' +
+          '<div>P(sick | +) = P(+ | sick) P(sick) / P(+)</div>' +
+          '<div class="ind">= ' + s + ' × ' + p4(prev) + ' / ' + p4(pp) + ' = <b>' + p4(post) + '</b> = <b class="y">' + F.pct(post, 1) + '</b></div>';
+      } else {
+        h = '<div>Each test: P(sick | +) = P(+ | sick) P(sick) / P(+), with the last posterior as P(sick)</div>' +
+          chain.slice(1).map(function (v, j) {
+            var pr = chain[j];
+            return '<div class="ind">test ' + (j + 1) + ': ' + s + ' × ' + p4(pr) + ' / (' + s + ' × ' + p4(pr) + ' + ' + f + ' × ' +
+              p4(1 - pr) + ') = <b' + (j + 1 === k ? ' class="y"' : '') + '>' + F.pct(v, 1) + '</b></div>';
+          }).join('');
+      }
+      $('#b-math').innerHTML = h;
+      $('#b-lr').textContent = fpr > 0
+        ? 'Each positive multiplies the odds of being sick by P(+ | sick) / P(+ | healthy) = ' + F.trimNum(sens / fpr, 1) + '.'
+        : 'With no false positives, a single positive proves the disease.';
+    }
+    return { render: render };
+  })();
+
+  /* ================================================================ 2. Bayesian network */
+  views.network = (function () {
+    var LAYOUT = {
+      sprinkler: { C: [300, 56], S: [135, 200], R: [465, 200], W: [300, 344] },
+      alarm: { B: [140, 76], E: [460, 76], A: [300, 300] }
+    };
+    var PRESETS = {
+      sprinkler: [['No evidence', {}], ['Wet grass', { W: true }], ['Wet grass + rain', { W: true, R: true }], ['Cloudy', { C: true }]],
+      alarm: [['No evidence', {}], ['Alarm', { A: true }], ['Alarm + earthquake', { A: true, E: true }]]
+    };
+    var DEFQ = { sprinkler: 'S', alarm: 'B' };
+    var BW = 236, BH = 100, MAX_TOTAL = 1000000, MAX_PER_CLICK = 100000;
+    var netName = 'sprinkler', ev = {}, q = 'S', hist = [{}];
+    var samp, pending = 0, running = false, token = 0;
+    var svg = $('#n-graph'), sel = $('#n-query');
+
+    function net() { return L.NETS[netName]; }
+    function has(o, k2) { return Object.prototype.hasOwnProperty.call(o, k2); }
+    function evLabel(e) {
+      return Object.keys(e).map(function (id) { return (e[id] ? '' : '¬') + id; }).join(', ');   // in the order observed
+    }
+    function probLabel(qq, e) { var s = evLabel(e); return 'P(' + qq + (s ? ' | ' + s : '') + ')'; }
+    function sameEv(a, b) {
+      var ka = Object.keys(a), kb = Object.keys(b);
+      return ka.length === kb.length && ka.every(function (x) { return has(b, x) && b[x] === a[x]; });
+    }
+    function copy(e) { var o = {}; Object.keys(e).forEach(function (x) { o[x] = e[x]; }); return o; }
+
+    function setNet(name) {
+      netName = name; ev = {}; q = DEFQ[name]; hist = [{}];
+      $$('#n-nets .btn').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.net === name ? 'true' : 'false'); });
+      $('#n-presets').innerHTML = '<span class="lbl">Evidence</span>' + PRESETS[name].map(function (p, i) {
+        return '<button class="btn" data-i="' + i + '">' + esc(p[0]) + '</button>';
+      }).join('');
+      $$('#n-presets .btn').forEach(function (b) {
+        b.addEventListener('click', function () { setEvidence(copy(PRESETS[netName][+b.dataset.i][1])); });
+      });
+      sel.innerHTML = net().vars.map(function (v) { return '<option value="' + v.id + '">' + esc(v.name) + ' (' + v.id + ')</option>'; }).join('');
+      sel.value = q;
+      renderCPTs();
+      resetSampling();
+      render();
+    }
+    function setEvidence(e) {
+      ev = e;
+      if (!sameEv(hist[hist.length - 1], ev)) { hist.push(copy(ev)); if (hist.length > 6) hist.shift(); }
+      resetSampling();
+      render();
+    }
+    function cycle(id) {
+      var e = copy(ev);
+      if (!has(e, id)) e[id] = true; else if (e[id]) e[id] = false; else delete e[id];
+      setEvidence(e);
+    }
+
+    svg.addEventListener('click', function (e) {
+      var g = e.target.closest('[data-id]');
+      if (g) cycle(g.getAttribute('data-id'));
+    });
+    svg.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var g = e.target.closest('[data-id]');
+      if (!g) return;
+      e.preventDefault();
+      var id = g.getAttribute('data-id');
+      cycle(id);
+      var g2 = svg.querySelector('[data-id="' + id + '"]');
+      if (g2) g2.focus();
+    });
+    $$('#n-nets .btn').forEach(function (b) { b.addEventListener('click', function () { setNet(b.dataset.net); }); });
+    sel.addEventListener('change', function () { q = sel.value; resetSampling(); render(); });
+    $('#n-s1').addEventListener('click', function () { draw(1000); });
+    $('#n-s10').addEventListener('click', function () { draw(10000); });
+    $('#n-s0').addEventListener('click', function () { resetSampling(); renderSampling(); });
+
+    function clip(x0, y0, x1, y1, pad) {
+      var dx = x1 - x0, dy = y1 - y0;
+      var sx = dx ? (BW / 2 + pad) / Math.abs(dx) : Infinity, sy = dy ? (BH / 2 + pad) / Math.abs(dy) : Infinity;
+      var t = Math.min(sx, sy);
+      return [x0 + dx * t, y0 + dy * t];
+    }
+
+    function renderGraph(res) {
+      var N = net(), lay = LAYOUT[netName];
+      var s = '<defs><marker id="n-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" orient="auto">' +
+        '<path d="M0,0 L10,5 L0,10 z" fill="' + C.muted + '"/></marker></defs>';
+      N.vars.forEach(function (v) {
+        v.parents.forEach(function (pid) {
+          var a = clip(lay[pid][0], lay[pid][1], lay[v.id][0], lay[v.id][1], 2);
+          var b = clip(lay[v.id][0], lay[v.id][1], lay[pid][0], lay[pid][1], 3);
+          s += Ln(a[0], a[1], b[0], b[1], C.muted, 3, ' marker-end="url(#n-arrow)"');
+        });
+      });
+      N.vars.forEach(function (v) {
+        var cx = lay[v.id][0], cy = lay[v.id][1], x = cx - BW / 2, y = cy - BH / 2, obs = has(ev, v.id), p = res.marginals[v.id];
+        var state = obs ? 'observed ' + (ev[v.id] ? 'true' : 'false') : 'unknown, P(true) = ' + F.p3(p);
+        s += '<g class="node" data-id="' + v.id + '" tabindex="0" role="button" aria-label="' + esc(v.name) + ': ' + esc(state) + '. Press to change.">';
+        s += '<rect class="box" x="' + x + '" y="' + y + '" width="' + BW + '" height="' + BH + '" rx="16" fill="' + (obs ? C.yellow : '#000') +
+          '" stroke="' + (obs ? C.yellow : C.muted) + '" stroke-width="2.5"/>';
+        s += T(cx, y + 34, v.name + ' (' + v.id + ')', { anchor: 'middle', size: 24, weight: 'bold', fill: obs ? '#000' : C.fg });
+        if (obs) {
+          s += T(cx, y + 74, 'observed ' + (ev[v.id] ? 'true' : 'false'), { anchor: 'middle', size: 23, fill: '#000' });
+        } else {
+          var ok = isFinite(p);
+          s += T(cx, y + 64, 'P(true) = ' + (ok ? F.p3(p) : '–'), { anchor: 'middle', size: 22, fill: C.fg });
+          s += '<rect x="' + (x + 18) + '" y="' + (y + 74) + '" width="' + (BW - 36) + '" height="14" rx="3" fill="' + C.grid + '"/>';
+          if (ok) s += '<rect x="' + (x + 18) + '" y="' + (y + 74) + '" width="' + ((BW - 36) * p).toFixed(1) + '" height="14" rx="3" fill="' + C.blue + '"/>';
+        }
+        s += '</g>';
+      });
+      svg.innerHTML = s;
+    }
+
+    function renderCPTs() {
+      var N = net();
+      $('#n-cpts').innerHTML = N.vars.map(function (v) {
+        function pv(x) { var t = x.toFixed(3).replace(/0$/, ''); return t; }
+        if (!v.parents.length) return '<div class="cpt"><div class="h">P(' + v.id + ')</div><table><tr><td>' + pv(v.cpt['']) + '</td></tr></table></div>';
+        var combos = v.parents.length === 1 ? ['T', 'F'] : ['TT', 'TF', 'FT', 'FF'];
+        var head = '<tr>' + v.parents.map(function (p) { return '<th>' + p + '</th>'; }).join('') + '<th>P(' + v.id + ')</th></tr>';
+        var rows = combos.map(function (c) {
+          return '<tr>' + c.split('').map(function (ch) { return '<td class="m">' + ch + '</td>'; }).join('') + '<td>' + pv(v.cpt[c]) + '</td></tr>';
+        }).join('');
+        return '<div class="cpt"><div class="h">P(' + v.id + ' | ' + v.parents.join(', ') + ')</div><table>' + head + rows + '</table></div>';
+      }).join('');
+    }
+
+    function renderHistory() {
+      var N = net();
+      $('#n-hist').innerHTML = hist.map(function (h, i) {
+        var v = L.enumerate(N, h).marginals[q];
+        return '<span class="hc' + (i === hist.length - 1 ? ' cur' : '') + '">' + esc(probLabel(q, h)) + ' = <b>' + F.p3(v) + '</b></span>';
+      }).join('<span class="arr" aria-hidden="true">→</span>');
+    }
+
+    /* rejection sampling in small chunks, one batch per animation frame */
+    function resetSampling() { token++; pending = 0; running = false; samp = { drawn: 0, kept: 0, hits: 0, trace: [] }; }
+    function draw(n) {
+      pending = Math.min(pending + n, MAX_PER_CLICK, MAX_TOTAL - samp.drawn);
+      if (pending <= 0 || running) return;
+      running = true;
+      var my = token;
+      requestAnimationFrame(function () { step(my); });
+    }
+    function step(my) {
+      if (my !== token) return;
+      var N = net(), budget = 5000;
+      while (pending > 0 && budget > 0) {
+        var chunk = Math.min(pending, budget, samp.drawn < 2000 ? 50 : samp.drawn < 20000 ? 250 : 1000);
+        L.rejectionSample(N, q, ev, chunk, Math.random, samp);
+        pending -= chunk; budget -= chunk;
+        samp.trace.push([samp.drawn, samp.kept ? samp.hits / samp.kept : NaN]);
+      }
+      renderSampling();
+      if (pending > 0) requestAnimationFrame(function () { step(my); }); else running = false;
+    }
+    function renderSampling() {
+      var res = L.enumerate(net(), ev), exact = res.marginals[q];
+      $('#n-s-q').textContent = probLabel(q, ev);
+      $('#n-s-est').textContent = samp.kept ? F.p3(samp.hits / samp.kept) : '–';
+      $('#n-s-exact').textContent = isFinite(exact) ? F.p3(exact) : '–';
+      var rate = samp.drawn ? ' (' + F.pct(samp.kept / samp.drawn, 1) + ' kept)' : '';
+      $('#n-s-kept').innerHTML = 'kept <b class="w">' + F.group(samp.kept) + '</b> / drawn <b class="w">' + F.group(samp.drawn) + '</b>' + rate +
+        '; expected keep rate = P(evidence) = ' + F.p3(res.pEvidence);
+      $('#n-s1').disabled = $('#n-s10').disabled = samp.drawn >= MAX_TOTAL;
+      drawSamplingPlot(exact);
+    }
+    function drawSamplingPlot(exact) {
+      var sv = $('#n-s-plot'), d = fit(sv, 0.3, 140, 180);
+      if (!d) return;
+      var W = d[0], H = d[1], m = { l: 50, r: 14, t: 10, b: 30 };
+      var maxX = Math.max(1000, samp.drawn);
+      // y zoomed to the exact value +/- 0.2 so the convergence is visible; points outside are clamped
+      var c0 = isFinite(exact) ? exact : 0.5, lo = Math.max(0, Math.min(c0 - 0.2, 0.6)), hi = lo + 0.4;
+      var X = lin(0, maxX, m.l, W - m.r), Y0 = lin(lo, hi, H - m.b, m.t), s = '';
+      var Y = function (v) { return Y0(Math.max(lo, Math.min(hi, v))); };
+      [lo, (lo + hi) / 2, hi].forEach(function (v) {
+        s += Ln(m.l, Y(v), W - m.r, Y(v), C.grid, 1) + T(m.l - 6, Y(v) + 5, F.trimNum(v, 2), { anchor: 'end', size: 14, fill: C.gray });
+      });
+      s += T(m.l, H - 8, '0', { size: 14, fill: C.gray }) + T(W - m.r, H - 8, F.group(maxX) + ' drawn', { anchor: 'end', size: 14, fill: C.gray });
+      if (isFinite(exact)) s += Ln(m.l, Y(exact), W - m.r, Y(exact), C.yellow, 2.5, ' stroke-dasharray="8 6"');
+      var pts = samp.trace.filter(function (t) { return isFinite(t[1]); }).map(function (t) { return [X(t[0]), Y(t[1])]; });
+      if (pts.length > 1) s += Poly(pts, C.blue, 2.5);
+      if (pts.length) s += Dot(pts[pts.length - 1][0], pts[pts.length - 1][1], 5, C.blue);
+      if (!samp.drawn) s += T((m.l + W - m.r) / 2, (m.t + H - m.b) / 2 - 8, 'Press "Draw 1,000 samples"', { anchor: 'middle', size: 16, fill: C.gray });
+      sv.innerHTML = s;
+    }
+
+    function render() {
+      var res = L.enumerate(net(), ev);
+      renderGraph(res);
+      var st = $('#n-status');
+      if (res.pEvidence <= 0) { st.className = 'status r'; st.textContent = 'Impossible evidence: this combination has probability 0 in the model.'; }
+      else if (!Object.keys(ev).length) { st.className = 'status m'; st.textContent = 'No evidence: these are the prior probabilities.'; }
+      else { st.className = 'status m'; st.textContent = 'P(evidence) = ' + F.p3(res.pEvidence); }
+      $$('#n-presets .btn').forEach(function (b) {
+        b.setAttribute('aria-pressed', sameEv(PRESETS[netName][+b.dataset.i][1], ev) ? 'true' : 'false');
+      });
+      renderHistory();
+      renderSampling();
+    }
+    setNet('sprinkler');
+    return { render: render };
+  })();
+
+  /* ================================================================ 3. Expected utility */
+  var PR_W = L.query(L.NETS.sprinkler, 'R', { W: true });
+  var POST1 = L.posterior(0.01, 0.9, 0.09, 1), POST2 = L.posterior(0.01, 0.9, 0.09, 2);
+
+  function drawEUChart(svg, U, P, p, th) {
+    var d = fit(svg, 0.62, 280, 430);
+    if (!d) return;
+    var W = d[0], H = d[1], m = { l: 52, r: 20, t: 40, b: 64 };
+    var X = lin(0, 1, m.l, W - m.r);
+    var flat = [U[0][0], U[0][1], U[1][0], U[1][1]];
+    var lo = Math.min.apply(null, flat), hi = Math.max.apply(null, flat);
+    if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+    var pad = (hi - lo) * 0.04, Y = lin(lo - pad, hi + pad, H - m.b, m.t), s = '';
+    var colors = [C.blue, C.fg];
+    ticks(lo, hi, 5).forEach(function (v) {
+      s += Ln(m.l, Y(v), W - m.r, Y(v), C.grid, 1) + T(m.l - 8, Y(v) + 5, F.trimNum(v, 2), { anchor: 'end', size: 15, fill: C.gray });
+    });
+    s += Ln(m.l, H - m.b, W - m.r, H - m.b, C.gray, 1.5);
+    var tLab = th.kind === 'cross' ? F.p3(th.t) : null;
+    [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(function (v) {
+      var lab = F.trimNum(v, 1);
+      if (tLab && Math.abs(X(v) - X(th.t)) < (textW(lab, 15) + textW(tLab, 16)) / 2 + 8) return;
+      s += T(X(v), H - m.b + 22, lab, { anchor: 'middle', size: 15, fill: C.gray });
+    });
+    // envelope segments: [from, to, action]
+    var segs = th.kind === 'cross' ? [[0, th.t, th.other], [th.t, 1, th.protective]]
+      : th.kind === 'dominant' ? [[0, 1, th.best]] : [[0, 1, 0]];
+    [0, 1].forEach(function (a) { s += Ln(X(0), Y(U[a][1]), X(1), Y(U[a][0]), colors[a], 2.5, ' opacity="0.55"'); });
+    segs.forEach(function (g) {
+      var a = g[2];
+      s += Ln(X(g[0]), Y(L.expectedUtility(U[a], g[0])), X(g[1]), Y(L.expectedUtility(U[a], g[1])), colors[a], 7, ' stroke-linecap="round"');
+      var wpx = X(g[1]) - X(g[0]), full = 'best: ' + P.actions[a], short = P.actions[a];
+      var lab = textW(full, 16) + 10 < wpx ? full : textW(short, 16) + 6 < wpx ? short : null;
+      if (lab) s += T((X(g[0]) + X(g[1])) / 2, m.t - 16, lab, { anchor: 'middle', size: 16, fill: C.green, weight: 'bold' });
+    });
+    if (th.kind === 'cross') {
+      var ty = Y(L.expectedUtility(U[0], th.t));
+      s += Ln(X(th.t), m.t - 10, X(th.t), m.t - 2, C.yellow, 2) + Ln(X(th.t), H - m.b, X(th.t), H - m.b + 6, C.yellow, 2);
+      s += Dot(X(th.t), ty, 9, C.yellow);
+      s += T(X(th.t), H - m.b + 22, tLab, { anchor: 'middle', size: 16, fill: C.yellow, weight: 'bold' });
+    }
+    s += Ln(X(p), m.t, X(p), H - m.b, C.yellow, 2.5, ' stroke-dasharray="7 6"');
+    [0, 1].forEach(function (a) { s += Dot(X(p), Y(L.expectedUtility(U[a], p)), 6, colors[a]); });
+    var pl = 'p = ' + F.p3(p), pp = placeLabel(X(p), pl, 16, m.l, W - m.r);
+    s += T(pp.x, H - m.b + 48, pl, { anchor: pp.anchor, size: 16, fill: C.yellow, weight: 'bold' });
+    svg.innerHTML = s;
+  }
+
+  views.decide = (function () {
+    var PRESETS = {
+      umbrella: { actions: ['take', 'leave'], states: ['rain', 'dry'], U: [[70, 80], [0, 100]], p: 0.3,
+        quick: [[0.3, 'prior'], [PR_W, 'wet grass']] },
+      treat: { actions: ['treat', 'wait'], states: ['sick', 'healthy'], U: [[60, 90], [0, 100]], p: 0.01,
+        quick: [[0.01, 'prior'], [POST1, 'one positive'], [POST2, 'two positives']] }
+    };
+    var P, U, p, slider = $('#d-p');
+    function setPreset(name) {
+      P = PRESETS[name]; U = P.U.map(function (r) { return r.slice(); }); p = P.p;
+      $$('#d-presets .btn').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.p === name ? 'true' : 'false'); });
+      utilityTable($('#d-table'), P, U, render);
+      $('#d-quick').innerHTML = '<span class="lbl">Jump to</span>' + P.quick.map(function (x, i) {
+        return '<button class="btn" data-i="' + i + '">' + F.trimNum(x[0], 3) + ' ' + esc(x[1]) + '</button>';
+      }).join('');
+      $$('#d-quick .btn').forEach(function (b) { b.addEventListener('click', function () { p = P.quick[+b.dataset.i][0]; render(); }); });
+      render();
+    }
+    slider.addEventListener('input', function () { p = +slider.value; render(); });
+    $$('#d-presets .btn').forEach(function (b) { b.addEventListener('click', function () { setPreset(b.dataset.p); }); });
+
+    function render() {
+      if (+slider.value !== p) slider.value = String(p);
+      var A = P.actions, bad = P.states[0], good = P.states[1];
+      $('#d-p-lab').textContent = 'Belief p = P(' + bad + ')';
+      $('#d-p-out').textContent = F.p3(p);
+      $$('#d-quick .btn').forEach(function (b) { b.setAttribute('aria-pressed', Math.abs(P.quick[+b.dataset.i][0] - p) < 1e-12 ? 'true' : 'false'); });
+      var e = [L.expectedUtility(U[0], p), L.expectedUtility(U[1], p)], best = L.bestAction(U, p);
+      $('#d-eu').innerHTML = [0, 1].map(function (a) {
+        return '<div><span class="swl ' + (a ? 'swl-w' : 'swl-b') + '"></span>EU(' + esc(A[a]) + ') = ' + F.p3(p) + ' × ' + num(U[a][0]) + ' + ' +
+          F.p3(1 - p) + ' × ' + num(U[a][1]) + ' = <b' + (best === a ? ' class="g"' : '') + '>' + F.u1(e[a]) + '</b></div>';
+      }).join('');
+      $('#d-best').textContent = best < 0 ? 'tie' : A[best];
+      var th = L.threshold(U), h, why = '';
+      if (th.kind === 'cross') {
+        var pr = A[th.protective], ot = A[th.other];
+        var cmp = p > th.t ? '>' : p < th.t ? '<' : '=';
+        h = '<div class="w">Choose <b class="g">' + esc(pr) + '</b> when P(' + esc(bad) + ') &gt; F / (F + M) = ' + num(th.F) + ' / (' + num(th.F) + ' + ' +
+            num(th.M) + ') = <b class="y">' + F.p3(th.t) + '</b></div>' +
+          '<div>F (false alarm) = U(' + esc(ot) + ', ' + esc(good) + ') − U(' + esc(pr) + ', ' + esc(good) + ') = ' +
+            num(U[th.other][1]) + ' − ' + num(U[th.protective][1]) + ' = ' + num(th.F) + '</div>' +
+          '<div>M (miss) = U(' + esc(pr) + ', ' + esc(bad) + ') − U(' + esc(ot) + ', ' + esc(bad) + ') = ' +
+            num(U[th.protective][0]) + ' − ' + num(U[th.other][0]) + ' = ' + num(th.M) + '</div>';
+        why = 'p = ' + F.p3(p) + ' ' + cmp + ' ' + F.p3(th.t);
+      } else if (th.kind === 'dominant') {
+        h = '<div class="w">No threshold: <b class="g">' + esc(A[th.best]) + '</b> is always better' +
+          (th.tieAt != null ? ' (they tie at p = ' + th.tieAt + ')' : '') + '.</div>';
+      } else {
+        h = '<div class="w">No threshold: both actions have the same utilities.</div>';
+      }
+      $('#d-rule').innerHTML = h;
+      $('#d-why').textContent = why;
+      $('#d-leg').innerHTML = '<span><span class="swl swl-b"></span>EU(' + esc(A[0]) + ')</span><span><span class="swl swl-w"></span>EU(' + esc(A[1]) +
+        ')</span><span><span class="swd" style="background:var(--yellow)"></span>threshold, current p</span><span>thick = best action at each p</span>';
+      drawEUChart($('#d-chart'), U, P, p, th);
+    }
+    setPreset('umbrella');
+    return { render: render };
+  })();
+
+  /* ================================================================ 4. Risk */
+  views.risk = (function () {
+    var shape = 'sqrt', xEl = $('#r-x'), qEl = $('#r-q'), sEl = $('#r-s');
+    $$('#r-shapes .btn').forEach(function (b) { b.addEventListener('click', function () { shape = b.dataset.s; render(); }); });
+    [xEl, qEl, sEl].forEach(function (el) { el.addEventListener('input', render); });
+
+    function drawChart(X, q, S, r) {
+      var svg = $('#r-chart'), d = fit(svg, 0.6, 280, 400);
+      if (!d) return;
+      var W = d[0], H = d[1], m = { l: 64, r: 22, t: 16, b: 44 };
+      var u = L.SHAPES[shape].u, UX = u(X);
+      var Xs = lin(0, X, m.l, W - m.r), Ys = lin(0, UX * 1.06, H - m.b, m.t), s = '';
+      ticks(0, UX, 5).forEach(function (v) {
+        s += Ln(m.l, Ys(v), W - m.r, Ys(v), C.grid, 1) + T(m.l - 8, Ys(v) + 5, compact(v), { anchor: 'end', size: 15, fill: C.gray });
+      });
+      s += Ln(m.l, H - m.b, W - m.r, H - m.b, C.gray, 1.5);
+      ticks(0, X, W < 480 ? 3 : 5).forEach(function (v) {
+        var pl = placeLabel(Xs(v), moneyTick(v), 15, m.l - 20, W);
+        s += T(pl.x, H - m.b + 22, moneyTick(v), { anchor: pl.anchor, size: 15, fill: C.gray });
+      });
+      var pts = [];
+      for (var i = 0; i <= 120; i++) { var x = X * i / 120; pts.push([Xs(x), Ys(u(x))]); }
+      s += Ln(Xs(0), Ys(r.u0), Xs(X), Ys(r.uX), C.gray, 2, ' stroke-dasharray="7 6"');
+      s += Poly(pts, C.blue, 3.5);
+      // certainty equivalent
+      var lx = Xs(r.expectedMoney), ly = Ys(r.euLottery), cx = Xs(r.ce);
+      s += Ln(lx, ly, cx, ly, C.yellow, 2.5, ' stroke-dasharray="6 5"') + Ln(cx, ly, cx, H - m.b, C.yellow, 2, ' stroke-dasharray="6 5"');
+      s += Ln(cx, H - m.b, cx, H - m.b + 6, C.yellow, 2.5);
+      // sure amount (on the curve)
+      var sx = Xs(S), sy = Ys(r.uSure), sureCol = r.prefer === 'sure' ? C.green : C.fg;
+      s += Dot(sx, sy, 8, sureCol);
+      s += Dot(lx, ly, 8, C.fg) + Dot(cx, ly, 8, C.yellow);
+      // labels away from the curve: the higher of (gamble, sure) above-left, the lower below-right
+      var gl = 'gamble: EU ' + F.util(r.euLottery), sl = 'sure ' + F.money(S) + ': U ' + F.util(r.uSure);
+      var gambleAboveCurve = r.euLottery > u(r.expectedMoney) + 1e-9;
+      s += gambleAboveCurve ? T(lx - 12, ly - 12, gl, { anchor: 'end', size: 16, fill: C.fg })
+                            : T(Math.min(lx + 12, W - m.r - textW(gl, 16)), ly + 24, gl, { size: 16, fill: C.fg });
+      s += gambleAboveCurve ? T(Math.min(sx + 12, W - m.r - textW(sl, 16)), sy + 24, sl, { size: 16, fill: sureCol })
+                            : T(Math.max(sx - 12, m.l + textW(sl, 16)), sy - 12, sl, { anchor: 'end', size: 16, fill: sureCol });
+      var cl = 'CE ' + F.money(r.ce), cw = textW(cl, 17), co = { size: 17, fill: C.yellow, weight: 'bold' };
+      if (r.ce <= r.expectedMoney) {
+        // concave or linear: left of the point if there is room, else above-left (above the curve)
+        if (cx - 14 - cw >= m.l + 4) { co.anchor = 'end'; s += T(cx - 14, ly + 6, cl, co); }
+        else { co.anchor = 'start'; s += T(m.l + 6, ly - 14, cl, co); }
+      } else {
+        // convex: right of the point if there is room, else below-right (under the curve)
+        if (cx + 14 + cw <= W - m.r) s += T(cx + 14, ly + 6, cl, co);
+        else { co.anchor = 'end'; s += T(W - m.r, ly + 26, cl, co); }
+      }
+      svg.innerHTML = s;
+    }
+
+    function render() {
+      var X = +xEl.value;
+      if (+sEl.max !== X) { sEl.max = String(X); sEl.step = X >= 2000 ? '50' : '10'; }
+      if (+sEl.value > X) sEl.value = String(X);
+      var q = +qEl.value, S = +sEl.value, r = L.lottery(shape, X, q, S);
+      $$('#r-shapes .btn').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.s === shape ? 'true' : 'false'); });
+      $('#r-x-out').textContent = F.money(X);
+      $('#r-q-out').textContent = F.p2(q);
+      $('#r-s-out').textContent = F.money(S);
+      var uName = shape === 'sqrt' ? '√x' : shape === 'linear' ? 'x' : 'x²';
+      $('#r-math').innerHTML =
+        '<div>EU(gamble) = q U(' + F.money(X) + ') + (1 − q) U($0)</div>' +
+        '<div class="ind">= ' + F.p2(q) + ' × ' + F.util(r.uX) + ' + ' + F.p2(1 - q) + ' × ' + F.util(r.u0) + ' = <b' + (r.prefer === 'lottery' ? ' class="g"' : '') + '>' + F.util(r.euLottery) + '</b></div>' +
+        '<div>U(sure ' + F.money(S) + ') = <b' + (r.prefer === 'sure' ? ' class="g"' : '') + '>' + F.util(r.uSure) + '</b></div>';
+      $('#r-choice').textContent = r.prefer === 'sure' ? 'the sure ' + F.money(S) : r.prefer === 'lottery' ? 'the gamble' : 'indifferent';
+      $('#r-ce').textContent = F.money(r.ce);
+      var prem = r.premium, pmsg;
+      if (Math.abs(prem) < 0.5) pmsg = 'Risk-neutral: only expected money matters.';
+      else if (prem > 0) pmsg = 'You would give up ' + F.money(prem) + ' of expected money to avoid the risk (risk-averse).';
+      else pmsg = 'You would pay ' + F.money(-prem) + ' of expected money to keep the risk (risk-seeking).';
+      $('#r-cemath').innerHTML =
+        '<div>CE = U⁻¹(EU) = U⁻¹(' + F.util(r.euLottery) + ') = <b class="y">' + F.money(r.ce) + '</b> (the sure amount worth the same as the gamble)</div>' +
+        '<div>Expected money = q × X = ' + F.p2(q) + ' × ' + F.money(X) + ' = <b>' + F.money(r.expectedMoney) + '</b></div>' +
+        '<div>Risk premium = expected money − CE = ' + F.money(r.expectedMoney) + ' − ' + F.money(r.ce) + ' = <b>' + F.money(prem) + '</b></div>' +
+        '<div class="w">' + pmsg + '</div>';
+      drawChart(X, q, S, r);
+    }
+    return { render: render };
+  })();
+
+  /* ================================================================ 5. Value of information */
+  function drawVoiChart(svg, curve, prior, zone, cur) {
+    var d = fit(svg, 0.46, 230, 290);
+    if (!d) return;
+    var W = d[0], H = d[1], m = { l: 48, r: 20, t: 14, b: 58 };
+    var ymax = 0;
+    curve.forEach(function (c) { ymax = Math.max(ymax, c.evpi, c.voi); });
+    if (ymax < 1e-9) ymax = 1;
+    var yt = ticks(0, ymax, 4), top = Math.max(ymax * 1.12, yt[yt.length - 1]);
+    var X = lin(0, 1, m.l, W - m.r), Y = lin(0, top, H - m.b, m.t), s = '';
+    var zeros = zone ? [[0, zone.lo], [zone.hi, 1]] : [[0, 1]], labels = '';
+    zeros.forEach(function (z) {
+      var x0 = X(z[0]), x1 = X(z[1]), w = x1 - x0;
+      if (w <= 0.5) return;
+      s += '<rect x="' + x0.toFixed(1) + '" y="' + m.t + '" width="' + w.toFixed(1) + '" height="' + (H - m.b - m.t) + '" fill="' + C.shade + '"/>';
+      var cxm = (x0 + x1) / 2;
+      if (w > textW('the result cannot change the action', 15) + 16) {
+        labels += T(cxm, m.t + 26, 'VOI = 0', { anchor: 'middle', size: 18, fill: C.fg, weight: 'bold' }) +
+          T(cxm, m.t + 48, 'the result cannot change the action', { anchor: 'middle', size: 15, fill: C.muted });
+      } else if (w > textW('change the action', 15) + 12) {
+        labels += T(cxm, m.t + 24, 'VOI = 0', { anchor: 'middle', size: 17, fill: C.fg, weight: 'bold' }) +
+          T(cxm, m.t + 44, 'the result cannot', { anchor: 'middle', size: 15, fill: C.muted }) +
+          T(cxm, m.t + 62, 'change the action', { anchor: 'middle', size: 15, fill: C.muted });
+      } else if (w > textW('VOI = 0', 16) + 10) {
+        labels += T(cxm, m.t + 24, 'VOI = 0', { anchor: 'middle', size: 16, fill: C.fg, weight: 'bold' });
+      }
+    });
+    yt.forEach(function (v) {
+      s += Ln(m.l, Y(v), W - m.r, Y(v), C.grid, 1.5) + T(m.l - 8, Y(v) + 5, F.trimNum(v, 1), { anchor: 'end', size: 15, fill: C.gray });
+    });
+    s += labels;
+    s += Ln(m.l, H - m.b, W - m.r, H - m.b, C.gray, 1.5);
+    [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(function (v) { s += T(X(v), H - m.b + 22, F.trimNum(v, 1), { anchor: 'middle', size: 15, fill: C.gray }); });
+    s += Poly(curve.map(function (c) { return [X(c.p), Y(c.evpi)]; }), C.gray, 3);
+    s += Poly(curve.map(function (c) { return [X(c.p), Y(c.voi)]; }), C.yellow, 4);
+    s += Ln(X(prior), m.t, X(prior), H - m.b, C.fg, 2, ' stroke-dasharray="7 6"');
+    s += Dot(X(prior), Y(cur.evpi), 6, C.gray) + Dot(X(prior), Y(cur.voi), 7, C.yellow);
+    var pl = 'prior ' + F.p3(prior), pp = placeLabel(X(prior), pl, 16, m.l, W - m.r);
+    s += T(pp.x, H - m.b + 46, pl, { anchor: pp.anchor, size: 16, fill: C.fg, weight: 'bold' });
+    svg.innerHTML = s;
+  }
+
+  views.voi = (function () {
+    var PRESETS = {
+      umbrella: { actions: ['take', 'leave'], states: ['rain', 'dry'], results: ['rainy forecast', 'sunny forecast'], thing: 'forecast',
+        U: [[70, 80], [0, 100]], prior: 0.3, a: 0.8, b: 0.1 },
+      treat: { actions: ['treat', 'wait'], states: ['sick', 'healthy'], results: ['positive', 'negative'], thing: 'test',
+        U: [[60, 90], [0, 100]], prior: 0.01, a: 0.9, b: 0.09 }
+    };
+    var P, U, priorEl = $('#v-prior'), aEl = $('#v-a'), bEl = $('#v-b');
+    function setPreset(name) {
+      P = PRESETS[name]; U = P.U.map(function (r) { return r.slice(); });
+      priorEl.value = String(P.prior); aEl.value = String(P.a); bEl.value = String(P.b);
+      $$('#v-presets .btn').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.p === name ? 'true' : 'false'); });
+      var bad = P.states[0], good = P.states[1], r1 = name === 'treat' ? '+' : P.results[0];
+      $('#v-prior-lab').textContent = 'Prior P(' + bad + ')';
+      $('#v-a-lab').textContent = 'P(' + r1 + ' | ' + bad + ')';
+      $('#v-b-lab').textContent = 'P(' + r1 + ' | ' + good + ')';
+      utilityTable($('#v-table'), P, U, render);
+      render();
+    }
+    $$('#v-presets .btn').forEach(function (b) { b.addEventListener('click', function () { setPreset(b.dataset.p); }); });
+    [priorEl, aEl, bEl].forEach(function (el) { el.addEventListener('input', render); });
+
+    function render() {
+      var prior = +priorEl.value, a = +aEl.value, b = +bEl.value, A = P.actions, bad = P.states[0];
+      $('#v-prior-out').textContent = F.p3(prior);
+      $('#v-a-out').textContent = F.p2(a);
+      $('#v-b-out').textContent = F.p2(b);
+      var r = L.voiAnalysis(prior, a, b, U), zero = r.voi <= 1e-9;
+      $('#v-voi').textContent = F.u1(r.voi);
+      $('#v-evpi').textContent = F.u1(r.evpi);
+      var rows = r.results.map(function (x, i) {
+        var ok = x.pResult > 0;
+        return '<tr><td>' + esc(P.results[i]) + '</td><td>' + F.p3(x.pResult) + '</td><td>' + (ok ? F.p3(x.post) : '–') + '</td>' +
+          [0, 1].map(function (act) { return '<td' + (ok && x.best === act ? ' class="g"' : '') + '>' + (ok ? F.u1(x.eu[act]) : '–') + '</td>'; }).join('') +
+          '<td class="g"><b>' + (ok ? esc(A[x.best]) : '–') + '</b></td></tr>';
+      }).join('');
+      $('#v-results').innerHTML = '<thead><tr><th>result</th><th>P(result)</th><th>P(' + esc(bad) + ' | result)</th><th>EU(' + esc(A[0]) + ')</th><th>EU(' +
+        esc(A[1]) + ')</th><th>best</th></tr></thead><tbody>' + rows + '</tbody>';
+      var live = r.results.filter(function (x) { return x.pResult > 0; });
+      var acts = live.map(function (x) { return x.best; });
+      var same = acts.every(function (x) { return x === acts[0]; });
+      $('#v-policy').innerHTML = 'Policy: ' + r.results.map(function (x, i) {
+        return x.pResult > 0 ? 'if ' + esc(P.results[i]) + ' → <b class="g">' + esc(A[x.best]) + '</b>' : null;
+      }).filter(Boolean).join('; ');
+      $('#v-expl').innerHTML = zero
+        ? 'VOI = 0: every result leads to the same action (<b class="g">' + esc(A[same && acts.length ? acts[0] : r.aNow]) + '</b>), so looking cannot help.'
+        : 'VOI &gt; 0: the ' + P.thing + ' can change the action, so looking first is worth ' + F.u1(r.voi) + ' points.';
+      var withTerms = r.results.filter(function (x) { return x.pResult > 0; }).map(function (x) { return F.p3(x.pResult) + ' × ' + F.u1(x.eu[x.best]); }).join(' + ');
+      var pS = [prior, 1 - prior];
+      var perfTerms = [0, 1].map(function (s) { return F.p3(pS[s]) + ' × ' + num(Math.max(U[0][s], U[1][s])); }).join(' + ');
+      $('#v-math').innerHTML =
+        '<div>Best now (no look): <b class="g">' + esc(A[r.aNow]) + '</b>, EU = <b>' + F.u1(r.bestNow) + '</b></div>' +
+        '<div>EU with the ' + P.thing + ' = Σ P(result) × best EU = ' + withTerms + ' = <b>' + F.u1(r.euWith) + '</b></div>' +
+        '<div>VOI = ' + F.u1(r.euWith) + ' − ' + F.u1(r.bestNow) + ' = <b class="y">' + F.u1(r.voi) + '</b></div>' +
+        '<div>EVPI = ' + perfTerms + ' − ' + F.u1(r.bestNow) + ' = ' + F.u1(r.euPerfect) + ' − ' + F.u1(r.bestNow) + ' = <b>' + F.u1(r.evpi) + '</b> (VOI ≤ EVPI)</div>';
+      var zone = L.testZone(U, a, b);
+      $('#v-zone').innerHTML = zone
+        ? 'Looking pays only for priors between <b class="w">' + F.p3(zone.lo) + '</b> and <b class="w">' + F.p3(zone.hi) + '</b> (peak ' + F.u1(zone.peakValue) + ' at the threshold ' + F.p3(zone.peak) + ').'
+        : 'This ' + P.thing + ' can never change the action: VOI = 0 for every prior.';
+      drawVoiChart($('#v-chart'), L.voiCurve(U, a, b, 400), prior, zone, r);
+    }
+    setPreset('umbrella');
+    return { render: render };
+  })();
+
+  /* ================================================================ tabs, keyboard, URL hash */
+  var TABS = ['bayes', 'network', 'decide', 'risk', 'voi'], current = null;
+  function selectTab(id, focus) {
+    if (TABS.indexOf(id) < 0) id = 'bayes';
+    current = id;
+    TABS.forEach(function (t) {
+      var b = document.getElementById('tab-' + t), on = t === id;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      document.getElementById('panel-' + t).hidden = !on;
+    });
+    if (focus) document.getElementById('tab-' + id).focus();
+    views[id].render();
+    var h = '#' + id;
+    if (location.hash !== h) {
+      try { history.replaceState(null, '', h); } catch (e) { try { location.replace(h); } catch (e2) { /* ignore */ } }
+    }
+  }
+  $$('.tab').forEach(function (b) { b.addEventListener('click', function () { selectTab(b.dataset.tab); }); });
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target, tag = t && t.tagName;
+    var typing = (tag === 'INPUT' && t.type !== 'range') || tag === 'SELECT' || tag === 'TEXTAREA' || (t && t.isContentEditable);
+    if (!typing && /^[1-5]$/.test(e.key)) { e.preventDefault(); selectTab(TABS[+e.key - 1]); return; }
+    if (t && t.getAttribute && t.getAttribute('role') === 'tab' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      e.preventDefault();
+      var i = TABS.indexOf(current) + (e.key === 'ArrowRight' ? 1 : -1);
+      selectTab(TABS[(i + TABS.length) % TABS.length], true);
+    }
+  });
+  window.addEventListener('hashchange', function () {
+    var id = location.hash.slice(1);
+    if (TABS.indexOf(id) >= 0 && id !== current) selectTab(id);
+  });
+  var rz = 0;
+  window.addEventListener('resize', function () {
+    cancelAnimationFrame(rz);
+    rz = requestAnimationFrame(function () { if (current) views[current].render(); });
+  });
+  selectTab(location.hash.slice(1));
+})();
+</script>
+<script src="../../../../../course-page.js" data-back="../index.html"></script>
+</body>
+</html>

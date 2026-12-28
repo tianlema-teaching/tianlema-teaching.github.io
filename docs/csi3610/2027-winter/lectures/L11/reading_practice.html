@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading & Practice - Lecture 11</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .solution {
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            color: blue;
+            text-decoration: underline;
+        }
+
+        table { border-collapse: collapse; margin: 8px 0; }
+        th, td { border: 1px solid #bbb; padding: 4px 10px; text-align: center; }
+        td.l { text-align: left; }
+        svg.graph { display: block; margin: 8px 0; max-width: 100%; height: auto; }
+        .scroll { overflow-x: auto; }
+    </style>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 11: Minimum Spanning Trees</a></nav>
+    <h1>Lecture 11: Reading and Practice</h1>
+    <p>Topic: Minimum spanning trees, cut property, Kruskal, Prim, Union-Find</p>
+
+    <h2>Reading</h2>
+    <p>Textbook: Cormen, Leiserson, Rivest, Stein, <em>Introduction to Algorithms</em>, 4th edition.</p>
+    <ul>
+        <li>Section 21.1, Growing a minimum spanning tree (cuts, light edges, safe edges)</li>
+        <li>Section 21.2, The algorithms of Kruskal and Prim</li>
+        <li>Section 19.1, Disjoint-set operations, and Section 19.3, Disjoint-set forests (union by rank, path compression)</li>
+    </ul>
+
+    <h2>Practice problems</h2>
+    <p>Try each problem on paper first. Then open the answer. The problems get harder.</p>
+
+    <div class="problem">
+        <h3>1. Count</h3>
+        <p>A connected graph has 12 vertices and 30 edges. How many edges does a spanning tree have? How many edges are left out?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>12 − 1 = 11 edges. 30 − 11 = 19 edges are left out.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>2. Kruskal by hand</h3>
+        <p>Edges: P–Q 4, P–R 2, Q–R 3, Q–S 6, R–S 5. Find the MST and its cost.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>P–R (2) add, Q–R (3) add, P–Q (4) skip, R–S (5) add. Cost 10.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>3. Change all weights</h3>
+        <p>We add 10 to every edge weight. Does the MST change? Do shortest paths change?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>The MST stays the same: the sorted order of the edges is unchanged, and every spanning tree gets more expensive by the same amount, 10 · (|V| − 1).</p><p>Shortest paths can change: a path with more edges gets a larger increase.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>4. Rank and compression</h3>
+        <p>Path compression makes trees flatter. Why do we not update the rank then?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>The exact height would be expensive to compute. The rank is only an upper bound for the height. That is enough: union by rank still works, and the running time bound still holds.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>5. Maximum spanning tree</h3>
+        <p>How do you find a spanning tree with the <em>largest</em> total weight?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Run Kruskal with the edges sorted from large to small. Or change every weight w to −w and compute an MST. Negative weights are no problem for MST algorithms.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>6. Heaviest edge of a cycle</h3>
+        <p>All weights are different. Show: the heaviest edge e of a cycle is never in the MST.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Suppose a spanning tree T contains e. Remove e: T splits into two parts. The rest of the cycle is a way from one end of e to the other, so it contains an edge e' between the two parts.</p><p>e' is lighter than e. Put e' into the tree: we get a cheaper spanning tree. So T was not an MST.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>7. One new edge</h3>
+        <p>You know the MST T of a graph with n vertices. A new edge e = (u, v) is added to the graph. Find the new MST in O(n) time.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Add e to T. This creates exactly one cycle: e plus the path from u to v in T. Find this path with DFS or BFS in T: O(n), because T has n − 1 edges.</p><p>Remove the heaviest edge of the cycle. The result is the new MST (see problem 6).</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>8. Which algorithm?</h3>
+        <p>A complete graph has 1000 vertices. Compare Prim with an array (about |V|² steps) with a heap version (about |E| · log |V| steps).</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>|E| = 1000 · 999 / 2 = 499,500. Array: about 1,000,000 steps. Heap: about 499,500 · 10 ≈ 5,000,000 steps. For a dense graph the simple array version is better.</p>
+            </div>
+        </details>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

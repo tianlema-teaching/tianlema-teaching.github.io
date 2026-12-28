@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Assignment 6: Graph Traversals | CSI 3610, Winter 2027</title>
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../style.css">
+<link rel="stylesheet" href="../../../../course.css">
+
+<script src="../../../../vendor/mathjax-3.2.2/tex-svg.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<a class="brand" href="../../index.html">CSI 3610</a>
+<span class="term">Winter 2027</span>
+<nav aria-label="Course"><a href="../../index.html">All classes</a><a href="../../schedule/index.html">Schedule</a><a href="../../lectures/index.html">Lectures</a><a href="../../assignments/index.html" aria-current="page">Assignments</a><a href="../../project/index.html">Project</a><a href="../../study/index.html">Exams and study</a><a href="../../videos/index.html">Videos</a><a href="../../syllabus/index.html">Syllabus</a></nav>
+</header>
+<main id="main">
+<p class="crumb"><a href="../../assignments/index.html">Assignments</a></p>
+<h1>Assignment 6: Graph Traversals</h1>
+<dl class="facts"><dt>Due</dt><dd><strong>Monday, March 15, 11:59 pm</strong>, on Moodle</dd><dt>Out</dt><dd>Monday, February 22</dd><dt>Work</dt><dd>Java &middot; 100 points &middot; about 4 hours</dd><dt>Topics</dt><dd>breadth-first search (BFS), depth-first search (DFS), connected components, cycles</dd><dt>Lectures</dt><dd><a href="../../lectures/L09/index.html">Lecture 9: Graph Algorithms</a>, <a href="../../lectures/L10/index.html">Lecture 10: Topological Sort &amp; Review</a></dd><dt>AI tools</dt><dd>see the <a href="../../syllabus/index.html#use-of-generative-ai">rules for homework</a></dd><dt>Download</dt><dd><a href="../../assignments/a06/A06_GraphBasics.zip" download>A06_GraphBasics.zip</a> (8 KB): this page, the starter code and the sample tests (13 files)</dd></dl>
+<div class="sheet">
+<section>
+<h2>Files</h2>
+<div class="table-wrap"><table>
+<tr><th>File</th><th>What it is</th><th>Submit?</th></tr>
+<tr><td><code>Main.java</code></td><td>starter code; complete the three parts marked TODO</td><td>yes</td></tr>
+<tr><td><code>README.txt</code></td><td>a form for the answers of Part 2</td><td>yes</td></tr>
+<tr><td><code>RunTests.java</code></td><td>runs the sample tests; do not change it</td><td>no</td></tr>
+<tr><td><code>testcases/</code></td><td>sample tests</td><td>no</td></tr>
+</table></div>
+<p>See the due date and the rules for AI tools on your course site.</p>
+</section>
+
+<section>
+<h2>Part 1: Program <span class="pts">70 points</span></h2>
+<p>The program reads an <strong>undirected</strong> graph and answers three questions: How many connected components does it have? Does it contain a cycle? How far is every vertex from vertex 0?</p>
+<div class="table-wrap"><table>
+<tr><th>Method</th><th>What it does</th><th>Points</th></tr>
+<tr><td><code>explore</code></td><td>goes through all vertices; every unvisited vertex starts a new component and a new DFS</td><td rowspan="2">40</td></tr>
+<tr><td><code>dfs</code></td><td>marks everything it can reach as visited and finds out whether there is a cycle</td></tr>
+<tr><td><code>bfs</code></td><td>computes the smallest number of edges from vertex 0 to every vertex</td><td>30</td></tr>
+</table></div>
+<p>Reading the graph into adjacency lists and printing are complete.</p>
+<h3>Input</h3>
+<p>First line: <code>N M</code>, the number of vertices and of edges (N is 1 to 1,000). Then M lines <code>u v</code>, one edge each. The vertices are 0, 1, ..., N&minus;1.</p>
+<ul>
+<li>An edge can be a self-loop (<code>5 5</code>). A self-loop is a cycle.</li>
+<li>No edge appears twice.</li>
+</ul>
+<pre id="sample-in">6 5
+0 1
+0 2
+1 3
+3 4
+5 5</pre>
+<h3>Output</h3>
+<pre id="sample-out">Connected Components: 2
+Has Cycle: Yes
+BFS Distances from 0: 0 1 1 2 3 -1</pre>
+<p>The last line has one number for every vertex 0, 1, ..., N&minus;1. The number is <code>-1</code> if there is no path from vertex 0.</p>
+<div class="note"><p><strong>Why <code>dfs</code> needs the parent.</strong> Every edge is stored twice. When the DFS goes from 0 to 1, vertex 1 has the neighbour 0, which is already visited. This is the edge you came from, not a cycle. A visited neighbour that is <strong>not</strong> the parent does show a cycle. A self-loop <code>5 5</code> works by itself: 5 is a visited neighbour of 5 and not its parent.</p></div>
+<div class="warn"><p><strong>Do not stop the DFS when you find a cycle.</strong> Take the graph with the edges 0-1, 0-2, 1-2, 0-3. The DFS finds the cycle 0-1-2 first. If it stops there, vertex 3 is never marked as visited, and your program counts it as a second component. Remember the cycle in <code>hasCycle</code> and go on.</p></div>
+</section>
+
+<section>
+<h2>Test your program</h2>
+<p>Keep <code>Main.java</code>, <code>RunTests.java</code> and the folder <code>testcases</code> together in one folder. Open a terminal in this folder:</p>
+<pre>javac Main.java RunTests.java
+java RunTests</pre>
+<p><code>RunTests</code> runs your program on every sample test and prints PASS or FAIL, with the first line that is different. (In an IDE: run the class <code>RunTests</code>.)</p>
+<p>To try your own input, run <code>java Main</code> and type the input.</p>
+<div class="note"><p>Your program is graded with <strong>more tests of the same kind</strong>: same format, other data, also small special cases. Every line is compared with the right output. Spaces at the end of a line do not matter; everything else must be exactly the same. One test may take at most 5 seconds.</p></div>
+<div class="warn"><p>A program that does not compile gets no points for the tests. Before you submit: compile, run <code>RunTests</code>, and check that the file is named <code>Main.java</code> and has no <code>package</code> line.</p></div>
+</section>
+
+<section>
+<h2>Part 2: Analysis (README.txt) <span class="pts">30 points</span></h2>
+<p>Write your answers into <code>README.txt</code>, two to four sentences each.</p>
+<ol class="abc">
+<li>(8 points) What is the running time of BFS and of DFS with adjacency lists, in terms of \(V\) and \(E\)? Explain where the \(V\) and the \(E\) come from.</li>
+<li>(10 points) Why does BFS find shortest paths (fewest edges) and DFS not? Give a small graph in which DFS reaches a vertex by a path that is too long.</li>
+<li>(12 points) Two uses of DFS. (1) Why does a visited neighbour that is not the parent prove that an undirected graph has a cycle? (2) In a <em>directed</em> graph without cycles, why does the order of <strong>decreasing finish times</strong> give a topological order?</li>
+</ol>
+</section>
+</div>
+</main>
+<footer class="site">
+<p>Draft course material. The instructor's own site, not an official Oakland University site. Enrolled students: Moodle is authoritative. <a href="../../../../index.html">All courses</a></p>
+</footer>
+<script src="../../../../course.js"></script>
+</body>
+</html>

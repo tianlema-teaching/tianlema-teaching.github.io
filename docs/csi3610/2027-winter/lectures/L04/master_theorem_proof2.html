@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Master Theorem Proof (Step-by-step)</title>
+
+  <!-- MathJax (LaTeX rendering) -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]']]
+      },
+      options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+    };
+  </script>
+  <script defer src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+
+  <style>
+    :root{
+      --bg: #0b1020;
+      --panel: #111a33;
+      --text: #e9eefc;
+      --muted: #a9b4d0;
+      --accent: #7aa2ff;
+      --border: rgba(255,255,255,.12);
+      --highlight: rgba(122,162,255,.18);
+    }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg), #070a14);
+      color: var(--text);
+    }
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    h1{
+      font-size: 20px;
+      margin: 0 0 8px;
+      font-weight: 650;
+      letter-spacing: .2px;
+    }
+    .sub{
+      color: var(--muted);
+      margin: 0 0 18px;
+      line-height: 1.35;
+      font-size: 14px;
+    }
+    .controls{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    button{
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover{ border-color: rgba(122,162,255,.55); }
+    button:disabled{ opacity:.45; cursor:not-allowed; }
+    .pill{
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(122,162,255,.12);
+      border: 1px solid rgba(122,162,255,.25);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .spacer{ flex: 1 1 auto; }
+    label{
+      color: var(--muted);
+      font-size: 13px;
+      display:flex;
+      align-items:center;
+      gap: 8px;
+    }
+    input[type="range"]{ width: 180px; }
+    input[type="number"]{
+      width: 84px;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-weight: 600;
+    }
+
+    .board{
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      min-height: 380px;
+    }
+    ol{
+      margin: 0;
+      padding-left: 22px;
+    }
+    li{
+      margin: 10px 0;
+      line-height: 1.4;
+      color: var(--text);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity .18s ease, transform .18s ease, background-color .18s ease;
+      padding: 6px 8px;
+      border-radius: 10px;
+    }
+    li.visible{
+      opacity: 1;
+      transform: translateY(0);
+    }
+    li.newest{
+      background: var(--highlight);
+      border: 1px solid rgba(122,162,255,.22);
+    }
+    .foot{
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .kbd{
+      display:inline-block;
+      padding: 1px 7px;
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 7px;
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h1>Master Theorem (Proof for \(f(n)=n^x(\log n)^k\)) — step by step</h1>
+    <p class="sub">
+      Use <b>Next</b>/<b>Prev</b> or <b>Auto</b> to reveal the proof one line at a time, like a classroom blackboard.
+      (Logs are in any fixed base; changing base only affects constant factors.)
+    </p>
+
+    <div class="controls">
+      <button id="prevBtn">Prev</button>
+      <button id="nextBtn">Next</button>
+      <button id="autoBtn">Auto: Off</button>
+      <button id="resetBtn">Reset</button>
+
+      <span class="pill" id="progress">Step 0 / 0</span>
+
+      <div class="spacer"></div>
+
+      <label>
+        Speed
+        <input id="speed" type="range" min="200" max="2500" step="50" value="900" />
+        <span id="speedLabel" class="pill">900 ms</span>
+      </label>
+
+      <label>
+        Go to step
+        <input id="goto" type="number" min="0" value="0"/>
+      </label>
+      <button id="gotoBtn">Go</button>
+    </div>
+
+    <div class="board">
+      <ol id="proof"></ol>
+    </div>
+
+    <div class="foot">
+      Tips: keyboard <span class="kbd">→</span> next, <span class="kbd">←</span> prev, <span class="kbd">Space</span> toggle Auto.
+    </div>
+  </div>
+
+  <script>
+    // Proof lines (each item is revealed as ONE step)
+    // You can edit these strings to match your exact lecture style.
+    const steps = [
+      "We solve the recurrence \\(T(n)=a\\,T(n/b)+f(n)\\) with \\(a\\ge 1\\), \\(b>1\\).",
+      "Here \\(f(n)=n^x(\\log n)^k\\), where \\(x\\in\\mathbb{R}\\) and \\(k\\ge 0\\) is a constant.",
+      "Assume \\(n=b^h\\) for an integer \\(h\\ge 0\\) (so \\(h=\\log_b n\\)); this is standard for clean unrolling.",
+      "Unroll once: \\(T(n)=a\\,T(n/b)+n^x(\\log n)^k\\).",
+      "Unroll again using \\(T(n/b)=a\\,T(n/b^2)+f(n/b)\\).",
+      "So \\(T(n)=a\\bigl(a\\,T(n/b^2)+f(n/b)\\bigr)+f(n)=a^2T(n/b^2)+a f(n/b)+f(n)\\).",
+      "Unroll one more step: \\(T(n/b^2)=a\\,T(n/b^3)+f(n/b^2)\\).",
+      "Then \\(T(n)=a^3T(n/b^3)+a^2 f(n/b^2)+a f(n/b)+f(n)\\).",
+      "After \\(h\\) steps (by induction on the number of expansions):",
+      "\\[T(n)=a^h T(n/b^h)+\\sum_{i=0}^{h-1} a^i\\, f(n/b^i).\\]",
+      "Since \\(n=b^h\\), we have \\(n/b^h=1\\), hence the leaf term is \\(a^h T(1)\\).",
+      "Assume \\(T(1)=\\Theta(1)\\), so \\(a^hT(1)=\\Theta(a^h)\\).",
+      "Compute \\(a^h=a^{\\log_b n}=n^{\\log_b a}\\). Define \\(\\alpha=\\log_b a\\). Then \\(a^h= n^\\alpha\\).",
+
+      "Now expand the sum using \\(f(n)=n^x(\\log n)^k\\):",
+      "\\[\\sum_{i=0}^{h-1} a^i f(n/b^i)=\\sum_{i=0}^{h-1} a^i\\left(\\frac{n}{b^i}\\right)^x\\Bigl(\\log(n/b^i)\\Bigr)^k.\\]",
+      "Factor out \\(n^x\\):",
+      "\\[\\sum_{i=0}^{h-1} a^i\\left(\\frac{n}{b^i}\\right)^x\\Bigl(\\log(n/b^i)\\Bigr)^k = n^x\\sum_{i=0}^{h-1}\\left(\\frac{a}{b^x}\\right)^i\\Bigl(\\log(n/b^i)\\Bigr)^k.\\]",
+      "Let \\(r=\\dfrac{a}{b^x}=b^{\\alpha-x}\\). Then the sum becomes:",
+      "\\[n^x\\sum_{i=0}^{h-1} r^i\\Bigl(\\log(n/b^i)\\Bigr)^k.\\]",
+      "So overall we have the key decomposition:",
+      "\\[T(n)=\\Theta(n^\\alpha)+n^x\\sum_{i=0}^{h-1} r^i\\Bigl(\\log(n/b^i)\\Bigr)^k.\\]",
+
+      "We now compare \\(x\\) with \\(\\alpha\\) (equivalently compare \\(r\\) with 1).",
+
+      "Case 1: \\(x<\\alpha\\) (so \\(r>1\\)).",
+      "When \\(r>1\\), the geometric weight \\(r^i\\) grows, so the last levels dominate the sum.",
+      "Near the bottom, \\(i\\approx h\\), so \\(n/b^i=\\Theta(1)\\) and hence \\(\\log(n/b^i)=\\Theta(1)\\). Thus \\(\\bigl(\\log(n/b^i)\\bigr)^k=\\Theta(1)\\) for the dominating terms.",
+      "Therefore the sum is \\(\\Theta(n^x r^{h})\\).",
+      "Compute \\(r^h=(a/b^x)^{\\log_b n}=\\dfrac{a^{\\log_b n}}{(b^x)^{\\log_b n}}=\\dfrac{n^\\alpha}{n^x}\\).",
+      "So \\(n^x r^h= n^x\\cdot \\dfrac{n^\\alpha}{n^x}=n^\\alpha\\), and hence \\(T(n)=\\Theta(n^\\alpha)\\) in Case 1.",
+
+      "Case 2: \\(x=\\alpha\\) (so \\(r=1\\)).",
+      "If \\(r=1\\), then the sum becomes:",
+      "\\[n^\\alpha\\sum_{i=0}^{h-1}\\bigl(\\log(n/b^i)\\bigr)^k.\\]",
+      "Since \\(n=b^h\\), we have \\(\\log(n/b^i)=\\log(b^{h-i})=(h-i)\\log b\\).",
+      "Thus \\(\\sum_{i=0}^{h-1}(\\log(n/b^i))^k=(\\log b)^k\\sum_{j=1}^{h} j^k\\), where \\(j=h-i\\).",
+      "Use \\(\\sum_{j=1}^{h} j^k = \\Theta(h^{k+1})\\) for constant \\(k\\ge 0\\).",
+      "So the sum is \\(\\Theta(h^{k+1})=\\Theta((\\log n)^{k+1})\\).",
+      "Therefore \\(T(n)=\\Theta\\bigl(n^\\alpha(\\log n)^{k+1}\\bigr)\\) in Case 2.",
+
+      "Case 3: \\(x>\\alpha\\) (so \\(r<1\\)).",
+      "When \\(r<1\\), the geometric weight decays, and \\((\\log(n/b^i))^k\\le (\\log n)^k\\).",
+      "Hence \\(\\sum_{i=0}^{h-1} r^i(\\log(n/b^i))^k = \\Theta((\\log n)^k)\\) (bounded geometric sum times \\((\\log n)^k\\)).",
+      "So the non-leaf contribution is \\(\\Theta\\bigl(n^x(\\log n)^k\\bigr)\\).",
+      "Because \\(x>\\alpha\\), \\(n^x(\\log n)^k\\) dominates \\(n^\\alpha\\), hence \\(T(n)=\\Theta\\bigl(n^x(\\log n)^k\\bigr)\\) in Case 3.",
+
+      "Conclusion:",
+      "\\[T(n)=\\begin{cases}\n" +
+      "\\Theta(n^\\alpha), & x<\\alpha,\\\\\n" +
+      "\\Theta\\bigl(n^\\alpha(\\log n)^{k+1}\\bigr), & x=\\alpha,\\\\\n" +
+      "\\Theta\\bigl(n^x(\\log n)^k\\bigr), & x>\\alpha.\n" +
+      "\\end{cases}\\]"
+    ];
+
+    const proofEl   = document.getElementById('proof');
+    const prevBtn   = document.getElementById('prevBtn');
+    const nextBtn   = document.getElementById('nextBtn');
+    const autoBtn   = document.getElementById('autoBtn');
+    const resetBtn  = document.getElementById('resetBtn');
+    const progress  = document.getElementById('progress');
+    const speed     = document.getElementById('speed');
+    const speedLabel= document.getElementById('speedLabel');
+    const gotoInput = document.getElementById('goto');
+    const gotoBtn   = document.getElementById('gotoBtn');
+
+    let idx = 0; // number of lines currently shown
+    let timer = null;
+
+    function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+    async function render(){
+      proofEl.innerHTML = "";
+      for(let i=0;i<idx;i++){
+        const li = document.createElement('li');
+        li.classList.add('visible');
+        if(i === idx-1) li.classList.add('newest');
+        li.innerHTML = steps[i];
+        proofEl.appendChild(li);
+      }
+
+      progress.textContent = `Step ${idx} / ${steps.length}`;
+      gotoInput.max = steps.length;
+      gotoInput.value = idx;
+
+      prevBtn.disabled = (idx === 0);
+      nextBtn.disabled = (idx === steps.length);
+
+      // typeset math after DOM updates
+      if(window.MathJax?.typesetPromise){
+        await MathJax.typesetPromise([proofEl]);
+      }
+    }
+
+    function next(){
+      if(idx < steps.length){
+        idx++;
+        render();
+      } else {
+        stopAuto();
+      }
+    }
+
+    function prev(){
+      idx = clamp(idx-1, 0, steps.length);
+      render();
+    }
+
+    function reset(){
+      idx = 0;
+      render();
+    }
+
+    function startAuto(){
+      stopAuto();
+      autoBtn.textContent = "Auto: On";
+      timer = setInterval(() => {
+        if(idx >= steps.length){ stopAuto(); return; }
+        next();
+      }, Number(speed.value));
+    }
+
+    function stopAuto(){
+      autoBtn.textContent = "Auto: Off";
+      if(timer){ clearInterval(timer); timer = null; }
+    }
+
+    function toggleAuto(){
+      if(timer) stopAuto();
+      else startAuto();
+    }
+
+    // UI wiring
+    prevBtn.addEventListener('click', prev);
+    nextBtn.addEventListener('click', next);
+    resetBtn.addEventListener('click', () => { stopAuto(); reset(); });
+    autoBtn.addEventListener('click', toggleAuto);
+
+    speed.addEventListener('input', () => {
+      speedLabel.textContent = `${speed.value} ms`;
+      if(timer) startAuto(); // restart with new speed
+    });
+
+    gotoBtn.addEventListener('click', () => {
+      stopAuto();
+      idx = clamp(Number(gotoInput.value || 0), 0, steps.length);
+      render();
+    });
+
+    // Keyboard controls
+    document.addEventListener('keydown', (e) => {
+      if(e.key === "ArrowRight"){ stopAuto(); next(); }
+      if(e.key === "ArrowLeft"){ stopAuto(); prev(); }
+      if(e.key === " "){ e.preventDefault(); toggleAuto(); }
+    });
+
+    // Initial
+    progress.textContent = `Step 0 / ${steps.length}`;
+    speedLabel.textContent = `${speed.value} ms`;
+    render();
+  </script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

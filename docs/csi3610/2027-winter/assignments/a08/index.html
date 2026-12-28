@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Assignment 8: Longest Common Subsequence | CSI 3610, Winter 2027</title>
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../style.css">
+<link rel="stylesheet" href="../../../../course.css">
+
+<script src="../../../../vendor/mathjax-3.2.2/tex-svg.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<a class="brand" href="../../index.html">CSI 3610</a>
+<span class="term">Winter 2027</span>
+<nav aria-label="Course"><a href="../../index.html">All classes</a><a href="../../schedule/index.html">Schedule</a><a href="../../lectures/index.html">Lectures</a><a href="../../assignments/index.html" aria-current="page">Assignments</a><a href="../../project/index.html">Project</a><a href="../../study/index.html">Exams and study</a><a href="../../videos/index.html">Videos</a><a href="../../syllabus/index.html">Syllabus</a></nav>
+</header>
+<main id="main">
+<p class="crumb"><a href="../../assignments/index.html">Assignments</a></p>
+<h1>Assignment 8: Longest Common Subsequence</h1>
+<dl class="facts"><dt>Due</dt><dd><strong>Wednesday, April 7, 11:59 pm</strong>, on Moodle</dd><dt>Out</dt><dd>Monday, March 29</dd><dt>Work</dt><dd>Java &middot; 100 points &middot; about 3 hours</dd><dt>Topics</dt><dd>dynamic programming</dd><dt>Lectures</dt><dd><a href="../../lectures/L14/index.html">Lecture 14: Introduction to Dynamic Programming</a>, <a href="../../lectures/L15/index.html">Lecture 15: Dynamic Programming: Classic Problems &amp; Patterns</a></dd><dt>AI tools</dt><dd>see the <a href="../../syllabus/index.html#use-of-generative-ai">rules for homework</a></dd><dt>Download</dt><dd><a href="../../assignments/a08/A08_DP_LCS.zip" download>A08_DP_LCS.zip</a> (7 KB): this page, the starter code and the sample tests (11 files)</dd></dl>
+<div class="sheet">
+<section>
+<h2>Files</h2>
+<div class="table-wrap"><table>
+<tr><th>File</th><th>What it is</th><th>Submit?</th></tr>
+<tr><td><code>Main.java</code></td><td>starter code; complete the two methods marked TODO</td><td>yes</td></tr>
+<tr><td><code>README.txt</code></td><td>a form for the answers of Part 2</td><td>yes</td></tr>
+<tr><td><code>RunTests.java</code></td><td>runs the sample tests; do not change it</td><td>no</td></tr>
+<tr><td><code>testcases/</code></td><td>sample tests</td><td>no</td></tr>
+</table></div>
+<p>See the due date and the rules for AI tools on your course site.</p>
+</section>
+
+<section>
+<h2>Part 1: Program <span class="pts">80 points</span></h2>
+<p>A <strong>subsequence</strong> of a word is what is left when you cross out some letters and keep the order: <code>ACE</code> is a subsequence of <code>ABCDE</code>. The program reads two words X and Y and finds a longest common subsequence (LCS): its length and the letters.</p>
+<h3>Step 1: the table (<code>buildTable</code>, 40 points)</h3>
+<p>\(c[i][j]\) is the LCS length of the first \(i\) letters of X and the first \(j\) letters of Y:</p>
+\[ c[i][j] = \begin{cases} 0 & \text{if } i = 0 \text{ or } j = 0 \\ c[i-1][j-1] + 1 & \text{if } X[i] = Y[j] \\ \max(c[i-1][j],\ c[i][j-1]) & \text{otherwise} \end{cases} \]
+<h3>Step 2: the letters (<code>traceBack</code>, 40 points)</h3>
+<p>Start in the last cell, \(i = m\), \(j = n\). Repeat while \(i > 0\) and \(j > 0\):</p>
+<ul>
+<li>\(X[i] = Y[j]\): this letter belongs to the LCS. Go to \((i-1, j-1)\).</li>
+<li>Otherwise go to the neighbour with the larger number: up to \((i-1, j)\) or left to \((i, j-1)\). <strong>If both numbers are equal, go up.</strong></li>
+</ul>
+<p>Some words have several longest common subsequences. The rule "if equal, go up" decides which one your program must print. You find the letters from the last to the first, so reverse them at the end.</p>
+<div class="note"><p><strong>Small example:</strong> X = <code>TEA</code>, Y = <code>EAT</code>.</p>
+<div class="table-wrap"><table class="grid">
+<tr><th></th><th>(empty)</th><th>E</th><th>A</th><th>T</th></tr>
+<tr><th>(empty)</th><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th>T</th><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><th>E</th><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><th>A</th><td>0</td><td>1</td><td>2</td><td>2</td></tr>
+</table></div>
+<p>Start at row A, column T (2). The letters differ; up is 1, left is 2: go left. Row A, column A: equal, take <code>A</code>. Row E, column E: equal, take <code>E</code>. Row T, column (empty): stop. Reversed: <code>EA</code>.</p></div>
+<div class="note"><p>In Java, the table has \(m + 1\) rows and \(n + 1\) columns, and letter number <code>i</code> of X is <code>x.charAt(i - 1)</code>.</p></div>
+<h3>Input</h3>
+<p>Two lines with one word each: uppercase letters A to Z, no spaces, at most 1,000 letters. A line can be empty.</p>
+<pre id="sample-in">PLANET
+PLATES</pre>
+<h3>Output</h3>
+<pre id="sample-out">LCS Length: 4
+LCS String: PLAE</pre>
+<p><code>PLAT</code> is also a common subsequence with 4 letters, but the rule "if equal, go up" gives <code>PLAE</code>.</p>
+<p>If the two words have no letter in common, the length is 0 and nothing comes after <code>LCS String:</code>.</p>
+</section>
+
+<section>
+<h2>Test your program</h2>
+<p>Keep <code>Main.java</code>, <code>RunTests.java</code> and the folder <code>testcases</code> together in one folder. Open a terminal in this folder:</p>
+<pre>javac Main.java RunTests.java
+java RunTests</pre>
+<p><code>RunTests</code> runs your program on every sample test and prints PASS or FAIL, with the first line that is different. (In an IDE: run the class <code>RunTests</code>.)</p>
+<p>To try your own input, run <code>java Main</code> and type the input.</p>
+<div class="note"><p>Your program is graded with <strong>more tests of the same kind</strong>: same format, other data, also small special cases. Every line is compared with the right output. Spaces at the end of a line do not matter; everything else must be exactly the same. One test may take at most 5 seconds.</p></div>
+<div class="warn"><p>A program that does not compile gets no points for the tests. Before you submit: compile, run <code>RunTests</code>, and check that the file is named <code>Main.java</code> and has no <code>package</code> line.</p></div>
+</section>
+
+<section>
+<h2>Part 2: Analysis (README.txt) <span class="pts">20 points</span></h2>
+<p>Write your answers into <code>README.txt</code>, one to three sentences each. X has \(m\) letters and Y has \(n\) letters.</p>
+<ol class="abc">
+<li>(5 points) What is the running time of your program, and why?</li>
+<li>(5 points) How much memory does the table need?</li>
+<li>(5 points) Suppose you need only the <em>length</em>. How can you do it with memory \(O(\min(m, n))\)? Describe the idea; no code.</li>
+<li>(5 points) Name one real use of the LCS and say what the two "words" are.</li>
+</ol>
+</section>
+</div>
+</main>
+<footer class="site">
+<p>Draft course material. The instructor's own site, not an official Oakland University site. Enrolled students: Moodle is authoritative. <a href="../../../../index.html">All courses</a></p>
+</footer>
+<script src="../../../../course.js"></script>
+</body>
+</html>

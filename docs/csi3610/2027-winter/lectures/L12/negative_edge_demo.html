@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Why Dijkstra Fails with Negative Edges</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e5e5e5;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ef4444, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #a5b4fc;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+            min-height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .graph-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .graph-panel svg {
+            width: 100%;
+            height: auto;
+        }
+
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .panel h3 {
+            color: #a5b4fc;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .dist-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 0.9rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .dist-row .node-name {
+            color: #a5b4fc;
+            font-weight: 600;
+        }
+
+        .dist-row .dist-val {
+            color: #e5e5e5;
+        }
+
+        .dist-row .dist-val.wrong {
+            color: #ef4444;
+            text-decoration: line-through;
+        }
+
+        .dist-row .dist-val.correct {
+            color: #22c55e;
+            font-weight: 700;
+        }
+
+        .verdict-box {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .verdict-box.success {
+            background: rgba(34, 197, 94, 0.15);
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+
+        .verdict-box h4 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-prev {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-next {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-auto {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-auto.playing {
+            background: #f59e0b;
+        }
+
+        @media (max-width: 700px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Why Dijkstra Fails with Negative Edges</h1>
+            <p class="subtitle">A counterexample showing premature finalization</p>
+        </header>
+
+        <div class="status-bar" id="status">
+            Click "Next Step" to run Dijkstra on a graph with a negative edge
+        </div>
+
+        <div class="main-layout">
+            <div class="graph-panel">
+                <svg id="graph" viewBox="0 0 480 280"></svg>
+            </div>
+
+            <div class="info-panel">
+                <div class="panel">
+                    <h3>Dijkstra's Result (d[])</h3>
+                    <div id="dijkDist"></div>
+                </div>
+
+                <div class="panel">
+                    <h3>True Shortest Distances</h3>
+                    <div id="trueDist"></div>
+                </div>
+
+                <div class="panel" id="verdictPanel" style="display:none;">
+                    <div class="verdict-box" id="verdict"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3b82f6; border-radius: 50%;"></div>
+                <span>Source</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #fbbf24; border-radius: 50%;"></div>
+                <span>Current</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #22c55e; border-radius: 50%;"></div>
+                <span>Finalized</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ef4444; width: 24px; height: 4px; border-radius: 2px;">
+                </div>
+                <span>Negative edge</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">Reset</button>
+            <button class="btn-prev" onclick="prevStep()">← Previous</button>
+            <button class="btn-next" id="nextBtn" onclick="nextStep()">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+        </div>
+    </div>
+
+    <script>
+        const graphEdges = [
+            { u: 'S', v: 'A', w: 4 },
+            { u: 'S', v: 'B', w: 6 },
+            { u: 'A', v: 'C', w: 1 },
+            { u: 'B', v: 'A', w: -3 }
+        ];
+
+        const nodePos = {
+            'S': { x: 60, y: 140 },
+            'A': { x: 240, y: 60 },
+            'B': { x: 240, y: 220 },
+            'C': { x: 420, y: 60 }
+        };
+
+        const allNodes = ['S', 'A', 'B', 'C'];
+        const trueDistances = { S: 0, A: 3, B: 6, C: 4 };
+
+        // States for step-through
+        const stateData = [
+            {
+                msg: 'The graph has a negative edge: B→A with weight -3. Initialize d[S]=0, all others ∞.',
+                dist: { S: 0, A: Infinity, B: Infinity, C: Infinity },
+                visited: [],
+                current: null,
+                relaxedEdges: [],
+                phase: 'init'
+            },
+            {
+                msg: 'Extract-Min(Q) → S with d[S]=0. Next: relax S→A and S→B.',
+                dist: { S: 0, A: Infinity, B: Infinity, C: Infinity },
+                visited: [],
+                current: 'S',
+                relaxedEdges: [],
+                phase: 'extract'
+            },
+            {
+                msg: 'Relax S→A: 0+4 = 4 < ∞, so d[A]=4. Relax S→B: 0+6 = 6 < ∞, so d[B]=6.',
+                dist: { S: 0, A: 4, B: 6, C: Infinity },
+                visited: ['S'],
+                current: 'S',
+                relaxedEdges: ['S-A', 'S-B'],
+                phase: 'relax'
+            },
+            {
+                msg: 'Extract-Min(Q) → A with d[A]=4. A is now FINALIZED. Relax A→C: 4+1 = 5, so d[C]=5.',
+                dist: { S: 0, A: 4, B: 6, C: 5 },
+                visited: ['S', 'A'],
+                current: 'A',
+                relaxedEdges: ['S-A', 'S-B', 'A-C'],
+                phase: 'extract'
+            },
+            {
+                msg: 'Extract-Min(Q) → C with d[C]=5. C is finalized. It has no outgoing edges.',
+                dist: { S: 0, A: 4, B: 6, C: 5 },
+                visited: ['S', 'A', 'C'],
+                current: 'C',
+                relaxedEdges: ['S-A', 'S-B', 'A-C'],
+                phase: 'extract'
+            },
+            {
+                msg: 'Extract-Min(Q) → B with d[B]=6. Relax B→A: 6+(-3) = 3 < 4, so d[A] drops to 3. But A was already processed!',
+                dist: { S: 0, A: 3, B: 6, C: 5 },
+                visited: ['S', 'A', 'B', 'C'],
+                current: 'B',
+                relaxedEdges: ['S-B', 'A-C'],
+                phase: 'problem'
+            },
+            {
+                msg: '❌ Q is empty. Dijkstra says d[C]=5, but the path S→B→A→C costs 6+(-3)+1 = 4. A was processed TOO EARLY.',
+                dist: { S: 0, A: 3, B: 6, C: 5 },
+                visited: ['S', 'A', 'B', 'C'],
+                current: null,
+                relaxedEdges: ['S-B', 'A-C'],
+                phase: 'wrong'
+            }
+        ];
+
+        let step = 0;
+        let autoPlay = false;
+        let autoInterval = null;
+
+        function render() {
+            const s = stateData[step];
+            document.getElementById('status').textContent = s.msg;
+            renderGraph(s);
+            renderDijkDist(s);
+            renderTrueDist(s);
+            renderVerdict(s);
+        }
+
+        function renderGraph(s) {
+            const svg = document.getElementById('graph');
+            let html = '';
+
+            // Arrowhead marker
+            html += `<defs>
+                <marker id="arrowGray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+                </marker>
+                <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#22c55e"/>
+                </marker>
+                <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/>
+                </marker>
+            </defs>`;
+
+            // Edges
+            for (const e of graphEdges) {
+                const p1 = nodePos[e.u], p2 = nodePos[e.v];
+                const isNeg = e.w < 0;
+                const isRelaxed = s.relaxedEdges.includes(`${e.u}-${e.v}`);
+                let color = isNeg ? '#ef4444' : '#6b7280';
+                let marker = isNeg ? 'url(#arrowRed)' : 'url(#arrowGray)';
+                let width = isNeg ? 3 : 2;
+
+                if (isRelaxed && !isNeg) {
+                    color = '#22c55e';
+                    marker = 'url(#arrowGreen)';
+                    width = 3;
+                }
+
+                // Shorten line to not overlap node circles
+                const dx = p2.x - p1.x, dy = p2.y - p1.y;
+                const len = Math.sqrt(dx * dx + dy * dy);
+                const ux = dx / len, uy = dy / len;
+                const x1 = p1.x + ux * 28, y1 = p1.y + uy * 28;
+                const x2 = p2.x - ux * 28, y2 = p2.y - uy * 28;
+
+                html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" marker-end="${marker}"/>`;
+
+                // Weight label
+                const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+                const nx = -uy * 16, ny = ux * 16;
+                html += `<rect x="${mx + nx - 16}" y="${my + ny - 11}" width="32" height="22" rx="4" fill="rgba(0,0,0,0.7)" stroke="${color}" stroke-width="1"/>`;
+                html += `<text x="${mx + nx}" y="${my + ny + 5}" text-anchor="middle" fill="${isNeg ? '#ef4444' : '#e5e5e5'}" font-size="13" font-weight="700">${e.w}</text>`;
+            }
+
+            // If wrong phase, draw the correct path highlighted
+            if (s.phase === 'wrong') {
+                // Highlight S→B→A→C as the true shortest path (dashed)
+                const S = nodePos['S'], B = nodePos['B'], A = nodePos['A'], C = nodePos['C'];
+                const dashed = 'stroke="#818cf8" stroke-width="3" stroke-dasharray="6,4" opacity="0.8"';
+                html += `<line x1="${S.x + 22}" y1="${S.y + 30}" x2="${B.x - 32}" y2="${B.y + 2}" ${dashed}/>`;
+                html += `<line x1="${B.x + 8}" y1="${B.y - 30}" x2="${A.x + 8}" y2="${A.y + 30}" ${dashed}/>`;
+                html += `<line x1="${A.x + 30}" y1="${A.y + 8}" x2="${C.x - 34}" y2="${C.y + 8}" ${dashed}/>`;
+            }
+
+            // Nodes
+            for (const n of allNodes) {
+                const p = nodePos[n];
+                let fill = '#374151', stroke = '#6b7280', textFill = '#e5e5e5';
+
+                if (n === s.current) {
+                    fill = '#fbbf24'; stroke = '#f59e0b'; textFill = '#78350f';
+                } else if (s.visited.includes(n)) {
+                    fill = '#22c55e'; stroke = '#16a34a'; textFill = '#fff';
+                } else if (n === 'S' && step === 0) {
+                    fill = '#3b82f6'; stroke = '#2563eb'; textFill = '#fff';
+                }
+
+                // In wrong phase, mark C with red ring
+                if (s.phase === 'wrong' && n === 'C') {
+                    stroke = '#ef4444';
+                    html += `<circle cx="${p.x}" cy="${p.y}" r="32" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,3" opacity="0.7"/>`;
+                }
+
+                html += `<circle cx="${p.x}" cy="${p.y}" r="26" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`;
+                html += `<text x="${p.x}" y="${p.y - 3}" text-anchor="middle" fill="${textFill}" font-size="18" font-weight="700">${n}</text>`;
+
+                const dText = s.dist[n] === Infinity ? '∞' : s.dist[n];
+                html += `<text x="${p.x}" y="${p.y + 14}" text-anchor="middle" fill="${textFill}" font-size="10" opacity="0.85">d=${dText}</text>`;
+            }
+
+            svg.innerHTML = html;
+        }
+
+        function renderDijkDist(s) {
+            let html = '';
+            for (const n of allNodes) {
+                const val = s.dist[n] === Infinity ? '∞' : s.dist[n];
+                const isWrong = s.phase === 'wrong' && n === 'C';
+                const cls = isWrong ? 'wrong' : '';
+                html += `<div class="dist-row"><span class="node-name">d[${n}]</span><span class="dist-val ${cls}">${val}</span></div>`;
+            }
+            document.getElementById('dijkDist').innerHTML = html;
+        }
+
+        function renderTrueDist(s) {
+            let html = '';
+            for (const n of allNodes) {
+                const show = s.phase === 'wrong' || s.phase === 'problem';
+                const cls = (show && s.dist[n] !== trueDistances[n]) ? 'correct' : '';
+                html += `<div class="dist-row"><span class="node-name">δ(S,${n})</span><span class="dist-val ${cls}">${show ? trueDistances[n] : '?'}</span></div>`;
+            }
+            document.getElementById('trueDist').innerHTML = html;
+        }
+
+        function renderVerdict(s) {
+            const panel = document.getElementById('verdictPanel');
+            const box = document.getElementById('verdict');
+            if (s.phase === 'wrong') {
+                panel.style.display = 'block';
+                box.className = 'verdict-box';
+                box.innerHTML = `<h4>⚠️ Incorrect Result</h4><p>Dijkstra gave d[C]=5, but the true distance is 4.<br>Path S→B→A→C costs 6 + (-3) + 1 = 4.</p><p style="font-size:0.85rem;margin-top:0.5rem;color:#a5b4fc;">The greedy assumption "adding edges adds cost" fails with negative weights. (The late value d[A]=3 is right, but it was never passed on to C.)</p>`;
+            } else if (s.phase === 'problem') {
+                panel.style.display = 'block';
+                box.className = 'verdict-box';
+                box.innerHTML = `<h4>🔍 The Problem</h4><p>A was processed with d=4. Now B→A lowers d[A] to 3, but Dijkstra never processes A again, so A→C is not relaxed again.</p>`;
+            } else {
+                panel.style.display = 'none';
+            }
+        }
+
+        // === Controls ===
+        function reset() {
+            step = 0;
+            stopAuto();
+            render();
+        }
+
+        function prevStep() {
+            if (step > 0) { step--; render(); }
+        }
+
+        function nextStep() {
+            if (step < stateData.length - 1) { step++; render(); }
+            else stopAuto();
+        }
+
+        function toggleAuto() {
+            autoPlay = !autoPlay;
+            const btn = document.getElementById('autoBtn');
+            if (autoPlay) {
+                btn.textContent = 'Pause';
+                btn.classList.add('playing');
+                autoInterval = setInterval(() => {
+                    if (step >= stateData.length - 1) stopAuto();
+                    else nextStep();
+                }, 2000);
+            } else { stopAuto(); }
+        }
+
+        function stopAuto() {
+            autoPlay = false;
+            clearInterval(autoInterval);
+            document.getElementById('autoBtn').textContent = 'Auto Play';
+            document.getElementById('autoBtn').classList.remove('playing');
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextStep(); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
+            else if (e.key === 'r' || e.key === 'R') { reset(); }
+            else if (e.key === 'a' || e.key === 'A') { toggleAuto(); }
+        });
+
+        // Initialize
+        render();
+    </script>
+
+    <!-- REQUIRED: Presentation tools -->
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

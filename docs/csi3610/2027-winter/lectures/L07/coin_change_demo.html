@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coin Change - Greedy vs Optimal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e293b;
+            margin: 0 0 10px 0;
+            font-size: 1.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        .settings {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .setting-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        select,
+        input {
+            padding: 8px 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 80px;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .method-box {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .method-box.greedy {
+            border-color: #10b981;
+        }
+
+        .method-box.optimal {
+            border-color: #3b82f6;
+        }
+
+        .method-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .method-box.greedy .method-title {
+            color: #059669;
+        }
+
+        .method-box.optimal .method-title {
+            color: #2563eb;
+        }
+
+        .coin-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 60px;
+            margin-bottom: 15px;
+        }
+
+        .coin {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            color: white;
+            transition: all 0.3s;
+            animation: coinDrop 0.3s ease-out;
+        }
+
+        @keyframes coinDrop {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .coin.c25 {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+        }
+
+        .coin.c10 {
+            background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+        }
+
+        .coin.c5 {
+            background: linear-gradient(135deg, #94a3b8 0%, #475569 100%);
+        }
+
+        .coin.c4 {
+            background: linear-gradient(135deg, #f472b6 0%, #db2777 100%);
+        }
+
+        .coin.c3 {
+            background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+        }
+
+        .coin.c1 {
+            background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .greedy .stat-value {
+            color: #10b981;
+        }
+
+        .optimal .stat-value {
+            color: #3b82f6;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #64748b;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            min-height: 50px;
+        }
+
+        .status.success {
+            background: #ecfdf5;
+            border: 1px solid #6ee7b7;
+            color: #059669;
+        }
+
+        .status.warning {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            color: #b45309;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-coin {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+        }
+
+        .available-coins {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .trace {
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            background: #1e293b;
+            color: #94a3b8;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .trace .highlight {
+            color: #22d3ee;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🪙 Coin Change: Greedy vs Optimal</h1>
+        <p class="subtitle">Compare greedy algorithm with optimal dynamic programming solution</p>
+
+        <div class="settings">
+            <div class="setting-group">
+                <label>Coin System:</label>
+                <select id="coin-system" onchange="updateCoinSystem()">
+                    <option value="us">US Coins (25, 10, 5, 1)</option>
+                    <option value="fail">Greedy Fails (4, 3, 1)</option>
+                    <option value="custom">Custom (12, 5, 1)</option>
+                </select>
+            </div>
+            <div class="setting-group">
+                <label>Amount:</label>
+                <input type="number" id="amount" value="30" min="1" max="100">
+            </div>
+            <button onclick="start()">Start</button>
+        </div>
+
+        <div class="available-coins" id="available-coins">Available coins: 25¢, 10¢, 5¢, 1¢</div>
+
+        <div class="status" id="status">Select coin system and amount, then click Start.</div>
+
+        <div class="comparison">
+            <div class="method-box greedy">
+                <div class="method-title">🏃 Greedy (Largest First)</div>
+                <div class="coin-display" id="greedy-coins"></div>
+                <div class="trace" id="greedy-trace"></div>
+                <div class="result-stats">
+                    <div class="stat">
+                        <div class="stat-value" id="greedy-count">0</div>
+                        <div class="stat-label">Coins Used</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="greedy-remaining">-</div>
+                        <div class="stat-label">Remaining</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="method-box optimal">
+                <div class="method-title">✨ Optimal (DP)</div>
+                <div class="coin-display" id="optimal-coins"></div>
+                <div class="trace" id="optimal-trace"></div>
+                <div class="result-stats">
+                    <div class="stat">
+                        <div class="stat-value" id="optimal-count">0</div>
+                        <div class="stat-label">Coins Used</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value" id="optimal-remaining">-</div>
+                        <div class="stat-label">Remaining</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button onclick="reset()" id="btn-reset">🔄 Reset</button>
+            <button onclick="step()" id="btn-next">▶️ Next Step</button>
+            <button onclick="play()" id="btn-play">⏩ Auto Play</button>
+        </div>
+
+        <div class="legend" id="legend"></div>
+    </div>
+
+    <script>
+        const coinSystems = {
+            us: [25, 10, 5, 1],
+            fail: [4, 3, 1],
+            custom: [12, 5, 1]
+        };
+
+        let coins = coinSystems.us;
+        let amount = 30;
+        let greedyCoins = [];
+        let optimalCoins = [];
+        let greedyRemaining = 0;
+        let optimalSolution = [];
+        let stepIndex = 0;
+        let greedyDone = false;
+        let playInterval = null;
+        let greedyTrace = [];
+
+        function updateCoinSystem() {
+            const system = document.getElementById('coin-system').value;
+            coins = coinSystems[system];
+
+            // Set good example amounts
+            if (system === 'fail') {
+                document.getElementById('amount').value = 6;
+            } else if (system === 'custom') {
+                document.getElementById('amount').value = 15;
+            } else {
+                document.getElementById('amount').value = 30;
+            }
+
+            document.getElementById('available-coins').textContent =
+                `Available coins: ${coins.map(c => c + '¢').join(', ')}`;
+            updateLegend();
+        }
+
+        function updateLegend() {
+            const legend = document.getElementById('legend');
+            legend.innerHTML = '';
+            coins.forEach(c => {
+                const item = document.createElement('div');
+                item.className = 'legend-item';
+                item.innerHTML = `<div class="legend-coin c${c}"></div> ${c}¢`;
+                legend.appendChild(item);
+            });
+        }
+
+        function getCoinClass(value) {
+            return 'c' + value;
+        }
+
+        function greedyAlgorithm(coins, target) {
+            const result = [];
+            const trace = [];
+            let remaining = target;
+
+            for (const coin of coins) {
+                while (remaining >= coin) {
+                    result.push(coin);
+                    remaining -= coin;
+                    trace.push(`Take ${coin}¢, remaining: ${remaining}¢`);
+                }
+                if (remaining === 0) break;
+            }
+
+            return { coins: result, remaining, trace };
+        }
+
+        function optimalAlgorithm(coins, target) {
+            // DP solution
+            const dp = Array(target + 1).fill(Infinity);
+            const parent = Array(target + 1).fill(-1);
+            dp[0] = 0;
+
+            for (let i = 1; i <= target; i++) {
+                for (const coin of coins) {
+                    if (coin <= i && dp[i - coin] + 1 < dp[i]) {
+                        dp[i] = dp[i - coin] + 1;
+                        parent[i] = coin;
+                    }
+                }
+            }
+
+            // Reconstruct solution
+            const result = [];
+            let curr = target;
+            while (curr > 0 && parent[curr] !== -1) {
+                result.push(parent[curr]);
+                curr -= parent[curr];
+            }
+
+            return result;
+        }
+
+        function start() {
+            reset();
+            amount = Math.min(100, Math.max(1, parseInt(document.getElementById('amount').value) || 1));
+            document.getElementById('amount').value = amount;
+
+            const greedyResult = greedyAlgorithm(coins, amount);
+            greedyCoins = greedyResult.coins;
+            greedyRemaining = greedyResult.remaining;
+            greedyTrace = greedyResult.trace;
+
+            optimalSolution = optimalAlgorithm(coins, amount);
+
+            document.getElementById('status').textContent =
+                `Making change for ${amount}¢. Click Next Step to see the algorithms work.`;
+            document.getElementById('status').className = 'status';
+        }
+
+        function step() {
+            if (stepIndex === 0 && greedyCoins.length === 0) start();
+            if (stepIndex >= Math.max(greedyCoins.length, optimalSolution.length)) {
+                finish();
+                return;
+            }
+
+            // Add greedy coin
+            if (stepIndex < greedyCoins.length) {
+                const coinDiv = document.createElement('div');
+                coinDiv.className = `coin ${getCoinClass(greedyCoins[stepIndex])}`;
+                coinDiv.textContent = greedyCoins[stepIndex];
+                document.getElementById('greedy-coins').appendChild(coinDiv);
+
+                const traceEl = document.getElementById('greedy-trace');
+                if (stepIndex < greedyTrace.length) {
+                    traceEl.innerHTML += `<span class="highlight">Step ${stepIndex + 1}:</span> ${greedyTrace[stepIndex]}\n`;
+                    traceEl.scrollTop = traceEl.scrollHeight;
+                }
+            }
+            document.getElementById('greedy-count').textContent =
+                Math.min(stepIndex + 1, greedyCoins.length);
+
+            // Add optimal coin
+            if (stepIndex < optimalSolution.length) {
+                const coinDiv = document.createElement('div');
+                coinDiv.className = `coin ${getCoinClass(optimalSolution[stepIndex])}`;
+                coinDiv.textContent = optimalSolution[stepIndex];
+                document.getElementById('optimal-coins').appendChild(coinDiv);
+
+                const traceEl = document.getElementById('optimal-trace');
+                traceEl.innerHTML += `<span class="highlight">Step ${stepIndex + 1}:</span> Use ${optimalSolution[stepIndex]}¢\n`;
+                traceEl.scrollTop = traceEl.scrollHeight;
+            }
+            document.getElementById('optimal-count').textContent =
+                Math.min(stepIndex + 1, optimalSolution.length);
+
+            stepIndex++;
+
+            if (stepIndex >= Math.max(greedyCoins.length, optimalSolution.length)) {
+                finish();
+            }
+        }
+
+        function finish() {
+            if (playInterval) {
+                clearInterval(playInterval);
+                playInterval = null;
+            }
+
+            document.getElementById('greedy-remaining').textContent = greedyRemaining + '¢';
+            document.getElementById('optimal-remaining').textContent = '0¢';
+
+            const greedyCount = greedyCoins.length;
+            const optimalCount = optimalSolution.length;
+            const statusEl = document.getElementById('status');
+
+            if (greedyCount === optimalCount) {
+                statusEl.textContent = `✅ Greedy is OPTIMAL! Both use ${greedyCount} coins.`;
+                statusEl.className = 'status success';
+            } else {
+                statusEl.textContent = `⚠️ Greedy FAILS! Greedy: ${greedyCount} coins, Optimal: ${optimalCount} coins. Difference: ${greedyCount - optimalCount}.`;
+                statusEl.className = 'status warning';
+            }
+
+            document.getElementById('btn-next').disabled = true;
+        }
+
+        function reset() {
+            stepIndex = 0;
+            greedyCoins = [];
+            optimalCoins = [];
+            greedyRemaining = 0;
+            optimalSolution = [];
+            greedyTrace = [];
+
+            if (playInterval) {
+                clearInterval(playInterval);
+                playInterval = null;
+            }
+
+            document.getElementById('greedy-coins').innerHTML = '';
+            document.getElementById('optimal-coins').innerHTML = '';
+            document.getElementById('greedy-trace').innerHTML = '';
+            document.getElementById('optimal-trace').innerHTML = '';
+            document.getElementById('greedy-count').textContent = '0';
+            document.getElementById('optimal-count').textContent = '0';
+            document.getElementById('greedy-remaining').textContent = '-';
+            document.getElementById('optimal-remaining').textContent = '-';
+            document.getElementById('status').textContent = 'Select coin system and amount, then click Start.';
+            document.getElementById('status').className = 'status';
+            document.getElementById('btn-next').disabled = false;
+        }
+
+        function play() {
+            if (playInterval) {
+                clearInterval(playInterval);
+                playInterval = null;
+                return;
+            }
+
+            if (stepIndex === 0) start();
+
+            playInterval = setInterval(() => {
+                if (stepIndex >= Math.max(greedyCoins.length, optimalSolution.length)) {
+                    clearInterval(playInterval);
+                    playInterval = null;
+                    finish();
+                } else {
+                    step();
+                }
+            }, 600);
+        }
+
+        // Initialize
+        updateLegend();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>CSI 3610 - Java Quickstart</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+
+        code {
+            font-family: monospace;
+        }
+
+        .cmd {
+            color: #5ce65c;
+        }
+    </style>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Exams and study</a></nav>
+    <h1>Java Quickstart Guide</h1>
+
+    <h2>Requirements</h2>
+    <p>You need the Java Development Kit (JDK) installed (version 8 or higher). We will build and run from the command
+        line.</p>
+
+    <h2>Project Structure</h2>
+    <p>For most assignments, you will write a single file named <code>Main.java</code>. This simplifies grading and
+        testing.</p>
+
+    <pre>
+public class Main {
+    public static void main(String[] args) {
+        // Your code here
+    }
+}
+    </pre>
+
+    <h2>Compiling</h2>
+    <p>Open your terminal/command prompt and navigate to the folder containing your code.</p>
+    <pre><span class="cmd">javac Main.java</span></pre>
+    <p>This will generate a <code>Main.class</code> file.</p>
+
+    <h2>Running with Input Redirection</h2>
+    <p>We do <strong>NOT</strong> use JUnit or extensive testing frameworks in this course. Instead, we use standard
+        input and output redirection.</p>
+    <p>Your program should read from <code>System.in</code> (standard input) and write to <code>System.out</code>
+        (standard output).</p>
+
+    <h3>Reading Input (Scanner)</h3>
+    <pre>
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        while (scanner.hasNext()) {
+            String line = scanner.nextLine();
+            // Process line
+        }
+        scanner.close();
+    }
+}
+    </pre>
+
+    <h3>Executing</h3>
+    <p><strong>Easiest:</strong> every programming assignment comes with <code>RunTests.java</code>, which runs the sample tests for
+        you. Keep it next to <code>Main.java</code>, with the <code>testcases</code> folder in the same place as in the download:</p>
+    <pre><span class="cmd">javac Main.java RunTests.java</span>
+<span class="cmd">java RunTests</span></pre>
+    <p>By hand, one test file at a time (Mac or Linux terminal, or the Windows <em>Command Prompt</em>; the <code>&lt;</code> does not
+        work in PowerShell):</p>
+    <pre><span class="cmd">java Main &lt; test1.in</span></pre>
+
+    <h3>Comparing Output</h3>
+    <p>To check if your output is correct, you can verify it manually or use <code>diff</code> (on Mac/Linux) or
+        <code>fc</code> (in the Windows Command Prompt).</p>
+    <pre><span class="cmd">java Main &lt; test1.in &gt; my_output.txt</span>
+<span class="cmd">diff my_output.txt test1.out</span></pre>
+    <p>If <code>diff</code> produces no output, your output matches this sample test. Your program is graded with more tests, so
+        try your own cases too.</p>
+
+<script src="../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

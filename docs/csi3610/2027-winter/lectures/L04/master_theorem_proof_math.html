@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Theorem Proof - Interactive</title>
+
+    <!-- MathJax for LaTeX rendering -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)'], ['$', '$']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']],
+                packages: { '[+]': ['bbox'] }
+            },
+            loader: { load: ['[tex]/bbox'] },
+            options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+        };
+    </script>
+    <script defer src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+
+    <!-- Proof Presenter Module -->
+    <script src="proof_presenter.js"></script>
+
+    <style>
+        /* Page-specific styling */
+        body {
+            background: linear-gradient(180deg, #2b3e50, #1a252f);
+            color: #f0f0f0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .proof-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px 25px 120px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #f0f0f0;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a9b4d0;
+            font-size: 0.9em;
+            margin-bottom: 30px;
+        }
+
+        /* Case headers */
+        .case-header {
+            color: #fcd34d;
+            font-weight: 600;
+        }
+
+        /* Definition emphasis */
+        .definition {
+            background: rgba(122, 162, 255, 0.15);
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid rgba(122, 162, 255, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="proof-container">
+        <h1>Master Theorem Proof</h1>
+        <p class="subtitle">For $f(n) = n^x(\log n)^k$ — Step by Step</p>
+
+        <!-- Goal -->
+        <div class="proof-step">
+            <strong>Goal:</strong> Solve the recurrence $T(n) = aT(n/b) + f(n)$ where
+            <span class="definition" data-sub="fn">$f(n) = n^x(\log n)^k$</span> where $x \geq 0$ and $k \geq 0$. The basic form of the theorem has $k=0$: no logarithm, just $f(n) = n^x$.
+        </div>
+
+        <!-- Setup -->
+        <div class="proof-step">
+            Assume $n = b^h$, where <span data-sub="h">$h = \log_b n$</span> is the height of the recursion tree.
+            Base case: $T(1) = \Theta(1)$.
+        </div>
+
+        <!-- Unrolling Step 1 -->
+        <div class="proof-step">
+            <strong>Step 1:</strong> Expand the recurrence once by substituting for $T(n/b)$:
+            $$T(n) = a \left[ aT(n/b^2) + f(n/b) \right] + f(n)$$
+        </div>
+
+        <!-- Unrolling Step 2 -->
+        <div class="proof-step">
+            <strong>Step 2:</strong> Distribute $a$ to get the expansion after 2 levels:
+            $$T(n) = a^2 T(n/b^2) + a f(n/b) + f(n)$$
+        </div>
+
+        <!-- Unrolling Step 3 -->
+        <div class="proof-step">
+            <strong>Step 3:</strong> Expand again (level 3) to see the emerging summation pattern:
+            $$T(n) = a^3 T(n/b^3) + a^2 f(n/b^2) + a f(n/b) + f(n)$$
+        </div>
+
+        <!-- General Form -->
+        <div class="proof-step">
+            <strong>Step 4:</strong> After <span data-sub="h">$h$</span> levels of recursion, the general form is:
+            $$T(n) = a^h T(n/b^h) + \sum_{i=0}^{h-1} a^i f(n/b^i)$$
+        </div>
+
+        <!-- Leaf Term -->
+        <div class="proof-step">
+            <strong>Step 5:</strong> Solve for the leaf term using $n = b^h \implies a^h = a^{\log_b n} = n^{\log_b a}$:
+            $$a^h T(1) = \Theta(n^{\alpha}) \text{ where } \class{definition}{\alpha = \log_b a}$$
+        </div>
+
+        <!-- Define Alpha -->
+        <div class="proof-step">
+            Define <span class="definition" data-sub="alpha">$\alpha = \log_b a$</span>.
+            This is the critical exponent that determines which term dominates.
+        </div>
+
+        <!-- Expand Summation -->
+        <div class="proof-step">
+            <strong>Step 6:</strong> Now expand the summation term using <span data-sub="fn">$f(n) = n^x(\log
+                n)^k$</span>:
+            $$\sum_{i=0}^{h-1} a^i \left(\frac{n}{b^i}\right)^x \left(\log \frac{n}{b^i}\right)^k$$
+        </div>
+
+        <!-- Factor Out -->
+        <div class="proof-step">
+            <strong>Step 7:</strong> Factor out $n^x$ and regroup terms in the summation:
+            $$n^x \sum_{i=0}^{h-1} \left(\frac{a}{b^x}\right)^i \left(\log \frac{n}{b^i}\right)^k$$
+        </div>
+
+        <!-- Define Ratio -->
+        <div class="proof-step">
+            <strong>Step 8:</strong> Define the ratio <span class="definition" data-sub="r">$r = a/b^x = b^{\alpha -
+                x}$</span>.
+            The total work is:
+            $$T(n) = \Theta(n^{\alpha}) + n^x \sum_{i=0}^{h-1} r^i (\log(n/b^i))^k$$
+        </div>
+
+        <!-- Case Analysis Intro -->
+        <div class="proof-step">
+            The key insight: Compare <span data-sub="r">$r$</span> with 1
+            (equivalently, compare $x$ with <span data-sub="alpha">$\alpha$</span>).
+        </div>
+
+        <!-- Case 1 Header -->
+        <div class="proof-step">
+            <span class="case-header">Case 1: $x < \alpha$ (so $r> 1$)</span><br>
+            The ratio <span data-sub="r">$r > 1$</span> means the work grows geometrically at each level.
+        </div>
+
+        <!-- Case 1 Deep Dive -->
+        <div class="proof-step">
+            <strong>Case 1 Deep Dive:</strong> Re-index from the leaves up ($j = h - i$ where $j$ is distance from
+            leaves):
+            $$n^x r^h \sum_{j=1}^{h} \frac{1}{r^j} (j \log b)^k$$
+        </div>
+
+        <!-- Case 1 Convergence -->
+        <div class="proof-step">
+            Because <span data-sub="r">$r > 1$</span>, the term $(1/r)^j$ decays exponentially.
+            The series $\sum (1/r)^j j^k$ converges to a constant as $h \to \infty$.
+        </div>
+
+        <!-- Case 1 Result -->
+        <div class="proof-step">
+            The total work is dominated by the leaf work:
+            $n^x r^h = n^x (a/b^x)^{\log_b n} = n^{\alpha}$.
+            <br><br>
+            <strong>Result:</strong> $T(n) = \Theta(n^{\log_b a})$
+        </div>
+
+        <!-- Case 2 Header -->
+        <div class="proof-step">
+            <span class="case-header">Case 2: $x = \alpha$ (so $r = 1$)</span><br>
+            The ratio <span data-sub="r">$r = 1$</span> means every level does roughly the same work.
+        </div>
+
+        <!-- Case 2 Sum -->
+        <div class="proof-step">
+            The sum becomes:
+            $$n^{\alpha} \sum_{i=0}^{h-1} (\log(n/b^i))^k = n^{\alpha} (\log b)^k \sum_{j=1}^{h} j^k$$
+        </div>
+
+        <!-- Case 2 Power Sum -->
+        <div class="proof-step">
+            Using the power sum property $\sum_{j=1}^h j^k = \Theta(h^{k+1})$, and
+            <span data-sub="h">$h = \log_b n$</span>:
+            <br><br>
+            <strong>Result:</strong> $T(n) = \Theta(n^{\alpha} (\log n)^{k+1})$
+        </div>
+
+        <!-- Case 3 Header -->
+        <div class="proof-step">
+            <span class="case-header">Case 3: $x > \alpha$ (so $r < 1$)</span><br>
+                    The ratio <span data-sub="r">$r < 1$</span> means work decays geometrically from root to leaves.
+        </div>
+
+        <!-- Case 3 Analysis -->
+        <div class="proof-step">
+            The sum is dominated by the root term ($i = 0$):
+            $$n^x \sum_{i=0}^{h-1} r^i (\log(n/b^i))^k = \Theta(n^x (\log n)^k)$$
+        </div>
+
+        <!-- Case 3 Result -->
+        <div class="proof-step">
+            Because $x > $ <span data-sub="alpha">$\alpha$</span>,
+            $n^x (\log n)^k$ dominates $n^{\alpha}$.
+            <br><br>
+            <strong>Result:</strong> $T(n) = \Theta(f(n)) = \Theta(n^x (\log n)^k)$
+        </div>
+
+        <!-- Summary -->
+        <div class="proof-step">
+            <strong>Summary of Solutions:</strong>
+            $$T(n) = \begin{cases}
+            \Theta(n^{\log_b a}) & x < \log_b a \\ \Theta(n^x \log^{k+1} n) & x=\log_b a \\ \Theta(n^x \log^k n) & x>
+                \log_b a
+                \end{cases}$$
+                <br>
+                If we set $k=0$, we get the Master Theorem for $f(n) = n^x$.
+        </div>
+
+        <!-- QED -->
+        <div class="proof-step">
+            <strong style="color: #7aa2ff;">Q.E.D.</strong> Proof Complete. ∎
+        </div>
+    </div>
+
+    <script>
+        // Re-typeset MathJax after each step reveal
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'ArrowLeft') {
+                setTimeout(() => {
+                    if (window.MathJax && MathJax.typesetPromise) {
+                        MathJax.typesetPromise();
+                    }
+                }, 100);
+            }
+        });
+    </script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

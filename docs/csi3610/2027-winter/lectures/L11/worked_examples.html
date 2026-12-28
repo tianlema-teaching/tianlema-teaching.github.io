@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worked Examples - Minimum Spanning Trees</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        h1 {
+            border-bottom: 3px solid #10b981;
+            padding-bottom: 10px;
+            color: #064e3b;
+        }
+
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+
+        .example-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #047857;
+        }
+
+        .example-body {
+            padding: 20px;
+        }
+
+        .problem {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .solution {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 12px 0;
+            background: #ffffff;
+        }
+
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 5px 11px;
+            text-align: center;
+        }
+
+        th {
+            background: #ecfdf5;
+            color: #064e3b;
+        }
+
+        td.l { text-align: left; }
+        td.new { background: #fef9c3; font-weight: 600; }
+
+        pre {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px 14px;
+            overflow-x: auto;
+        }
+
+        svg.graph { display: block; margin: 10px 0; max-width: 100%; height: auto; }
+
+        .scroll { overflow-x: auto; }
+    </style>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 11: Minimum Spanning Trees</a></nav>
+    <h1>Worked Examples: Minimum Spanning Trees</h1>
+    <p>Examples 1, 3, 4 and 5 use the same graph with 7 vertices and 11 edges, so you can compare the methods.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: Find the Light Edge of a Cut</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: For the cuts S = {A, C} and S = {E, F}, list the crossing edges. Which edge is certainly in the minimum spanning tree?
+                <svg class="graph" width="560" height="235" viewBox="0 0 560 235" role="img" aria-label="Graph with edges A-B weight 6, A-C weight 3, B-C weight 4, B-D weight 2, C-D weight 5, C-E weight 9, D-E weight 7, D-F weight 10, E-F weight 1, E-G weight 8, F-G weight 11"><line x1="58.5" y1="120.3" x2="134.9" y2="178.5" stroke="#6b7280" stroke-width="1.6"/><text x="89.6" y="165.3" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">6</text><line x1="58.8" y1="100.1" x2="134.5" y2="46.0" stroke="#6b7280" stroke-width="1.6"/><text x="105.1" y="88.1" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">3</text><line x1="150.0" y1="173.0" x2="150.0" y2="54.0" stroke="#6b7280" stroke-width="1.6"/><text x="163.0" y="117.5" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">4</text><line x1="167.0" y1="190.0" x2="261.0" y2="190.0" stroke="#6b7280" stroke-width="1.6"/><text x="215.0" y="208.0" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">2</text><line x1="160.9" y1="48.0" x2="267.8" y2="175.4" stroke="#6b7280" stroke-width="1.6"/><text x="205.0" y="125.9" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">5</text><line x1="167.0" y1="35.0" x2="311.0" y2="35.0" stroke="#6b7280" stroke-width="1.6"/><text x="240.0" y="53.0" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">9</text><line x1="285.2" y1="173.8" x2="324.2" y2="53.1" stroke="#6b7280" stroke-width="1.6"/><text x="317.4" y="121.5" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">7</text><line x1="297.0" y1="190.0" x2="411.0" y2="190.0" stroke="#6b7280" stroke-width="1.6"/><text x="355.0" y="208.0" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">10</text><line x1="339.2" y1="49.3" x2="419.7" y2="174.0" stroke="#6b7280" stroke-width="1.6"/><text x="369.1" y="124.5" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">1</text><line x1="346.8" y1="37.5" x2="481.2" y2="57.2" stroke="#6b7280" stroke-width="1.6"/><text x="413.1" y="65.4" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">8</text><line x1="438.1" y1="175.0" x2="491.0" y2="76.7" stroke="#6b7280" stroke-width="1.6"/><text x="476.4" y="136.2" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">11</text><circle cx="45" cy="110" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="45" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">A</text><circle cx="150" cy="190" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="150" y="195" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">B</text><circle cx="150" cy="35" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="150" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">C</text><circle cx="280" cy="190" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="280" y="195" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">D</text><circle cx="330" cy="35" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="330" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">E</text><circle cx="430" cy="190" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="430" y="195" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">F</text><circle cx="500" cy="60" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="500" y="65" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">G</text></svg></div>
+            <div class="solution">💡 Solution:
+                <div class="scroll"><table id="cuts">
+                    <tr><th>S</th><th>Crossing edges (weight)</th><th>Light edge</th></tr>
+                    <tr><td>{A, C}</td><td class="l">A–B (6), B–C (4), C–D (5), C–E (9)</td><td class="new">B–C (4)</td></tr>
+                    <tr><td>{E, F}</td><td class="l">C–E (9), D–E (7), D–F (10), E–G (8), F–G (11)</td><td class="new">D–E (7)</td></tr>
+                </table></div>
+                <p>All weights are different, so there is only one MST. By the cut property it contains both light edges, B–C and D–E.</p>
+                <p>The edge A–C does not cross the first cut: both ends are in S. The first cut says nothing about it.</p>
+                <p><strong>Takeaway:</strong> A cut tells you one edge that belongs to the MST. It never tells you which edges do not belong to it.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: Union-Find with Rank and Path Compression</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Elements 1 to 7. Run Union(1,2), Union(3,1), Union(4,5), Union(6,7), Union(5,7), Union(2,7), Find(3). Show the parents. For equal ranks, the root of the first argument stays the root.</div>
+            <div class="solution">💡 Solution:
+                <div class="scroll"><table id="uf">
+                    <tr><th>Operation</th><th>p[1]</th><th>p[2]</th><th>p[3]</th><th>p[4]</th><th>p[5]</th><th>p[6]</th><th>p[7]</th><th>Ranks above 0</th></tr>
+                    <tr><td>start</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>all 0</td></tr>
+                    <tr><td>Union(1,2)</td><td>1</td><td class="new">1</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>rank(1) = 1</td></tr>
+                    <tr><td>Union(3,1)</td><td>1</td><td>1</td><td class="new">1</td><td>4</td><td>5</td><td>6</td><td>7</td><td>rank(1) = 1</td></tr>
+                    <tr><td>Union(4,5)</td><td>1</td><td>1</td><td>1</td><td>4</td><td class="new">4</td><td>6</td><td>7</td><td class="l">rank(1) = 1, rank(4) = 1</td></tr>
+                    <tr><td>Union(6,7)</td><td>1</td><td>1</td><td>1</td><td>4</td><td>4</td><td>6</td><td class="new">6</td><td class="l">rank(1) = 1, rank(4) = 1, rank(6) = 1</td></tr>
+                    <tr><td>Union(5,7)</td><td>1</td><td>1</td><td>1</td><td>4</td><td>4</td><td class="new">4</td><td>6</td><td class="l">rank(1) = 1, rank(4) = 2, rank(6) = 1</td></tr>
+                    <tr><td>Union(2,7)</td><td class="new">4</td><td>1</td><td>1</td><td>4</td><td>4</td><td>4</td><td class="new">4</td><td class="l">rank(1) = 1, rank(4) = 2, rank(6) = 1</td></tr>
+                    <tr><td>Find(3)</td><td>4</td><td>1</td><td class="new">4</td><td>4</td><td>4</td><td>4</td><td>4</td><td class="l">rank(1) = 1, rank(4) = 2, rank(6) = 1</td></tr>
+                </table></div>
+                <p>Union(3,1): rank(3) = 0 is smaller than rank(1) = 1, so 3 goes under 1. No rank changes.</p>
+                <p>Union(5,7): the roots are 4 and 6, both with rank 1. 6 goes under 4, and rank(4) becomes 2.</p>
+                <p>Union(2,7): Find(7) walks 7 → 6 → 4 and hangs 7 directly under 4. Then root 1 (rank 1) goes under root 4 (rank 2).</p>
+                <p>Find(3): the path is 3 → 1 → 4. Afterwards p[3] = 4.</p>
+                <p><strong>Takeaway:</strong> Always go to the roots first. Unions connect roots, not the elements themselves.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: Kruskal with Components</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Run Kruskal's algorithm on the graph of Example 1.</div>
+            <div class="solution">💡 Solution:
+                <p>Sorted edges: E–F 1, B–D 2, A–C 3, B–C 4, C–D 5, A–B 6, D–E 7, E–G 8, C–E 9, D–F 10, F–G 11.</p>
+                <div class="scroll"><table id="kruskal">
+                    <tr><th>Edge</th><th>Weight</th><th>Decision</th><th>Components after the step</th><th>Cost so far</th></tr>
+                    <tr><td>E–F</td><td>1</td><td class="new">Add</td><td class="l">{A} {B} {C} {D} {E, F} {G}</td><td>1</td></tr>
+                    <tr><td>B–D</td><td>2</td><td class="new">Add</td><td class="l">{A} {B, D} {C} {E, F} {G}</td><td>3</td></tr>
+                    <tr><td>A–C</td><td>3</td><td class="new">Add</td><td class="l">{A, C} {B, D} {E, F} {G}</td><td>6</td></tr>
+                    <tr><td>B–C</td><td>4</td><td class="new">Add</td><td class="l">{A, B, C, D} {E, F} {G}</td><td>10</td></tr>
+                    <tr><td>C–D</td><td>5</td><td>Skip: same component</td><td class="l">{A, B, C, D} {E, F} {G}</td><td>10</td></tr>
+                    <tr><td>A–B</td><td>6</td><td>Skip: same component</td><td class="l">{A, B, C, D} {E, F} {G}</td><td>10</td></tr>
+                    <tr><td>D–E</td><td>7</td><td class="new">Add</td><td>{A, B, C, D, E, F} {G}</td><td>17</td></tr>
+                    <tr><td>E–G</td><td>8</td><td class="new">Add</td><td>{A, B, C, D, E, F, G}</td><td>25</td></tr>
+                </table></div>
+                <p>After 6 edges (7 vertices − 1) we stop. C–E, D–F and F–G are never looked at.</p>
+                <svg class="graph" width="560" height="235" viewBox="0 0 560 235" role="img" aria-label="Graph with edges A-B weight 6, A-C weight 3, B-C weight 4, B-D weight 2, C-D weight 5, C-E weight 9, D-E weight 7, D-F weight 10, E-F weight 1, E-G weight 8, F-G weight 11"><line x1="58.5" y1="120.3" x2="134.9" y2="178.5" stroke="#6b7280" stroke-width="1.6"/><text x="89.6" y="165.3" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">6</text><line x1="58.8" y1="100.1" x2="134.5" y2="46.0" stroke="#059669" stroke-width="3.5"/><text x="105.1" y="88.1" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">3</text><line x1="150.0" y1="173.0" x2="150.0" y2="54.0" stroke="#059669" stroke-width="3.5"/><text x="163.0" y="117.5" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">4</text><line x1="167.0" y1="190.0" x2="261.0" y2="190.0" stroke="#059669" stroke-width="3.5"/><text x="215.0" y="208.0" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">2</text><line x1="160.9" y1="48.0" x2="267.8" y2="175.4" stroke="#6b7280" stroke-width="1.6"/><text x="205.0" y="125.9" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">5</text><line x1="167.0" y1="35.0" x2="311.0" y2="35.0" stroke="#6b7280" stroke-width="1.6"/><text x="240.0" y="53.0" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">9</text><line x1="285.2" y1="173.8" x2="324.2" y2="53.1" stroke="#059669" stroke-width="3.5"/><text x="317.4" y="121.5" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">7</text><line x1="297.0" y1="190.0" x2="411.0" y2="190.0" stroke="#6b7280" stroke-width="1.6"/><text x="355.0" y="208.0" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">10</text><line x1="339.2" y1="49.3" x2="419.7" y2="174.0" stroke="#059669" stroke-width="3.5"/><text x="369.1" y="124.5" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">1</text><line x1="346.8" y1="37.5" x2="481.2" y2="57.2" stroke="#059669" stroke-width="3.5"/><text x="413.1" y="65.4" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">8</text><line x1="438.1" y1="175.0" x2="491.0" y2="76.7" stroke="#6b7280" stroke-width="1.6"/><text x="476.4" y="136.2" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">11</text><circle cx="45" cy="110" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="45" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">A</text><circle cx="150" cy="190" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="150" y="195" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">B</text><circle cx="150" cy="35" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="150" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">C</text><circle cx="280" cy="190" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="280" y="195" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">D</text><circle cx="330" cy="35" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="330" y="40" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">E</text><circle cx="430" cy="190" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="430" y="195" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">F</text><circle cx="500" cy="60" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="500" y="65" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">G</text></svg>
+                <p>MST cost: <strong>25</strong>.</p>
+                <p><strong>Takeaway:</strong> Skip an edge only because both ends are in the same component, never because it is "expensive".</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: Prim on the Same Graph</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Run Prim's algorithm from A. Show key and parent after each step.</div>
+            <div class="solution">💡 Solution:
+                <p>Each cell shows key[v] and, in brackets, the parent. A dash means: already in the tree.</p>
+                <div class="scroll"><table id="prim">
+                    <tr><th>Step</th><th>Extract</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr>
+                    <tr><td>start</td><td>–</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr>
+                    <tr><td>1</td><td>A</td><td>–</td><td class="new">6 (A)</td><td class="new">3 (A)</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr>
+                    <tr><td>2</td><td>C (edge A–C, 3)</td><td>–</td><td class="new">4 (C)</td><td>–</td><td class="new">5 (C)</td><td class="new">9 (C)</td><td>∞</td><td>∞</td></tr>
+                    <tr><td>3</td><td>B (edge C–B, 4)</td><td>–</td><td>–</td><td>–</td><td class="new">2 (B)</td><td>9 (C)</td><td>∞</td><td>∞</td></tr>
+                    <tr><td>4</td><td>D (edge B–D, 2)</td><td>–</td><td>–</td><td>–</td><td>–</td><td class="new">7 (D)</td><td class="new">10 (D)</td><td>∞</td></tr>
+                    <tr><td>5</td><td>E (edge D–E, 7)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td class="new">1 (E)</td><td class="new">8 (E)</td></tr>
+                    <tr><td>6</td><td>F (edge E–F, 1)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>8 (E)</td></tr>
+                    <tr><td>7</td><td>G (edge E–G, 8)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+                </table></div>
+                <p>Added edges in this order: A–C, B–C, B–D, D–E, E–F, E–G. Cost 3 + 4 + 2 + 7 + 1 + 8 = <strong>25</strong>, the same tree as with Kruskal.</p>
+                <p>In step 2, D gets key 5 from C. In step 3, B offers the edge B–D with weight 2, so the key drops to 2. Prim compares only the weight of the last edge, not the length of the whole path.</p>
+                <p><strong>Takeaway:</strong> Kruskal and Prim add the edges in a different order. The total cost is always the same.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: An MST Is Not a Shortest-Path Tree</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: In the graph of Example 1, compare the path from A to E inside the MST with the shortest path from A to E.</div>
+            <div class="solution">💡 Solution:
+                <p>Inside the MST there is only one path: A–C–B–D–E. It costs 3 + 4 + 2 + 7 = 16.</p>
+                <p>In the whole graph: A–C–E costs 3 + 9 = 12. The edge C–E is not in the MST, but it gives a shorter path.</p>
+                <p>Both facts are correct at the same time. The MST minimizes the sum of <em>all</em> chosen edges. A shortest path minimizes the distance of <em>one pair</em>.</p>
+                <p><strong>Takeaway:</strong> Do not read distances from an MST. Use Dijkstra for that.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 6: Equal Weights: Several MSTs</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Square with edges A–B 1, B–C 2, C–D 1, D–A 2. How many minimum spanning trees are there?</div>
+            <div class="solution">💡 Solution:
+                <p>Kruskal takes A–B and C–D first (weight 1 each). Now the components are {A, B} and {C, D}.</p>
+                <p>Both B–C and D–A cross between the components, and both have weight 2. Either one finishes the tree. The other one is then skipped.</p>
+                <p>So there are 2 MSTs: {A–B, C–D, B–C} and {A–B, C–D, D–A}. Both cost 4.</p>
+                <p><strong>Takeaway:</strong> With equal weights the tree may differ, but the cost does not.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

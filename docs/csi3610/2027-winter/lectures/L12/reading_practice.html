@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading & Practice - Lecture 12</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .solution {
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            color: blue;
+            text-decoration: underline;
+        }
+
+        table { border-collapse: collapse; margin: 8px 0; }
+        th, td { border: 1px solid #bbb; padding: 4px 10px; text-align: center; }
+        td.l { text-align: left; }
+        svg.graph { display: block; margin: 8px 0; max-width: 100%; height: auto; }
+        .scroll { overflow-x: auto; }
+    </style>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 12: Shortest Paths (Dijkstra)</a></nav>
+    <h1>Lecture 12: Reading and Practice</h1>
+    <p>Topic: Single-source shortest paths with Dijkstra's algorithm</p>
+
+    <h2>Reading</h2>
+    <p>Textbook: Cormen, Leiserson, Rivest, Stein, <em>Introduction to Algorithms</em>, 4th edition.</p>
+    <ul>
+        <li>Chapter 22, Single-Source Shortest Paths: the introduction (relaxation, optimal substructure)</li>
+        <li>Section 22.3, Dijkstra's algorithm</li>
+        <li>Section 22.5, Proofs of shortest-paths properties (optional)</li>
+    </ul>
+
+    <h2>Practice problems</h2>
+    <p>Try each problem on paper first. Then open the answer. The problems get harder.</p>
+
+    <div class="problem">
+        <h3>1. Relax</h3>
+        <p>d[u] = 4, d[v] = 10, w(u, v) = 7. What is d[v] after relaxing u→v? For which weights does d[v] change?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>4 + 7 = 11 is not smaller than 10. d[v] stays 10. It changes for every weight below 6.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>2. Trace</h3>
+        <p>Run Dijkstra from 1: 1→2 (4), 1→3 (1), 3→2 (2), 2→4 (1), 3→4 (5). Give the order of extraction and all distances.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Order: 1 (0), 3 (1), 2 (3), 4 (4). Vertex 2 improves from 4 to 3 through 3. Vertex 4 improves from 6 to 4 through 2.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>3. Unweighted graphs</h3>
+        <p>All weights are 1. Which simpler algorithm gives the same distances, and how much time does it save?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>BFS, in O(V + E). It needs no heap, so the factor log V disappears.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>4. All weights doubled</h3>
+        <p>What happens to the shortest paths if every weight is multiplied by 2? What if we add 1 to every weight?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Times 2: every path cost doubles, so the shortest paths stay the same.</p><p>Plus 1: a path with k edges gets k more. Paths with many edges are punished more, so the shortest path can change. Example: 1 + 1 = 2 against a direct edge with 3. After adding 1: 4 against 4, a tie. After adding 2: 6 against 5, the direct edge wins.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>5. Fix by adding a constant?</h3>
+        <p>A friend wants to use Dijkstra with negative weights: "Add 3 to every weight so that all are at least 0." Edges: S→A 5, S→B 3, B→A 1, A→C −3. Is this correct for the path from S to A?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>No. True distance: S→B→A = 3 + 1 = 4, better than the direct edge 5. After adding 3: S→A costs 8, and S→B→A costs 6 + 4 = 10. The wrong path wins.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>6. Stop early</h3>
+        <p>We only need the distance to one target t. When may Dijkstra stop: when t gets its first finite value, or when t is extracted?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>When t is extracted. The first finite value can still improve. In problem 2, vertex 4 first gets 6, but the correct value is 4.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>7. Widest path</h3>
+        <p>Each road has a maximum truck height. Find the route from s to t whose lowest limit is as high as possible. How do you change Dijkstra?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Let h[v] be the best limit known so far. Start: h[s] = ∞, all others 0. Always extract the vertex with the <em>largest</em> h.</p><p>Relax: h[v] = max(h[v], min(h[u], limit(u, v))).</p><p>The proof still works, because making a path longer never raises its limit.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>8. Two criteria</h3>
+        <p>Among all shortest paths from s, we want one with the fewest edges. How do you change Dijkstra?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Store pairs (distance, number of edges) and compare first the distance, then the number of edges. Relaxing u→v offers the pair (d[u] + w, k[u] + 1). The rest stays the same.</p><p>This also works when some weights are 0, because every edge still makes the pair larger.</p>
+            </div>
+        </details>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

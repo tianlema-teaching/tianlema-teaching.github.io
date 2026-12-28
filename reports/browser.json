@@ -1,10 +1,18 @@
 {
   "status": "pass",
-  "checks": 128,
+  "checks": 130,
   "decks": 21,
   "errors": [],
   "scope": "built docs/ served on loopback; not the live site, not a full accessibility audit",
   "results": [
+    {
+      "route": "/csi3610/",
+      "viewport": "laptop",
+      "status": 200,
+      "h1": 1,
+      "sideways": false,
+      "problems": []
+    },
     {
       "route": "/csi3620/2026-fall/",
       "viewport": "laptop",
@@ -420,6 +428,14 @@
       "route": "/visualizations/algorithms/vertex_cover.html",
       "viewport": "laptop",
       "status": 200,
+      "problems": []
+    },
+    {
+      "route": "/csi3610/",
+      "viewport": "phone",
+      "status": 200,
+      "h1": 1,
+      "sideways": false,
       "problems": []
     },
     {

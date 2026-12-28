@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worked Examples - Lecture 23</title>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        h1 {
+            color: #2c3e50;
+        }
+
+        h2 {
+            color: #16a085;
+            margin-top: 30px;
+        }
+
+        .example {
+            background: #f9f9f9;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .solution {
+            background: #e8f8f5;
+            padding: 15px;
+            margin-top: 10px;
+            border-left: 3px solid #1abc9c;
+        }
+    </style>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 23: Randomized Algorithms</a></nav>
+    <h1>Worked Examples: Randomized Algorithms</h1>
+
+    <h2>Example 1: Expected Comparisons in Randomized Quicksort</h2>
+    <div class="example">
+        <p><strong>Problem:</strong> Show that elements \(z_i\) and \(z_j\) are compared with probability
+            \(\frac{2}{j-i+1}\).</p>
+        <div class="solution">
+            <p><strong>Setup:</strong> Consider sorted elements \(z_1 < z_2 < ... < z_n\).</p>
+                    <p>\(z_i\) and \(z_j\) are compared ⟺ one of them is chosen as pivot before any element in \(\{z_i,
+                        z_{i+1}, ..., z_j\}\).</p>
+                    <p>There are \(j - i + 1\) elements in this range. Each equally likely to be chosen first.</p>
+                    <p>Probability that \(z_i\) or \(z_j\) is chosen first: \(\frac{2}{j-i+1}\). ✓</p>
+        </div>
+    </div>
+
+    <h2>Example 2: QuickSelect Expected Time</h2>
+    <div class="example">
+        <p><strong>Problem:</strong> Prove QuickSelect has \(O(n)\) expected time.</p>
+        <div class="solution">
+            <p><strong>Key insight:</strong> A "good" pivot (in middle 50%) gives subproblem of size ≤ \(3n/4\).</p>
+            <p>Probability of good pivot: ≥ 1/2.</p>
+            <p>Expected number of phases until good pivot: 2 (geometric distribution).</p>
+            <p>Work per phase: \(O(n)\).</p>
+            <p>After good pivot: Problem size ≤ \(3n/4\).</p>
+            <p>Recurrence: \(T(n) \le T(3n/4) + O(n)\).</p>
+            <p>Solution: \(T(n) = O(n)\) (geometric series: \(n + 3n/4 + 9n/16 + ... < 4n\)).</p>
+        </div>
+    </div>
+
+    <h2>Example 3: Universal Hashing Collision Probability</h2>
+    <div class="example">
+        <p><strong>Problem:</strong> With \(n\) keys in table of size \(m\), what's expected chain length?</p>
+        <div class="solution">
+            <p><strong>For any key \(k\):</strong> Expected number of other keys hashing to same slot:</p>
+            <p>\(E[\text{collisions}] = \sum_{k' \neq k} P(h(k) = h(k')) \le (n-1) \cdot \frac{1}{m}\)</p>
+            <p>If \(m = n\): Expected chain length = \(1 + (n-1)/n \approx 2\).</p>
+            <p>Search time: \(O(1)\) expected. ✓</p>
+        </div>
+    </div>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

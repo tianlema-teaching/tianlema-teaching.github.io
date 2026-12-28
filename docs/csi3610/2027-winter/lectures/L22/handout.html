@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Problem-Solving Workshop II - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 22: Problem-Solving Workshop II</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Problem-Solving Workshop II (Graphs &amp; Dynamic Programming)</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Workshop Goals</h1><ul><li>Master graph traversal patterns (BFS, DFS).</li><li>Build DP tables confidently.</li><li>Recognize when to use Greedy vs DP.</li><li>Solve classic interview-style problems.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 1: Graph Traversal Fundamentals</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>Problem 1: BFS Shortest Path</h1><ul><li><strong>Problem</strong>: Given an unweighted graph, find shortest path from $s$ to all other vertices.</li><li><strong>Graph</strong>: Vertices $\{A, B, C, D, E, F\}$.</li><li><strong>Edges</strong>: $A-B$, $A-C$, $B-D$, $B-E$, $C-F$, $D-F$.</li><li><strong>Start</strong>: $s = A$. Find distances.</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Solution 1: BFS Trace</h1><ul><li><strong>Initialize</strong>: $d[A]=0$. Queue: $[A]$.</li><li><strong>Dequeue A</strong>: Visit neighbors $B, C$. Set $d[B]=d[C]=1$. Queue: $[B, C]$.</li><li><strong>Dequeue B</strong>: Visit neighbors $D, E$. Set $d[D]=d[E]=2$. Queue: $[C, D, E]$.</li><li><strong>Dequeue C</strong>: Visit neighbor $F$. Set $d[F]=2$. Queue: $[D, E, F]$.</li><li><strong>Dequeue D, E, F</strong>: No new vertices.</li><li><strong>Result</strong>: $d = \{A:0, B:1, C:1, D:2, E:2, F:2\}$.</li></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>Problem 2: DFS Classification</h1><ul><li><strong>Problem</strong>: Run DFS on a directed graph and classify all edges.</li><li><strong>Graph</strong>: $A \to B$, $A \to C$, $B \to D$, $D \to A$, $C \to D$.</li><li><strong>Start</strong>: $A$.</li><li><strong>Classify</strong>: Tree, Back, Forward, Cross edges.</li></ul></div><div class="slide-container"><div class="slide-number">7</div><h1>Solution 2: DFS Edge Classification</h1><ul><li><strong>DFS from A</strong> (alphabetical order): visit $A$ (time 1), then $B$ (time 2), then $D$ (time 3).</li><li><strong>$D \to A$</strong>: A is gray → <strong>Back Edge</strong> (cycle detected!).</li><li><strong>$D$ finishes</strong> (time 4), then <strong>$B$ finishes</strong> (time 5). Both are black.</li><li><strong>Back at $A$</strong>: visit $C$ (time 6). $C \to D$: D is black and $d[C] = 6 &gt; d[D] = 3$ → <strong>Cross Edge</strong>. $C$ finishes (7), $A$ finishes (8).</li><li><strong>Tree Edges</strong>: $A \to B$, $B \to D$, $A \to C$.</li></ul></div><div class="slide-container"><div class="slide-number">8</div><h1>Edge Classification Rules</h1><ul><li>For an edge $u \to v$, look at the color of the target $v$. <strong>Tree Edge</strong>: $v$ is white (unvisited).</li><li><strong>Back Edge</strong>: $v$ is gray (an ancestor of $u$ in the DFS tree) → indicates a cycle.</li><li><strong>Forward Edge</strong>: $v$ is black and $d[u] &lt; d[v]$ ($v$ is a descendant of $u$).</li><li><strong>Cross Edge</strong>: $v$ is black and $d[u] &gt; d[v]$ (no ancestor/descendant relation).</li></ul></div><div class="slide-container"><div class="slide-number">9</div><h1>Problem 3: Cycle Detection</h1><ul><li><strong>Problem</strong>: Given directed graph, determine if it contains a cycle.</li><li style="list-style:none">&nbsp;</li><li><strong>Hint</strong>: What edge type indicates a cycle?</li></ul></div><div class="slide-container"><div class="slide-number">10</div><h1>Solution 3: DFS for Cycle Detection</h1><ul><li><strong>Key Insight</strong>: A directed graph has a cycle ⟺ DFS finds a <strong>back edge</strong>.</li><li><strong>Algorithm</strong>: Run DFS. During exploration, if we encounter a gray node, cycle exists.</li><li><strong>Time</strong>: $O(V + E)$.</li><li><strong>For undirected graphs</strong>: a cycle exists if we meet an <strong>already visited</strong> neighbor that is not the parent.</li></ul></div><div class="slide-container"><div class="slide-number">11</div><h1>Problem 4: Topological Sort</h1><ul><li><strong>Problem</strong>: Given course dependencies, find valid course order.</li><li><strong>Courses</strong>: Programming (no prerequisite), Data Structures (needs Programming), Algorithms (needs Data Structures), Operating Systems (needs Data Structures).</li><li style="list-style:none">&nbsp;</li><li><strong>Find</strong>: A valid topological ordering.</li></ul></div><div class="slide-container"><div class="slide-number">12</div><h1>Solution 4: DFS-Based Topological Sort</h1><ul><li><strong>Run DFS</strong>: Start from any unvisited node. Edges go from a prerequisite to the course that needs it.</li><li><strong>When a node finishes</strong> (turns black), put it at the <strong>front</strong> of the result list.</li><li><strong>DFS from Programming</strong>: → Data Structures → Algorithms (finishes 1st), Operating Systems (2nd), Data Structures (3rd), Programming (4th).</li><li><strong>This run gives</strong>: [Programming, Data Structures, Operating Systems, Algorithms].</li><li>[Programming, Data Structures, Algorithms, Operating Systems] is <strong>also valid</strong>: a graph can have several topological orders.</li></ul></div><div class="slide-container"><div class="slide-number">13</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 2: Shortest Path Algorithms</h1></div></div><div class="slide-container"><div class="slide-number">14</div><h1>Problem 5: Dijkstra's Algorithm</h1><ul><li><strong>Problem</strong>: Find shortest paths from $S$ in weighted graph.</li><li><strong>Graph</strong>: $S \xrightarrow{10} A$, $S \xrightarrow{3} B$, $A \xrightarrow{1} C$, $B \xrightarrow{4} A$, $B \xrightarrow{8} C$.</li><li style="list-style:none">&nbsp;</li><li><strong>Use Dijkstra's algorithm.</strong></li></ul></div><div class="slide-container"><div class="slide-number">15</div><h1>Solution 5: Dijkstra Trace</h1><ul><li><strong>Initialize</strong>: $d[S]=0$, $d[others]=\infty$. Priority queue: $\{(S,0)\}$.</li><li><strong>Extract S</strong>: Relax $S \to A$: $d[A] = 10$. Relax $S \to B$: $d[B] = 3$.</li><li><strong>Extract B (3)</strong>: Relax $B \to A$: $3+4=7 &lt; 10$, update $d[A]=7$. Relax $B \to C$: $d[C]=11$.</li><li><strong>Extract A (7)</strong>: Relax $A \to C$: $7+1=8 &lt; 11$, update $d[C]=8$.</li><li><strong>Extract C (8)</strong>: No outgoing edges.</li><li><strong>Result</strong>: $d = \{S:0, B:3, A:7, C:8\}$.</li></ul></div><div class="slide-container"><div class="slide-number">16</div><h1>Problem 6: Negative Edges</h1><ul><li><strong>Problem</strong>: Why can't Dijkstra handle negative edges?</li><li><strong>Example</strong>: $S \xrightarrow{2} A$, $S \xrightarrow{5} B$, $B \xrightarrow{-4} A$, $A \xrightarrow{1} C$.</li><li style="list-style:none">&nbsp;</li><li><strong>What goes wrong?</strong></li></ul></div><div class="slide-container"><div class="slide-number">17</div><h1>Solution 6: Dijkstra Failure</h1><ul><li><strong>Extract S</strong>: $d[A] = 2$, $d[B] = 5$. <strong>Extract A (2)</strong>: $d[C] = 3$. Dijkstra now treats $A$ as finished.</li><li><strong>Extract C (3)</strong>, then <strong>Extract B (5)</strong>: the path $S \to B \to A$ costs $5 + (-4) = 1 &lt; 2$!</li><li>Too late: $A$ was already used. $C$ keeps the value 3, but the true distance is $1 + 1 = 2$.</li><li><strong>Problem</strong>: Dijkstra assumes an extracted vertex can never get a shorter path. A negative edge breaks this.</li><li><strong>Fix</strong>: Use Bellman-Ford for graphs with negative edges ($O(VE)$).</li></ul></div><div class="slide-container"><div class="slide-number">18</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 3: Dynamic Programming Fundamentals</h1></div></div><div class="slide-container"><div class="slide-number">19</div><h1>DP Recipe</h1><ul><li><strong>Step 1</strong>: Define subproblem. What is $dp[i]$ or $dp[i][j]$?</li><li><strong>Step 2</strong>: Write recurrence. How does $dp[i]$ relate to smaller subproblems?</li><li><strong>Step 3</strong>: Base cases. What are the trivial solutions?</li><li><strong>Step 4</strong>: Order of computation. Bottom-up or memoization?</li><li><strong>Step 5</strong>: Extract answer from the table.</li></ul></div><div class="slide-container"><div class="slide-number">20</div><h1>Problem 7: Fibonacci (Warm-up)</h1><ul><li><strong>Problem</strong>: Compute $F(n)$ where $F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2)$.</li><li style="list-style:none">&nbsp;</li><li><strong>Naive recursion</strong>: $O(1.618^n)$, exponential. Can we do better?</li></ul></div><div class="slide-container"><div class="slide-number">21</div><h1>Solution 7: DP Fibonacci</h1><ul><li><strong>Subproblem</strong>: $dp[i] = i$-th Fibonacci number.</li><li><strong>Recurrence</strong>: $dp[i] = dp[i-1] + dp[i-2]$.</li><li><strong>Base</strong>: $dp[0] = 0$, $dp[1] = 1$.</li><li><strong>Order</strong>: Compute $dp[2], dp[3], ..., dp[n]$ in order.</li><li><strong>Time</strong>: $O(n)$. <strong>Space</strong>: $O(n)$ or $O(1)$ with space optimization.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><h1>Problem 8: Coin Change</h1><ul><li><strong>Problem</strong>: Given coins $[1, 3, 4]$, find minimum coins to make amount 6.</li><li style="list-style:none">&nbsp;</li><li><strong>Greedy fails</strong>: Greedy picks 4+1+1=3 coins. But 3+3=2 coins is optimal!</li></ul></div><div class="slide-container"><div class="slide-number">23</div><h1>Solution 8: DP Coin Change</h1><ul><li><strong>Subproblem</strong>: $dp[a]$ = min coins to make amount $a$. <strong>Base</strong>: $dp[0] = 0$.</li><li><strong>Recurrence</strong>: $dp[a] = 1 + \min dp[a - c]$ over all coins $c \le a$.</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Amount $a$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><td>$dp[a]$</td><td>0</td><td>1</td><td>2</td><td>1</td><td>1</td><td>2</td><td>2</td></tr><tr><td>Best last coin</td><td>-</td><td>1</td><td>1</td><td>3</td><td>4</td><td>1</td><td>3</td></tr></tbody></table></div><li>$dp[6] = 1 + \min(dp[5], dp[3], dp[2]) = 1 + \min(2, 1, 2) = 2$.</li><li><strong>Read back</strong>: last coin 3, amount 3 left, last coin 3. <strong>Answer</strong>: 2 coins, 3+3.</li></ul></div><div class="slide-container"><div class="slide-number">24</div><h1>Problem 9: 0/1 Knapsack</h1><ul><li><strong>Problem</strong>: Items with weights $[2, 3, 4, 5]$ and values $[3, 4, 5, 6]$. Capacity $W=5$.</li><li style="list-style:none">&nbsp;</li><li><strong>Maximize value without exceeding capacity.</strong></li></ul></div><div class="slide-container"><div class="slide-number">25</div><h1>Solution 9: Knapsack DP Table</h1><ul><li><strong>Subproblem</strong>: $K[i][w]$ = max value using items $1..i$ with capacity $w$.</li><li><strong>Recurrence</strong>: $K[i][w] = \max(K[i-1][w], v_i + K[i-1][w-w_i])$ if $w_i \le w$, else $K[i-1][w]$.</li><li><strong>Build table for $i=1..4$, $w=0..5$.</strong></li></ul></div><div class="slide-container"><div class="slide-number">26</div><h1>Solution 9: Complete Table</h1><ul><div class="table-wrapper"><table class="handout-table"><thead><tr><th>$i \backslash w$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>0: no items</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1: $w=2, v=3$</td><td>0</td><td>0</td><td>3</td><td>3</td><td>3</td><td>3</td></tr><tr><td>2: $w=3, v=4$</td><td>0</td><td>0</td><td>3</td><td>4</td><td>4</td><td>7</td></tr><tr><td>3: $w=4, v=5$</td><td>0</td><td>0</td><td>3</td><td>4</td><td>5</td><td>7</td></tr><tr><td>4: $w=5, v=6$</td><td>0</td><td>0</td><td>3</td><td>4</td><td>5</td><td>7</td></tr></tbody></table></div><li>$K[2][5] = \max(K[1][5], 4 + K[1][2]) = \max(3, 4 + 3) = 7$.</li><li><strong>Read back</strong> column 5: skip 4 and 3 (same 7), take 2, then 1. <strong>Answer</strong>: value 7.</li></ul></div><div class="slide-container"><div class="slide-number">27</div><h1>Problem 10: Longest Common Subsequence</h1><ul><li><strong>Problem</strong>: Find LCS of "ABCBDAB" and "BDCAB".</li><li style="list-style:none">&nbsp;</li><li><strong>Remember</strong>: Subsequence ≠ Substring. Characters don't need to be contiguous.</li></ul></div><div class="slide-container"><div class="slide-number">28</div><h1>Solution 10: LCS DP</h1><ul><li><strong>Subproblem</strong>: $C[i][j]$ = LCS length of $X[1..i]$ and $Y[1..j]$.</li><li><strong>Recurrence</strong>: If $X[i] = Y[j]$: $C[i][j] = 1 + C[i-1][j-1]$.</li><li>  Else: $C[i][j] = \max(C[i-1][j], C[i][j-1])$.</li><li><strong>Base</strong>: $C[0][j] = C[i][0] = 0$.</li><li><strong>Answer</strong>: $C[7][5] = 4$ (LCS = "BDAB" or "BCAB").</li></ul></div><div class="slide-container"><div class="slide-number">29</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 4: Greedy vs DP</h1></div></div><div class="slide-container"><div class="slide-number">30</div><h1>When to Use Greedy</h1><ul><li><strong>Greedy Choice Property</strong>: Local optimal leads to global optimal.</li><li><strong>Optimal Substructure</strong>: Problem has recursive structure.</li><li><strong>Examples</strong>: Activity Selection, Huffman Coding, Dijkstra, MST (Prim/Kruskal).</li></ul></div><div class="slide-container"><div class="slide-number">31</div><h1>When to Use DP</h1><ul><li><strong>Overlapping Subproblems</strong>: Same subproblems solved repeatedly.</li><li><strong>No Greedy Property</strong>: Local optimal doesn't guarantee global optimal.</li><li><strong>Examples</strong>: 0/1 Knapsack, LCS, Edit Distance, Matrix Chain Multiplication.</li></ul></div><div class="slide-container"><div class="slide-number">32</div><h1>Problem 11: Fractional vs 0/1 Knapsack</h1><ul><li><strong>Fractional Knapsack</strong>: Can take fractions of items. → <strong>Greedy</strong> (sort by value/weight).</li><li><strong>0/1 Knapsack</strong>: Must take or leave entire item. → <strong>DP</strong> (table approach).</li><li style="list-style:none">&nbsp;</li><li><strong>Why doesn't greedy work for 0/1?</strong></li></ul></div><div class="slide-container"><div class="slide-number">33</div><h1>Solution 11: Greedy Fails for 0/1</h1><ul><li><strong>Example</strong>: Capacity $W=10$. Items: $(w=6, v=36), (w=5, v=25), (w=5, v=25)$.</li><li><strong>Greedy (by v/w)</strong>: Pick $(6, 36)$ with ratio 6 (the others have ratio 5). Remaining capacity 4. Can't fit others.</li><li><strong>Greedy answer</strong>: Value = 36.</li><li><strong>Optimal</strong>: Pick both $(5, 25)$ items. Value = 50.</li><li><strong>Conclusion</strong>: One good-looking item can block a better combination. We cannot fill the gap with a fraction.</li></ul></div><div class="slide-container"><div class="slide-number">34</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 5: Advanced DP Problems</h1></div></div><div class="slide-container"><div class="slide-number">35</div><h1>Problem 12: Edit Distance</h1><ul><li><strong>Problem</strong>: Convert "HORSE" to "ROS". Operations: Insert, Delete, Replace (each costs 1).</li><li style="list-style:none">&nbsp;</li><li><strong>Find minimum edit distance.</strong></li></ul></div><div class="slide-container"><div class="slide-number">36</div><h1>Solution 12: Edit Distance DP</h1><ul><li><strong>Subproblem</strong>: $dp[i][j]$ = edit distance of $X[1..i]$ and $Y[1..j]$.</li><li><strong>Recurrence</strong>: If $X[i]=Y[j]$: $dp[i][j] = dp[i-1][j-1]$.</li><li>  Else: $dp[i][j] = 1 + \min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])$.</li><li><strong>Base</strong>: $dp[i][0] = i$ (delete everything), $dp[0][j] = j$ (insert everything).</li><li><strong>Meaning</strong>: Delete ($dp[i-1][j]$), Insert ($dp[i][j-1]$), Replace ($dp[i-1][j-1]$).</li><li><strong>Answer</strong>: $dp[5][3] = 3$: HORSE → RORSE (replace H by R) → ROSE (delete R) → ROS (delete E).</li></ul></div><div class="slide-container"><div class="slide-number">37</div><h1>Problem 13: Matrix Chain Multiplication</h1><ul><li><strong>Problem</strong>: Matrices $A_1(10 \times 30), A_2(30 \times 5), A_3(5 \times 60)$.</li><li><strong>Find</strong>: Optimal parenthesization to minimize scalar multiplications.</li><li style="list-style:none">&nbsp;</li><li><strong>Note</strong>: $(A_1 A_2) A_3$ vs $A_1 (A_2 A_3)$ have different costs!</li></ul></div><div class="slide-container"><div class="slide-number">38</div><h1>Solution 13: MCM Cost Comparison</h1><ul><li><strong>$(A_1 A_2) A_3$</strong>: Cost = $10 \times 30 \times 5 + 10 \times 5 \times 60 = 1500 + 3000 = 4500$.</li><li><strong>$A_1 (A_2 A_3)$</strong>: Cost = $30 \times 5 \times 60 + 10 \times 30 \times 60 = 9000 + 18000 = 27000$.</li><li><strong>Optimal</strong>: $(A_1 A_2) A_3$ with cost 4500.</li><li><strong>General DP</strong>: $dp[i][j] = \min_{i \le k &lt; j} (dp[i][k] + dp[k+1][j] + p_{i-1} p_k p_j)$, where $A_i$ is a $p_{i-1} \times p_i$ matrix and $dp[i][i] = 0$.</li></ul></div><div class="slide-container"><div class="slide-number">39</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 6: Practice Problems</h1></div></div><div class="slide-container"><div class="slide-number">40</div><h1>Practice Problem A: Shortest Path in DAG</h1><ul><li><strong>Problem</strong>: Find shortest path from $S$ in a DAG with edge weights (possibly negative).</li><li style="list-style:none">&nbsp;</li><li><strong>Hint</strong>: Topological sort first. Take 4 minutes.</li></ul></div><div class="slide-container"><div class="slide-number">41</div><h1>Solution A</h1><ul><li><strong>Step 1</strong>: Topological sort the DAG. Time: $O(V+E)$.</li><li><strong>Step 2</strong>: Initialize $d[S]=0$, others $\infty$.</li><li><strong>Step 3</strong>: Process vertices in topological order. For each vertex $u$, relax all outgoing edges.</li><li><strong>Time</strong>: $O(V+E)$. Works with negative edges (no cycles in DAG)!</li></ul></div><div class="slide-container"><div class="slide-number">42</div><h1>Practice Problem B: Climbing Stairs</h1><ul><li><strong>Problem</strong>: Climb $n$ stairs. Each step you can climb 1 or 2 stairs.</li><li><strong>How many distinct ways to reach the top?</strong></li><li style="list-style:none">&nbsp;</li><li>Take 3 minutes.</li></ul></div><div class="slide-container"><div class="slide-number">43</div><h1>Solution B</h1><ul><li><strong>Subproblem</strong>: $dp[i]$ = ways to reach stair $i$.</li><li><strong>Recurrence</strong>: $dp[i] = dp[i-1] + dp[i-2]$ (Fibonacci!).</li><li><strong>Base</strong>: $dp[0] = 1, dp[1] = 1$.</li><li><strong>Answer</strong>: $dp[n]$.</li></ul></div><div class="slide-container"><div class="slide-number">44</div><h1>Practice Problem C: Longest Increasing Subsequence</h1><ul><li><strong>Problem</strong>: Find LIS of $[10, 9, 2, 5, 3, 7, 101, 18]$.</li><li style="list-style:none">&nbsp;</li><li>Take 5 minutes.</li></ul></div><div class="slide-container"><div class="slide-number">45</div><h1>Solution C</h1><ul><li><strong>Subproblem</strong>: $dp[i]$ = LIS ending at index $i$.</li><li><strong>Recurrence</strong>: $dp[i] = 1 + \max dp[j]$ over all $j &lt; i$ with $A[j] &lt; A[i]$ (just 1 if there is no such $j$).</li><li><strong>Table</strong>: $[1, 1, 1, 2, 2, 3, 4, 4]$.</li><li><strong>Answer</strong>: $\max(dp) = 4$ (sequence: $[2, 3, 7, 101]$ or $[2, 5, 7, 101]$).</li></ul></div><div class="slide-container"><div class="slide-number">46</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Wrap-Up</h1></div></div><div class="slide-container"><div class="slide-number">47</div><h1>Graph Traversal Summary</h1><ul><li>✅ BFS: Shortest path in unweighted graphs. Use queue.</li><li>✅ DFS: Cycle detection, topological sort, strongly connected components. Use stack/recursion.</li><li>✅ Dijkstra: Shortest path with non-negative weights. Use priority queue.</li><li>✅ Bellman-Ford: Handles negative weights. $O(VE)$.</li></ul></div><div class="slide-container"><div class="slide-number">48</div><h1>DP Summary</h1><ul><li>✅ Define subproblem clearly.</li><li>✅ Write recurrence before coding.</li><li>✅ Identify base cases.</li><li>✅ Fill table in correct order.</li><li>✅ Trace back for actual solution if needed.</li></ul></div><div class="slide-container"><div class="slide-number">49</div><h1>Lecture Summary</h1><ul><li>Practiced BFS/DFS traces and edge classification.</li><li>Solved Dijkstra step-by-step.</li><li>Built DP tables for Coin Change, Knapsack, LCS, Edit Distance.</li><li>Compared Greedy vs DP applications.</li><li>Ready for the final exam!</li></ul></div><div class="slide-container"><div class="slide-number">50</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

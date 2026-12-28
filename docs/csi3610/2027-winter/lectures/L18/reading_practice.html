@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Reading &amp; Practice - Lecture 18</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .solution {
+            display: none;
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            color: blue;
+            text-decoration: underline;
+        }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: center; }
+        th { background: #f5f5f5; }
+        td.l, th.l { text-align: left; }
+        td.hit { background: #d1fae5; font-weight: bold; }
+    </style>
+    <script>
+        function toggle(id) {
+            var x = document.getElementById(id);
+            x.style.display = x.style.display === "block" ? "none" : "block";
+        }
+    </script>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 18: More NPC Reductions</a></nav>
+    <h1>Lecture 18: Reading &amp; Practice</h1>
+    <p>Topic: reductions between Clique, Independent Set, Vertex Cover, 3-Coloring and Subset Sum</p>
+
+    <h2>What to Read</h2>
+    <ul>
+        <li>CLRS, 4th edition, <b>Section 34.5: NP-complete problems</b>. Read the reductions for clique, vertex cover and subset sum. Draw the example graphs yourself.</li>
+        <li>Section 34.5.6: strategies for finding reductions.</li>
+        <li>The exercises and problems at the end of Chapter 34 also treat independent set and graph coloring.</li>
+    </ul>
+
+    <h2>Practice Problems</h2>
+    <p>Try each problem first. Then click to open the short answer. The problems get harder from top to bottom.</p>
+
+    <div class="problem">
+        <h3>1. Count vertices and edges</h3>
+        <p>A 3-SAT formula has 5 clauses. How many vertices does the Clique graph have? What is $k$? What is the largest possible number of edges?</p>
+        <div class="show-btn" onclick="toggle('sol1')">Show / hide answer</div>
+        <div id="sol1" class="solution">
+            <p>15 vertices, $k = 5$. There are $\binom{5}{2} = 10$ pairs of clauses with at most 9 edges each: at most 90 edges.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>2. No edges inside a clause</h3>
+        <p>A student also joins the three vertices of the same clause. Show with $(x_1 \lor x_2 \lor x_2) \land (\neg x_1 \lor \neg x_1 \lor \neg x_1) \land (\neg x_2 \lor \neg x_2 \lor \neg x_2)$ that the reduction is now wrong.</p>
+        <div class="show-btn" onclick="toggle('sol2')">Show / hide answer</div>
+        <div id="sol2" class="solution">
+            <p>The formula is not satisfiable: $x_1$ and $x_2$ must be F, and then clause 1 is F. But the three vertices of clause 1 now form a clique of size $k = 3$. NO becomes YES.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>3. Complement</h3>
+        <p>A graph has 7 vertices and 12 edges. How many edges does its complement have? Its largest clique has 4 vertices. What do we know about the complement?</p>
+        <div class="show-btn" onclick="toggle('sol3')">Show / hide answer</div>
+        <div id="sol3" class="solution">
+            <p>$\binom{7}{2} = 21$ pairs, so $21 - 12 = 9$ edges. The largest independent set of the complement has 4 vertices, and its smallest vertex cover has $7 - 4 = 3$ vertices.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>4. Clique of size 5</h3>
+        <p>Is this problem NP-complete: "Does $G$ have a clique of size 5?"</p>
+        <div class="show-btn" onclick="toggle('sol4')">Show / hide answer</div>
+        <div id="sol4" class="solution">
+            <p>Not unless P = NP: it is in P. There are at most $n^5$ choices of 5 vertices, and each needs 10 checks: $O(n^5)$. Clique is hard because $k$ is part of the input and can grow.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>5. An easy problem in disguise</h3>
+        <p>Every 2-SAT clause $(a \lor b)$ can be written as $(a \lor b \lor b)$. So 2-SAT $\le_p$ 3-SAT. Does this show that 2-SAT is NP-hard?</p>
+        <div class="show-btn" onclick="toggle('sol5')">Show / hide answer</div>
+        <div id="sol5" class="solution">
+            <p>No. It shows that 2-SAT is not harder than 3-SAT. In fact 2-SAT is in P. For NP-hardness we would need a known hard problem on the left side.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>6. Inside the coloring gadget</h3>
+        <p>In the 3-coloring demo, two literals $l_1, l_2$ are joined to $a$ and $b$, and $a, b, o$ form a triangle. Both literals have the color F. Which color must $o$ have?</p>
+        <div class="show-btn" onclick="toggle('sol6')">Show / hide answer</div>
+        <div id="sol6" class="solution">
+            <p>$a$ and $b$ cannot be F, and they are joined, so one is T and the other is B. Then only F is left for $o$. "F or F = F".</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>7. Half-Clique</h3>
+        <p><b>Half-Clique:</b> the graph has an even number $n$ of vertices. Is there a clique with $n/2$ vertices? Show that Half-Clique is NP-hard. (Hint: start with Clique and add vertices.)</p>
+        <div class="show-btn" onclick="toggle('sol7')">Show / hide answer</div>
+        <div id="sol7" class="solution">
+            <p>Clique $\le_p$ Half-Clique. Given $G$ with $n$ vertices and $k \le n$. (If $k \gt n$, output a NO instance.)</p>
+            <p>If $k \le n/2$: add $n - 2k$ new vertices and join each of them to <b>all</b> other vertices. The new graph has $2n - 2k$ vertices. Half of this is $n - k = k + (n - 2k)$. So $G$ has a clique of size $k$ exactly if the new graph has a half-clique.</p>
+            <p>If $k \gt n/2$: add $2k - n$ new vertices without edges. The new graph has $2k$ vertices, and half of this is $k$.</p>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Introduction to Dynamic Programming - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 14: Introduction to Dynamic Programming</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Dynamic Programming: Memoization &amp; Tabulation</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Learning Goals</h1><ul><li>Understand the <strong>Dynamic Programming</strong> paradigm.</li><li>Identify <strong>Optimal Substructure</strong> and <strong>Overlapping Subproblems</strong>.</li><li>Master <strong>Memoization</strong> (top-down) vs <strong>Tabulation</strong> (bottom-up).</li><li>Apply DP to Fibonacci and Rod Cutting.</li><li>Learn the <strong>4-step DP design recipe</strong>.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>What is Dynamic Programming?</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>Origins and Definition</h1><ul><li>Coined by <strong>Richard Bellman</strong> (1950s) — same Bellman from Bellman-Ford!</li><li>Not 'dynamic' in the sense of motion, not 'programming' as coding.</li><li>Refers to <strong>tabular planning</strong> — solving problems by filling in a table.</li><li><strong>Core Idea</strong>: Solve complex problems by breaking into simpler <strong>subproblems</strong> and storing their solutions.</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Two Key Properties</h1><ul><li>1. <strong>Optimal Substructure</strong>: Optimal solution contains optimal solutions to subproblems.</li><li>   (We already saw this in shortest paths!)</li><li>2. <strong>Overlapping Subproblems</strong>: The recursive solution solves the SAME subproblems repeatedly.</li><li>   (Divide &amp; Conquer has disjoint subproblems — DP has shared ones.)</li></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>DP vs Greedy vs Divide &amp; Conquer</h1><ul><li><strong>Greedy</strong>: Make one locally optimal choice at each step. Fast but doesn't always work.</li><li><strong>Divide &amp; Conquer</strong>: Split into independent subproblems (e.g., Merge Sort).</li><li><strong>DP</strong>: Explore all subproblem combinations but avoid redundant work by caching results.</li><li>DP is more powerful than Greedy — it considers all options, not just the locally best one.</li></ul></div><div class="slide-container"><div class="slide-number">7</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Example: Fibonacci</h1></div></div><div class="slide-container"><div class="slide-number">8</div><h1>Interactive Demo: Recursion Tree</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="recursion_tree_demo.html" target="_blank">recursion_tree_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">9</div><h1>The Problem</h1><ul><li>Fibonacci: $F_0 = 0$, $F_1 = 1$, $F_n = F_{n-1} + F_{n-2}$.</li><li>Naive recursion: each call spawns two more calls.</li><li><strong>Exponential blowup</strong>: $T(n) = O(1.618^n)$ — the golden ratio.</li></ul></div><div class="slide-container"><div class="slide-number">10</div><h1>Naive Recursive Fibonacci</h1><div class="algorithm-block"><pre>Fib(n)
+  if n &lt;= 1 return n
+  return Fib(n-1) + Fib(n-2)</pre></div></div><div class="slide-container"><div class="slide-number">11</div><h1>Overlapping Subproblems</h1><ul><li>Fib(5) calls Fib(4) and Fib(3).</li><li>Fib(4) calls Fib(3) and Fib(2).</li><li><strong>Fib(3) is computed twice</strong>, Fib(2) is computed three times!</li><li>Total calls grow exponentially: $O(\phi^n)$ where $\phi \approx 1.618$.</li><li>Key insight: there are only $n+1$ <strong>distinct</strong> subproblems.</li></ul></div><div class="slide-container"><div class="slide-number">12</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Memoization (Top-Down)</h1></div></div><div class="slide-container"><div class="slide-number">13</div><h1>The Idea</h1><ul><li>Keep the recursive structure, but <strong>cache</strong> results in a table (memo).</li><li>Before computing, <strong>check</strong>: is $F(n)$ already stored?</li><li>If yes, return the cached value. If no, compute, store, and return.</li><li>Time: $O(n)$ — each subproblem computed only once. Space: $O(n)$.</li></ul></div><div class="slide-container"><div class="slide-number">14</div><h1>Memoized Fibonacci</h1><div class="algorithm-block"><pre>Map memo
+Fib(n)
+  if n in memo return memo[n]
+  if n &lt;= 1 f = n
+  else f = Fib(n-1) + Fib(n-2)
+  memo[n] = f
+  return f</pre></div></div><div class="slide-container"><div class="slide-number">15</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Tabulation (Bottom-Up)</h1></div></div><div class="slide-container"><div class="slide-number">16</div><h1>Interactive Demo: DP Fibonacci</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="dp_fibonacci_demo.html" target="_blank">dp_fibonacci_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">17</div><h1>The Idea</h1><ul><li>Avoid recursion entirely. <strong>Fill table</strong> from base cases upward.</li><li>$F[0]=0$, $F[1]=1$.</li><li>For $i = 2$ to $n$: $F[i] = F[i-1] + F[i-2]$.</li><li>No recursion overhead (no stack). Same $O(n)$ time.</li><li>Can optimize space to $O(1)$ — only need last two values!</li></ul></div><div class="slide-container"><div class="slide-number">18</div><h1>Memoization vs Tabulation</h1><ul><li><strong>Memoization</strong> (top-down): natural recursive thinking, only computes needed subproblems.</li><li><strong>Tabulation</strong> (bottom-up): iterative, computes all subproblems, often faster in practice.</li><li>Both achieve <strong>polynomial time</strong> from exponential naive recursion.</li><li>Choice is often a matter of taste — tabulation is usually preferred for its efficiency.</li></ul></div><div class="slide-container"><div class="slide-number">19</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Main Example: Rod Cutting</h1></div></div><div class="slide-container"><div class="slide-number">20</div><h1>Interactive Demo: Rod Cutting</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="rod_cutting_demo.html" target="_blank">rod_cutting_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">21</div><h1>Problem Statement</h1><ul><li>Given a rod of length $n$ inches.</li><li>Table of prices $p_i$ for piece of length $i$ $(i=1,\ldots,n)$.</li><li><strong>Goal</strong>: Determine maximum revenue by cutting and selling pieces.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><h1>Example Data</h1><ul><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Length $i$</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead><tbody><tr><td>Price $p_i$</td><td>1</td><td>5</td><td>8</td><td>9</td><td>10</td><td>17</td><td>17</td><td>20</td></tr></tbody></table></div><li>Rod of length 4, some ways to cut it:</li><li>No cut: revenue 9. Cut 1+3: $1 + 8 = 9$. Cut 1+1+2: $1 + 1 + 5 = 7$. Cut 1+1+1+1: 4.</li><li>Cut 2+2: $5 + 5 = 10$. This is the <strong>best</strong>, so $r_4 = 10$.</li></ul></div><div class="slide-container"><div class="slide-number">23</div><h1>Finding the Subproblem: How Long Is the First Piece?</h1><ul><li>Rod of length 4. Ask only <strong>one question</strong>: how long is the first piece?</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>First piece $i$</th><th>Price $p_i$</th><th>Rod left</th><th>Best for the rod left</th><th>Total</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>3</td><td>8</td><td>9</td></tr><tr><td>2</td><td>5</td><td>2</td><td>5</td><td><strong>10</strong></td></tr><tr><td>3</td><td>8</td><td>1</td><td>1</td><td>9</td></tr><tr><td>4</td><td>9</td><td>0</td><td>0</td><td>9</td></tr></tbody></table></div><li>The rod that is left is the <strong>same problem, only shorter</strong>: that is the subproblem.</li><li>In general: make one decision, look at what is left, give it a name.</li></ul></div><div class="slide-container"><div class="slide-number">24</div><h1>Recursive Formulation</h1><ul><li>Let $r_n$ be the best revenue for a rod of length $n$.</li><li>Cut off a first piece of length $i$ ($1 \leq i \leq n$; $i = n$ means no cut).</li><li>Revenue = $p_i$ + the best revenue for the rod left, $r_{n-i}$.</li><li>Try every first piece and keep the best:</li><li>$$r_n = \max_{1 \leq i \leq n} (p_i + r_{n-i})$$</li><li>Base case: $r_0 = 0$ (empty rod).</li></ul></div><div class="slide-container"><div class="slide-number">25</div><h1>Cut-Rod (Naive Recursive)</h1><div class="algorithm-block"><pre>Cut-Rod(p, n)
+  if n == 0 return 0
+  q = -infinity
+  for i = 1 to n
+    q = max(q, p[i] + Cut-Rod(p, n-i))
+  return q</pre></div></div><div class="slide-container"><div class="slide-number">26</div><h1>Analysis of Naive Approach</h1><ul><li>Recurrence: $T(n) = 1 + \sum_{j=0}^{n-1} T(j)$.</li><li>Solution: $T(n) = 2^n$ — exponential!</li><li>Why? Re-solving the same subproblems (lengths) over and over.</li><li>Only $n+1$ distinct subproblems — classic DP opportunity.</li></ul></div><div class="slide-container"><div class="slide-number">27</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>DP Solution</h1></div></div><div class="slide-container"><div class="slide-number">28</div><h1>Bottom-Up-Cut-Rod</h1><div class="algorithm-block"><pre>Bottom-Up-Cut-Rod(p, n)
+  let r[0..n] be new array
+  r[0] = 0
+  for j = 1 to n
+    q = -infinity
+    for i = 1 to j
+      q = max(q, p[i] + r[j-i])
+    r[j] = q
+  return r[n]</pre></div></div><div class="slide-container"><div class="slide-number">29</div><h1>Filling the Table by Hand</h1><ul><li>Start with $r[0] = 0$. For each length $j$, try every first piece $i$ and keep the best.</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>$j$</th><th>Candidates $p_i + r_{j-i}$</th><th>$r[j]$</th></tr></thead><tbody><tr><td>1</td><td>$p_1+r_0=1+0=$ <strong>1</strong></td><td>1</td></tr><tr><td>2</td><td>$p_1+r_1=1+1=$ 2, $p_2+r_0=5+0=$ <strong>5</strong></td><td>5</td></tr><tr><td>3</td><td>$p_1+r_2=1+5=$ 6, $p_2+r_1=5+1=$ 6, $p_3+r_0=8+0=$ <strong>8</strong></td><td>8</td></tr><tr><td>4</td><td>$p_1+r_3=1+8=$ 9, $p_2+r_2=5+5=$ <strong>10</strong>, $p_3+r_1=8+1=$ 9, $p_4+r_0=9+0=$ 9</td><td>10</td></tr></tbody></table></div><li>Each row uses only rows <strong>above</strong> it. That is why $j$ goes from small to large.</li></ul></div><div class="slide-container"><div class="slide-number">30</div><h1>Complexity</h1><ul><li>Outer loop: $j = 1$ to $n$.</li><li>Inner loop: $i = 1$ to $j$.</li><li>Total iterations: $1 + 2 + \ldots + n = \Theta(n^2)$.</li><li><strong>Massive improvement</strong>: from $2^n$ to $\Theta(n^2)$!</li></ul></div><div class="slide-container"><div class="slide-number">31</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Reconstructing the Solution</h1></div></div><div class="slide-container"><div class="slide-number">32</div><h1>Finding the Actual Cuts</h1><ul><li>So far we only compute the <strong>maximum revenue</strong>, not the cuts.</li><li>Store the optimal first-cut length $s[j]$ for each size $j$.</li><li>After computing, <strong>backtrack</strong>: print $s[n]$, then recurse on $n - s[n]$.</li></ul></div><div class="slide-container"><div class="slide-number">33</div><h1>Extended-Bottom-Up-Cut-Rod</h1><div class="algorithm-block"><pre>Extended-Bottom-Up-Cut-Rod(p, n)
+  let r[0..n], s[0..n] be new arrays
+  r[0] = 0
+  for j = 1 to n
+    q = -infinity
+    for i = 1 to j
+      if q &lt; p[i] + r[j-i]
+        q = p[i] + r[j-i]
+        s[j] = i  // best first cut for size j
+    r[j] = q
+  return r, s</pre></div></div><div class="slide-container"><div class="slide-number">34</div><h1>Print-Cut-Rod-Solution</h1><div class="algorithm-block"><pre>Print-Cut-Rod-Solution(p, n)
+  (r, s) = Extended-Bottom-Up-Cut-Rod(p, n)
+  while n &gt; 0
+    print s[n]
+    n = n - s[n]</pre></div></div><div class="slide-container"><div class="slide-number">35</div><h1>Reading the Cuts Back: An Example</h1><ul><div class="table-wrapper"><table class="handout-table"><thead><tr><th>$j$</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead><tbody><tr><td>$r[j]$</td><td>0</td><td>1</td><td>5</td><td>8</td><td>10</td><td>13</td><td>17</td><td>18</td><td>22</td></tr><tr><td>$s[j]$</td><td>-</td><td>1</td><td>2</td><td>3</td><td>2</td><td>2</td><td>6</td><td>1</td><td>2</td></tr></tbody></table></div><li>Rod of length <strong>7</strong>: $s[7] = 1$. Sell a piece of length 1. Rod left: $7 - 1 = 6$.</li><li>$s[6] = 6$. Sell a piece of length 6. Rod left: 0. Stop.</li><li>Pieces 1 and 6. Check: $p_1 + p_6 = 1 + 17 = 18 = r[7]$ <span style='color:green'>✓</span></li><li>Your turn: which pieces does the table give for a rod of length 8? ($s[8] = 2$, then $s[6] = 6$: $5 + 17 = 22$.)</li></ul></div><div class="slide-container"><div class="slide-number">36</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Subproblem Graphs</h1></div></div><div class="slide-container"><div class="slide-number">37</div><h1>Visualizing Dependencies</h1><ul><li>Draw a <strong>node</strong> for each subproblem ($0, 1, \ldots, n$).</li><li>Draw edge $j \to (j-i)$ if subproblem $j$ depends on subproblem $j-i$.</li><li>This forms a <strong>DAG</strong> (directed acyclic graph).</li><li>Bottom-up DP processes vertices in <strong>reverse topological order</strong>.</li><li>Running time is proportional to <strong>vertices + edges</strong>. Rod cutting: $n+1$ vertices, $n(n+1)/2$ edges, so $\Theta(n^2)$.</li></ul></div><div class="slide-container"><div class="slide-number">38</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>The DP Design Recipe</h1></div></div><div class="slide-container"><div class="slide-number">39</div><h1>4 Steps of DP</h1><ul><li><strong>Step 1</strong>: Characterize the structure of an optimal solution.</li><li><strong>Step 2</strong>: Recursively define the value of an optimal solution (write the recurrence).</li><li><strong>Step 3</strong>: Compute the value bottom-up (fill the table).</li><li><strong>Step 4</strong>: Construct the optimal solution from computed information (backtrack).</li></ul></div><div class="slide-container"><div class="slide-number">40</div><h1>Recognizing DP Problems</h1><ul><li>Look for <strong>optimization</strong> (maximize or minimize something) or <strong>counting</strong> (how many ways).</li><li>Check for <strong>optimal substructure</strong>: can you express the best solution in terms of the best solutions of smaller subproblems?</li><li>Check for <strong>overlapping subproblems</strong>: does naive recursion recompute the same thing?</li><li>If yes to all three → DP is likely the right approach.</li></ul></div><div class="slide-container"><div class="slide-number">41</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Common Pitfalls</h1></div></div><div class="slide-container"><div class="slide-number">42</div><h1>Watch Out For...</h1><ul><li><strong>Forgetting base cases</strong>: Every recurrence needs initial values ($r_0 = 0$, $F_0 = 0$, etc.).</li><li><strong>Wrong subproblem ordering</strong>: Bottom-up must fill dependencies before they're needed.</li><li><strong>Not recognizing overlapping subproblems</strong>: If subproblems are disjoint, use Divide &amp; Conquer instead.</li><li><strong>Off-by-one errors</strong> in table indexing — be careful with 0-indexed vs 1-indexed.</li><li><strong>Greedy ≠ DP</strong>: Greedy makes one irrevocable choice; DP explores all subproblem combinations.</li></ul></div><div class="slide-container"><div class="slide-number">43</div><h1>All Interactive Demos</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="recursion_tree_demo.html" target="_blank">recursion_tree_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="dp_fibonacci_demo.html" target="_blank">dp_fibonacci_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="rod_cutting_demo.html" target="_blank">rod_cutting_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">44</div><h1>Lecture Summary</h1><ul><li><strong>Dynamic Programming</strong> solves problems exhibiting optimal substructure and overlapping subproblems.</li><li><strong>Memoization</strong> (top-down) caches recursive results; <strong>Tabulation</strong> (bottom-up) fills a table iteratively — both avoid exponential redundancy.</li><li><strong>Rod Cutting</strong> demonstrates the full DP design: recurrence $r_n = \max(p_i + r_{n-i})$, bottom-up in $\Theta(n^2)$ vs naive $2^n$.</li><li><strong>4-Step Recipe</strong>: Characterize structure → Define recurrence → Compute values → Reconstruct solution.</li><li>Next lecture: applying DP to the <strong>0/1 Knapsack</strong> problem.</li></ul></div><div class="slide-container"><div class="slide-number">45</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

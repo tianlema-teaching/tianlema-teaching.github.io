@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Worked Examples - Asymptotic Notation</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        h1 {
+            border-bottom: 3px solid #10b981;
+            padding-bottom: 10px;
+            color: #064e3b;
+        }
+
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+
+        .example-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #047857;
+        }
+
+        .example-body {
+            padding: 20px;
+        }
+
+        .problem {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .solution {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+
+        .step {
+            margin: 8px 0;
+            padding: 8px;
+            background: #fff;
+            border-radius: 4px;
+        }
+
+        code {
+            background: #f3f4f6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+
+        pre {
+            background: #f3f4f6;
+            padding: 10px 14px;
+            border-radius: 4px;
+            overflow-x: auto;
+            line-height: 1.45;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 10px 0;
+            background: #fff;
+        }
+
+        th,
+        td {
+            border: 1px solid #d1d5db;
+            padding: 5px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #ecfdf5;
+        }
+
+        .takeaway {
+            margin-top: 12px;
+            padding: 10px 15px;
+            background: #ecfdf5;
+            border-radius: 6px;
+        }
+    </style>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            options: { ignoreHtmlClass: 'no-math' }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 2: Asymptotic Notation</a></nav>
+    <h1>Worked Examples: Asymptotic Notation</h1>
+    <p>Each example shows one skill from the lecture. Logarithms are base 2.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: Prove a Big-O Bound</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Prove that $5n^2 + 20n + 30 \in O(n^2)$.</div>
+            <div class="solution">
+                <div class="step"><strong>Goal:</strong> find constants $c$ and $n_0$ with $5n^2 + 20n + 30 \le c\, n^2$ for all $n \ge n_0$.</div>
+                <div class="step"><strong>Way 1: replace every term by an $n^2$ term.</strong> For $n \ge 1$: $20n \le 20n^2$ and $30 \le 30n^2$. So $5n^2 + 20n + 30 \le 55n^2$. Take $c = 55$, $n_0 = 1$.</div>
+                <div class="step"><strong>Way 2: a smaller $c$ needs a larger $n_0$.</strong> Try $c = 6$. We need $20n + 30 \le n^2$.</div>
+                <div class="step"><table>
+                    <tr><th>$n$</th><th>$20n + 30$</th><th>$n^2$</th><th>OK?</th></tr>
+                    <tr><td>21</td><td>450</td><td>441</td><td>no</td></tr>
+                    <tr><td>22</td><td>470</td><td>484</td><td>yes</td></tr>
+                </table></div>
+                <div class="step">After that $n^2$ grows faster than $20n + 30$, so $c = 6$, $n_0 = 22$ works too.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> there are many correct pairs $(c, n_0)$. You need only one.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: Prove a Theta Bound</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Prove that $f(n) = \frac14 n^2 - 5n \in \Theta(n^2)$.</div>
+            <div class="solution">
+                <div class="step"><strong>Upper bound:</strong> $\frac14 n^2 - 5n \le \frac14 n^2$ for all $n \ge 1$. So $c_2 = \frac14$.</div>
+                <div class="step"><strong>Lower bound:</strong> choose $c_1$ smaller than $\frac14$, for example $c_1 = \frac18$. We need $\frac14 n^2 - 5n \ge \frac18 n^2$.</div>
+                <div class="step">This is $\frac18 n^2 \ge 5n$, that is $n \ge 40$.</div>
+                <div class="step"><strong>Check at $n = 40$:</strong> $f(40) = 400 - 200 = 200$ and $\frac18 \cdot 40^2 = 200$. OK.</div>
+                <div class="step">So $c_1 = \frac18$, $c_2 = \frac14$, $n_0 = 40$.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> for the lower bound, give away a part of the leading coefficient and solve for $n$.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: Prove That a Bound Is False</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Show that $n^2 \log n \notin O(n^2)$.</div>
+            <div class="solution">
+                <div class="step"><strong>Assume the opposite:</strong> there are constants $c$ and $n_0$ with $n^2 \log n \le c\, n^2$ for all $n \ge n_0$.</div>
+                <div class="step">Divide by $n^2$: $\log n \le c$ for all $n \ge n_0$.</div>
+                <div class="step">But for every $n \gt 2^c$ we have $\log n \gt c$. Choose an $n$ that is larger than both $2^c$ and $n_0$: contradiction.</div>
+                <div class="step">Example: if someone claims $c = 10$, then $n = 2048$ has $\log n = 11 \gt 10$ (and so does every larger $n$).</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> to show "not Big-O", show that no constant $c$ can work, however large it is.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: Small Numbers Can Mislead You</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Which grows faster: $\sqrt n$ or $(\log n)^2$?</div>
+            <div class="solution">
+                <div class="step"><table>
+                    <tr><th>$n$</th><th>$\sqrt n$</th><th>$(\log n)^2$</th></tr>
+                    <tr><td>$2^8 = 256$</td><td>16</td><td>64</td></tr>
+                    <tr><td>$2^{16} = 65{,}536$</td><td>256</td><td>256</td></tr>
+                    <tr><td>$2^{20} \approx 10^6$</td><td>1024</td><td>400</td></tr>
+                    <tr><td>$2^{30} \approx 10^9$</td><td>32,768</td><td>900</td></tr>
+                </table></div>
+                <div class="step">At $n = 256$ the logarithm looks larger. At $n = 2^{16}$ they are equal. After that $\sqrt n$ wins, and the gap keeps growing.</div>
+                <div class="step"><strong>Why:</strong> write $n = 2^k$. Then $\sqrt n = 2^{k/2}$ is exponential in $k$, but $(\log n)^2 = k^2$ is only a polynomial in $k$. So $(\log n)^2 \in o(\sqrt n)$.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> every power of $\log n$ loses to every positive power of $n$, but maybe only for large $n$.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: Count the Steps of a Loop</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: How often does the line <code>count = count + 1</code> run?</div>
+            <div class="solution">
+                <div class="step"><pre class="no-math">for i = 1 to n:
+    j = n
+    while j &gt;= 1:
+        count = count + 1
+        j = floor(j / 2)</pre></div>
+                <div class="step"><strong>Inner loop:</strong> $j$ takes the values $n, n/2, n/4, \dots, 1$ (rounded down). That is $\lfloor \log n \rfloor + 1$ passes. For $n = 8$: 8, 4, 2, 1, so 4 passes.</div>
+                <div class="step"><strong>Outer loop:</strong> $n$ passes, and the inner count does not depend on $i$. So we multiply.</div>
+                <div class="step"><strong>Total:</strong> $n (\lfloor \log n \rfloor + 1) = \Theta(n \log n)$. For $n = 8$: $8 \cdot 4 = 32$.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> find the count of the inner loop first. If it does not depend on the outer variable, multiply.</div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 6: A Dependent Inner Loop</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: How often does the innermost line run?</div>
+            <div class="solution">
+                <div class="step"><pre class="no-math">for i = 1 to n:
+    for j = i to n:
+        count = count + 1</pre></div>
+                <div class="step">The inner count depends on $i$, so we cannot just multiply. We add:</div>
+                <div class="step">$i = 1$: $n$ times; $i = 2$: $n - 1$ times; ...; $i = n$: 1 time.</div>
+                <div class="step"><strong>Total:</strong> $n + (n-1) + \dots + 1 = \frac{n(n+1)}{2} = \Theta(n^2)$. For $n = 6$: $6+5+4+3+2+1 = 21$.</div>
+            </div>
+            <div class="takeaway"><strong>Takeaway:</strong> if the inner count changes with the outer variable, write out the sum.</div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topological Sort Visualization</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 100%);
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+            color: #e5e5e5;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 0.5rem;
+        }
+
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid #38bdf8;
+            background: transparent;
+            color: #38bdf8;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .mode-btn:hover {
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .mode-btn.active {
+            background: #38bdf8;
+            color: #0d1b2a;
+        }
+
+        .info-box {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 1rem;
+        }
+
+        .info-card {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-card strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #38bdf8;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            min-height: 3rem;
+        }
+
+        .main-area {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .graph-container {
+            flex: 2;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1rem;
+            min-height: 320px;
+            position: relative;
+        }
+
+        .sidebar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 0.75rem;
+        }
+
+        .panel-title {
+            color: #94a3b8;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .result-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .result-item {
+            background: #22c55e;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .queue-item {
+            background: #3b82f6;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .degree-list {
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+
+        .degree-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .degree-entry.zero {
+            color: #22c55e;
+            font-weight: bold;
+        }
+
+        /* Graph visualization */
+        .graph-svg {
+            width: 100%;
+            height: 300px;
+        }
+
+        .node {
+            cursor: pointer;
+        }
+
+        .node circle {
+            fill: #475569;
+            stroke: #64748b;
+            stroke-width: 2;
+            transition: all 0.3s;
+        }
+
+        .node.current circle {
+            fill: #f59e0b;
+            stroke: #fbbf24;
+            animation: pulse 0.5s ease-in-out infinite;
+        }
+
+        .node.visiting circle {
+            fill: #3b82f6;
+            stroke: #60a5fa;
+        }
+
+        .node.finished circle {
+            fill: #22c55e;
+            stroke: #4ade80;
+        }
+
+        .node text {
+            fill: white;
+            font-size: 14px;
+            font-weight: bold;
+            text-anchor: middle;
+            dominant-baseline: middle;
+        }
+
+        .edge {
+            stroke: #4b5563;
+            stroke-width: 2;
+            fill: none;
+            marker-end: url(#arrowhead);
+        }
+
+        .edge.highlighted {
+            stroke: #f59e0b;
+            stroke-width: 3;
+        }
+
+        @keyframes pulse {
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-reset {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-step {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-auto {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-auto.playing {
+            background: #f59e0b;
+        }
+
+        button:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Topological Sort</h1>
+            <p class="subtitle">Visualize DFS-based and Kahn's algorithms on a DAG</p>
+        </header>
+
+        <div class="mode-toggle">
+            <button class="mode-btn active" onclick="setMode('dfs')">DFS-based</button>
+            <button class="mode-btn" onclick="setMode('kahn')">Kahn's Algorithm</button>
+        </div>
+
+        <div class="info-box">
+            <div class="info-card">
+                <strong>🔄 DFS-based</strong>
+                Run DFS, output nodes in <em>reverse finish order</em>. O(V+E).
+            </div>
+            <div class="info-card">
+                <strong>📥 Kahn's Algorithm</strong>
+                Repeatedly remove nodes with in-degree 0. O(V+E).
+            </div>
+        </div>
+
+        <div class="status-bar" id="status">Click "Next Step" to begin topological sort</div>
+
+        <div class="main-area">
+            <div class="graph-container">
+                <svg class="graph-svg" id="graphSvg">
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="18" refY="3.5" orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+                        </marker>
+                        <marker id="arrowhead-highlight" markerWidth="10" markerHeight="7" refX="18" refY="3.5"
+                            orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b" />
+                        </marker>
+                    </defs>
+                </svg>
+            </div>
+            <div class="sidebar">
+                <div class="panel" id="dfs-panel">
+                    <div class="panel-title">📋 Finish Order, first to last (reversed = result)</div>
+                    <div class="result-list" id="finish-order"></div>
+                </div>
+                <div class="panel" id="kahn-panel" style="display: none;">
+                    <div class="panel-title">📥 Queue (In-degree 0)</div>
+                    <div class="result-list" id="queue"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-title">✅ Topological Order</div>
+                    <div class="result-list" id="topo-order"></div>
+                </div>
+                <div class="panel" id="degree-panel" style="display: none;">
+                    <div class="panel-title">📊 In-Degrees</div>
+                    <div class="degree-list" id="degrees"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #475569"></div>
+                <span>Unvisited</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3b82f6"></div>
+                <span>Visiting (Gray)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #22c55e"></div>
+                <span>Finished (Black)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f59e0b"></div>
+                <span>Current</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">🔄 Reset</button>
+            <button class="btn-step" onclick="nextStep()" id="btnNext">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">▶️ Auto Play</button>
+        </div>
+    </div>
+
+    <script>
+        // DAG definition
+        const graph = {
+            'A': ['B', 'C'],
+            'B': ['D'],
+            'C': ['D', 'E'],
+            'D': ['F'],
+            'E': ['F'],
+            'F': []
+        };
+
+        const positions = {
+            'A': { x: 0.5, y: 0.1 },
+            'B': { x: 0.3, y: 0.35 },
+            'C': { x: 0.7, y: 0.35 },
+            'D': { x: 0.3, y: 0.65 },
+            'E': { x: 0.7, y: 0.65 },
+            'F': { x: 0.5, y: 0.9 }
+        };
+
+        let mode = 'dfs';
+        let step = 0;
+        let steps = [];
+        let autoPlay = false;
+        let autoInterval = null;
+
+        // DFS state
+        const WHITE = 0, GRAY = 1, BLACK = 2;
+
+        function setMode(m) {
+            mode = m;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.mode-btn')[m === 'dfs' ? 0 : 1].classList.add('active');
+
+            document.getElementById('dfs-panel').style.display = m === 'dfs' ? 'block' : 'none';
+            document.getElementById('kahn-panel').style.display = m === 'kahn' ? 'block' : 'none';
+            document.getElementById('degree-panel').style.display = m === 'kahn' ? 'block' : 'none';
+
+            reset();
+        }
+
+        function generateDFSSteps() {
+            steps = [];
+            const color = {};
+            const finishOrder = [];
+            const nodes = Object.keys(graph);
+            nodes.forEach(n => color[n] = WHITE);
+
+            steps.push({
+                message: 'Initialize: All nodes are WHITE (unvisited)',
+                color: { ...color },
+                current: null,
+                finishOrder: [],
+                topoOrder: []
+            });
+
+            function dfs(u) {
+                color[u] = GRAY;
+                steps.push({
+                    message: `Visit ${u}: Mark as GRAY (visiting)`,
+                    color: { ...color },
+                    current: u,
+                    finishOrder: [...finishOrder],
+                    topoOrder: []
+                });
+
+                for (const v of graph[u]) {
+                    if (color[v] === WHITE) {
+                        steps.push({
+                            message: `From ${u}: Explore edge → ${v}`,
+                            color: { ...color },
+                            current: u,
+                            edge: [u, v],
+                            finishOrder: [...finishOrder],
+                            topoOrder: []
+                        });
+                        dfs(v);
+                    }
+                }
+
+                color[u] = BLACK;
+                finishOrder.unshift(u);
+                steps.push({
+                    message: `Finish ${u}: Mark as BLACK, prepend to order`,
+                    color: { ...color },
+                    current: u,
+                    finishOrder: [...finishOrder],
+                    topoOrder: [...finishOrder]
+                });
+            }
+
+            for (const u of nodes) {
+                if (color[u] === WHITE) {
+                    dfs(u);
+                }
+            }
+
+            steps.push({
+                message: `✅ Done! Topological order: ${finishOrder.join(' → ')}`,
+                color: { ...color },
+                current: null,
+                finishOrder: [...finishOrder],
+                topoOrder: [...finishOrder],
+                done: true
+            });
+        }
+
+        function generateKahnSteps() {
+            steps = [];
+            const inDegree = {};
+            const nodes = Object.keys(graph);
+            nodes.forEach(n => inDegree[n] = 0);
+
+            for (const u in graph) {
+                for (const v of graph[u]) {
+                    inDegree[v]++;
+                }
+            }
+
+            const queue = nodes.filter(n => inDegree[n] === 0);
+            const result = [];
+            const processed = new Set();
+
+            steps.push({
+                message: 'Calculate in-degrees. Enqueue nodes with in-degree 0.',
+                inDegree: { ...inDegree },
+                queue: [...queue],
+                result: [],
+                current: null,
+                processed: new Set()
+            });
+
+            while (queue.length > 0) {
+                const u = queue.shift();
+                result.push(u);
+                processed.add(u);
+
+                steps.push({
+                    message: `Dequeue ${u}, add to result`,
+                    inDegree: { ...inDegree },
+                    queue: [...queue],
+                    result: [...result],
+                    current: u,
+                    processed: new Set(processed)
+                });
+
+                for (const v of graph[u]) {
+                    inDegree[v]--;
+                    if (inDegree[v] === 0) {
+                        queue.push(v);
+                    }
+                }
+
+                steps.push({
+                    message: `Decrement in-degrees of ${u}'s neighbors`,
+                    inDegree: { ...inDegree },
+                    queue: [...queue],
+                    result: [...result],
+                    current: null,
+                    processed: new Set(processed)
+                });
+            }
+
+            steps.push({
+                message: `✅ Done! Topological order: ${result.join(' → ')}`,
+                inDegree: { ...inDegree },
+                queue: [],
+                result: [...result],
+                current: null,
+                processed: new Set(processed),
+                done: true
+            });
+        }
+
+        function render() {
+            if (step >= steps.length) return;
+
+            const s = steps[step];
+            document.getElementById('status').textContent = s.message;
+
+            renderGraph(s);
+
+            if (mode === 'dfs') {
+                document.getElementById('finish-order').innerHTML =
+                    [...s.finishOrder].reverse().map(n => `<div class="result-item">${n}</div>`).join('');
+                document.getElementById('topo-order').innerHTML =
+                    s.topoOrder.map(n => `<div class="result-item">${n}</div>`).join('');
+            } else {
+                document.getElementById('queue').innerHTML =
+                    s.queue.map(n => `<div class="queue-item">${n}</div>`).join('');
+                document.getElementById('topo-order').innerHTML =
+                    s.result.map(n => `<div class="result-item">${n}</div>`).join('');
+                document.getElementById('degrees').innerHTML =
+                    Object.entries(s.inDegree)
+                        .map(([n, d]) => `<div class="degree-entry ${d === 0 ? 'zero' : ''}"><span>${n}</span><span>${d}</span></div>`)
+                        .join('');
+            }
+
+            document.getElementById('btnNext').disabled = step >= steps.length - 1;
+        }
+
+        function renderGraph(s) {
+            const svg = document.getElementById('graphSvg');
+            const width = svg.clientWidth || 600;
+            const height = svg.clientHeight || 300;
+
+            // Keep defs
+            const defs = svg.querySelector('defs');
+            svg.innerHTML = '';
+            svg.appendChild(defs);
+
+            // Draw edges
+            for (const u in graph) {
+                for (const v of graph[u]) {
+                    const x1 = positions[u].x * width;
+                    const y1 = positions[u].y * height;
+                    const x2 = positions[v].x * width;
+                    const y2 = positions[v].y * height;
+
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('class', 'edge');
+                    line.setAttribute('x1', x1);
+                    line.setAttribute('y1', y1);
+                    line.setAttribute('x2', x2);
+                    line.setAttribute('y2', y2);
+
+                    if (s.edge && s.edge[0] === u && s.edge[1] === v) {
+                        line.classList.add('highlighted');
+                        line.style.markerEnd = 'url(#arrowhead-highlight)';
+                    }
+
+                    svg.appendChild(line);
+                }
+            }
+
+            // Draw nodes
+            for (const node in graph) {
+                const x = positions[node].x * width;
+                const y = positions[node].y * height;
+
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'node');
+                g.setAttribute('transform', `translate(${x}, ${y})`);
+
+                // Determine state
+                if (mode === 'dfs') {
+                    if (node === s.current) {
+                        g.classList.add('current');
+                    } else if (s.color[node] === BLACK) {
+                        g.classList.add('finished');
+                    } else if (s.color[node] === GRAY) {
+                        g.classList.add('visiting');
+                    }
+                } else {
+                    if (node === s.current) {
+                        g.classList.add('current');
+                    } else if (s.processed && s.processed.has(node)) {
+                        g.classList.add('finished');
+                    }
+                }
+
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('r', 20);
+
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.textContent = node;
+
+                g.appendChild(circle);
+                g.appendChild(text);
+                svg.appendChild(g);
+            }
+        }
+
+        function reset() {
+            step = 0;
+            stopAuto();
+            if (mode === 'dfs') {
+                generateDFSSteps();
+            } else {
+                generateKahnSteps();
+            }
+            render();
+        }
+
+        function nextStep() {
+            if (step < steps.length - 1) {
+                step++;
+                render();
+            } else {
+                stopAuto();
+            }
+        }
+
+        function toggleAuto() {
+            autoPlay = !autoPlay;
+            const btn = document.getElementById('autoBtn');
+            if (autoPlay) {
+                btn.textContent = '⏸️ Pause';
+                btn.classList.add('playing');
+                autoInterval = setInterval(() => {
+                    if (step >= steps.length - 1) {
+                        stopAuto();
+                    } else {
+                        nextStep();
+                    }
+                }, 1000);
+            } else {
+                stopAuto();
+            }
+        }
+
+        function stopAuto() {
+            autoPlay = false;
+            clearInterval(autoInterval);
+            document.getElementById('autoBtn').textContent = '▶️ Auto Play';
+            document.getElementById('autoBtn').classList.remove('playing');
+        }
+
+        // Keyboard
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextStep();
+            } else if (e.key === 'r' || e.key === 'R') {
+                reset();
+            } else if (e.key === 'a' || e.key === 'A') {
+                toggleAuto();
+            }
+        });
+
+        // Init
+        generateDFSSteps();
+        render();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

@@ -1,0 +1,109 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:05.860
+Breadth-first search and depth-first search are almost the same program.
+
+00:00:05.900 --> 00:00:10.440
+Both keep a list of nodes that they have seen, but not yet explored.
+
+00:00:10.480 --> 00:00:12.984
+This list is called the frontier.
+
+00:00:13.024 --> 00:00:14.144
+The loop is short.
+
+00:00:14.184 --> 00:00:16.824
+Take one node out of the frontier.
+
+00:00:16.864 --> 00:00:18.524
+If it is the goal, stop.
+
+00:00:18.564 --> 00:00:22.464
+Otherwise, add its children to the frontier, and repeat.
+
+00:00:22.504 --> 00:00:24.624
+Only one choice is open.
+
+00:00:24.664 --> 00:00:26.549
+Which node do we take out?
+
+00:00:26.589 --> 00:00:29.969
+Breadth-first search takes the node that has waited the longest.
+
+00:00:30.009 --> 00:00:32.509
+So the frontier is a queue.
+
+00:00:32.549 --> 00:00:33.209
+Watch the order.
+
+00:00:33.249 --> 00:00:34.209
+First A.
+
+00:00:34.249 --> 00:00:36.709
+Then its children, B and C.
+
+00:00:36.749 --> 00:00:42.169
+Then the next level, D, E, F and G.
+
+00:00:42.209 --> 00:00:47.689
+Each level is finished before the next one begins, so the search spreads out evenly.
+
+00:00:47.729 --> 00:00:51.065
+Here it reaches the goal, G, at step seven.
+
+00:00:51.105 --> 00:00:54.265
+Depth-first search takes the node that was added last.
+
+00:00:54.305 --> 00:00:56.445
+So the frontier is a stack.
+
+00:00:56.485 --> 00:00:58.465
+Now the order is different.
+
+00:00:58.505 --> 00:01:03.765
+First A, then B, then D, and straight down to H.
+
+00:01:03.805 --> 00:01:09.145
+When a path ends, the search goes back to the newest node that is still waiting.
+
+00:01:09.185 --> 00:01:12.985
+So it finishes the whole left side, before it looks at C.
+
+00:01:13.025 --> 00:01:16.384
+It reaches the same goal at step nine.
+
+00:01:16.424 --> 00:01:18.904
+Neither one is always better.
+
+00:01:18.944 --> 00:01:22.644
+Breadth-first search finds a goal with the fewest steps from the start,
+
+00:01:22.684 --> 00:01:25.604
+because it looks at the near nodes first.
+
+00:01:25.644 --> 00:01:29.084
+But its frontier can hold a whole level.
+
+00:01:29.124 --> 00:01:35.780
+When every node has two children, level ten alone has one thousand and twenty-four nodes.
+
+00:01:35.820 --> 00:01:38.620
+Depth-first search needs little memory.
+
+00:01:38.660 --> 00:01:42.340
+It keeps only the nodes that wait beside the current path.
+
+00:01:42.380 --> 00:01:46.600
+But the goal it finds can be far away, and on an endless path,
+
+00:01:46.640 --> 00:01:48.776
+it never comes back.
+
+00:01:48.816 --> 00:01:50.836
+One loop and one frontier.
+
+00:01:50.876 --> 00:01:53.776
+Take the oldest, and you get breadth-first search.
+
+00:01:53.816 --> 00:01:58.036
+Take the newest, and you get depth-first search.

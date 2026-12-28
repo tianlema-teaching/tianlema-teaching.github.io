@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reading &amp; Practice - Lecture 02: Asymptotic Notation</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .solution {
+            display: none;
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 0;
+            font: inherit;
+            color: blue;
+            text-decoration: underline;
+        }
+
+        pre {
+            background: #f3f4f6;
+            padding: 10px 14px;
+            border-radius: 4px;
+            overflow-x: auto;
+            line-height: 1.45;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 10px 0;
+            background: #fff;
+        }
+
+        th,
+        td {
+            border: 1px solid #d1d5db;
+            padding: 5px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #ecfdf5;
+        }
+    </style>
+    <script>
+        function toggle(id, button) {
+            var x = document.getElementById(id);
+            var show = x.style.display !== "block";
+            x.style.display = show ? "block" : "none";
+            button.textContent = show ? "Hide Answer" : "Show Answer";
+        }
+    </script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            options: { ignoreHtmlClass: 'no-math' }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 2: Asymptotic Notation</a></nav>
+    <h1>Lecture 02: Reading &amp; Practice</h1>
+    <h2>What to Read</h2>
+    <p>Textbook: <em>Introduction to Algorithms</em>, 4th edition (Cormen, Leiserson, Rivest, Stein).</p>
+    <ul>
+        <li>Section 3.1: O, Ω and Θ notation (the idea)</li>
+        <li>Section 3.2: the formal definitions, and little-o and little-omega</li>
+        <li>Section 3.3: standard notations and common functions (logarithms, exponentials, factorials)</li>
+    </ul>
+    <h2>Practice Problems</h2>
+    <p>The problems get harder. Try each one on paper before you open the answer.</p>
+
+    <div class="problem">
+        <h3>1. True or False?</h3>
+        <p>(a) $7n + 3 \in O(n^2)$ &nbsp;&nbsp; (b) $7n + 3 \in \Theta(n^2)$ &nbsp;&nbsp; (c) $7n + 3 \in \Omega(1)$</p>
+        <button type="button" class="show-btn" onclick="toggle('sol1', this)">Show Answer</button>
+        <div id="sol1" class="solution">
+            <p><strong>(a) True.</strong> Big-O is an upper bound; it does not have to be tight.</p>
+            <p><strong>(b) False.</strong> $(7n+3)/n^2 \to 0$, so there is no lower bound $c\,n^2$.</p>
+            <p><strong>(c) True.</strong> $7n + 3 \ge 1$ for all $n \ge 1$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>2. Simplest Theta</h3>
+        <p>Give the simplest $\Theta$ bound: (a) $4n^3 + 200n^2 + 5$ &nbsp;&nbsp; (b) $3n \log n + 10n$ &nbsp;&nbsp; (c) $2^n + n^5$</p>
+        <button type="button" class="show-btn" onclick="toggle('sol2', this)">Show Answer</button>
+        <div id="sol2" class="solution">
+            <p>(a) $\Theta(n^3)$ &nbsp;&nbsp; (b) $\Theta(n \log n)$ &nbsp;&nbsp; (c) $\Theta(2^n)$</p>
+            <p>Keep the fastest-growing term and drop its constant factor.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>3. Find the Constants</h3>
+        <p>Prove $6n + 40 \in O(n)$ with $c = 7$. What is the smallest $n_0$ that works?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol3', this)">Show Answer</button>
+        <div id="sol3" class="solution">
+            <p>We need $6n + 40 \le 7n$, which is $40 \le n$. So $n_0 = 40$. At $n = 39$ it fails: $274 \gt 273$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>4. Logarithm Rules</h3>
+        <p>Is $\log(n^3) \in \Theta(\log n)$? Is $\log_3 n \in \Theta(\log_2 n)$?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol4', this)">Show Answer</button>
+        <div id="sol4" class="solution">
+            <p><strong>Yes</strong> to both. $\log(n^3) = 3 \log n$, a constant factor 3.</p>
+            <p>$\log_3 n = \frac{\log_2 n}{\log_2 3} \approx 0.63 \log_2 n$, also only a constant factor.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>5. A Loop with a Constant</h3>
+        <p>What is the running time?</p>
+        <pre class="no-math">for i = 1 to n:
+    for j = 1 to 100:
+        print(i + j)</pre>
+        <button type="button" class="show-btn" onclick="toggle('sol5', this)">Show Answer</button>
+        <div id="sol5" class="solution">
+            <p>The print runs $100n$ times: $\Theta(n)$. Two nested loops do not always mean $n^2$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>6. Rank by Growth</h3>
+        <p>Order from slowest to fastest: $n \log n$, &nbsp; $3^n$, &nbsp; $10^6$, &nbsp; $n^2 \log n$, &nbsp; $(\log n)^5$, &nbsp; $n^{0.2}$, &nbsp; $4^{\log n}$</p>
+        <button type="button" class="show-btn" onclick="toggle('sol6', this)">Show Answer</button>
+        <div id="sol6" class="solution">
+            <p>$10^6 \prec (\log n)^5 \prec n^{0.2} \prec n \log n \prec 4^{\log n} \prec n^2 \log n \prec 3^n$</p>
+            <p>The trick: $4^{\log n} = 2^{2 \log n} = n^2$. And $10^6$ is a constant, however large it looks.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>7. Which Algorithm Is Better?</h3>
+        <p>Algorithm A needs $100n$ steps, algorithm B needs $2n^2$ steps. For which $n$ is B faster?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol7', this)">Show Answer</button>
+        <div id="sol7" class="solution">
+            <p>$2n^2 \lt 100n$ means $n \lt 50$. For $n = 20$: B needs 800 steps, A needs 2000. For $n = 1000$: B needs 2,000,000, A needs 100,000.</p>
+            <p>A is better for all large inputs. B can still be the right choice for very small inputs.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>8. Challenge</h3>
+        <p>If $f(n) \in O(g(n))$, is it always true that $2^{f(n)} \in O(2^{g(n)})$?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol8', this)">Show Answer</button>
+        <div id="sol8" class="solution">
+            <p><strong>No.</strong> Take $f(n) = 2n$ and $g(n) = n$. Then $f \in O(g)$, but $2^{2n} / 2^n = 2^n \to \infty$.</p>
+            <p>A constant factor in the exponent is not a constant factor of the function.</p>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

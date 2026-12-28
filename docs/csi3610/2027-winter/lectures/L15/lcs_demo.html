@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive DP: Longest Common Subsequence</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --active: #fef08a;
+            --match: #86efac;
+            --mismatch: #fca5a5;
+            --traceback: #c084fc;
+            --bg: #f8fafc;
+            --cell-border: #cbd5e1;
+            --text-main: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 { margin-top: 0; color: var(--primary); }
+
+        .controls {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            padding: 6px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+            width: 120px;
+            text-transform: uppercase;
+        }
+
+        button {
+            padding: 8px 16px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        button:hover { background-color: #1d4ed8; }
+        button:disabled { background-color: #94a3b8; cursor: not-allowed; }
+
+        .main-container {
+            display: flex;
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* Table Styles */
+        .table-wrapper {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        .dp-grid {
+            display: grid;
+            gap: 2px;
+            background-color: var(--cell-border);
+            border: 2px solid var(--cell-border);
+        }
+
+        .cell {
+            background-color: white;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-family: monospace;
+            position: relative;
+            transition: background-color 0.3s;
+        }
+
+        .cell.header {
+            background-color: #e2e8f0;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .cell.zero { background-color: #f1f5f9; color: #64748b; }
+        .cell.active { background-color: var(--active); font-weight: bold; box-shadow: inset 0 0 0 2px #ca8a04; }
+        .cell.dependency { background-color: #bae6fd; }
+        .cell.traceback { background-color: var(--traceback); color: white; font-weight: bold; }
+        
+        .arrow {
+            position: absolute;
+            font-size: 12px;
+            color: rgba(0,0,0,0.4);
+        }
+        .arrow.diag { top: 2px; left: 2px; }
+        .arrow.up { top: 2px; left: 50%; transform: translateX(-50%); }
+        .arrow.left { top: 50%; left: 2px; transform: translateY(-50%); }
+
+        /* Panel Styles */
+        .info-panel {
+            width: 350px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .status-box {
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #f8fafc;
+            border-left: 4px solid var(--primary);
+            font-size: 16px;
+            line-height: 1.5;
+            min-height: 100px;
+        }
+
+        .math {
+            font-family: monospace;
+            background: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .legend {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 14px;
+        }
+        .legend-item { display: flex; align-items: center; gap: 8px; }
+        .legend-color { width: 16px; height: 16px; border-radius: 3px; border: 1px solid #ccc; }
+
+        .result-box {
+            margin-top: 10px;
+            padding: 15px;
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 18px;
+            display: none;
+        }
+
+        .lcs-string {
+            color: #166534;
+            font-size: 24px;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>LCS Dynamic Programming</h1>
+
+    <div class="controls">
+        <div class="input-group">
+            <label>String X (Rows):</label>
+            <input type="text" id="strX" value="ABCBDAB" maxlength="10">
+        </div>
+        <div class="input-group">
+            <label>String Y (Cols):</label>
+            <input type="text" id="strY" value="BDCABA" maxlength="10">
+        </div>
+        <button onclick="initialize()">Generate Table</button>
+        <div style="width: 1px; height: 30px; background: #ccc; margin: 0 10px;"></div>
+        <button id="btnPrev" onclick="step(-1)" disabled>&#9664; Prev</button>
+        <button id="btnNext" onclick="step(1)">Next &#9654;</button>
+        <button id="btnFastForward" onclick="fastForward()">Skip to End</button>
+    </div>
+
+    <div class="main-container">
+        <div class="table-wrapper">
+            <div id="dpGrid" class="dp-grid"></div>
+        </div>
+
+        <div class="info-panel">
+            <h3>Algorithm Status</h3>
+            <div class="status-box" id="statusBox">
+                Click <strong>Next</strong> to start filling the DP table.
+            </div>
+
+            <div class="result-box" id="resultBox">
+                <div>Longest Common Subsequence:</div>
+                <div class="lcs-string" id="lcsOutput">-</div>
+            </div>
+
+            <h3>Legend</h3>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-color" style="background: var(--active);"></div> Current Cell</div>
+                <div class="legend-item"><div class="legend-color" style="background: #bae6fd;"></div> Dependency Lookups</div>
+                <div class="legend-item"><div class="legend-color" style="background: var(--match);"></div> Match (Diagonal + 1)</div>
+                <div class="legend-item"><div class="legend-color" style="background: var(--traceback);"></div> Traceback Path</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let X = "";
+        let Y = "";
+        let m = 0;
+        let n = 0;
+        let dp = [];
+        let dirs = []; // Track directions for traceback: 'D' (diag), 'U' (up), 'L' (left)
+        
+        let steps = [];
+        let currentStepIndex = -1;
+
+        function initialize() {
+            X = document.getElementById('strX').value.toUpperCase();
+            Y = document.getElementById('strY').value.toUpperCase();
+            
+            if (!X || !Y) {
+                alert("Please enter both strings.");
+                return;
+            }
+
+            m = X.length;
+            n = Y.length;
+            
+            // Init data structures
+            dp = Array(m + 1).fill(0).map(() => Array(n + 1).fill(0));
+            dirs = Array(m + 1).fill(0).map(() => Array(n + 1).fill(''));
+            steps = [];
+            currentStepIndex = -1;
+
+            buildGridUI();
+            precomputeSteps();
+            
+            document.getElementById('statusBox').innerHTML = "Table initialized with 0s for base cases.<br><br>Click <strong>Next</strong> to begin comparing characters.";
+            document.getElementById('resultBox').style.display = 'none';
+            document.getElementById('lcsOutput').innerText = "";
+            
+            updateButtons();
+        }
+
+        function buildGridUI() {
+            const grid = document.getElementById('dpGrid');
+            grid.style.gridTemplateColumns = `repeat(${n + 2}, 1fr)`;
+            grid.innerHTML = '';
+
+            // Top Header Row
+            grid.appendChild(createCell('', 'header'));
+            grid.appendChild(createCell('Ø', 'header'));
+            for (let j = 0; j < n; j++) {
+                grid.appendChild(createCell(Y[j], 'header'));
+            }
+
+            // DP Rows
+            for (let i = 0; i <= m; i++) {
+                // Row Header
+                grid.appendChild(createCell(i === 0 ? 'Ø' : X[i - 1], 'header'));
+                
+                for (let j = 0; j <= n; j++) {
+                    let cell = createCell(i === 0 || j === 0 ? '0' : '', '');
+                    cell.id = `cell-${i}-${j}`;
+                    if (i === 0 || j === 0) cell.classList.add('zero');
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        function createCell(text, className) {
+            const div = document.createElement('div');
+            div.className = `cell ${className}`;
+            div.innerHTML = `<span>${text}</span>`;
+            return div;
+        }
+
+        function precomputeSteps() {
+            // 1. Fill Table Steps
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    let match = X[i - 1] === Y[j - 1];
+                    let val = 0;
+                    let dir = '';
+                    
+                    if (match) {
+                        val = dp[i - 1][j - 1] + 1;
+                        dir = 'D';
+                    } else {
+                        if (dp[i - 1][j] >= dp[i][j - 1]) {
+                            val = dp[i - 1][j];
+                            dir = 'U';
+                        } else {
+                            val = dp[i][j - 1];
+                            dir = 'L';
+                        }
+                    }
+                    
+                    dp[i][j] = val;
+                    dirs[i][j] = dir;
+
+                    steps.push({
+                        type: 'fill',
+                        i: i,
+                        j: j,
+                        val: val,
+                        match: match,
+                        dir: dir,
+                        charX: X[i - 1],
+                        charY: Y[j - 1]
+                    });
+                }
+            }
+
+            // 2. Traceback Steps
+            let i = m, j = n;
+            let lcs = [];
+            while (i > 0 && j > 0) {
+                let dir = dirs[i][j];
+                let isMatch = (dir === 'D');
+                if (isMatch) lcs.unshift(X[i-1]);
+                
+                steps.push({
+                    type: 'traceback',
+                    i: i,
+                    j: j,
+                    dir: dir,
+                    isMatch: isMatch,
+                    currentLCS: lcs.join('')
+                });
+
+                if (dir === 'D') { i--; j--; }
+                else if (dir === 'U') { i--; }
+                else { j--; }
+            }
+        }
+
+        function step(direction) {
+            if (direction === 1 && currentStepIndex < steps.length - 1) {
+                currentStepIndex++;
+            } else if (direction === -1 && currentStepIndex >= 0) {
+                // To safely reverse, we basically re-render everything up to currentStepIndex - 1
+                currentStepIndex--;
+            }
+            renderCurrentState();
+        }
+
+        function fastForward() {
+            currentStepIndex = steps.length - 1;
+            renderCurrentState();
+        }
+
+        function renderCurrentState() {
+            // Reset grid UI
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    let cell = document.getElementById(`cell-${i}-${j}`);
+                    cell.className = 'cell';
+                    cell.style.backgroundColor = '';
+                    cell.querySelector('span').innerText = '';
+                    
+                    // Remove arrows
+                    let existingArrow = cell.querySelector('.arrow');
+                    if (existingArrow) cell.removeChild(existingArrow);
+                }
+            }
+
+            document.getElementById('resultBox').style.display = 'none';
+
+            // Apply all steps up to currentStepIndex
+            for (let s = 0; s <= currentStepIndex; s++) {
+                let stepObj = steps[s];
+                let cell = document.getElementById(`cell-${stepObj.i}-${stepObj.j}`);
+
+                if (stepObj.type === 'fill') {
+                    cell.querySelector('span').innerText = stepObj.val;
+                    
+                    // Add arrow symbol based on dir
+                    if (!cell.querySelector('.arrow')) {
+                        let arrow = document.createElement('div');
+                        arrow.className = `arrow ${stepObj.dir === 'D' ? 'diag' : stepObj.dir === 'U' ? 'up' : 'left'}`;
+                        arrow.innerHTML = stepObj.dir === 'D' ? '↖' : stepObj.dir === 'U' ? '↑' : '←';
+                        cell.appendChild(arrow);
+                    }
+                }
+            }
+
+            // Highlight current step
+            if (currentStepIndex >= 0) {
+                let currentObj = steps[currentStepIndex];
+                let statusHtml = "";
+
+                if (currentObj.type === 'fill') {
+                    let cell = document.getElementById(`cell-${currentObj.i}-${currentObj.j}`);
+                    cell.classList.add('active');
+
+                    if (currentObj.match) {
+                        cell.style.backgroundColor = "var(--match)";
+                        document.getElementById(`cell-${currentObj.i - 1}-${currentObj.j - 1}`).classList.add('dependency');
+                        statusHtml = `
+                            <strong>Comparing:</strong> <span class="math">${currentObj.charX}</span> vs <span class="math">${currentObj.charY}</span><br><br>
+                            Characters <strong>MATCH</strong>!<br><br>
+                            Recurrence: <br>
+                            <span class="math">C[${currentObj.i}][${currentObj.j}] = C[${currentObj.i - 1}][${currentObj.j - 1}] + 1</span><br><br>
+                            Value = <strong>${currentObj.val}</strong>
+                        `;
+                    } else {
+                        document.getElementById(`cell-${currentObj.i - 1}-${currentObj.j}`).classList.add('dependency');
+                        document.getElementById(`cell-${currentObj.i}-${currentObj.j - 1}`).classList.add('dependency');
+                        statusHtml = `
+                            <strong>Comparing:</strong> <span class="math">${currentObj.charX}</span> vs <span class="math">${currentObj.charY}</span><br><br>
+                            Characters <strong>DIFFER</strong>.<br><br>
+                            Recurrence: <br>
+                            <span class="math">C[${currentObj.i}][${currentObj.j}] = max(Top, Left)</span><br>
+                            <span class="math">max(${dp[currentObj.i - 1][currentObj.j]}, ${dp[currentObj.i][currentObj.j - 1]})</span><br><br>
+                            Value = <strong>${currentObj.val}</strong>
+                        `;
+                    }
+                } else if (currentObj.type === 'traceback') {
+                    // Highlight traceback path
+                    for (let s = steps.findIndex(x => x.type === 'traceback'); s <= currentStepIndex; s++) {
+                        let tbStep = steps[s];
+                        document.getElementById(`cell-${tbStep.i}-${tbStep.j}`).classList.add('traceback');
+                    }
+                    
+                    statusHtml = `<strong>Traceback Phase</strong><br><br>`;
+                    if (currentObj.isMatch) {
+                        statusHtml += `Diagonal move: Found match!<br>Prepend <strong>${X[currentObj.i-1]}</strong> to LCS.`;
+                    } else if (currentObj.dir === 'U') {
+                        statusHtml += `Up move: Value came from top.`;
+                    } else {
+                        statusHtml += `Left move: Value came from left.`;
+                    }
+
+                    document.getElementById('resultBox').style.display = 'block';
+                    document.getElementById('lcsOutput').innerText = currentObj.currentLCS || "-";
+                }
+                
+                document.getElementById('statusBox').innerHTML = statusHtml;
+            } else {
+                document.getElementById('statusBox').innerHTML = "Table initialized with 0s for base cases.<br><br>Click <strong>Next</strong> to begin comparing characters.";
+            }
+
+            updateButtons();
+        }
+
+        function updateButtons() {
+            document.getElementById('btnPrev').disabled = currentStepIndex < 0;
+            document.getElementById('btnNext').disabled = currentStepIndex >= steps.length - 1;
+            document.getElementById('btnFastForward').disabled = currentStepIndex >= steps.length - 1;
+        }
+
+        // Initialize on load
+        window.onload = initialize;
+    </script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

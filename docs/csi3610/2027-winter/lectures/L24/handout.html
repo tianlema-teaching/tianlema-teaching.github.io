@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Comprehensive Final Review - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 24: Comprehensive Final Review</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Comprehensive Final Review</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Review Goals</h1><ul><li>Synthesize the entire course into a coherent framework.</li><li>Identify which algorithm/paradigm to apply for different problems.</li><li>Review key theorems, definitions, and proofs.</li><li>Practice with exam-style questions.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 1: The Big Picture</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>Course Roadmap</h1><ul><li><strong>Foundations</strong>: Asymptotic notation, recurrences, correctness proofs.</li><li><strong>Data Structures</strong>: Heaps, Union-Find, Graphs.</li><li><strong>Paradigms</strong>: Divide &amp; Conquer, Greedy, Dynamic Programming.</li><li><strong>Graph Algorithms</strong>: BFS, DFS, MST, Shortest Paths.</li><li><strong>Complexity</strong>: P, NP, NP-Complete, Reductions.</li><li><strong>Coping with hard problems</strong>: Approximation, Randomization (extra topics).</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Algorithm Selection Flowchart</h1><ul><li><strong>Step 1</strong>: Is the problem a well-known one? (Sorting, Shortest Path, etc.)</li><li><strong>Step 2</strong>: Can we make a greedy choice? Try Greedy first.</li><li><strong>Step 3</strong>: Do subproblems overlap? Use Dynamic Programming.</li><li><strong>Step 4</strong>: Can we divide into independent parts? Use Divide &amp; Conquer.</li><li><strong>Step 5</strong>: Is the problem NP-Hard? Consider Approximation or Heuristics.</li></ul></div><div class="slide-container"><div class="slide-number">6</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 2: Asymptotic Analysis</h1></div></div><div class="slide-container"><div class="slide-number">7</div><h1>Key Definitions</h1><ul><li><strong>Big-O (Upper Bound)</strong>: $f(n) \in O(g(n))$ if $f(n) \le c \cdot g(n)$ for large $n$.</li><li><strong>Big-Omega (Lower Bound)</strong>: $f(n) \in \Omega(g(n))$ if $f(n) \ge c \cdot g(n)$ for large $n$.</li><li><strong>Big-Theta (Tight Bound)</strong>: $f(n) \in \Theta(g(n))$ if $f(n) \in O(g(n))$ AND $f(n) \in \Omega(g(n))$.</li></ul></div><div class="slide-container"><div class="slide-number">8</div><h1>Common Growth Rates</h1><ul><li><strong>From slowest to fastest</strong>:</li><li>$1 \prec \log n \prec \sqrt{n} \prec n \prec n \log n \prec n^2 \prec n^3 \prec 2^n \prec n! \prec n^n$</li><li><strong>Remember</strong>: Any polynomial beats any logarithm. Any exponential beats any polynomial.</li></ul></div><div class="slide-container"><div class="slide-number">9</div><h1>Master Theorem</h1><ul><li>For $T(n) = aT(n/b) + f(n)$, where $a \ge 1, b &gt; 1$:</li><li><strong>Case 1</strong>: $f(n) = O(n^{\log_b a - \epsilon})$ → $T(n) = \Theta(n^{\log_b a})$</li><li><strong>Case 2</strong>: $f(n) = \Theta(n^{\log_b a})$ → $T(n) = \Theta(n^{\log_b a} \log n)$</li><li><strong>Case 3</strong>: $f(n) = \Omega(n^{\log_b a + \epsilon})$ + regularity → $T(n) = \Theta(f(n))$</li></ul></div><div class="slide-container"><div class="slide-number">10</div><h1>Quick Reference: Common Recurrences</h1><ul><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Recurrence</th><th>Solution</th><th>Example</th></tr></thead><tbody><tr><td>$T(n) = T(n-1) + 1$</td><td>$\Theta(n)$</td><td>Linear scan</td></tr><tr><td>$T(n) = T(n-1) + n$</td><td>$\Theta(n^2)$</td><td>Selection sort</td></tr><tr><td>$T(n) = 2T(n/2) + n$</td><td>$\Theta(n \log n)$</td><td>Merge sort</td></tr><tr><td>$T(n) = T(n/2) + 1$</td><td>$\Theta(\log n)$</td><td>Binary search</td></tr><tr><td>$T(n) = 2T(n/2) + 1$</td><td>$\Theta(n)$</td><td>Tree traversal</td></tr></tbody></table></div></ul></div><div class="slide-container"><div class="slide-number">11</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 3: Sorting Algorithms</h1></div></div><div class="slide-container"><div class="slide-number">12</div><h1>Comparison Sort Summary</h1><ul><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Stable?</th><th>In-place?</th></tr></thead><tbody><tr><td>Insertion</td><td>$n$</td><td>$n^2$</td><td>$n^2$</td><td>Yes</td><td>Yes</td></tr><tr><td>Merge</td><td>$n\log n$</td><td>$n\log n$</td><td>$n\log n$</td><td>Yes</td><td>No</td></tr><tr><td>Quick</td><td>$n\log n$</td><td>$n\log n$</td><td>$n^2$</td><td>No</td><td>Yes</td></tr><tr><td>Heap</td><td>$n\log n$</td><td>$n\log n$</td><td>$n\log n$</td><td>No</td><td>Yes</td></tr></tbody></table></div></ul></div><div class="slide-container"><div class="slide-number">13</div><h1>Non-Comparison Sorts</h1><ul><li><strong>Counting Sort</strong>: $O(n + k)$ where $k$ = range. Stable. Not in-place.</li><li><strong>Radix Sort</strong>: $O(d(n + k))$ where $d$ = digits. Stable.</li><li><strong>Bucket Sort</strong>: $O(n)$ expected for uniform distribution.</li><li><strong>Key insight</strong>: These bypass the $\Omega(n \log n)$ lower bound by not comparing elements.</li></ul></div><div class="slide-container"><div class="slide-number">14</div><h1>Lower Bound for Comparison Sorts</h1><ul><li><strong>Decision tree model</strong>: Each comparison is a node. Leaves are permutations.</li><li><strong>$n!$ permutations</strong> → Tree needs $\ge \log_2(n!)$ height.</li><li><strong>Stirling</strong>: $\log_2(n!) = \Theta(n \log n)$.</li><li><strong>Conclusion</strong>: Any comparison-based sort needs $\Omega(n \log n)$ comparisons.</li></ul></div><div class="slide-container"><div class="slide-number">15</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 4: Graph Algorithms</h1></div></div><div class="slide-container"><div class="slide-number">16</div><h1>Graph Representations</h1><ul><li><strong>Adjacency Matrix</strong>: $O(V^2)$ space. $O(1)$ edge lookup. Good for dense graphs.</li><li><strong>Adjacency List</strong>: $O(V + E)$ space. $O(\text{deg}(v))$ edge lookup. Good for sparse graphs.</li><li><strong>Most real-world graphs are sparse</strong>, so adjacency lists are preferred.</li></ul></div><div class="slide-container"><div class="slide-number">17</div><h1>BFS vs DFS</h1><ul><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Property</th><th>BFS</th><th>DFS</th></tr></thead><tbody><tr><td>Data structure</td><td>Queue</td><td>Stack/Recursion</td></tr><tr><td>Explores</td><td>Level by level</td><td>Deep as possible</td></tr><tr><td>Shortest path</td><td>Yes (unweighted)</td><td>No</td></tr><tr><td>Cycle detection</td><td>Yes</td><td>Yes (back edges)</td></tr><tr><td>Topological sort</td><td>Kahn's (indegree)</td><td>Finish time order</td></tr><tr><td>Time</td><td>$O(V+E)$</td><td>$O(V+E)$</td></tr></tbody></table></div></ul></div><div class="slide-container"><div class="slide-number">18</div><h1>Minimum Spanning Tree</h1><ul><li><strong>Kruskal</strong>: Sort edges. Add if doesn't form cycle (Union-Find). $O(E \log E)$.</li><li><strong>Prim</strong>: Grow tree from source. Add min-weight edge to tree. $O(E \log V)$ with heap.</li><li><strong>Both use a greedy choice</strong> (cut property): the cheapest edge leaving one component is safe to add.</li></ul></div><div class="slide-container"><div class="slide-number">19</div><h1>Shortest Path Algorithms</h1><ul><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Algorithm</th><th>Graph Type</th><th>Time</th></tr></thead><tbody><tr><td>BFS</td><td>Unweighted</td><td>$O(V+E)$</td></tr><tr><td>Dijkstra</td><td>Non-negative weights</td><td>$O(E \log V)$</td></tr><tr><td>Bellman-Ford</td><td>Negative weights, no neg cycle</td><td>$O(VE)$</td></tr><tr><td>Floyd-Warshall</td><td>All pairs</td><td>$O(V^3)$</td></tr><tr><td>DAG relaxation</td><td>DAGs, any weights</td><td>$O(V+E)$</td></tr></tbody></table></div></ul></div><div class="slide-container"><div class="slide-number">20</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 5: Algorithm Paradigms</h1></div></div><div class="slide-container"><div class="slide-number">21</div><h1>Divide and Conquer</h1><ul><li><strong>Pattern</strong>: Split problem into subproblems, solve recursively, combine solutions.</li><li><strong>Examples</strong>: Merge Sort, Quicksort, Binary Search, Strassen's Matrix Multiplication.</li><li><strong>Analysis</strong>: Write recurrence, solve with Master Theorem or recursion tree.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><h1>Greedy Algorithms</h1><ul><li><strong>Pattern</strong>: Make locally optimal choice at each step. Hope it leads to global optimum.</li><li><strong>Works when</strong>: Greedy choice property + optimal substructure.</li><li><strong>Examples</strong>: Activity Selection, Huffman Coding, Dijkstra, Prim/Kruskal.</li><li><strong>Proof technique</strong>: Exchange argument or induction.</li></ul></div><div class="slide-container"><div class="slide-number">23</div><h1>Dynamic Programming</h1><ul><li><strong>Pattern</strong>: Break into overlapping subproblems. Store solutions to avoid recomputation.</li><li><strong>Works when</strong>: Optimal substructure + overlapping subproblems.</li><li><strong>Examples</strong>: Fibonacci, Knapsack, LCS, Edit Distance, Floyd-Warshall.</li><li><strong>Approach</strong>: Define subproblem → Recurrence → Base cases → Fill table.</li></ul></div><div class="slide-container"><div class="slide-number">24</div><h1>Greedy vs DP Decision</h1><ul><li><strong>Use Greedy if</strong>:</li><li>  - Local choice doesn't affect future choices adversely.</li><li>  - Problem has greedy choice property.</li><li><strong>Use DP if</strong>:</li><li>  - Need to consider multiple choices and combine optimally.</li><li>  - Greedy doesn't work (test with counterexample).</li><li><strong>Example</strong>: Fractional Knapsack = Greedy. 0/1 Knapsack = DP.</li></ul></div><div class="slide-container"><div class="slide-number">25</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 6: Complexity Theory</h1></div></div><div class="slide-container"><div class="slide-number">26</div><h1>Complexity Classes</h1><ul><li><strong>P</strong>: Decision (YES/NO) problems solvable in polynomial time.</li><li><strong>NP</strong>: Decision problems whose YES answers can be verified in polynomial time (given a certificate).</li><li><strong>NP-Complete</strong>: Hardest problems in NP. If any NPC is in P, then P = NP.</li><li><strong>NP-Hard</strong>: At least as hard as NPC. May not be in NP.</li></ul></div><div class="slide-container"><div class="slide-number">27</div><h1>Key NP-Complete Problems</h1><ul><li><strong>SAT</strong>: Boolean satisfiability. First NPC (Cook-Levin theorem).</li><li><strong>3-SAT</strong>: SAT with clauses of exactly 3 literals.</li><li><strong>Clique</strong>: Is there a complete subgraph with $k$ vertices?</li><li><strong>Vertex Cover</strong>: Can $\le k$ vertices touch all edges?</li><li><strong>Hamiltonian Path/Cycle</strong>: Is there a path/cycle that visits every vertex exactly once?</li><li><strong>TSP (decision)</strong>: Tour of length $\le k$?</li></ul></div><div class="slide-container"><div class="slide-number">28</div><h1>Reductions</h1><ul><li><strong>$A \le_p B$</strong>: Problem $A$ reduces to $B$ in polynomial time.</li><li><strong>Meaning</strong>: If we can solve $B$ fast, we can solve $A$ fast. $B$ is at least as hard as $A$.</li><li><strong>If $B \in P$ and $A \le_p B$</strong>: Then $A \in P$.</li><li><strong>If $A$ is NPC and $A \le_p B$</strong>: Then $B$ is NP-Hard.</li><li><strong>To prove NPC</strong>: Show $B \in NP$ and reduce known NPC to $B$.</li></ul></div><div class="slide-container"><div class="slide-number">29</div><h1>Approximation Algorithms</h1><ul><li><strong>When problem is NP-Hard</strong>: We settle for near-optimal solutions.</li><li><strong>$\rho$-approximation</strong>: Solution within factor $\rho$ of optimal.</li><li><strong>Vertex Cover</strong>: 2-approximation via edge matching.</li><li><strong>Metric TSP</strong>: 2-approximation via MST doubling.</li><li><strong>Set Cover</strong>: $O(\ln n)$-approximation via greedy.</li></ul></div><div class="slide-container"><div class="slide-number">30</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 7: Exam Practice</h1></div></div><div class="slide-container"><div class="slide-number">31</div><h1>Question 1: Asymptotic</h1><ul><li><strong>Prove or disprove</strong>: $n^2 + 100n \in \Theta(n^2)$.</li><li style="list-style:none">&nbsp;</li></ul></div><div class="slide-container"><div class="slide-number">32</div><h1>Answer 1</h1><ul><li><strong>Prove</strong>: Find $c_1, c_2, n_0$ such that $c_1 n^2 \le n^2 + 100n \le c_2 n^2$.</li><li><strong>Lower bound</strong>: $n^2 + 100n \ge n^2$. Take $c_1 = 1$.</li><li><strong>Upper bound</strong>: For $n \ge 100$, $100n \le n^2$, so $n^2 + 100n \le 2n^2$. Take $c_2 = 2$, $n_0 = 100$.</li><li><strong>Conclusion</strong>: $n^2 + 100n \in \Theta(n^2)$. <span style='color:green'>✓</span></li></ul></div><div class="slide-container"><div class="slide-number">33</div><h1>Question 2: Recurrence</h1><ul><li><strong>Solve</strong>: $T(n) = 4T(n/2) + n^2$.</li></ul></div><div class="slide-container"><div class="slide-number">34</div><h1>Answer 2</h1><ul><li><strong>Master Theorem</strong>: $a=4$, $b=2$. Watershed: $\log_2 4 = 2$.</li><li><strong>Compare</strong>: $f(n) = n^2 = \Theta(n^2)$. Matches watershed exactly!</li><li><strong>Case 2</strong>: $T(n) = \Theta(n^2 \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">35</div><h1>Question 3: Sorting</h1><ul><li><strong>Which sort</strong> for: 1 million 32-bit integers needing stable output?</li></ul></div><div class="slide-container"><div class="slide-number">36</div><h1>Answer 3</h1><ul><li><strong>Options</strong>: Merge Sort (stable, $O(n \log n)$), or Radix Sort (stable, $O(32 \cdot n / 8) = O(4n)$).</li><li><strong>Best choice</strong>: Radix Sort with 8-bit digits. 4 passes of counting sort.</li><li><strong>Merge Sort works</strong> but Radix is faster for this specific case.</li><li><strong>Don't use</strong>: Quicksort (unstable), Heapsort (unstable).</li></ul></div><div class="slide-container"><div class="slide-number">37</div><h1>Question 4: Graphs</h1><ul><li><strong>Detect negative cycle</strong> in a directed weighted graph.</li></ul></div><div class="slide-container"><div class="slide-number">38</div><h1>Answer 4</h1><ul><li><strong>Algorithm</strong>: Bellman-Ford.</li><li><strong>Run $V-1$ relaxation passes</strong> from a source $s$. All shortest paths from $s$ are found (if no negative cycle is reachable).</li><li><strong>Run one more pass</strong>. If any distance still decreases, a negative cycle is reachable from $s$. (To test the whole graph, start with $d[v] = 0$ for every $v$.)</li><li><strong>Time</strong>: $O(VE)$.</li></ul></div><div class="slide-container"><div class="slide-number">39</div><h1>Question 5: DP</h1><ul><li><strong>Problem</strong>: Count ways to climb $n$ stairs, taking 1, 2, or 3 steps at a time.</li></ul></div><div class="slide-container"><div class="slide-number">40</div><h1>Answer 5</h1><ul><li><strong>Subproblem</strong>: $dp[i]$ = ways to reach stair $i$.</li><li><strong>Recurrence</strong>: $dp[i] = dp[i-1] + dp[i-2] + dp[i-3]$.</li><li><strong>Base cases</strong>: $dp[0] = 1$, $dp[1] = 1$, $dp[2] = 2$.</li><li><strong>Time</strong>: $O(n)$. <strong>Space</strong>: $O(1)$ with rolling variables.</li></ul></div><div class="slide-container"><div class="slide-number">41</div><h1>Question 6: NP-Completeness</h1><ul><li><strong>You have an algorithm for 3-SAT</strong> that runs in $O(n^5)$ time.</li><li><strong>What does this imply?</strong></li></ul></div><div class="slide-container"><div class="slide-number">42</div><h1>Answer 6</h1><ul><li><strong>3-SAT is NP-Complete</strong>. If it has polynomial solution, then P = NP.</li><li><strong>Implication</strong>: P = NP! (Extremely unlikely, check your algorithm.)</li><li><strong>All NP problems</strong> become solvable in polynomial time.</li><li><strong>Cryptography</strong>: factoring would also be easy (its decision version is in NP), so RSA would be broken. Factoring is not known to be NP-Complete.</li></ul></div><div class="slide-container"><div class="slide-number">43</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 8: Problem-Solving Tips</h1></div></div><div class="slide-container"><div class="slide-number">44</div><h1>Reading the Problem</h1><ul><li>✅ Identify: What is the input? What is the output?</li><li>✅ Constraints: Size of $n$, nature of data (integers? strings? graphs?).</li><li>✅ Special cases: Empty input, single element, already sorted, etc.</li><li>✅ Keywords: 'Minimum', 'Maximum', 'Count', 'Exists', 'All'.</li></ul></div><div class="slide-container"><div class="slide-number">45</div><h1>Choosing an Approach</h1><ul><li><strong>Known problem?</strong> Apply standard algorithm.</li><li><strong>Optimization?</strong> Try Greedy first. If fails, try DP.</li><li><strong>Small constraints</strong> ($n \le 20$)? Brute force or exponential DP may work.</li><li><strong>Graph structure?</strong> Model as graph problem.</li><li><strong>Stuck?</strong> Draw examples. Look for patterns.</li></ul></div><div class="slide-container"><div class="slide-number">46</div><h1>Writing Pseudocode</h1><ul><li>✅ Use clear variable names ($left$, $right$, not $l$, $r$).</li><li>✅ State loop invariants if asked for correctness.</li><li>✅ Handle edge cases explicitly (empty array, null pointer).</li><li>✅ Analyze time and space complexity at the end.</li></ul></div><div class="slide-container"><div class="slide-number">47</div><h1>Proving Correctness</h1><ul><li><strong>Loop Invariant</strong>: State what's true before/after each iteration.</li><li><strong>Induction</strong>: Base case + inductive step.</li><li><strong>Greedy proof</strong>: Exchange argument (swap optimal's choice with ours, show no worse).</li><li><strong>DP proof</strong>: Optimal substructure (optimal solution uses optimal sub-solutions).</li></ul></div><div class="slide-container"><div class="slide-number">48</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Final Reminders</h1></div></div><div class="slide-container"><div class="slide-number">49</div><h1>Exam Preparation Checklist</h1><ul><li>☐ Master recurrence solving (Master Theorem, recursion tree).</li><li>☐ Trace through sorting algorithms by hand.</li><li>☐ Practice BFS/DFS and their applications.</li><li>☐ Build DP tables for Knapsack, LCS, Edit Distance.</li><li>☐ Know key NP-Complete problems and reduction patterns.</li><li>☐ Understand approximation ratios.</li></ul></div><div class="slide-container"><div class="slide-number">50</div><h1>Common Mistakes to Avoid</h1><ul><li>❌ Off-by-one errors in array indexing.</li><li>❌ Forgetting base cases in recursion/DP.</li><li>❌ Using Dijkstra with negative edges.</li><li>❌ Assuming Greedy works without proof.</li><li>❌ Confusing $O$ (upper bound) with $\Theta$ (tight bound).</li><li>❌ Forgetting to check regularity condition in Master Theorem Case 3.</li></ul></div><div class="slide-container"><div class="slide-number">51</div><h1>What to Bring</h1><ul><li>✅ Calculator (if allowed).</li><li>✅ Cheat sheet (if allowed).</li><li>✅ Pencil and eraser for scratch work.</li><li>✅ Confidence! You've prepared well.</li></ul></div><div class="slide-container"><div class="slide-number">52</div><h1>Good Luck!</h1><ul><li>You have learned the foundations of algorithm design and analysis.</li><li>These skills will serve you in interviews, research, and industry.</li><li>Remember: Algorithms are beautiful. Enjoy the elegance!</li><li style="list-style:none">&nbsp;</li><li><strong>Go ace that exam!</strong> 🎓</li></ul></div><div class="slide-container"><div class="slide-number">53</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Graph Algorithms - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 9: Graph Algorithms</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Graphs, BFS, and DFS</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Learning Goals</h1><ul><li>Understand graph representations (adjacency list vs matrix).</li><li>Master Breadth-First Search (BFS) algorithm.</li><li>Master Depth-First Search (DFS) algorithm.</li><li>Analyze BFS/DFS complexity and applications.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Graph Theory Basics</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>What is a Graph?</h1><ul><li>A Graph $G = (V, E)$ consists of:</li><li>  $V$: A set of Vertices (Nodes).</li><li>  $E$: A set of Edges (pairs of vertices).</li><li>Fundamental to CS: Social networks, Maps, Internet, Circuitry.</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Types of Graphs</h1><ul><li><strong>Undirected</strong>: Edges are unordered pairs $\{u, v\}$. Relationship is symmetric.</li><li><strong>Directed (Digraph)</strong>: Edges are ordered pairs $(u, v)$. Arrow from $u$ to $v$.</li><li><strong>Weighted</strong>: Edges have a cost/weight $w(u, v)$.</li></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>Terminology</h1><ul><li><strong>Degree</strong>: Number of edges incident to a vertex.</li><li>  In-degree vs Out-degree (Directed).</li><li><strong>Path</strong>: Sequence of vertices connected by edges.</li><li><strong>Cycle</strong>: Path that starts and ends at same node.</li><li><strong>Connected</strong>: Path exists between every pair.</li></ul></div><div class="slide-container"><div class="slide-number">7</div><h1>Sparse vs Dense</h1><ul><li>Let $|V| = n$ and $|E| = m$.</li><li>Max edges (undirected): $\binom{n}{2} = \Theta(n^2)$.</li><li><strong>Sparse</strong>: $m \approx n$ (Tree-like, Road networks).</li><li><strong>Dense</strong>: $m \approx n^2$ (Complete graphs).</li></ul></div><div class="slide-container"><div class="slide-number">8</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Graph Representations</h1></div></div><div class="slide-container"><div class="slide-number">9</div><h1>1. Adjacency Matrix</h1><ul><li>2D Array $A[n][n]$.</li><li>$A[i][j] = 1$ if edge $(i,j)$ exists, else 0.</li><li><strong>Pros:</strong> $O(1)$ edge check.</li><li><strong>Cons:</strong> $O(n^2)$ space. Iterate neighbors takes $O(n)$.</li></ul></div><div class="slide-container"><div class="slide-number">10</div><h1>2. Adjacency List</h1><ul><li>Array of Lists. $Adj[u]$ contains list of neighbors.</li><li><strong>Pros:</strong> Space $O(V + E)$. Iterate neighbors $O(deg(u))$.</li><li><strong>Cons:</strong> Check edge takes $O(deg(u))$.</li><li><strong>Verdict:</strong> We use Lists for most algorithms (assuming sparse).</li></ul></div><div class="slide-container"><div class="slide-number">11</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Breadth-First Search (BFS)</h1></div></div><div class="slide-container"><div class="slide-number">12</div><h1>Intuition</h1><ul><li>Explore layer by layer.</li><li>Like a ripple in a pond.</li><li>Start at source s.</li><li>Visit neighbors of s (Distance 1).</li><li>Visit neighbors of neighbors (Distance 2).</li></ul></div><div class="slide-container"><div class="slide-number">13</div><h1>BFS(G, s)</h1><div class="algorithm-block"><pre>for each u in V - {s}
+  d[u] = infinity
+  pi[u] = NIL
+d[s] = 0
+Q = {s} // FIFO Queue
+while Q is not empty
+  u = Dequeue(Q)
+  for each v in Adj[u]
+    if d[v] == infinity
+      d[v] = d[u] + 1
+      pi[v] = u
+      Enqueue(Q, v)</pre></div></div><div class="slide-container"><div class="slide-number">14</div><h1>BFS Properties</h1><ul><li>Use a <strong>Queue</strong> (FIFO).</li><li>Computes <strong>Shortest Path</strong> (in terms of # edges) from s to all reachable nodes.</li><li>Generates a <strong>BFS Tree</strong> (defined by $\pi$ pointers).</li></ul></div><div class="slide-container"><div class="slide-number">15</div><h1>BFS Analysis</h1><ul><li>Vertex enqueued at most once.</li><li>Dequeued at most once.</li><li>Adjacency list of each vertex scanned once.</li><li>Total time: $\sum_{v} deg(v) = 2E$ (Undirected) or $E$ (Directed).</li><li>Complexity: $O(V + E)$.</li></ul></div><div class="slide-container"><div class="slide-number">16</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Depth-First Search (DFS)</h1></div></div><div class="slide-container"><div class="slide-number">17</div><h1>Intuition</h1><ul><li>Explore as deep as possible.</li><li>Like a maze solver (Right hand rule).</li><li>Backtrack when stuck.</li><li>Uses a <strong>Stack</strong> (Recursion).</li></ul></div><div class="slide-container"><div class="slide-number">18</div><h1>DFS(G)</h1><div class="algorithm-block"><pre>for each u in V
+  color[u] = WHITE
+  pi[u] = NIL
+time = 0
+for each u in V
+  if color[u] == WHITE
+    DFS-Visit(u)</pre></div></div><div class="slide-container"><div class="slide-number">19</div><h1>DFS-Visit(u)</h1><div class="algorithm-block"><pre>time = time + 1
+d[u] = time  // Discovery Time
+color[u] = GRAY
+for each v in Adj[u]
+  if color[v] == WHITE
+    pi[v] = u
+    DFS-Visit(v)
+color[u] = BLACK
+time = time + 1
+f[u] = time // Finish Time</pre></div></div><div class="slide-container"><div class="slide-number">20</div><h1>Timestamps</h1><ul><li>Discovery Time $d[u]$: When turned Gray.</li><li>Finish Time $f[u]$: When turned Black (backtracked).</li><li>These timestamps are crucial for many apps (Topological Sort).</li></ul></div><div class="slide-container"><div class="slide-number">21</div><h1>Parenthesis Theorem</h1><ul><li>Represent interval $[d[u], f[u]]$ is lifetime of u on stack.</li><li>For any two vertices $u, v$, exactly one holds:</li><li>1. Intervals disjoint (Disjoint subtrees).</li><li>2. Interval u contains v (u is ancestor of v).</li><li>3. Interval v contains u (v is ancestor of u).</li></ul></div><div class="slide-container"><div class="slide-number">22</div><h1>Classification of Edges</h1><ul><li>DFS allows us to classify edges:</li><li><strong>Tree Edge</strong>: Visit new white node (recursive call).</li><li><strong>Back Edge</strong>: Edge to an ancestor (Gray). Implies Cycle!</li><li><strong>Forward Edge</strong>: Edge to descendant (Black, $d[u] &lt; d[v]$).</li><li><strong>Cross Edge</strong>: Edge to other branch (Black, $d[u] &gt; d[v]$).</li><li>In an undirected graph there are only tree edges and back edges.</li></ul></div><div class="slide-container"><div class="slide-number">23</div><h1>All Four Edge Types in One Small Graph</h1><ul><li>A→{B, C, D}, B→{C}, C→{A}, D→{C}. Start at A, neighbors in alphabetical order.</li><li>Times $d/f$: A 1/8, B 2/5, C 3/4, D 6/7.</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Edge</th><th>Color of the end vertex</th><th>Type</th></tr></thead><tbody><tr><td>A→B, B→C, A→D</td><td>White</td><td>Tree edge</td></tr><tr><td>C→A</td><td>Gray (A is still open)</td><td>Back edge: cycle A→B→C→A</td></tr><tr><td>A→C</td><td>Black, $d[A] = 1 &lt; d[C] = 3$</td><td>Forward edge</td></tr><tr><td>D→C</td><td>Black, $d[D] = 6 &gt; d[C] = 3$</td><td>Cross edge</td></tr></tbody></table></div></ul></div><div class="slide-container"><div class="slide-number">24</div><h1>Cycle Detection</h1><ul><li>A directed graph has a cycle iff DFS finds a Back Edge.</li><li>This is an easy test for a DAG (Directed Acyclic Graph): run DFS, look for a back edge.</li><li>Undirected graph: same test, but the edge back to the parent does not count.</li></ul></div><div class="slide-container"><div class="slide-number">25</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>BFS vs DFS</h1></div></div><div class="slide-container"><div class="slide-number">26</div><h1>Comparison</h1><ul><li><strong>BFS</strong>:</li><li>  Queue.</li><li>  Finds shortest paths (unweighted).</li><li>  "Wide" tree.</li><li><strong>DFS</strong>:</li><li>  Stack.</li><li>  Does NOT find shortest paths.</li><li>  "Deep" tree.</li><li>  Good for connectivity, topology, logic.</li></ul></div><div class="slide-container"><div class="slide-number">27</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Applications</h1></div></div><div class="slide-container"><div class="slide-number">28</div><h1>Connected Components</h1><ul><li>Use BFS or DFS.</li><li>Start loop over all V.</li><li>Each call outlines one component.</li><li>Count calls.</li></ul></div><div class="slide-container"><div class="slide-number">29</div><h1>Bipartite Checking</h1><ul><li>Can we color graph Red/Blue?</li><li>BFS logic:</li><li>Node u is Red $\implies$ Neighbors Blue.</li><li>If see edge Red-Red, impossible.</li><li>BFS handles this naturally (Odd cycles).</li></ul></div><div class="slide-container"><div class="slide-number">30</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Practice Problems</h1></div></div><div class="slide-container"><div class="slide-number">31</div><h1>Problem 1</h1><ul><li>Run BFS from A on this graph: A→{B, C}, B→{D}, C→{E}, D→{}, E→{}.</li><li>Dequeue A. Add B, C with distance 1. Queue: [B, C].</li><li>Dequeue B. Add D with distance 2. Queue: [C, D].</li><li>Dequeue C. Add E with distance 2. Queue: [D, E].</li><li>Resulting Dists: A:0, B:1, C:1, D:2, E:2.</li></ul></div><div class="slide-container"><div class="slide-number">32</div><h1>Problem 2</h1><ul><li>Adjacency Matrix Squared?</li><li>If $A$ is adj matrix, what is $A^2$?</li><li>$(A^2)_{ij} = \sum_k A_{ik} A_{kj}$.</li><li>Each term is 1 exactly when $i \to k \to j$ exists. So the sum counts the walks of length 2 from i to j.</li><li>$A^k$ counts walks of length k. (A walk may repeat vertices.)</li></ul></div><div class="slide-container"><div class="slide-number">33</div><h1>Problem 3</h1><ul><li>Diameter of Graph.</li><li>Max shortest path between any pair.</li><li>Algorithm: Run BFS from every node? $O(V(V+E))$.</li><li>Floyd-Warshall (Later) $O(V^3)$.</li></ul></div><div class="slide-container"><div class="slide-number">34</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Common Pitfalls &amp; Anti-Patterns</h1></div></div><div class="slide-container"><div class="slide-number">35</div><h1>Watch Out For...</h1><ul><li>Using BFS on weighted graphs (use Dijkstra instead).</li><li>Marking a node as visited only when it leaves the queue. Mark it <strong>when it enters</strong>, or it is added twice.</li><li>Confusing BFS tree depth with DFS timestamps.</li><li>Not handling disconnected components (need outer loop).</li></ul></div><div class="slide-container"><div class="slide-number">36</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Interactive Demo</h1></div></div><div class="slide-container"><div class="slide-number">37</div><h1>BFS vs DFS Visualization</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="bfs_dfs_demo.html" target="_blank">bfs_dfs_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">38</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Interactive Practice</h1></div></div><div class="slide-container"><div class="slide-number">39</div><h1>Activity 1: BFS Trace</h1><ul><li>❓ Problem:</li><li>Run BFS from A: A→{B,C}, B→{D}, C→{D,E}, D→{}, E→{}</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to trace the order.</li></ul></div><div class="slide-container"><div class="slide-number">40</div><h1>Solution 1</h1><ul><li>💡 Answer:</li><li>Queue: [A] → [B,C] → [C,D] → [D,E] → [E].</li><li>Order: A, B, C, D, E. Distances: A:0, B:1, C:1, D:2, E:2.</li></ul></div><div class="slide-container"><div class="slide-number">41</div><h1>Activity 2: DFS Timestamps</h1><ul><li>❓ Problem:</li><li>Run DFS from A: A→{B,C}, B→{D}, C→{}, D→{C}</li><li style="list-style:none">&nbsp;</li><li>Take 3 minutes to record discovery/finish times.</li></ul></div><div class="slide-container"><div class="slide-number">42</div><h1>Solution 2</h1><ul><li>💡 Answer:</li><li>A: d=1, f=8. B: d=2, f=7. D: d=3, f=6. C: d=4, f=5.</li><li>Note: C discovered via D, not directly from A.</li></ul></div><div class="slide-container"><div class="slide-number">43</div><h1>Activity 3: Edge Classification</h1><ul><li>❓ Problem:</li><li>In the DFS above: what type is edge (D→C)? And edge (A→C)?</li><li style="list-style:none">&nbsp;</li><li>Take 1 minute to classify.</li></ul></div><div class="slide-container"><div class="slide-number">44</div><h1>Solution 3</h1><ul><li>💡 Answer:</li><li>When D visits C, C is WHITE → <strong>Tree Edge</strong>.</li><li>When A looks at C at the end, C is BLACK and $d[A] = 1 &lt; d[C] = 4$ → <strong>Forward Edge</strong>.</li><li>A GRAY end vertex would mean a Back Edge (cycle).</li></ul></div><div class="slide-container"><div class="slide-number">45</div><h1>Activity 4: Bipartite Check</h1><ul><li>❓ Problem:</li><li>Is this graph bipartite? A-B, B-C, C-D, D-A, A-C</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve using BFS coloring.</li></ul></div><div class="slide-container"><div class="slide-number">46</div><h1>Solution 4</h1><ul><li>💡 Answer:</li><li>Color A Red. Its neighbors B, C, D all get Blue.</li><li>Edge B-C: both Blue → <strong>Not bipartite</strong> (odd cycle A-B-C-A).</li></ul></div><div class="slide-container"><div class="slide-number">47</div><h1>Lecture Summary</h1><ul><li>Graphs $G=(V,E)$ model pairwise relationships (social, maps, circuits).</li><li><strong>Adjacency List</strong> is preferred for sparse graphs: $O(V+E)$ space.</li><li><strong>BFS</strong> uses a queue, finds shortest paths, runs in $O(V+E)$.</li><li><strong>DFS</strong> uses a stack/recursion, provides timestamps for topology.</li><li>Edge classification (Tree/Back/Forward/Cross) enables cycle detection.</li></ul></div><div class="slide-container"><div class="slide-number">48</div><h1>All Interactive Demos</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="bfs_dfs_demo.html" target="_blank">bfs_dfs_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">49</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

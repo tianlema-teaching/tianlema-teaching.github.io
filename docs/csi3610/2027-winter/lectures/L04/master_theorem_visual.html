@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Theorem Visual Proof</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #3b0764 0%, #1e1b4b 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            background: linear-gradient(135deg, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a5b4fc;
+            margin-bottom: 25px;
+        }
+
+        .formula-panel {
+            background: rgba(192, 132, 252, 0.1);
+            border: 1px solid rgba(192, 132, 252, 0.3);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .formula-main {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .formula-desc {
+            color: #a5b4fc;
+            font-size: 0.95em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid transparent;
+            border-radius: 12px 12px 0 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .tab.active {
+            border-color: currentColor;
+        }
+
+        .tab.case1 {
+            color: #fb923c;
+        }
+
+        .tab.case1.active {
+            background: rgba(251, 146, 60, 0.15);
+        }
+
+        .tab.case2 {
+            color: #4ade80;
+        }
+
+        .tab.case2.active {
+            background: rgba(74, 222, 128, 0.15);
+        }
+
+        .tab.case3 {
+            color: #60a5fa;
+        }
+
+        .tab.case3.active {
+            background: rgba(96, 165, 250, 0.15);
+        }
+
+        .tab-title {
+            font-weight: 700;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .tab-subtitle {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        .case-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .case-content.active {
+            display: block;
+        }
+
+        .case-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .case-condition {
+            font-size: 1.2em;
+        }
+
+        .case-result {
+            font-size: 1.3em;
+            font-weight: 700;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .case1 .case-result {
+            background: rgba(251, 146, 60, 0.2);
+            color: #fb923c;
+        }
+
+        .case2 .case-result {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+        }
+
+        .case3 .case-result {
+            background: rgba(96, 165, 250, 0.2);
+            color: #60a5fa;
+        }
+
+        .visualization {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 800px) {
+            .visualization {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .viz-section {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .viz-title {
+            font-size: 0.85em;
+            color: #a5b4fc;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tree-viz {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .tree-level {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .level-label {
+            width: 60px;
+            font-size: 0.8em;
+            color: #94a3b8;
+        }
+
+        .level-bar {
+            height: 30px;
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .case1 .level-bar {
+            background: linear-gradient(90deg, rgba(251, 146, 60, 0.4), rgba(251, 146, 60, 0.8));
+        }
+
+        .case2 .level-bar {
+            background: linear-gradient(90deg, rgba(74, 222, 128, 0.4), rgba(74, 222, 128, 0.8));
+        }
+
+        .case3 .level-bar {
+            background: linear-gradient(90deg, rgba(96, 165, 250, 0.4), rgba(96, 165, 250, 0.8));
+        }
+
+        .series-viz {
+            font-size: 1.1em;
+            line-height: 2;
+        }
+
+        .series-term {
+            display: inline-block;
+            padding: 4px 10px;
+            margin: 2px;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .series-term.highlight {
+            transform: scale(1.1);
+        }
+
+        .case1 .series-term {
+            background: rgba(251, 146, 60, 0.2);
+            color: #fb923c;
+        }
+
+        .case2 .series-term {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+        }
+
+        .case3 .series-term {
+            background: rgba(96, 165, 250, 0.2);
+            color: #60a5fa;
+        }
+
+        .explanation {
+            background: rgba(165, 180, 252, 0.1);
+            border: 1px solid rgba(165, 180, 252, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            line-height: 1.8;
+        }
+
+        .explanation-title {
+            font-weight: 700;
+            color: #a5b4fc;
+            margin-bottom: 10px;
+        }
+
+        .key-insight {
+            background: rgba(244, 114, 182, 0.1);
+            border-left: 4px solid #f472b6;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .key-insight strong {
+            color: #f472b6;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #c084fc, #a855f7);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(192, 132, 252, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .intuition-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .intuition-title {
+            font-size: 1.1em;
+            color: #e0e0e0;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 15px;
+            align-items: center;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .compare-item {
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .compare-label {
+            font-size: 0.8em;
+            color: #94a3b8;
+            margin-bottom: 5px;
+        }
+
+        .compare-value {
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .compare-vs {
+            font-size: 1.5em;
+            color: #a5b4fc;
+        }
+
+        .winner {
+            animation: glow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 10px currentColor;
+            }
+
+            50% {
+                box-shadow: 0 0 25px currentColor;
+            }
+        }
+
+        .step-animation {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s ease;
+        }
+
+        .step-animation.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script src="../../../../vendor/mathjax-3.2.2/tex-svg.js" async></script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📐 Master Theorem: Visual Proof</h1>
+        <p class="subtitle">Understand WHY each case works through intuitive visualizations</p>
+
+        <div class="formula-panel">
+            <div class="formula-main">T(n) = a·T(n/b) + f(n)</div>
+            <div class="formula-desc">
+                Compare f(n) with n<sup>log<sub>b</sub>a</sup> — the "watershed" that determines which part dominates
+            </div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab case1 active" onclick="showCase(1)">
+                <div class="tab-title">Case 1</div>
+                <div class="tab-subtitle">🍃 Leaves Win</div>
+            </div>
+            <div class="tab case2" onclick="showCase(2)">
+                <div class="tab-title">Case 2</div>
+                <div class="tab-subtitle">⚖️ Tie</div>
+            </div>
+            <div class="tab case3" onclick="showCase(3)">
+                <div class="tab-title">Case 3</div>
+                <div class="tab-subtitle">🌳 Root Wins</div>
+            </div>
+        </div>
+
+        <!-- Case 1: Leaves Win -->
+        <div class="case-content case1 active" id="case1">
+            <div class="case-header">
+                <div class="case-condition">
+                    When: f(n) = O(n<sup>log<sub>b</sub>a - ε</sup>) for some ε > 0
+                </div>
+                <div class="case-result">T(n) = Θ(n<sup>log<sub>b</sub>a</sup>)</div>
+            </div>
+
+            <div class="intuition-box">
+                <div class="intuition-title">💡 The Key Intuition</div>
+                <p>The work done at the <strong>leaves</strong> of the recursion tree dominates everything else. Each
+                    level does more work than the one above it, until we reach the leaves.</p>
+
+                <div class="comparison-grid">
+                    <div class="compare-item"
+                        style="background: rgba(251,146,60,0.1); border: 1px solid rgba(251,146,60,0.3);">
+                        <div class="compare-label">Work at Root</div>
+                        <div class="compare-value" style="color: #fb923c;">f(n)</div>
+                    </div>
+                    <div class="compare-vs">≪</div>
+                    <div class="compare-item winner"
+                        style="background: rgba(251,146,60,0.2); border: 2px solid #fb923c; color: #fb923c;">
+                        <div class="compare-label">Work at Leaves</div>
+                        <div class="compare-value">n<sup>log<sub>b</sub>a</sup></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <div class="viz-section">
+                    <div class="viz-title">📊 Work Per Level (Growing)</div>
+                    <div class="tree-viz" id="case1-tree">
+                        <div class="tree-level step-animation">
+                            <span class="level-label">Level 0</span>
+                            <div class="level-bar" style="width: 60px;">f(n)</div>
+                        </div>
+                        <div class="tree-level step-animation">
+                            <span class="level-label">Level 1</span>
+                            <div class="level-bar" style="width: 100px;">a·f(n/b)</div>
+                        </div>
+                        <div class="tree-level step-animation">
+                            <span class="level-label">Level 2</span>
+                            <div class="level-bar" style="width: 160px;">a²·f(n/b²)</div>
+                        </div>
+                        <div class="tree-level step-animation">
+                            <span class="level-label">...</span>
+                            <div class="level-bar" style="width: 220px;">↗ grows</div>
+                        </div>
+                        <div class="tree-level step-animation">
+                            <span class="level-label">Leaves</span>
+                            <div class="level-bar" style="width: 300px;">🏆 DOMINATES</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="viz-section">
+                    <div class="viz-title">🔢 Geometric Series</div>
+                    <div class="series-viz step-animation">
+                        Total = <span class="series-term">1</span> +
+                        <span class="series-term">r</span> +
+                        <span class="series-term">r²</span> + ... +
+                        <span class="series-term highlight">r<sup>h</sup></span>
+                        <br><br>
+                        When r > 1: Sum ≈ <strong>r<sup>h</sup></strong> (last term dominates!)
+                    </div>
+                </div>
+            </div>
+
+            <div class="explanation">
+                <div class="explanation-title">🎓 Why This Works</div>
+                <p>
+                    At each level, the number of subproblems multiplies by <strong>a</strong>, while each problem
+                    shrinks by <strong>b</strong>.
+                    When a > b<sup>d</sup> (where f(n) = n<sup>d</sup>), the growth in subproblems <em>outpaces</em> the
+                    shrinking work per problem.
+                </p>
+                <div class="key-insight">
+                    <strong>Key Insight:</strong> There are n<sup>log<sub>b</sub>a</sup> leaves, each doing O(1) work.
+                    This leaf count dominates everything else!
+                </div>
+            </div>
+        </div>
+
+        <!-- Case 2: Tie -->
+        <div class="case-content case2" id="case2">
+            <div class="case-header">
+                <div class="case-condition">
+                    When: f(n) = Θ(n<sup>log<sub>b</sub>a</sup>)
+                </div>
+                <div class="case-result">T(n) = Θ(n<sup>log<sub>b</sub>a</sup> log n)</div>
+            </div>
+
+            <div class="intuition-box">
+                <div class="intuition-title">💡 The Key Intuition</div>
+                <p>Every level of the tree does <strong>exactly the same amount of work</strong>! The work neither grows
+                    nor shrinks as we go down. Total = (work per level) × (number of levels).</p>
+
+                <div class="comparison-grid">
+                    <div class="compare-item"
+                        style="background: rgba(74,222,128,0.15); border: 2px solid #4ade80; color: #4ade80;">
+                        <div class="compare-label">Work at Root</div>
+                        <div class="compare-value">cn</div>
+                    </div>
+                    <div class="compare-vs">=</div>
+                    <div class="compare-item"
+                        style="background: rgba(74,222,128,0.15); border: 2px solid #4ade80; color: #4ade80;">
+                        <div class="compare-label">Work at Each Level</div>
+                        <div class="compare-value">cn</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <div class="viz-section">
+                    <div class="viz-title">📊 Work Per Level (Equal!)</div>
+                    <div class="tree-viz" id="case2-tree">
+                        <div class="tree-level step-animation">
+                            <span class="level-label">Level 0</span>
+                            <div class="level-bar" style="width: 200px;">cn</div>
+                        </div>
+                        <div class="tree-level step-animation">
+                            <span class="level-label">Level 1</span>
+                            <div class="level-bar" style="width: 200px;">cn</div>
+                        </div>
+                        <div class="tree-level step-animation">
+                            <span class="level-label">Level 2</span>
+                            <div class="level-bar" style="width: 200px;">cn</div>
+                        </div>
+                        <div class="tree-level step-animation">
+                            <span class="level-label">...</span>
+                            <div class="level-bar" style="width: 200px;">cn</div>
+                        </div>
+                        <div class="tree-level step-animation">
+                            <span class="level-label">Level h</span>
+                            <div class="level-bar" style="width: 200px;">cn</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="viz-section">
+                    <div class="viz-title">🔢 Simple Multiplication</div>
+                    <div class="series-viz step-animation">
+                        Total = <span class="series-term">cn</span> +
+                        <span class="series-term">cn</span> +
+                        <span class="series-term">cn</span> + ... +
+                        <span class="series-term">cn</span>
+                        <br><br>
+                        = (log n + 1) × cn = <strong>Θ(n log n)</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="explanation">
+                <div class="explanation-title">🎓 Why This Works</div>
+                <p>
+                    This is the <strong>Merge Sort case</strong>! At level k, we have a<sup>k</sup> problems,
+                    each of size n/b<sup>k</sup>. The work at level k is:
+                    <br><br>
+                    a<sup>k</sup> × (n/b<sup>k</sup>) = n × (a/b)<sup>k</sup> = n × 1<sup>k</sup> = <strong>n</strong>
+                </p>
+                <div class="key-insight">
+                    <strong>Key Insight:</strong> When a = b (like Merge Sort with a=2, b=2),
+                    every level does exactly n work. With log n + 1 levels, the total is n (log n + 1) = Θ(n log n).
+                </div>
+            </div>
+        </div>
+
+        <!-- Case 3: Root Wins -->
+        <div class="case-content case3" id="case3">
+            <div class="case-header">
+                <div class="case-condition">
+                    When: f(n) = Ω(n<sup>log<sub>b</sub>a + ε</sup>) for some ε > 0,
+                    and a·f(n/b) ≤ c·f(n) for some c < 1 and all large n (regularity)
+                </div>
+                <div class="case-result">T(n) = Θ(f(n))</div>
+            </div>
+
+            <div class="intuition-box">
+                <div class="intuition-title">💡 The Key Intuition</div>
+                <p>The work done at the <strong>root</strong> dominates everything below. Each level does less work than
+                    the one above, shrinking so fast that the total is essentially just the root's work.</p>
+
+                <div class="comparison-grid">
+                    <div class="compare-item winner"
+                        style="background: rgba(96,165,250,0.2); border: 2px solid #60a5fa; color: #60a5fa;">
+                        <div class="compare-label">Work at Root</div>
+                        <div class="compare-value">f(n)</div>
+                    </div>
+                    <div class="compare-vs">≫</div>
+                    <div class="compare-item"
+                        style="background: rgba(96,165,250,0.1); border: 1px solid rgba(96,165,250,0.3);">
+                        <div class="compare-label">Work at Leaves</div>
+                        <div class="compare-value" style="color: #60a5fa;">n<sup>log<sub>b</sub>a</sup></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visualization">
+                <div class="viz-section">
+                    <div class="viz-title">📊 Work Per Level (Shrinking)</div>
+                    <div class="tree-viz" id="case3-tree">
+                        <div class="tree-level step-animation">
+                            <span class="level-label">Level 0</span>
+                            <div class="level-bar" style="width: 300px;">🏆 f(n) DOMINATES</div>
+                        </div>
+                        <div class="tree-level step-animation">
+                            <span class="level-label">Level 1</span>
+                            <div class="level-bar" style="width: 180px;">↘ shrinks</div>
+                        </div>
+                        <div class="tree-level step-animation">
+                            <span class="level-label">Level 2</span>
+                            <div class="level-bar" style="width: 100px;">↘</div>
+                        </div>
+                        <div class="tree-level step-animation">
+                            <span class="level-label">...</span>
+                            <div class="level-bar" style="width: 60px;">↘</div>
+                        </div>
+                        <div class="tree-level step-animation">
+                            <span class="level-label">Leaves</span>
+                            <div class="level-bar" style="width: 40px;">tiny</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="viz-section">
+                    <div class="viz-title">🔢 Geometric Series (Converges!)</div>
+                    <div class="series-viz step-animation">
+                        Total = <span class="series-term highlight">1</span> +
+                        <span class="series-term">r</span> +
+                        <span class="series-term">r²</span> + ...
+                        <br><br>
+                        When r < 1: Sum → <strong>constant × first term</strong>
+                            <br>
+                            (The series converges, dominated by first term!)
+                    </div>
+                </div>
+            </div>
+
+            <div class="explanation">
+                <div class="explanation-title">🎓 Why This Works</div>
+                <p>
+                    When f(n) grows faster than n<sup>log<sub>b</sub>a</sup>, the root's work is so massive
+                    that all the recursive work combined is just a constant factor of f(n).
+                </p>
+                <div class="key-insight">
+                    <strong>Key Insight:</strong> This is like a geometric series with ratio < 1. The sum 1 + 1/2 + 1/4
+                        + ...=2, which is just 2× the first term. Similarly, total work ≈ constant × f(n). </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn-secondary" onclick="resetAnimation()">🔄 Replay Animation</button>
+                <button class="btn-primary" onclick="animateAll()">⏩ Animate</button>
+            </div>
+        </div>
+
+        <script>
+            let currentCase = 1;
+
+            function showCase(caseNum) {
+                currentCase = caseNum;
+
+                // Update tabs
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelector(`.tab.case${caseNum}`).classList.add('active');
+
+                // Update content
+                document.querySelectorAll('.case-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(`case${caseNum}`).classList.add('active');
+
+                // Reset and run animation
+                resetAnimation();
+                setTimeout(animateAll, 100);
+            }
+
+            function animateAll() {
+                const steps = document.querySelectorAll(`#case${currentCase} .step-animation`);
+                steps.forEach((step, idx) => {
+                    setTimeout(() => {
+                        step.classList.add('visible');
+                    }, 200 * idx);
+                });
+            }
+
+            function resetAnimation() {
+                document.querySelectorAll('.step-animation').forEach(s => {
+                    s.classList.remove('visible');
+                });
+            }
+
+            // Initialize
+            setTimeout(animateAll, 300);
+        </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

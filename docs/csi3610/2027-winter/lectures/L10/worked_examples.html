@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worked Examples - Topological Sort, SCC and Midterm Review</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        h1 {
+            border-bottom: 3px solid #10b981;
+            padding-bottom: 10px;
+            color: #064e3b;
+        }
+
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+
+        .example-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #047857;
+        }
+
+        .example-body {
+            padding: 20px;
+        }
+
+        .problem {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .solution {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 12px 0;
+            background: #ffffff;
+        }
+
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 5px 11px;
+            text-align: center;
+        }
+
+        th {
+            background: #ecfdf5;
+            color: #064e3b;
+        }
+
+        td.l { text-align: left; }
+        td.new { background: #fef9c3; font-weight: 600; }
+
+        pre {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px 14px;
+            overflow-x: auto;
+        }
+
+        svg.graph { display: block; margin: 10px 0; max-width: 100%; height: auto; }
+
+        .scroll { overflow-x: auto; }
+    </style>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 10: Topological Sort &amp; Review</a></nav>
+    <h1>Worked Examples: Topological Sort, SCC and Midterm Review</h1>
+    <p>Neighbors are visited in alphabetical order, and DFS times start at 1. The last two examples review earlier lectures.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: Topological Sort with DFS</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Seven tasks. An edge u→v means "u before v": A→C, A→D, B→D, B→E, C→F, D→F, D→G, E→G. Find a topological order with DFS.
+                <svg class="graph" width="560" height="230" viewBox="0 0 560 230" role="img" aria-label="Graph with edges A to C, A to D, B to D, B to E, C to F, D to F, D to G, E to G"><defs><marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs><line x1="118.0" y1="52.0" x2="63.4" y2="106.6" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><line x1="143.3" y1="50.6" x2="215.2" y2="108.1" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><line x1="316.7" y1="50.6" x2="244.8" y2="108.1" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><line x1="342.0" y1="52.0" x2="396.6" y2="106.6" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><line x1="62.0" y1="132.0" x2="116.6" y2="186.6" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><line x1="216.7" y1="130.6" x2="144.8" y2="188.1" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><line x1="243.3" y1="130.6" x2="315.2" y2="188.1" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><line x1="398.0" y1="132.0" x2="343.4" y2="186.6" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><circle cx="130" cy="40" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="130" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">A</text><circle cx="330" cy="40" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="330" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">B</text><circle cx="50" cy="120" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="50" y="125" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">C</text><circle cx="230" cy="120" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="230" y="125" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">D</text><circle cx="410" cy="120" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="410" y="125" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">E</text><circle cx="130" cy="200" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="130" y="205" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">F</text><circle cx="330" cy="200" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="330" y="205" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">G</text></svg></div>
+            <div class="solution">💡 Solution:
+                <p>DFS starts at A. When this tree is finished, it starts again at B.</p>
+                <div class="scroll"><table id="topo">
+                    <tr><th>Vertex</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr>
+                    <tr><td>d</td><td>1</td><td>11</td><td>2</td><td>6</td><td>12</td><td>3</td><td>7</td></tr>
+                    <tr><td>f</td><td>10</td><td>14</td><td>5</td><td>9</td><td>13</td><td>4</td><td>8</td></tr>
+                </table></div>
+                <p>Sort by decreasing finish time: B (14), E (13), A (10), D (9), G (8), C (5), F (4).</p>
+                <p>Topological order: <strong>B, E, A, D, G, C, F</strong>. Check: all 8 edges go from left to right.</p>
+                <p><strong>Takeaway:</strong> On paper, write each vertex at the front of a list at the moment it finishes. No sorting is needed.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: The Same Graph with Kahn's Algorithm</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Find a topological order of the graph of Example 1 by removing sources.</div>
+            <div class="solution">💡 Solution:
+                <p>The table shows the in-degrees after each step. Changed values are marked.</p>
+                <div class="scroll"><table id="kahn">
+                    <tr><th>Step</th><th>Dequeue</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>Queue</th></tr>
+                    <tr><td>start</td><td>–</td><td>0</td><td>0</td><td>1</td><td>2</td><td>1</td><td>2</td><td>2</td><td>A, B</td></tr>
+                    <tr><td>1</td><td>A</td><td>–</td><td>0</td><td class="new">0</td><td class="new">1</td><td>1</td><td>2</td><td>2</td><td>B, C</td></tr>
+                    <tr><td>2</td><td>B</td><td>–</td><td>–</td><td>0</td><td class="new">0</td><td class="new">0</td><td>2</td><td>2</td><td>C, D, E</td></tr>
+                    <tr><td>3</td><td>C</td><td>–</td><td>–</td><td>–</td><td>0</td><td>0</td><td class="new">1</td><td>2</td><td>D, E</td></tr>
+                    <tr><td>4</td><td>D</td><td>–</td><td>–</td><td>–</td><td>–</td><td>0</td><td class="new">0</td><td class="new">1</td><td>E, F</td></tr>
+                    <tr><td>5</td><td>E</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>0</td><td class="new">0</td><td>F, G</td></tr>
+                    <tr><td>6</td><td>F</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>0</td><td>G</td></tr>
+                    <tr><td>7</td><td>G</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>empty</td></tr>
+                </table></div>
+                <p>Output: <strong>A, B, C, D, E, F, G</strong>. It is different from the DFS order, but also correct: all 7 vertices are in the output, and every edge goes from left to right.</p>
+                <p><strong>Takeaway:</strong> Kahn: a vertex may leave as soon as all its predecessors have left.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: How Many Rounds Are Needed?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: In Example 1, tasks without a dependency between them can be done in the same round. What is the smallest number of rounds?</div>
+            <div class="solution">💡 Solution:
+                <p>Go through the vertices in topological order. A vertex without incoming edges is in round 1. Every other vertex is one round after its latest predecessor.</p>
+                <div class="scroll"><table id="rounds">
+                    <tr><th>Vertex</th><th>B</th><th>E</th><th>A</th><th>D</th><th>G</th><th>C</th><th>F</th></tr>
+                    <tr><td>Predecessors</td><td>none</td><td>B</td><td>none</td><td>A, B</td><td>D, E</td><td>A</td><td>C, D</td></tr>
+                    <tr><td>Round</td><td>1</td><td>2</td><td>1</td><td>2</td><td>3</td><td>2</td><td>3</td></tr>
+                </table></div>
+                <p>Answer: 3 rounds: {A, B}, then {C, D, E}, then {F, G}. Fewer is impossible, because A→D→F is a chain of 3 tasks.</p>
+                <p><strong>Takeaway:</strong> In topological order all predecessors are ready when we need them. So many questions on a DAG take only O(V + E).</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: When Kahn's Algorithm Gets Stuck</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Edges: A→B, B→C, C→D, D→B, A→E. Run Kahn's algorithm. What does the result tell us?</div>
+            <div class="solution">💡 Solution:
+                <p>In-degrees: A 0, B 2, C 1, D 1, E 1. The queue starts with A.</p>
+                <p>Dequeue A: B drops to 1, E drops to 0. Queue: E.</p>
+                <p>Dequeue E: no outgoing edges. The queue is empty.</p>
+                <p>The output is A, E: only 2 of 5 vertices. So there is a cycle, and no topological order exists.</p>
+                <p>B, C and D keep in-degree 1, because each one waits for another one: B→C→D→B.</p>
+                <p><strong>Takeaway:</strong> Output shorter than |V| means: there is a cycle.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: Kosaraju Step by Step</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Find the strongly connected components of: A→B, B→C, C→A, C→D, D→E, E→D, E→F, F→G, G→F, H→E, H→G.
+                <svg class="graph" width="560" height="230" viewBox="0 0 560 230" role="img" aria-label="Graph with edges A to B, B to C, C to A, C to D, D to E, E to D, E to F, F to G, G to F, H to E, H to G"><defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs><line x1="77.0" y1="50.0" x2="151.0" y2="50.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><line x1="161.8" y1="64.9" x2="124.2" y2="133.4" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><line x1="106.8" y1="135.1" x2="69.2" y2="66.6" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><line x1="132.0" y1="150.0" x2="231.0" y2="150.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><line x1="267.0" y1="156.0" x2="341.0" y2="156.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><line x1="343.0" y1="144.0" x2="269.0" y2="144.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><line x1="377.0" y1="150.0" x2="451.0" y2="150.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><line x1="476.0" y1="133.0" x2="476.0" y2="69.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><line x1="464.0" y1="67.0" x2="464.0" y2="131.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><line x1="334.9" y1="66.3" x2="354.5" y2="131.8" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><line x1="347.0" y1="50.0" x2="451.0" y2="50.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><circle cx="60" cy="50" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="60" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">A</text><circle cx="170" cy="50" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="170" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">B</text><circle cx="115" cy="150" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="115" y="155" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">C</text><circle cx="250" cy="150" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="250" y="155" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">D</text><circle cx="360" cy="150" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="360" y="155" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">E</text><circle cx="470" cy="150" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="470" y="155" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">F</text><circle cx="470" cy="50" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="470" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">G</text><circle cx="330" cy="50" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="330" y="55" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">H</text></svg></div>
+            <div class="solution">💡 Solution:
+                <p><strong>Pass 1:</strong> DFS of the whole graph, starting at A.</p>
+                <div class="scroll"><table id="scc1">
+                    <tr><th>Vertex</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr>
+                    <tr><td>d</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>15</td></tr>
+                    <tr><td>f</td><td>14</td><td>13</td><td>12</td><td>11</td><td>10</td><td>9</td><td>8</td><td>16</td></tr>
+                </table></div>
+                <p>Decreasing finish time: H, A, B, C, D, E, F, G.</p>
+                <p><strong>Reverse the edges.</strong> New lists: A→{C}, B→{A}, C→{B}, D→{C, E}, E→{D, H}, F→{E, G}, G→{F, H}, H→{}.</p>
+                <p><strong>Pass 2:</strong> DFS on the reversed graph, starting in the order above.</p>
+                <div class="scroll"><table id="scc2">
+                    <tr><th>Start</th><th>Tree</th><th>Component</th></tr>
+                    <tr><td>H</td><td>H</td><td>{H}</td></tr>
+                    <tr><td>A</td><td>A, C, B</td><td>{A, B, C}</td></tr>
+                    <tr><td>D</td><td>D, E</td><td>{D, E}</td></tr>
+                    <tr><td>F</td><td>F, G</td><td>{F, G}</td></tr>
+                </table></div>
+                <p>Four components. Component graph: {H}→{D, E}, {H}→{F, G}, {A, B, C}→{D, E}, {D, E}→{F, G}. It is a DAG, as always.</p>
+                <p><strong>Takeaway:</strong> Pass 1 gives the order, pass 2 gives the components. If you forget to reverse the edges, the first DFS (from H) also takes D, E, F and G, which is wrong.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 6: Midterm Review: Partition</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Array A[1..6] = 9, 4, 7, 2, 8, 5. Run the Lomuto partition with the last element as pivot. Where does the pivot end?</div>
+            <div class="solution">💡 Solution:
+                <p>Pivot 5. i counts the elements that are at most 5. It starts at 0.</p>
+                <div class="scroll"><table id="lomuto">
+                    <tr><th>j</th><th>Test</th><th>Array after the step</th></tr>
+                    <tr><td>1</td><td>9 &gt; 5: nothing</td><td>9, 4, 7, 2, 8, 5</td></tr>
+                    <tr><td>2</td><td class="l">4 ≤ 5: i = 1, swap A[1] and A[2]</td><td>4, 9, 7, 2, 8, 5</td></tr>
+                    <tr><td>3</td><td>7 &gt; 5: nothing</td><td>4, 9, 7, 2, 8, 5</td></tr>
+                    <tr><td>4</td><td class="l">2 ≤ 5: i = 2, swap A[2] and A[4]</td><td>4, 2, 7, 9, 8, 5</td></tr>
+                    <tr><td>5</td><td>8 &gt; 5: nothing</td><td>4, 2, 7, 9, 8, 5</td></tr>
+                    <tr><td>end</td><td>swap A[3] and A[6]</td><td>4, 2, 5, 9, 8, 7</td></tr>
+                </table></div>
+                <p>The pivot ends at index 3. Left of it are 4 and 2 (at most 5), right of it 9, 8, 7 (larger than 5).</p>
+                <p><strong>Takeaway:</strong> Write the whole array after each step. It earns partial credit, and mistakes become visible.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading & Practice - Lecture 08</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .solution {
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            color: blue;
+            text-decoration: underline;
+        }
+
+        table { border-collapse: collapse; margin: 8px 0; }
+        th, td { border: 1px solid #bbb; padding: 4px 10px; text-align: center; }
+        td.l { text-align: left; }
+        svg.graph { display: block; margin: 8px 0; max-width: 100%; height: auto; }
+        .scroll { overflow-x: auto; }
+    </style>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 8: Huffman Coding</a></nav>
+    <h1>Lecture 08: Reading and Practice</h1>
+    <p>Topic: Prefix codes and Huffman's algorithm</p>
+
+    <h2>Reading</h2>
+    <p>Textbook: Cormen, Leiserson, Rivest, Stein, <em>Introduction to Algorithms</em>, 4th edition.</p>
+    <ul>
+        <li>Section 15.3, Huffman codes</li>
+    </ul>
+
+    <h2>Practice problems</h2>
+    <p>Try each problem on paper first. Then open the answer. The problems get harder.</p>
+
+    <div class="problem">
+        <h3>1. Prefix codes</h3>
+        <p>Which are prefix codes? (a) {00, 01, 1} (b) {1, 10, 00} (c) {00, 010, 011, 10, 11}</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>(a) yes. (b) no: 1 is the beginning of 10. (c) yes.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>2. Small trace</h3>
+        <p>Build the Huffman code for u:1, v:2, w:3, x:4. Give the codes and the total number of bits.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>u + v → (3). Tie at 3: leaf w first, so w + (3) → (6). Then x:4 + (6) → (10).</p><p>Codes: x = 0, w = 10, u = 110, v = 111. Total: 3 + 6 + 10 = 19 bits.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>3. Equal frequencies</h3>
+        <p>Eight characters all have frequency 5. What do the codes look like? Does Huffman save anything compared with a fixed-length code?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>The tree is perfectly balanced, and every code has 3 bits. A fixed-length code also needs 3 bits. No saving.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>4. Possible or not?</h3>
+        <p>Can an optimal code for 4 characters have the lengths 1, 2, 3, 3? Can it have the lengths 2, 2, 2, 3?</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>1, 2, 3, 3: yes, for example 0, 10, 110, 111.</p><p>2, 2, 2, 3: no. The node above the character with length 3 would have only one child. Remove that node, and the code gets shorter. An optimal tree is always full.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>5. Average length and entropy</h3>
+        <p>Three characters have probabilities 0.6, 0.3, 0.1. Compute the average Huffman length and compare it with the entropy H ≈ 1.295.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Lengths 1, 2, 2. Average: 0.6 · 1 + 0.3 · 2 + 0.1 · 2 = 1.4 bits. This lies between H ≈ 1.295 and H + 1.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>6. A dominant character</h3>
+        <p>One character makes up more than half of the file, and there are at least two other characters. Show that Huffman gives it a code of length 1.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>All other characters together have less than half of the total frequency. So as long as at least two other nodes are in the queue, both are smaller than the dominant character, and those two are merged.</p><p>So the dominant character is only touched in the very last merge. It is a child of the root: length 1.</p>
+            </div>
+        </details>
+    </div>
+
+    <div class="problem">
+        <h3>7. Faster than a heap</h3>
+        <p>The n frequencies are already sorted. Show how to build the Huffman tree in O(n) time without a heap.</p>
+        <details>
+            <summary class="show-btn">Show Answer</summary>
+            <div class="solution">
+                <p>Use two ordinary FIFO queues. Queue 1 holds the sorted leaves. Queue 2 holds the new nodes in the order in which they are created.</p><p>New nodes are created with frequencies that never decrease, so queue 2 is always sorted. The smallest node is therefore at the front of one of the two queues. Each merge looks at two fronts at most twice: O(1) per merge, O(n) in total.</p>
+            </div>
+        </details>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

@@ -1,0 +1,142 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:06.420
+Many algorithms cut a problem into smaller pieces, solve every piece in the same way,
+
+00:00:06.460 --> 00:00:08.560
+and put the answers together.
+
+00:00:08.600 --> 00:00:15.260
+Their time is written like this: T of n equals A times T of n over B,
+
+00:00:15.300 --> 00:00:17.100
+plus f of n.
+
+00:00:17.580 --> 00:00:19.200
+A is the number of pieces.
+
+00:00:19.240 --> 00:00:21.800
+Every piece is B times smaller.
+
+00:00:21.840 --> 00:00:26.440
+And f of n is the work that is done here, to cut and to combine.
+
+00:00:26.480 --> 00:00:28.534
+How much is it all together?
+
+00:00:28.574 --> 00:00:29.954
+Draw it as a tree.
+
+00:00:29.994 --> 00:00:31.634
+The work at the root is f of n.
+
+00:00:31.674 --> 00:00:35.794
+Its children are smaller, but there are more of them.
+
+00:00:35.834 --> 00:00:41.954
+So on every level, two things change: more nodes, and less work in each node.
+
+00:00:41.994 --> 00:00:43.854
+Let us add up the levels.
+
+00:00:43.894 --> 00:00:48.794
+Take two pieces of half the size, and n work in a node of size n.
+
+00:00:48.834 --> 00:00:51.254
+With n equal to eight, the root does eight.
+
+00:00:51.294 --> 00:00:53.574
+Its two children do four each.
+
+00:00:53.614 --> 00:00:55.074
+That is eight again.
+
+00:00:55.114 --> 00:00:56.634
+Then eight, and eight.
+
+00:00:56.674 --> 00:00:58.234
+All levels are equal.
+
+00:00:58.274 --> 00:01:03.092
+So the total is one level, times the number of levels: n log n.
+
+00:01:03.132 --> 00:01:05.872
+Now take four pieces instead of two.
+
+00:01:05.912 --> 00:01:09.292
+The root does eight, and the next level sixteen.
+
+00:01:09.332 --> 00:01:12.212
+Then thirty-two, and sixty-four at the leaves.
+
+00:01:12.252 --> 00:01:13.772
+The levels grow.
+
+00:01:13.812 --> 00:01:17.092
+The leaves alone do more than half of all the work.
+
+00:01:17.132 --> 00:01:19.572
+So we only count the leaves.
+
+00:01:19.612 --> 00:01:22.889
+Here, that is n squared.
+
+00:01:22.929 --> 00:01:27.669
+Now take two pieces again, but n squared work in a node of size n.
+
+00:01:27.709 --> 00:01:30.149
+The root does sixty-four.
+
+00:01:30.189 --> 00:01:32.809
+Then thirty-two, sixteen, and eight.
+
+00:01:32.849 --> 00:01:34.249
+The levels shrink.
+
+00:01:34.289 --> 00:01:37.329
+Now the root alone does more than half of all the work.
+
+00:01:37.369 --> 00:01:41.803
+So the total grows like f of n: n squared.
+
+00:01:41.843 --> 00:01:46.323
+So we only compare two numbers: the work at the root, f of n,
+
+00:01:46.363 --> 00:01:48.083
+and the number of leaves.
+
+00:01:48.123 --> 00:01:50.723
+It is n to the power log base B of A.
+
+00:01:50.763 --> 00:01:54.703
+If the leaves win, the time grows like the number of leaves.
+
+00:01:54.743 --> 00:01:57.603
+If the root wins, it grows like f of n.
+
+00:01:57.643 --> 00:02:02.006
+If they are equal, it is f of n times log n.
+
+00:02:02.046 --> 00:02:04.006
+This is the master theorem.
+
+00:02:04.046 --> 00:02:09.026
+But winning means winning clearly: by a factor of n to some positive power.
+
+00:02:09.066 --> 00:02:11.666
+A factor of log n is not enough.
+
+00:02:11.706 --> 00:02:15.966
+And when the root wins, every level must be smaller than the one above it,
+
+00:02:16.006 --> 00:02:17.960
+by a fixed factor.
+
+00:02:18.000 --> 00:02:21.620
+So draw the tree, and look at the levels.
+
+00:02:21.660 --> 00:02:25.160
+They grow, they stay even, or they shrink.
+
+00:02:25.200 --> 00:02:27.660
+The largest level decides.

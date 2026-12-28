@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kruskal's Algorithm — Interactive Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e5e5e5;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #a5b4fc;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+            min-height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.4;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .panel h3 {
+            color: #a5b4fc;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        #graphSvg {
+            width: 100%;
+            height: 350px;
+            display: block;
+        }
+
+        /* Stats row */
+        .stats {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #22c55e;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #a5b4fc;
+        }
+
+        /* Edge list */
+        .edge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .edge-chip {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s;
+        }
+
+        .edge-chip.unprocessed {
+            background: rgba(107, 114, 128, 0.2);
+            color: #9ca3af;
+        }
+
+        .edge-chip.considering {
+            background: rgba(251, 191, 36, 0.25);
+            color: #fbbf24;
+            box-shadow: 0 0 8px rgba(251, 191, 36, 0.3);
+        }
+
+        .edge-chip.added {
+            background: rgba(34, 197, 94, 0.25);
+            color: #22c55e;
+        }
+
+        .edge-chip.rejected {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            text-decoration: line-through;
+        }
+
+        /* Components display */
+        .components {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .component {
+            padding: 4px 12px;
+            border: 1px solid rgba(102, 126, 234, 0.4);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #a5b4fc;
+        }
+
+        /* Pseudocode */
+        .sidebar-code {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+
+        .sidebar-code .line {
+            padding: 2px 4px;
+            border-radius: 3px;
+            transition: background 0.3s;
+        }
+
+        .sidebar-code .line.active {
+            background: rgba(59, 130, 246, 0.25);
+            border-left: 2px solid #3b82f6;
+            padding-left: 8px;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn-reset {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-prev {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-next {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-auto {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-auto.playing {
+            background: #f59e0b;
+        }
+
+        .step-counter {
+            text-align: center;
+            color: #a5b4fc;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 850px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Kruskal's Algorithm</h1>
+            <p class="subtitle">Build the MST by sorting edges and merging components</p>
+        </header>
+
+        <div class="status-bar" id="status">
+            Click "Next Step" to begin Kruskal's algorithm
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="edgesAdded">0</div>
+                <div class="stat-label">Edges in MST</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="totalWeight">0</div>
+                <div class="stat-label">Total Weight</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="numComponents">6</div>
+                <div class="stat-label">Components</div>
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <div class="panel">
+                <h3>Graph</h3>
+                <svg id="graphSvg" viewBox="0 0 520 350"></svg>
+            </div>
+
+            <div class="panel">
+                <h3>Sorted Edges</h3>
+                <div class="edge-list" id="edgeList"></div>
+
+                <h3>Union-Find Components</h3>
+                <div class="components" id="components"></div>
+
+                <h3>Pseudocode</h3>
+                <div class="sidebar-code" id="pseudocode"></div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #6b7280"></div>
+                <span>Unprocessed</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #fbbf24"></div>
+                <span>Considering</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #22c55e"></div>
+                <span>In MST</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ef4444"></div>
+                <span>Rejected (cycle)</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">Reset</button>
+            <button class="btn-prev" id="prevBtn" onclick="prevStep()">← Previous</button>
+            <button class="btn-next" id="nextBtn" onclick="nextStep()">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+        </div>
+
+        <div class="step-counter" id="stepCounter"></div>
+    </div>
+
+    <script>
+        // ===== Graph Definition =====
+        const VERTICES = ['A', 'B', 'C', 'D', 'E', 'F'];
+        const POSITIONS = {
+            A: { x: 80, y: 80 },
+            B: { x: 260, y: 40 },
+            C: { x: 440, y: 80 },
+            D: { x: 440, y: 260 },
+            E: { x: 260, y: 300 },
+            F: { x: 80, y: 260 }
+        };
+        const ALL_EDGES = [
+            { u: 'A', v: 'B', w: 4 },
+            { u: 'A', v: 'F', w: 2 },
+            { u: 'B', v: 'C', w: 6 },
+            { u: 'B', v: 'F', w: 5 },
+            { u: 'C', v: 'D', w: 3 },
+            { u: 'C', v: 'E', w: 9 },
+            { u: 'D', v: 'E', w: 1 },
+            { u: 'D', v: 'F', w: 7 },
+            { u: 'E', v: 'F', w: 8 }
+        ];
+
+        const SORTED_EDGES = [...ALL_EDGES].sort((a, b) => a.w - b.w);
+
+        const CODE_LINES = [
+            'Kruskal(G):',
+            '  A = ∅',
+            '  for each v: Make-Set(v)',
+            '  sort edges by weight',
+            '  for (u,v) in sorted edges:',
+            '    if Find(u) ≠ Find(v):',
+            '      add (u,v) to MST',
+            '      Union(u, v)',
+            '    else: skip (cycle)',
+            '  return A'
+        ];
+
+        // ===== State =====
+        let snapshots = [];
+        let step = 0;
+        let autoPlay = false;
+        let autoInterval = null;
+
+        function edgeKey(u, v) { return [u, v].sort().join('-'); }
+
+        // ===== Build Snapshots =====
+        function buildSnapshots() {
+            snapshots = [];
+            const parent = {}, rank = {};
+            VERTICES.forEach(v => { parent[v] = v; rank[v] = 0; });
+
+            function find(x) {
+                if (parent[x] !== x) parent[x] = find(parent[x]);
+                return parent[x];
+            }
+
+            function union(x, y) {
+                const rx = find(x), ry = find(y);
+                if (rx === ry) return false;
+                if (rank[rx] < rank[ry]) parent[rx] = ry;
+                else if (rank[rx] > rank[ry]) parent[ry] = rx;
+                else { parent[ry] = rx; rank[rx]++; }
+                return true;
+            }
+
+            function getComponents() {
+                const comps = {};
+                VERTICES.forEach(v => {
+                    const r = find(v);
+                    if (!comps[r]) comps[r] = [];
+                    comps[r].push(v);
+                });
+                return Object.values(comps);
+            }
+
+            function snap(edgeStates, activeLine, msg, mstEdges, mstWeight, currentEdge) {
+                snapshots.push({
+                    edgeStates: { ...edgeStates },
+                    activeLine,
+                    msg,
+                    mstEdges: [...mstEdges],
+                    mstWeight,
+                    currentEdge,
+                    components: getComponents()
+                });
+            }
+
+            const edgeStates = {};
+            ALL_EDGES.forEach(e => edgeStates[edgeKey(e.u, e.v)] = 'unprocessed');
+            const mstEdges = [];
+            let mstWeight = 0;
+
+            // Step 0: init
+            snap(edgeStates, 0, 'Initialize: each vertex starts in its own component.', mstEdges, mstWeight, null);
+
+            // Step 1: make-set
+            snap(edgeStates, 2, 'Make-Set for each vertex. 6 singleton components.', mstEdges, mstWeight, null);
+
+            // Step 2: sort
+            snap(edgeStates, 3, `Sort edges by weight: ${SORTED_EDGES.map(e => `(${e.u},${e.v},${e.w})`).join(', ')}`, mstEdges, mstWeight, null);
+
+            // Process each edge: 2 steps each (consider, decide)
+            for (let i = 0; i < SORTED_EDGES.length; i++) {
+                const e = SORTED_EDGES[i];
+                const key = edgeKey(e.u, e.v);
+
+                // Consider
+                edgeStates[key] = 'considering';
+                snap(edgeStates, 5, `Considering edge (${e.u}, ${e.v}) with weight ${e.w}. Are ${e.u} and ${e.v} in different components?`, mstEdges, mstWeight, key);
+
+                // Decide
+                if (union(e.u, e.v)) {
+                    edgeStates[key] = 'added';
+                    mstEdges.push(e);
+                    mstWeight += e.w;
+                    snap(edgeStates, 7, `✓ ADD (${e.u}, ${e.v})! Different components merged. MST weight = ${mstWeight}.`, mstEdges, mstWeight, key);
+                } else {
+                    edgeStates[key] = 'rejected';
+                    snap(edgeStates, 8, `✗ REJECT (${e.u}, ${e.v}). Same component — adding it would create a cycle.`, mstEdges, mstWeight, key);
+                }
+
+                // Check completion
+                if (mstEdges.length === VERTICES.length - 1) {
+                    // Mark remaining as unprocessed (they won't be touched)
+                    snap(edgeStates, 9, `✅ MST complete! ${VERTICES.length - 1} edges, total weight = ${mstWeight}.`, mstEdges, mstWeight, null);
+                    break;
+                }
+            }
+        }
+
+        // ===== Render =====
+        function render() {
+            const s = snapshots[step];
+
+            // Status
+            document.getElementById('status').textContent = s.msg;
+            document.getElementById('stepCounter').textContent = `Step ${step + 1} of ${snapshots.length}`;
+
+            // Stats
+            document.getElementById('edgesAdded').textContent = s.mstEdges.length;
+            document.getElementById('totalWeight').textContent = s.mstWeight;
+            document.getElementById('numComponents').textContent = s.components.length;
+
+            // Buttons
+            document.getElementById('prevBtn').disabled = step === 0;
+            document.getElementById('nextBtn').disabled = step === snapshots.length - 1;
+
+            // Graph SVG
+            renderGraph(s);
+
+            // Edge list
+            renderEdgeList(s);
+
+            // Components
+            renderComponents(s);
+
+            // Pseudocode
+            renderCode(s.activeLine);
+        }
+
+        function renderGraph(s) {
+            const svg = document.getElementById('graphSvg');
+            let html = '';
+            const R = 24;
+
+            // Draw edges
+            ALL_EDGES.forEach(e => {
+                const key = edgeKey(e.u, e.v);
+                const p1 = POSITIONS[e.u], p2 = POSITIONS[e.v];
+                const state = s.edgeStates[key];
+
+                let color = '#4b5563';
+                let sw = 2;
+                let dashArray = '';
+                if (state === 'considering') { color = '#fbbf24'; sw = 3.5; }
+                else if (state === 'added') { color = '#22c55e'; sw = 3.5; }
+                else if (state === 'rejected') { color = '#ef4444'; sw = 2; dashArray = ' stroke-dasharray="6 4"'; }
+
+                html += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
+                    stroke="${color}" stroke-width="${sw}" stroke-linecap="round"${dashArray}/>`;
+
+                // Weight label
+                const mx = (p1.x + p2.x) / 2;
+                const my = (p1.y + p2.y) / 2;
+                // Offset label slightly
+                const dx = p2.x - p1.x, dy = p2.y - p1.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                const nx = -dy / dist * 16, ny = dx / dist * 16;
+
+                const tc = state === 'added' ? '#22c55e' : state === 'considering' ? '#fbbf24' : '#9ca3af';
+
+                html += `<rect x="${mx + nx - 12}" y="${my + ny - 10}" width="24" height="20" rx="4"
+                    fill="rgba(22, 33, 62, 0.9)" stroke="${tc}" stroke-width="0.5"/>`;
+                html += `<text x="${mx + nx}" y="${my + ny + 5}" text-anchor="middle"
+                    fill="${tc}" font-size="12" font-weight="700"
+                    font-family="'JetBrains Mono',monospace">${e.w}</text>`;
+            });
+
+            // Draw nodes
+            VERTICES.forEach(v => {
+                const p = POSITIONS[v];
+                // Determine if this node has any MST edge
+                const inMST = s.mstEdges.some(e => e.u === v || e.v === v);
+                const isCurrent = s.currentEdge && (
+                    ALL_EDGES.some(e => edgeKey(e.u, e.v) === s.currentEdge && (e.u === v || e.v === v))
+                );
+
+                let fill = 'rgba(107, 114, 128, 0.2)';
+                let stroke = '#6b7280';
+                let nsw = 2.5;
+
+                if (isCurrent) { fill = 'rgba(251, 191, 36, 0.25)'; stroke = '#fbbf24'; nsw = 3; }
+                else if (inMST) { fill = 'rgba(34, 197, 94, 0.15)'; stroke = '#22c55e'; nsw = 3; }
+
+                html += `<circle cx="${p.x}" cy="${p.y}" r="${R}"
+                    fill="${fill}" stroke="${stroke}" stroke-width="${nsw}"/>`;
+                html += `<text x="${p.x}" y="${p.y + 1}" text-anchor="middle"
+                    dominant-baseline="central" fill="#e5e5e5"
+                    font-size="15" font-weight="700">${v}</text>`;
+            });
+
+            svg.innerHTML = html;
+        }
+
+        function renderEdgeList(s) {
+            const el = document.getElementById('edgeList');
+            el.innerHTML = SORTED_EDGES.map(e => {
+                const key = edgeKey(e.u, e.v);
+                const state = s.edgeStates[key];
+                return `<div class="edge-chip ${state}">(${e.u},${e.v}):${e.w}</div>`;
+            }).join('');
+        }
+
+        function renderComponents(s) {
+            const el = document.getElementById('components');
+            el.innerHTML = s.components.map(comp =>
+                `<div class="component">{${comp.join(', ')}}</div>`
+            ).join('');
+        }
+
+        function renderCode(activeLine) {
+            const el = document.getElementById('pseudocode');
+            el.innerHTML = CODE_LINES.map((line, i) =>
+                `<div class="line${i === activeLine ? ' active' : ''}">${line}</div>`
+            ).join('');
+        }
+
+        // ===== Controls =====
+        function reset() {
+            step = 0;
+            stopAuto();
+            buildSnapshots();
+            render();
+        }
+
+        function prevStep() {
+            if (step > 0) { step--; render(); }
+        }
+
+        function nextStep() {
+            if (step < snapshots.length - 1) { step++; render(); }
+            else { stopAuto(); }
+        }
+
+        function toggleAuto() {
+            autoPlay = !autoPlay;
+            const btn = document.getElementById('autoBtn');
+            if (autoPlay) {
+                btn.textContent = 'Pause';
+                btn.classList.add('playing');
+                autoInterval = setInterval(() => {
+                    if (step >= snapshots.length - 1) stopAuto();
+                    else nextStep();
+                }, 1200);
+            } else { stopAuto(); }
+        }
+
+        function stopAuto() {
+            autoPlay = false;
+            clearInterval(autoInterval);
+            autoInterval = null;
+            const btn = document.getElementById('autoBtn');
+            btn.textContent = 'Auto Play';
+            btn.classList.remove('playing');
+        }
+
+        // ===== Keyboard =====
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextStep(); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
+            else if (e.key === 'r' || e.key === 'R') { reset(); }
+            else if (e.key === 'a' || e.key === 'A') { toggleAuto(); }
+        });
+
+        // ===== Init =====
+        buildSnapshots();
+        render();
+    </script>
+
+    <!-- REQUIRED: Presentation tools (laser, spotlight, draw) -->
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reading &amp; Practice - Lecture 05: Quicksort and Lower Bounds</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .solution {
+            display: none;
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 0;
+            font: inherit;
+            color: blue;
+            text-decoration: underline;
+        }
+
+        pre {
+            background: #f3f4f6;
+            padding: 10px 14px;
+            border-radius: 4px;
+            overflow-x: auto;
+            line-height: 1.45;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 10px 0;
+            background: #fff;
+        }
+
+        th,
+        td {
+            border: 1px solid #d1d5db;
+            padding: 5px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #ecfdf5;
+        }
+    </style>
+    <script>
+        function toggle(id, button) {
+            var x = document.getElementById(id);
+            var show = x.style.display !== "block";
+            x.style.display = show ? "block" : "none";
+            button.textContent = show ? "Hide Answer" : "Show Answer";
+        }
+    </script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            options: { ignoreHtmlClass: 'no-math' }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 5: Quicksort &amp; Limits</a></nav>
+    <h1>Lecture 05: Reading &amp; Practice</h1>
+    <h2>What to Read</h2>
+    <p>Textbook: <em>Introduction to Algorithms</em>, 4th edition (Cormen, Leiserson, Rivest, Stein).</p>
+    <ul>
+        <li>Chapter 7: quicksort. Section 7.1 for partition, Section 7.2 for good and bad splits, and the section on the randomized version</li>
+        <li>Section 8.1: lower bounds for sorting</li>
+        <li>Sections 8.2 and 8.3: counting sort and radix sort</li>
+        <li>Chapter 9: the section on selection in expected linear time (QuickSelect)</li>
+    </ul>
+    <h2>Practice Problems</h2>
+    <p>The problems get harder. Try each one on paper before you open the answer.</p>
+
+    <div class="problem">
+        <h3>1. Partition by Hand</h3>
+        <p>Run Lomuto partition on $[2, 7, 1, 8, 3]$. Give the array and the returned index (1-indexed).</p>
+        <button type="button" class="show-btn" onclick="toggle('sol1', this)">Show Answer</button>
+        <div id="sol1" class="solution">
+            <p>Pivot 3. 2 stays in front ($i = 1$), 1 is swapped with 7 ($i = 2$), then the pivot is swapped with $A[3]$.</p>
+            <p><code>[2, 1, 3, 8, 7]</code>, return $q = 3$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>2. All Elements Equal</h3>
+        <p>What does Lomuto partition return for $[4, 4, 4, 4]$? What is the running time of Quicksort on $n$ equal elements?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol2', this)">Show Answer</button>
+        <div id="sol2" class="solution">
+            <p>Every element is $\le 4$, so $q = 4$. The split is 3 and 0.</p>
+            <p>This happens in every call: $\Theta(n^2)$, even with a random pivot.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>3. Can 4 Comparisons Be Enough?</h3>
+        <p>Can a comparison sort handle every input of 4 numbers with 4 comparisons?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol3', this)">Show Answer</button>
+        <div id="sol3" class="solution">
+            <p><strong>No.</strong> $2^4 = 16 \lt 24 = 4!$. At least 5 comparisons are needed, since $2^5 = 32 \ge 24$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>4. Choose a Sort</h3>
+        <p>You must sort one million exam scores. Every score is a whole number from 0 to 100. Which algorithm would you use, and why?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol4', this)">Show Answer</button>
+        <div id="sol4" class="solution">
+            <p><strong>Counting sort.</strong> There are only 101 possible values, so the time is $\Theta(n + 101) = \Theta(n)$. A comparison sort needs about $n \log n \approx 20$ million steps.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>5. Radix Sort</h3>
+        <p>Sort $[431, 127, 921, 327, 421]$ with radix sort. Show the list after each pass.</p>
+        <button type="button" class="show-btn" onclick="toggle('sol5', this)">Show Answer</button>
+        <div id="sol5" class="solution">
+            <p>Last digit: 431, 921, 421, 127, 327</p>
+            <p>Middle digit: 921, 421, 127, 327, 431</p>
+            <p>First digit: 127, 327, 421, 431, 921</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>6. Uneven but Good</h3>
+        <p>Every split is 25% / 75%. About how deep is the recursion for $n = 4096$? Is the running time still $\Theta(n \log n)$?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol6', this)">Show Answer</button>
+        <div id="sol6" class="solution">
+            <p>The larger part shrinks by the factor $\frac34$: $\log_{4/3} 4096 \approx 28.9$, so about 29 levels. An even split has 12.</p>
+            <p>Yes. A level costs at most $n$, and $\log_{4/3} n \approx 2.4 \log n$ is only a constant factor larger.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>7. Find the Bug</h3>
+        <p>A student uses Lomuto partition, but makes the recursive calls on $(p, q)$ and $(q+1, r)$ instead of $(p, q-1)$ and $(q+1, r)$. What happens on $A = [1, 2]$?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol7', this)">Show Answer</button>
+        <div id="sol7" class="solution">
+            <p>The pivot 2 is the largest element, so $q = 2$. The first call is on $(1, 2)$ again, the same problem. <strong>It never ends.</strong></p>
+            <p>The pivot must be left out, so that every call is on a smaller part.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>8. Challenge</h3>
+        <p>Your QuickSelect always finds the exact median as pivot, using $n$ steps to find it and $n$ steps to partition. What is its running time? What would Quicksort need with the same pivots?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol8', this)">Show Answer</button>
+        <div id="sol8" class="solution">
+            <p>QuickSelect: $T(n) = T(n/2) + 2n$, so $2n + n + \frac n2 + \dots \lt 4n$: $\Theta(n)$.</p>
+            <p>Quicksort: $T(n) = 2T(n/2) + 2n = \Theta(n \log n)$. The difference is one recursive call against two.</p>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

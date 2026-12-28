@@ -1,0 +1,157 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.320
+An electric car needs energy on most roads.
+
+00:00:03.360 --> 00:00:06.560
+But downhill, it gains some energy.
+
+00:00:06.600 --> 00:00:10.900
+So a cost can be negative, like this minus one.
+
+00:00:10.940 --> 00:00:15.052
+What is the cheapest way from the start, s, to every other node?
+
+00:00:15.092 --> 00:00:19.992
+For every node, we keep an estimate: the best cost found so far.
+
+00:00:20.032 --> 00:00:24.092
+It is zero for s, and infinity for the others.
+
+00:00:24.132 --> 00:00:30.152
+To relax an edge, take the estimate at its start, and add the cost.
+
+00:00:30.192 --> 00:00:35.896
+If the sum is smaller than the estimate at its end, write the sum there.
+
+00:00:35.936 --> 00:00:37.876
+Which edge should come first?
+
+00:00:37.916 --> 00:00:40.016
+Bellman-Ford does not choose.
+
+00:00:40.056 --> 00:00:43.016
+It relaxes every edge once, in any order.
+
+00:00:43.056 --> 00:00:44.336
+That is one round.
+
+00:00:44.376 --> 00:00:46.296
+Then it does the same again.
+
+00:00:46.336 --> 00:00:47.916
+How many rounds do we need?
+
+00:00:47.956 --> 00:00:51.372
+Let us try an unlucky order, from the back to the front.
+
+00:00:51.412 --> 00:00:52.192
+Round one.
+
+00:00:52.232 --> 00:00:53.452
+From B to C.
+
+00:00:53.492 --> 00:00:56.752
+The estimate of B is still infinity, so nothing changes.
+
+00:00:56.792 --> 00:00:57.912
+From A to B.
+
+00:00:57.952 --> 00:00:59.852
+Again, nothing.
+
+00:00:59.892 --> 00:01:01.592
+From s to A.
+
+00:01:01.632 --> 00:01:03.890
+Zero plus two is two.
+
+00:01:03.930 --> 00:01:04.850
+Round two.
+
+00:01:04.890 --> 00:01:07.470
+From B to C, still nothing.
+
+00:01:07.510 --> 00:01:09.370
+From A to B.
+
+00:01:09.410 --> 00:01:11.130
+Two plus three is five.
+
+00:01:11.170 --> 00:01:14.030
+From s to A, nothing new.
+
+00:01:14.528 --> 00:01:15.308
+Round three.
+
+00:01:15.348 --> 00:01:16.748
+From B to C.
+
+00:01:16.788 --> 00:01:18.528
+Five minus one is four.
+
+00:01:18.568 --> 00:01:21.168
+The other two edges change nothing.
+
+00:01:21.208 --> 00:01:22.808
+Now every number is right.
+
+00:01:22.848 --> 00:01:26.440
+Each round has fixed one more edge of the path.
+
+00:01:26.480 --> 00:01:28.420
+This path has three edges.
+
+00:01:28.460 --> 00:01:34.800
+With four nodes, a path cannot need more, because it does not help to visit a node twice.
+
+00:01:34.840 --> 00:01:38.700
+So with V nodes, V minus one rounds are enough.
+
+00:01:38.740 --> 00:01:41.360
+Each round relaxes all E edges.
+
+00:01:41.400 --> 00:01:46.248
+So the time is big O of V times E.
+
+00:01:46.288 --> 00:01:49.048
+But can it help to visit a node twice?
+
+00:01:49.088 --> 00:01:53.968
+Let us add an edge from C back to A, with cost minus three.
+
+00:01:54.008 --> 00:01:58.368
+One lap costs three, minus one, minus three.
+
+00:01:58.408 --> 00:02:00.268
+That is minus one.
+
+00:02:00.308 --> 00:02:05.328
+So every lap makes the path cheaper, and there is no cheapest path at all.
+
+00:02:05.368 --> 00:02:07.188
+Bellman-Ford can find this out.
+
+00:02:07.228 --> 00:02:10.408
+Here are the three rounds again, with the new edge.
+
+00:02:10.448 --> 00:02:12.388
+Now we try one more round.
+
+00:02:12.428 --> 00:02:16.528
+One plus three is four, so B still gets smaller.
+
+00:02:16.568 --> 00:02:23.193
+After V minus one rounds, this can only mean one thing: there is a negative cycle.
+
+00:02:23.233 --> 00:02:24.153
+So remember.
+
+00:02:24.193 --> 00:02:27.293
+Relax every edge, V minus one times.
+
+00:02:27.333 --> 00:02:29.513
+Then try one more round.
+
+00:02:29.553 --> 00:02:34.793
+If a number still gets smaller, we can reach a negative cycle from the start.

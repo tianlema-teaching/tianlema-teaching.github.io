@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MCTS on tic-tac-toe, one simulation at a time</title>
+<style>
+:root{
+  --paper:#F4F6FA; --surface:#FFFFFF; --surface-2:#EDF0F6; --ink:#18213A; --muted:#566077; --line:#D5DBE6; --grid:rgba(24,33,58,.05);
+  --x:#18213A; --o:#C0362C;
+  --sel:#2F6FDE; --exp:#13855A; --roll:#AD6700; --back:#7448CC;
+  --sel-soft:rgba(47,111,222,.12); --exp-soft:rgba(19,133,90,.12); --roll-soft:rgba(173,103,0,.13); --back-soft:rgba(116,72,204,.12);
+  --on-accent:#FFFFFF;
+  --heat:47,111,222;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1320; --surface:#161B2B; --surface-2:#1E2439; --ink:#E7EAF3; --muted:#9CA5BB; --line:#2C334A; --grid:rgba(255,255,255,.035);
+    --x:#E7EAF3; --o:#FF7B70;
+    --sel:#7BA7FF; --exp:#43C891; --roll:#F2A93B; --back:#B092FF;
+    --sel-soft:rgba(123,167,255,.17); --exp-soft:rgba(67,200,145,.16); --roll-soft:rgba(242,169,59,.16); --back-soft:rgba(176,146,255,.17);
+    --on-accent:#0F1320;
+    --heat:123,167,255;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1320; --surface:#161B2B; --surface-2:#1E2439; --ink:#E7EAF3; --muted:#9CA5BB; --line:#2C334A; --grid:rgba(255,255,255,.035);
+  --x:#E7EAF3; --o:#FF7B70;
+  --sel:#7BA7FF; --exp:#43C891; --roll:#F2A93B; --back:#B092FF;
+  --sel-soft:rgba(123,167,255,.17); --exp-soft:rgba(67,200,145,.16); --roll-soft:rgba(242,169,59,.16); --back-soft:rgba(176,146,255,.17);
+  --on-accent:#0F1320;
+  --heat:123,167,255;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*,*::before,*::after{box-sizing:inherit;}
+body{
+  margin:0; color:var(--ink); background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px; line-height:1.5;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 56px;}
+header h1{font-size:clamp(1.6rem,3.4vw,2.35rem);line-height:1.12;margin:0 0 8px;letter-spacing:-.01em;}
+header p{margin:0;color:var(--muted);max-width:74ch;}
+
+/* Phase strip */
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);}
+.phase{padding:14px 16px;border-right:1px solid var(--line);transition:background-color .25s,color .25s;}
+.phase:last-child{border-right:none;}
+.phase[data-k="select"]{--c:var(--sel);--soft:var(--sel-soft);}
+.phase[data-k="expand"]{--c:var(--exp);--soft:var(--exp-soft);}
+.phase[data-k="rollout"]{--c:var(--roll);--soft:var(--roll-soft);}
+.phase[data-k="backup"]{--c:var(--back);--soft:var(--back-soft);}
+.ph-title{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;}
+.ph-num{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:.9rem;border:2px solid var(--c);color:var(--c);flex:none;}
+.phase p{margin:6px 0 0;font-size:.9rem;color:var(--muted);}
+.phase.done{background:var(--soft);}
+.phase.active{background:var(--c);color:var(--on-accent);}
+.phase.active p{color:var(--on-accent);opacity:.9;}
+.phase.active .ph-num{background:var(--on-accent);border-color:var(--on-accent);color:var(--c);}
+@media (max-width:760px){
+  .phases{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .phase:nth-child(2){border-right:none;}
+  .phase:nth-child(-n+2){border-bottom:1px solid var(--line);}
+}
+
+/* Layout */
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start;}
+.col{display:grid;gap:20px;min-width:0;}
+@media (max-width:920px){.main{grid-template-columns:minmax(0,1fr);}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px;min-width:0;}
+.panel h2{font-size:1.2rem;margin:0 0 4px;}
+.panel h3{font-size:1rem;margin:0 0 8px;}
+.sub{color:var(--muted);margin:0 0 12px;font-size:.95rem;}
+.hint{color:var(--muted);font-size:.88rem;margin:10px 0 0;}
+.wide{margin-top:20px;}
+
+/* Breadcrumb */
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:.9rem;}
+.crumb{font:inherit;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:3px 10px;border-radius:999px;cursor:pointer;}
+.crumb[aria-current="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink);cursor:default;}
+.crumbs .sep{color:var(--muted);}
+
+/* Main board */
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto;aspect-ratio:1/1;background:var(--line);padding:6px;border-radius:12px;}
+.cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--surface);border:none;border-radius:8px;color:var(--ink);font:inherit;padding:6px 4px;min-width:0;font-variant-numeric:tabular-nums;}
+.cell .idx{position:absolute;top:4px;left:8px;font-size:.74rem;color:var(--muted);}
+.cell .mark{font-size:clamp(2.3rem,8vw,3.6rem);font-weight:700;line-height:1;}
+.mark.x{color:var(--x);} .mark.o{color:var(--o);}
+.cell.child{cursor:pointer;background:linear-gradient(rgba(var(--heat),var(--a,0)),rgba(var(--heat),var(--a,0))),var(--surface);}
+.cell.child:hover{box-shadow:inset 0 0 0 2px var(--muted);}
+.cell.child:focus-visible{outline:3px solid var(--ink);outline-offset:2px;}
+.cell .n{font-weight:700;font-size:clamp(.9rem,2.6vw,1.1rem);}
+.cell .q,.cell .u{font-size:clamp(.72rem,2vw,.84rem);color:var(--muted);}
+.cell.untried .n{font-weight:400;color:var(--muted);font-size:.85rem;font-style:italic;}
+.cell.next{box-shadow:inset 0 0 0 3px var(--sel);}
+.cell.next::after{content:"next pick";position:absolute;bottom:5px;right:6px;font-size:.68rem;background:var(--sel);color:var(--on-accent);padding:0 6px;border-radius:999px;}
+.cell.onpath-sel::before,.cell.onpath-exp::before{content:"";position:absolute;inset:7px;border-radius:5px;border:2px dashed var(--pc);pointer-events:none;}
+.cell.onpath-sel{--pc:var(--sel);} .cell.onpath-exp{--pc:var(--exp);}
+.gameover{text-align:center;margin:10px 0 0;font-weight:700;}
+
+/* Formula + table */
+.formula{background:var(--surface-2);border-radius:10px;padding:12px 14px;margin:16px 0 12px;overflow-x:auto;}
+.formula .eq{font-size:1.08rem;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.frac{display:inline-flex;flex-direction:column;align-items:center;font-size:.92rem;line-height:1.2;}
+.frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px;}
+.radical{display:inline-flex;align-items:center;}
+.radical .rad{font-size:1.5rem;line-height:1;}
+.radical .under{border-top:1.5px solid currentColor;padding:2px 2px 0;}
+.formula p{margin:8px 0 0;font-size:.9rem;color:var(--muted);}
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem;}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;}
+th{font-weight:700;color:var(--muted);font-size:.84rem;}
+th:first-child,td:first-child{text-align:left;}
+td.note{text-align:left;color:var(--muted);font-style:italic;white-space:normal;}
+tr.isnext td{background:var(--sel-soft);}
+.bar{height:8px;width:80px;background:var(--surface-2);border-radius:4px;position:relative;display:inline-block;vertical-align:middle;}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--sel);border-radius:4px;}
+
+/* Controls */
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;}
+.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;}
+.btn:hover:not(:disabled){background:var(--surface-2);}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.crumb:focus-visible,.pos-board button:focus-visible{outline:3px solid var(--sel);outline-offset:2px;}
+.btn.primary{background:var(--sel);border-color:var(--sel);color:var(--on-accent);}
+.btn.primary:hover:not(:disabled){filter:brightness(1.07);background:var(--sel);}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin:16px 0 4px;font-variant-numeric:tabular-nums;}
+.stats div{min-width:0;}
+.stats b{display:block;font-size:1.35rem;line-height:1.2;}
+.stats span{color:var(--muted);font-size:.85rem;}
+.slider{margin:16px 0 0;}
+.slider label{display:block;font-size:.95rem;margin-bottom:4px;}
+.slider input{width:100%;accent-color:var(--sel);}
+hr{border:none;border-top:1px solid var(--line);margin:18px 0;}
+.setup{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;}
+.pos-board{display:grid;grid-template-columns:repeat(3,42px);gap:3px;background:var(--line);padding:3px;border-radius:8px;}
+.pos-board button{width:42px;height:42px;border:none;border-radius:5px;background:var(--surface);font:inherit;font-weight:700;font-size:1.35rem;cursor:pointer;color:var(--ink);}
+.pos-board button.o{color:var(--o);}
+.pos-board button:disabled{cursor:default;}
+.setup-side{display:grid;gap:10px;min-width:0;flex:1 1 180px;}
+.setup-side p{margin:0;font-weight:700;}
+select{font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%;}
+
+/* Simulation detail */
+.step{border-left:4px solid var(--c);padding:2px 0 2px 14px;margin:0 0 18px;}
+.step:last-child{margin-bottom:0;}
+.step h3{color:var(--c);margin:0 0 4px;font-size:1.02rem;}
+.step p{margin:0 0 8px;}
+.step.waiting{opacity:.45;}
+.step[data-k="select"]{--c:var(--sel);} .step[data-k="expand"]{--c:var(--exp);}
+.step[data-k="rollout"]{--c:var(--roll);} .step[data-k="backup"]{--c:var(--back);}
+.levels{margin:0 0 8px;padding-left:20px;}
+.levels li{margin-bottom:4px;}
+details{margin:4px 0 8px;font-size:.9rem;}
+summary{cursor:pointer;color:var(--muted);}
+.pathrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 4px;}
+.pathrow .arrow{color:var(--muted);font-size:.9rem;}
+.mini{display:inline-grid;grid-template-columns:repeat(3,18px);gap:2px;background:var(--line);padding:2px;border-radius:5px;}
+.mini span{width:18px;height:18px;background:var(--surface);display:grid;place-items:center;font-size:.72rem;font-weight:700;border-radius:2px;position:relative;}
+.mini span.o{color:var(--o);}
+.mini span.hl-sel{background:var(--sel);color:var(--on-accent);}
+.mini span.hl-exp{background:var(--exp);color:var(--on-accent);}
+.mini span.r{color:var(--roll);}
+.mini span.win{box-shadow:inset 0 0 0 2px var(--ink);}
+.mini.big{grid-template-columns:repeat(3,38px);gap:3px;padding:3px;}
+.mini.big span{width:38px;height:38px;font-size:1.1rem;border-radius:4px;}
+.mini.big span sub{position:absolute;right:3px;bottom:1px;font-size:.62rem;color:var(--roll);font-weight:700;}
+.rollrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+.legend-inline{font-size:.86rem;color:var(--muted);}
+.legend-inline .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle;}
+
+/* Chart */
+.chart-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+.toggle button{font:inherit;border:none;background:var(--surface);color:var(--ink);padding:6px 12px;cursor:pointer;}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--surface);font-weight:700;}
+.chart-box{overflow-x:auto;}
+#chart{width:100%;min-width:520px;height:auto;display:block;}
+#chart text{fill:var(--muted);font-family:inherit;font-size:12px;}
+#chart .gridline{stroke:var(--line);}
+#chart .ref{stroke:var(--muted);stroke-dasharray:5 5;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:.88rem;font-variant-numeric:tabular-nums;}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block;}
+
+.try ol{margin:6px 0 0;padding-left:22px;max-width:80ch;}
+.try li{margin-bottom:8px;}
+.foot{color:var(--muted);font-size:.88rem;margin-top:22px;max-width:80ch;}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+@media (prefers-reduced-motion: reduce){.phase{transition:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Monte Carlo tree search, one simulation at a time</h1>
+    <p>Vanilla MCTS (UCT selection, random rollouts) searching tic-tac-toe. Step through the four phases of a single simulation, or run thousands and watch the statistics settle.</p>
+  </header>
+
+  <div class="phases" id="phases" aria-live="polite">
+    <div class="phase" data-k="select"><div class="ph-title"><span class="ph-num">1</span>Selection</div><p>Walk down the tree, taking the child with the highest UCT score each time.</p></div>
+    <div class="phase" data-k="expand"><div class="ph-title"><span class="ph-num">2</span>Expansion</div><p>Add one untried move to the tree as a new node.</p></div>
+    <div class="phase" data-k="rollout"><div class="ph-title"><span class="ph-num">3</span>Rollout</div><p>Play random moves from the new node until the game ends.</p></div>
+    <div class="phase" data-k="backup"><div class="ph-title"><span class="ph-num">4</span>Backup</div><p>Add the result to N and W on every node along the path.</p></div>
+  </div>
+
+  <div class="main">
+    <section class="panel" aria-labelledby="treeTitle">
+      <h2 id="treeTitle">Search tree</h2>
+      <p class="sub" id="viewInfo"></p>
+      <nav class="crumbs" id="crumbs" aria-label="Path from the root"></nav>
+      <div class="board" id="board"></div>
+      <p class="gameover" id="gameover" hidden></p>
+      <p class="hint">Darker shading means more visits. Click a move to open that node and see its own children.</p>
+      <div class="formula" id="formula"></div>
+      <div class="tbl-wrap"><table id="tbl"></table></div>
+    </section>
+
+    <div class="col">
+      <section class="panel" aria-labelledby="ctlTitle">
+        <h2 id="ctlTitle">Run the search</h2>
+        <div class="btnrow">
+          <button class="btn primary" id="stepBtn" type="button">Next phase</button>
+          <button class="btn" data-run="1" type="button">+1 simulation</button>
+          <button class="btn" data-run="10" type="button">+10</button>
+          <button class="btn" data-run="100" type="button">+100</button>
+          <button class="btn" data-run="1000" type="button">+1,000</button>
+          <button class="btn" data-run="10000" type="button">+10,000</button>
+          <button class="btn" data-run="100000" type="button">+100,000</button>
+        </div>
+        <p class="hint">Press the right arrow key to advance one phase.</p>
+        <div class="stats" id="stats"></div>
+        <div class="slider">
+          <label for="cSlider">Exploration constant c = <b id="cVal">1.41</b></label>
+          <input type="range" id="cSlider" min="0" max="3" step="0.01" value="1.41">
+        </div>
+        <div class="btnrow" style="margin-top:12px">
+          <button class="btn" id="resetBtn" type="button">Clear the tree</button>
+        </div>
+        <hr>
+        <h3>Starting position</h3>
+        <div class="setup">
+          <div class="pos-board" id="posBoard" aria-label="Starting position, click an empty square to place the next mark"></div>
+          <div class="setup-side">
+            <p id="posInfo"></p>
+            <select id="preset" aria-label="Load a preset position">
+              <option value="custom">Load a position…</option>
+              <option value="empty">Empty board</option>
+              <option value="win">X can win right now</option>
+              <option value="block">O must block</option>
+              <option value="corner">O answers a corner opening</option>
+              <option value="fork">X can make a fork</option>
+            </select>
+            <div class="btnrow">
+              <button class="btn" id="undoBtn" type="button">Undo</button>
+              <button class="btn" id="clearBtn" type="button">Clear board</button>
+            </div>
+            <button class="btn" id="playBtn" type="button">Play the most-visited move</button>
+          </div>
+        </div>
+        <p class="hint">Changing the position throws the tree away and starts a new one, just as MCTS does before every real move.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="detailTitle">
+        <h2 id="detailTitle">This simulation</h2>
+        <div id="detail"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel wide" aria-labelledby="chartTitle">
+    <div class="chart-head">
+      <div>
+        <h2 id="chartTitle">How the root's moves change over time</h2>
+        <p class="sub" id="chartSub"></p>
+      </div>
+      <div class="toggle" role="group" aria-label="Chart metric">
+        <button type="button" id="modeQ" aria-pressed="true">Value Q</button>
+        <button type="button" id="modeShare" aria-pressed="false">Share of visits</button>
+      </div>
+    </div>
+    <div class="chart-box"><svg id="chart" viewBox="0 0 800 270" role="img" aria-label="Chart of root move statistics over simulations"></svg></div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="panel wide try" aria-labelledby="tryTitle">
+    <h2 id="tryTitle">Things to try</h2>
+    <ol>
+      <li>On the empty board, run 100 simulations, then 10,000, then +100,000 twice. The numbers move from run to run, but the pattern is stable (measured over several runs with the same rules): after 100 simulations the best-looking opening has Q around 0.8; after 10,000 the center is the most-visited move and has Q around 0.74; after 200,000 Q has drifted down to about 0.56. Q is an average over all past simulations and random rollouts defend badly, so it falls only slowly as the tree learns O's best replies (a draw is worth 0.5). The center becomes the most-visited move long before the values settle.</li>
+      <li>Load <em>X can win right now</em>. The winning move (cell 3) takes over the visits almost immediately, because every simulation through it is an instant win. Then load <em>X can make a fork</em>: two moves win by force (cells 4 and 7), and the visits split between them.</li>
+      <li>Load <em>O answers a corner opening</em>. Only one reply for O avoids a forced loss: the center, cell 5. Count how many simulations it takes before cell 5 becomes the most-visited move (in our runs anywhere from about a dozen to over a thousand, typically about 300). The losing replies only reveal themselves once the tree is deep enough to find X's winning follow-up.</li>
+      <li>Set c to 0, clear the tree, and run 1,000 on the empty board. With no exploration bonus, the search keeps revisiting whatever got lucky early: in our runs the top move usually took over 90 percent of the visits (51 to 99 percent over 30 runs) and some moves were tried only once. Then try c = 3: visits spread almost evenly, the top move taking at most 18 percent (an even split is 11 percent).</li>
+      <li>Step through one simulation phase by phase, then click cells on the big board to walk down the exact path it took. The dashed outline marks the move this simulation chose at each node.</li>
+    </ol>
+  </section>
+
+  <p class="foot">Rewards are 1 for a win, 0.5 for a draw and 0 for a loss, always counted for the player who made the move into a node. So Q for a move is that mover's average result, and UCT at any node compares moves from the point of view of the player choosing there. The final move choice is the root child with the most visits.</p>
+</div>
+
+<script>
+// ==LOGIC START==
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function winner(b){
+  for(const [a,c,d] of LINES){ if(b[a] && b[a]===b[c] && b[a]===b[d]) return b[a]; }
+  return b.includes(0) ? null : 0;   // 1 = X wins, 2 = O wins, 0 = draw, null = still playing
+}
+function winCells(b){
+  for(const L of LINES){ const [a,c,d]=L; if(b[a] && b[a]===b[c] && b[a]===b[d]) return L; }
+  return [];
+}
+function legal(b){ const m=[]; for(let i=0;i<9;i++) if(!b[i]) m.push(i); return m; }
+function sideToMove(b){ let x=0,o=0; for(const v of b){ if(v===1)x++; else if(v===2)o++; } return x===o?1:2; }
+
+class Node{
+  constructor(board,toMove,parent=null,move=null){
+    this.board=board; this.toMove=toMove; this.parent=parent; this.move=move;
+    this.mover=3-toMove;                // the player who made the move into this node
+    this.result=winner(board);
+    this.untried=this.result===null?legal(board):[];
+    this.children=[]; this.N=0; this.W=0;
+  }
+  get Q(){ return this.N ? this.W/this.N : NaN; }
+  childAt(m){ return this.children.find(c=>c.move===m) || null; }
+  depth(){ let d=0,n=this; while(n.parent){d++;n=n.parent;} return d; }
+}
+function rewardFor(result,player){ return result===0 ? 0.5 : (result===player ? 1 : 0); }
+function uctParts(child,parentN,c){
+  const q=child.W/child.N;
+  const e=c*Math.sqrt(Math.log(parentN)/child.N);
+  return {q,e,total:q+e};
+}
+
+// 1. Selection: descend while the node is fully expanded and not terminal
+function select(root,c,rng){
+  const path=[root], steps=[]; let node=root;
+  while(node.result===null && node.untried.length===0 && node.children.length>0){
+    const parentN=node.N;
+    const scored=node.children.map(ch=>{ const p=uctParts(ch,parentN,c); return {move:ch.move,n:ch.N,w:ch.W,q:p.q,e:p.e,total:p.total,child:ch}; });
+    let best=-Infinity, cands=[];
+    for(const s of scored){
+      if(s.total>best+1e-12){ best=s.total; cands=[s]; }
+      else if(Math.abs(s.total-best)<=1e-12){ cands.push(s); }
+    }
+    const pick=cands[Math.floor(rng()*cands.length)];
+    steps.push({toMove:node.toMove,parentN,scored:scored.map(({child,...r})=>r),picked:pick.move,q:pick.q,e:pick.e,total:pick.total,ties:cands.length});
+    node=pick.child; path.push(node);
+  }
+  return {path,leaf:node,steps};
+}
+// 2. Expansion: add one random untried move (none if the leaf is a finished game)
+function expand(leaf,rng){
+  if(leaf.result!==null) return null;
+  const untriedBefore=leaf.untried.slice().sort((a,b)=>a-b);
+  const i=Math.floor(rng()*leaf.untried.length);
+  const m=leaf.untried.splice(i,1)[0];
+  const b=leaf.board.slice(); b[m]=leaf.toMove;
+  const child=new Node(b,3-leaf.toMove,leaf,m);
+  leaf.children.push(child);
+  return {child,untriedBefore,move:m};
+}
+// 3. Rollout: uniformly random moves to the end of the game
+function rollout(node,rng){
+  const b=node.board.slice(); let p=node.toMove; const moves=[];
+  let r=winner(b);
+  while(r===null){
+    const L=legal(b); const m=L[Math.floor(rng()*L.length)];
+    b[m]=p; moves.push({move:m,player:p}); p=3-p; r=winner(b);
+  }
+  return {moves,result:r,finalBoard:b,startBoard:node.board.slice()};
+}
+// 4. Backup: N += 1 and W += reward (from the mover's point of view) along the path
+function backup(path,result){
+  return path.map(n=>{
+    const reward=rewardFor(result,n.mover);
+    const before={N:n.N,W:n.W};
+    n.N+=1; n.W+=reward;
+    return {node:n,reward,before,after:{N:n.N,W:n.W}};
+  });
+}
+function simulate(root,c,rng){
+  const sel=select(root,c,rng);
+  const exp=expand(sel.leaf,rng);
+  const path=exp?[...sel.path,exp.child]:sel.path;
+  const ro=rollout(path[path.length-1],rng);
+  const bu=backup(path,ro.result);
+  return {sel,exp,ro,bu,path};
+}
+// ==LOGIC END==
+
+const $=s=>document.querySelector(s);
+const P=v=>v===1?'X':'O';
+const fmt=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'—';
+const cellName=i=>`cell ${i+1}`;
+const resultText=r=>r===0?'draw':`${P(r)} wins`;
+const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const PRESETS={
+  empty:[0,0,0,0,0,0,0,0,0],
+  win:[1,1,0,2,2,0,0,0,0],
+  block:[1,1,0,0,2,0,0,0,0],
+  corner:[1,0,0,0,0,0,0,0,0],
+  fork:[1,2,0,0,1,0,0,0,2]
+};
+
+const S={
+  rootBoard:PRESETS.empty.slice(), posStack:[],
+  root:null, view:null, c:1.41,
+  sims:0, nodes:1, cur:null, history:[], running:false, chartMode:'q'
+};
+
+function rebuild(){
+  S.root=new Node(S.rootBoard.slice(),sideToMove(S.rootBoard));
+  S.view=S.root; S.sims=0; S.nodes=1; S.cur=null; S.history=[];
+  snapshot(); renderAll();
+}
+function snapshot(){
+  const q=Array(9).fill(null), n=Array(9).fill(0);
+  for(const c of S.root.children){ if(c.N>0){ q[c.move]=c.W/c.N; n[c.move]=c.N; } }
+  S.history.push({t:S.sims,q,n});
+}
+function maybeSnapshot(){
+  const t=S.sims;
+  if(t<=100 || (t<=2000 && t%10===0) || (t<=20000 && t%100===0) || t%1000===0) snapshot();
+}
+
+// Advance the step-by-step simulation by one phase
+function advance(){
+  const cur=S.cur;
+  if(!cur || cur.phase==='backup'){
+    const sel=select(S.root,S.c,Math.random);
+    S.cur={phase:'select',sel,exp:null,ro:null,bu:null,path:sel.path,simNo:S.sims+1,batch:false};
+  } else if(cur.phase==='select'){
+    const exp=expand(cur.sel.leaf,Math.random);
+    cur.exp=exp; if(exp){ cur.path=[...cur.sel.path,exp.child]; S.nodes++; }
+    cur.phase='expand';
+  } else if(cur.phase==='expand'){
+    cur.ro=rollout(cur.path[cur.path.length-1],Math.random);
+    cur.phase='rollout';
+  } else if(cur.phase==='rollout'){
+    cur.bu=backup(cur.path,cur.ro.result);
+    cur.phase='backup'; S.sims++; maybeSnapshot();
+  }
+}
+function stepPhase(){
+  if(S.running || S.root.result!==null) return;
+  advance(); renderAll();
+}
+function finishPending(){ while(S.cur && S.cur.phase!=='backup') advance(); }
+
+function runSims(n){
+  if(S.running || S.root.result!==null) return;
+  finishPending();
+  const runOne=()=>{
+    const rec=simulate(S.root,S.c,Math.random);
+    if(rec.exp) S.nodes++;
+    S.sims++; rec.phase='backup'; rec.simNo=S.sims; rec.batch=n>1; S.cur=rec; maybeSnapshot();
+  };
+  if(n===1 || reduceMotion){ for(let i=0;i<n;i++) runOne(); renderAll(); return; }
+  S.running=true; renderAll();
+  let left=n; const chunk=Math.max(1,Math.ceil(n/45));
+  const frame=()=>{
+    const k=Math.min(chunk,left);
+    for(let i=0;i<k;i++) runOne();
+    left-=k;
+    if(left>0){ renderAll(); requestAnimationFrame(frame); }
+    else { S.running=false; renderAll(); }
+  };
+  requestAnimationFrame(frame);
+}
+
+function nextPickOf(v){
+  if(v.result!==null || v.untried.length>0 || v.children.length===0) return null;
+  if(v.children.some(c=>c.N===0)) return null;
+  let best=null, bt=-Infinity;
+  for(const c of v.children){ const t=uctParts(c,v.N,S.c).total; if(t>bt){bt=t;best=c;} }
+  return best;
+}
+function pathEdgeAt(v){
+  const cur=S.cur; if(!cur) return null;
+  const idx=cur.path.indexOf(v);
+  if(idx<0 || idx>=cur.path.length-1) return null;
+  const nxt=cur.path[idx+1];
+  return {move:nxt.move,kind:(cur.exp && nxt===cur.exp.child)?'exp':'sel'};
+}
+function lineage(v){ const a=[]; let n=v; while(n){a.unshift(n);n=n.parent;} return a; }
+
+/* ---------- rendering ---------- */
+function renderAll(){
+  renderPhases(); renderView(); renderBoard(); renderFormula(); renderTable();
+  renderStats(); renderSetup(); renderDetail(); renderChart(); renderButtons();
+}
+function renderButtons(){
+  const over=S.root.result!==null;
+  $('#stepBtn').disabled=S.running||over;
+  document.querySelectorAll('[data-run]').forEach(b=>b.disabled=S.running||over);
+  $('#resetBtn').disabled=S.running;
+  $('#undoBtn').disabled=S.running||S.posStack.length===0;
+  $('#clearBtn').disabled=S.running;
+  $('#preset').disabled=S.running;
+  $('#playBtn').disabled=S.running||over||!S.root.children.some(c=>c.N>0);
+  const ph=S.cur?S.cur.phase:null;
+  $('#stepBtn').textContent=(!ph||ph==='backup')?'Next phase (start a simulation)':'Next phase';
+}
+function renderPhases(){
+  const order=['select','expand','rollout','backup'];
+  const ph=S.cur?S.cur.phase:null; const k=ph?order.indexOf(ph):-1;
+  const stepMode=S.cur && !S.cur.batch;
+  document.querySelectorAll('.phase').forEach((el,i)=>{
+    el.classList.toggle('active',stepMode && i===k);
+    el.classList.toggle('done',!!S.cur && (i<k || (!stepMode && i<=k)));
+  });
+}
+function renderView(){
+  const v=S.view, line=lineage(v), d=line.length-1;
+  let t;
+  if(d===0) t='Viewing the root, the position being searched.';
+  else t=`Viewing depth ${d}, reached by ${line.slice(1).map(n=>`${P(n.mover)} at ${n.move+1}`).join(', then ')}.`;
+  if(v.result===null){
+    t+=` ${P(v.toMove)} to move. Visited ${v.N.toLocaleString()} time${v.N===1?'':'s'}.`;
+    if(v.untried.length>0 && v.N>0) t+=` It still has ${v.untried.length} untried move${v.untried.length===1?'':'s'}, so the next simulation that reaches it will expand one rather than use UCT.`;
+  } else {
+    t+=` Visited ${v.N.toLocaleString()} time${v.N===1?'':'s'}.`;
+  }
+  $('#viewInfo').textContent=t;
+  const cr=$('#crumbs'); cr.innerHTML='';
+  line.forEach((n,i)=>{
+    if(i>0){ const s=document.createElement('span'); s.className='sep'; s.textContent='›'; s.setAttribute('aria-hidden','true'); cr.appendChild(s); }
+    const b=document.createElement('button'); b.type='button'; b.className='crumb';
+    b.textContent=i===0?'Root':`${P(n.mover)} at ${n.move+1}`;
+    if(n===v) b.setAttribute('aria-current','true'); else b.onclick=()=>{S.view=n; renderAll();};
+    cr.appendChild(b);
+  });
+  const go=$('#gameover');
+  if(v.result!==null){ go.hidden=false; go.textContent=v.result===0?'Game over here: draw.':`Game over here: ${P(v.result)} wins.`; }
+  else go.hidden=true;
+}
+function renderBoard(){
+  const v=S.view, el=$('#board'); el.innerHTML='';
+  const maxN=Math.max(1,...v.children.map(c=>c.N));
+  const nxt=nextPickOf(v), pe=pathEdgeAt(v), wl=winCells(v.board);
+  for(let i=0;i<9;i++){
+    const ch=v.board[i]===0 && v.result===null ? v.childAt(i) : null;
+    const cell=document.createElement(ch?'button':'div');
+    cell.className='cell';
+    let html=`<span class="idx">${i+1}</span>`;
+    if(v.board[i]){
+      html+=`<span class="mark ${v.board[i]===1?'x':'o'}">${P(v.board[i])}</span>`;
+      if(wl.includes(i)) cell.style.boxShadow='inset 0 0 0 3px var(--ink)';
+    } else if(v.result===null){
+      if(ch){
+        cell.type='button'; cell.classList.add('child');
+        cell.style.setProperty('--a',(0.05+0.5*ch.N/maxN).toFixed(3));
+        if(ch.N>0){
+          const u=uctParts(ch,v.N,S.c);
+          html+=`<span class="n">N ${ch.N.toLocaleString()}</span><span class="q">Q ${fmt(u.q)}</span><span class="u">UCT ${fmt(u.total)}</span>`;
+          cell.setAttribute('aria-label',`Cell ${i+1}: N ${ch.N}, Q ${fmt(u.q)}, UCT ${fmt(u.total)}. Open this node.`);
+        } else {
+          html+=`<span class="n">new node</span><span class="q">N 0</span>`;
+          cell.setAttribute('aria-label',`Cell ${i+1}: just expanded, not yet visited. Open this node.`);
+        }
+        if(nxt===ch) cell.classList.add('next');
+        cell.addEventListener('click',()=>{S.view=ch; renderAll();});
+      } else {
+        cell.classList.add('untried');
+        html+=`<span class="n">untried</span>`;
+      }
+      if(pe && pe.move===i) cell.classList.add('onpath-'+pe.kind);
+    }
+    cell.innerHTML=html;
+    el.appendChild(cell);
+  }
+}
+function renderFormula(){
+  const v=S.view;
+  $('#formula').innerHTML=`
+    <div class="eq">UCT(a) = Q(a) + c ·
+      <span class="radical"><span class="rad">√</span><span class="under"><span class="frac"><span>ln N(parent)</span><span>N(a)</span></span></span></span>
+    </div>
+    <p>At this node N(parent) = ${v.N.toLocaleString()} and c = ${S.c.toFixed(2)}. Q(a) is ${v.result===null?P(v.toMove):'the mover'}'s average reward after move a: the exploitation term. The square-root term is the exploration bonus, which shrinks as a move gets more visits.</p>`;
+}
+function renderTable(){
+  const v=S.view, t=$('#tbl');
+  if(v.result!==null){ t.innerHTML=`<tbody><tr><td class="note">This is a finished game, so it has no children. Simulations that reach it skip expansion and rollout and back up the result directly.</td></tr></tbody>`; return; }
+  const totalN=v.children.reduce((s,c)=>s+c.N,0)||1;
+  const nxt=nextPickOf(v);
+  const kids=v.children.slice().sort((a,b)=>b.N-a.N||a.move-b.move);
+  let rows='';
+  for(const ch of kids){
+    if(ch.N===0){ rows+=`<tr><td>${cellName(ch.move)}</td><td>0</td><td class="note" colspan="5">just expanded, waiting for its first backup</td></tr>`; continue; }
+    const u=uctParts(ch,v.N,S.c); const share=ch.N/totalN;
+    rows+=`<tr class="${ch===nxt?'isnext':''}"><td>${cellName(ch.move)}${ch===nxt?' (next pick)':''}</td><td>${ch.N.toLocaleString()}</td><td>${fmt(ch.W,1)}</td><td>${fmt(u.q,3)}</td><td>${fmt(u.e,3)}</td><td><b>${fmt(u.total,3)}</b></td><td><span class="bar"><i style="width:${(share*100).toFixed(1)}%"></i></span> ${(share*100).toFixed(0)}%</td></tr>`;
+  }
+  for(const m of v.untried.slice().sort((a,b)=>a-b)){
+    rows+=`<tr><td>${cellName(m)}</td><td>0</td><td class="note" colspan="5">untried: expanded before UCT is used here</td></tr>`;
+  }
+  t.innerHTML=`<thead><tr><th scope="col">Move</th><th scope="col">N</th><th scope="col">W</th><th scope="col">Q = W/N</th><th scope="col">Exploration</th><th scope="col">UCT</th><th scope="col">Visits</th></tr></thead><tbody>${rows}</tbody>`;
+}
+function renderStats(){
+  const r=S.root; let best=null;
+  for(const c of r.children){ if(!best||c.N>best.N) best=c; }
+  const totalN=r.children.reduce((s,c)=>s+c.N,0);
+  let bestTxt='—';
+  if(best && best.N>0) bestTxt=`${cellName(best.move)}`;
+  $('#stats').innerHTML=`
+    <div><b>${S.sims.toLocaleString()}</b><span>simulations</span></div>
+    <div><b>${S.nodes.toLocaleString()}</b><span>nodes in the tree</span></div>
+    <div><b>${bestTxt}</b><span>${best&&best.N>0?`most visited at root (${(100*best.N/totalN).toFixed(0)}% of visits)`:'most visited at root'}</span></div>`;
+}
+function renderSetup(){
+  const el=$('#posBoard'); el.innerHTML='';
+  const over=winner(S.rootBoard)!==null;
+  for(let i=0;i<9;i++){
+    const b=document.createElement('button'); b.type='button';
+    const v=S.rootBoard[i];
+    b.textContent=v?P(v):''; if(v===2) b.classList.add('o');
+    b.setAttribute('aria-label',v?`Cell ${i+1}: ${P(v)}`:`Cell ${i+1}: empty, place ${P(sideToMove(S.rootBoard))}`);
+    b.disabled=S.running||!!v||over;
+    b.onclick=()=>{ if(S.running) return; S.posStack.push(S.rootBoard.slice()); S.rootBoard[i]=sideToMove(S.rootBoard); $('#preset').value='custom'; rebuild(); };
+    el.appendChild(b);
+  }
+  const r=winner(S.rootBoard);
+  $('#posInfo').textContent=r===null?`${P(sideToMove(S.rootBoard))} to move`:`Game over: ${resultText(r)}. Undo or clear to search again.`;
+}
+
+function miniBoard(board,opts={}){
+  const {hl=null,hlKind='sel',roll=null,big=false}=opts;
+  const wl=winCells(board);
+  let h=`<span class="mini${big?' big':''}" role="img" aria-label="${board.map((v,i)=>v?`${P(v)} at ${i+1}`:'').filter(Boolean).join(', ')||'empty board'}">`;
+  for(let i=0;i<9;i++){
+    const v=board[i]; let cls=[]; let inner=v?P(v):'';
+    if(v===2) cls.push('o');
+    if(hl===i) cls.push('hl-'+hlKind);
+    if(roll && roll[i]){ cls.push('r'); inner+=`<sub>${roll[i]}</sub>`; }
+    if(wl.includes(i)) cls.push('win');
+    h+=`<span class="${cls.join(' ')}">${inner}</span>`;
+  }
+  return h+'</span>';
+}
+
+function renderDetail(){
+  const cur=S.cur, el=$('#detail');
+  if(!cur){
+    $('#detailTitle').textContent='This simulation';
+    el.innerHTML=S.root.result!==null
+      ?`<p>The starting position is already a finished game, so there is nothing to search. Undo or clear the board.</p>`
+      :`<p>Press <b>Next phase</b> to start simulation #1 and walk through it one phase at a time, or run a batch of simulations.</p>`;
+    return;
+  }
+  $('#detailTitle').textContent=cur.batch?`Last simulation of the batch (#${cur.simNo.toLocaleString()})`:`Simulation #${cur.simNo.toLocaleString()}`;
+  const order=['select','expand','rollout','backup'];
+  const k=order.indexOf(cur.phase);
+  const wait=(i,kind,title)=>`<div class="step waiting" data-k="${kind}"><h3>${i}. ${title}</h3><p>Not yet. Press Next phase.</p></div>`;
+  let h='';
+
+  // Selection
+  const sel=cur.sel;
+  let s=`<div class="step" data-k="select"><h3>1. Selection</h3>`;
+  if(sel.steps.length===0){
+    s+= sel.leaf.result!==null
+      ? `<p>The root is a finished game, so selection stops immediately.</p>`
+      : `<p>The root still has untried moves, so selection stops at the root right away. Vanilla MCTS tries every move once before UCT starts choosing.</p>`;
+  } else {
+    s+=`<p>Went down ${sel.steps.length} level${sel.steps.length===1?'':'s'}, taking the highest UCT score each time.</p><ol class="levels" start="0">`;
+    sel.steps.forEach((st,i)=>{
+      s+=`<li>Depth ${i}, ${P(st.toMove)} to move, N = ${st.parentN.toLocaleString()}: chose <b>${cellName(st.picked)}</b>. UCT = ${fmt(st.q,3)} + ${fmt(st.e,3)} = ${fmt(st.total,3)}, the highest of ${st.scored.length}${st.ties>1?` (tied with ${st.ties-1} other${st.ties>2?'s':''}, broken at random)`:''}.
+        <details><summary>All scores at this node</summary><div class="tbl-wrap"><table><thead><tr><th>Move</th><th>N</th><th>Q</th><th>Exploration</th><th>UCT</th></tr></thead><tbody>${
+          st.scored.slice().sort((a,b)=>b.total-a.total).map(r=>`<tr class="${r.move===st.picked?'isnext':''}"><td>${cellName(r.move)}</td><td>${r.n}</td><td>${fmt(r.q,3)}</td><td>${fmt(r.e,3)}</td><td>${fmt(r.total,3)}</td></tr>`).join('')
+        }</tbody></table></div></details></li>`;
+    });
+    s+=`</ol>`;
+    const leaf=sel.leaf;
+    s+= leaf.result!==null
+      ? `<p>Stopped at a finished game (${resultText(leaf.result)}).</p>`
+      : `<p>Stopped at a node that still has untried moves.</p>`;
+  }
+  // path boards
+  const pathNodes=cur.path;
+  s+=`<div class="pathrow">`;
+  pathNodes.forEach((n,i)=>{
+    const nxt=pathNodes[i+1];
+    const kind=nxt && cur.exp && nxt===cur.exp.child?'exp':'sel';
+    if(i>0) s+=`<span class="arrow" aria-hidden="true">›</span>`;
+    s+=miniBoard(n.board,{hl:nxt?nxt.move:null,hlKind:kind});
+  });
+  s+=`</div><p class="legend-inline">Path so far.<span class="sw" style="background:var(--sel)"></span>move chosen by UCT${cur.exp&&k>=1?`<span class="sw" style="background:var(--exp)"></span>move added by expansion`:''}</p></div>`;
+  h+=s;
+
+  // Expansion
+  if(k<1) h+=wait(2,'expand','Expansion');
+  else{
+    let e=`<div class="step" data-k="expand"><h3>2. Expansion</h3>`;
+    if(!cur.exp) e+=`<p>The selected node is a finished game (${resultText(sel.leaf.result)}), so there is nothing to expand.</p>`;
+    else e+=`<p>Untried moves at that node: ${cur.exp.untriedBefore.map(m=>m+1).join(', ')}. Picked <b>${cellName(cur.exp.move)}</b> at random and added it to the tree as a new node with N = 0 and W = 0.</p>`;
+    h+=e+`</div>`;
+  }
+
+  // Rollout
+  if(k<2) h+=wait(3,'rollout','Rollout');
+  else{
+    const ro=cur.ro;
+    let r=`<div class="step" data-k="rollout"><h3>3. Rollout</h3>`;
+    if(ro.moves.length===0){
+      r+=`<p>No rollout needed: the game is already over. Result: <b>${resultText(ro.result)}</b>.</p>`;
+    } else {
+      const order={}; ro.moves.forEach((m,i)=>order[m.move]=i+1);
+      r+=`<p>Played random moves from the new node until the game ended: ${ro.moves.map(m=>`${P(m.player)} at ${m.move+1}`).join(', ')}. Result: <b>${resultText(ro.result)}</b>.</p>`;
+      r+=`<div class="rollrow">${miniBoard(ro.finalBoard,{roll:order,big:true})}<p class="legend-inline" style="margin:0;max-width:30ch">Small numbers show the order of the random moves. None of these positions are added to the tree.</p></div>`;
+    }
+    h+=r+`</div>`;
+  }
+
+  // Backup
+  if(k<3) h+=wait(4,'backup','Backup');
+  else{
+    const bu=cur.bu;
+    let b=`<div class="step" data-k="backup"><h3>4. Backup</h3><p>Result: <b>${resultText(cur.ro.result)}</b>. Every node on the path gets N + 1 and W + reward, where the reward is for the player who moved into that node. That is why it flips between levels.</p>`;
+    b+=`<div class="tbl-wrap"><table><thead><tr><th>Node</th><th>Reward</th><th>N</th><th>W</th><th>Q after</th></tr></thead><tbody>`;
+    bu.forEach((u,i)=>{
+      const n=u.node;
+      const label=i===0?'Root':`${P(n.mover)} at ${n.move+1}`;
+      b+=`<tr><td>${label}</td><td>${i===0?'—':(u.reward===0.5?'0.5':u.reward)}${i===0?'':` <span class="legend-inline" style="margin:0">for ${P(n.mover)}</span>`}</td><td>${u.before.N} → ${u.after.N}</td><td>${i===0?'—':`${fmt(u.before.W,1)} → ${fmt(u.after.W,1)}`}</td><td>${i===0?'—':fmt(u.after.W/u.after.N,3)}</td></tr>`;
+    });
+    b+=`</tbody></table></div><p class="legend-inline" style="margin-top:6px">The root only needs its visit count, which feeds ln N(parent) at the top level.</p></div>`;
+    h+=b;
+  }
+  el.innerHTML=h;
+}
+
+function isDark(){
+  const t=document.documentElement.dataset.theme;
+  if(t==='dark') return true; if(t==='light') return false;
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function renderChart(){
+  const svg=$('#chart'), H=S.history, mode=S.chartMode;
+  const W=800, Ht=270, pl=46, pr=34, pt=14, pb=36;
+  const pal=isDark()
+    ?['#7BA7FF','#43C891','#F2A93B','#B092FF','#FF7B70','#4FD1E0','#E6CC4C','#F28AC4','#C3CCDD']
+    :['#2F6FDE','#13855A','#AD6700','#7448CC','#C0362C','#0B8599','#857000','#B83C86','#4A5670'];
+  $('#chartSub').textContent=mode==='q'
+    ?`Average reward of each root move for ${S.root.result===null?P(S.root.toMove):'the mover'}. The dashed line is 0.5, the value of a draw.`
+    :'Fraction of the root\u2019s visits that went to each move. MCTS plays the move with the largest share.';
+  const chips=$('#chips');
+  if(S.sims===0 || H.length<2){
+    svg.innerHTML=`<text x="${W/2}" y="${Ht/2}" text-anchor="middle">Run some simulations to see how the root's moves evolve.</text>`;
+    chips.innerHTML=''; return;
+  }
+  const tMax=H[H.length-1].t||1;
+  const x=t=>pl+(t/tMax)*(W-pl-pr);
+  const y=v=>pt+(1-v)*(Ht-pt-pb);
+  let g='';
+  for(const v of [0,0.25,0.5,0.75,1]){ g+=`<line class="gridline" x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v.toFixed(2)}</text>`; }
+  if(mode==='q') g+=`<line class="ref" x1="${pl}" x2="${W-pr}" y1="${y(0.5)}" y2="${y(0.5)}"/>`;
+  for(const t of [0,Math.round(tMax/2),tMax]){ g+=`<text x="${x(t)}" y="${Ht-12}" text-anchor="middle">${t.toLocaleString()}</text>`; }
+  g+=`<text x="${(pl+W-pr)/2}" y="${Ht-0}" text-anchor="middle">simulations</text>`;
+  const last=H[H.length-1];
+  const ranked=[...Array(9).keys()].filter(i=>last.n[i]>0).sort((a,b)=>last.n[b]-last.n[a]);
+  const top=new Set(ranked.slice(0,3));
+  for(const i of ranked){
+    let d='';
+    for(const s of H){
+      let val;
+      if(mode==='q') val=s.q[i];
+      else { const tot=s.n.reduce((a,b)=>a+b,0); val=tot? s.n[i]/tot : null; }
+      if(val===null || val===undefined) continue;
+      d+=(d?'L':'M')+x(s.t).toFixed(1)+' '+y(val).toFixed(1);
+    }
+    if(!d) continue;
+    const lv=mode==='q'?last.q[i]:last.n[i]/last.n.reduce((a,b)=>a+b,0);
+    g+=`<path d="${d}" fill="none" stroke="${pal[i]}" stroke-width="${top.has(i)?2.6:1.4}" stroke-opacity="${top.has(i)?1:.55}" stroke-linejoin="round"/>`;
+    g+=`<text x="${x(last.t)+6}" y="${y(lv)+4}" style="fill:${pal[i]};font-weight:700">${i+1}</text>`;
+  }
+  svg.innerHTML=g;
+  chips.innerHTML=ranked.map(i=>{
+    const tot=last.n.reduce((a,b)=>a+b,0);
+    return `<span class="chip"><i style="background:${pal[i]}"></i>${cellName(i)}: Q ${fmt(last.q[i],3)}, ${(100*last.n[i]/tot).toFixed(0)}% of visits</span>`;
+  }).join('');
+}
+
+/* ---------- events ---------- */
+$('#stepBtn').addEventListener('click',stepPhase);
+document.querySelectorAll('[data-run]').forEach(b=>b.addEventListener('click',()=>runSims(parseInt(b.dataset.run,10))));
+$('#resetBtn').addEventListener('click',()=>{ if(!S.running) rebuild(); });
+$('#cSlider').addEventListener('input',e=>{ S.c=parseFloat(e.target.value); $('#cVal').textContent=S.c.toFixed(2); renderAll(); });
+$('#undoBtn').addEventListener('click',()=>{ if(!S.running && S.posStack.length){ S.rootBoard=S.posStack.pop(); $('#preset').value='custom'; rebuild(); } });
+$('#clearBtn').addEventListener('click',()=>{ if(S.running) return; S.posStack.push(S.rootBoard.slice()); S.rootBoard=PRESETS.empty.slice(); $('#preset').value='custom'; rebuild(); });
+$('#preset').addEventListener('change',e=>{
+  const p=PRESETS[e.target.value]; if(!p||S.running) return;
+  S.posStack.push(S.rootBoard.slice()); S.rootBoard=p.slice(); rebuild();
+});
+$('#playBtn').addEventListener('click',()=>{
+  if(S.running) return;
+  let best=null; for(const c of S.root.children){ if(c.N>0 && (!best||c.N>best.N)) best=c; }
+  if(!best) return;
+  S.posStack.push(S.rootBoard.slice()); S.rootBoard=best.board.slice(); $('#preset').value='custom'; rebuild();
+});
+$('#modeQ').addEventListener('click',()=>{ S.chartMode='q'; $('#modeQ').setAttribute('aria-pressed','true'); $('#modeShare').setAttribute('aria-pressed','false'); renderChart(); });
+$('#modeShare').addEventListener('click',()=>{ S.chartMode='share'; $('#modeShare').setAttribute('aria-pressed','true'); $('#modeQ').setAttribute('aria-pressed','false'); renderChart(); });
+document.addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='select'||tag==='textarea') return;
+  if(e.key==='ArrowRight'){ e.preventDefault(); stepPhase(); }
+});
+if(window.matchMedia){ const mq=window.matchMedia('(prefers-color-scheme: dark)'); if(mq.addEventListener) mq.addEventListener('change',renderChart); }
+
+rebuild();
+</script>
+<script src="../../../../../course-page.js" data-back="../index.html"></script>
+</body>
+</html>

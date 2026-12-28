@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worked Examples - Greedy Algorithms</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        h1 {
+            border-bottom: 3px solid #10b981;
+            padding-bottom: 10px;
+            color: #064e3b;
+        }
+
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+
+        .example-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #047857;
+        }
+
+        .example-body {
+            padding: 20px;
+        }
+
+        .problem {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .solution {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 12px 0;
+            background: #ffffff;
+        }
+
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 5px 11px;
+            text-align: center;
+        }
+
+        th {
+            background: #ecfdf5;
+            color: #064e3b;
+        }
+
+        td.l { text-align: left; }
+        td.new { background: #fef9c3; font-weight: 600; }
+
+        pre {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px 14px;
+            overflow-x: auto;
+        }
+
+        svg.graph { display: block; margin: 10px 0; max-width: 100%; height: auto; }
+
+        .scroll { overflow-x: auto; }
+    </style>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 7: Greedy Algorithms</a></nav>
+    <h1>Worked Examples: Greedy Algorithms</h1>
+    <p>Each example shows the steps, not only the answer. Times are half-open intervals [s, f): an activity that starts at 4 is compatible with one that finishes at 4.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: Activity Selection, Step by Step</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Nine activities want the same room: A [0,3), B [2,4), C [1,6), D [4,7), E [3,8), F [7,9), G [6,10), H [9,12), I [8,13). Select as many compatible activities as possible.</div>
+            <div class="solution">💡 Solution:
+                <p>Step 1: sort by finish time. Here the list is already sorted: 3, 4, 6, 7, 8, 9, 10, 12, 13.</p>
+                <p>Step 2: go through the list once. Pick an activity if it starts at or after the last finish time.</p>
+                <div class="scroll"><table id="activity">
+                    <tr><th>Activity</th><th>Start</th><th>Finish</th><th>Last finish so far</th><th>Decision</th></tr>
+                    <tr><td>A</td><td>0</td><td>3</td><td>none</td><td class="new">Pick</td></tr>
+                    <tr><td>B</td><td>2</td><td>4</td><td>3</td><td>Skip (2 &lt; 3)</td></tr>
+                    <tr><td>C</td><td>1</td><td>6</td><td>3</td><td>Skip (1 &lt; 3)</td></tr>
+                    <tr><td>D</td><td>4</td><td>7</td><td>3</td><td class="new">Pick (4 ≥ 3)</td></tr>
+                    <tr><td>E</td><td>3</td><td>8</td><td>7</td><td>Skip (3 &lt; 7)</td></tr>
+                    <tr><td>F</td><td>7</td><td>9</td><td>7</td><td class="new">Pick (7 ≥ 7)</td></tr>
+                    <tr><td>G</td><td>6</td><td>10</td><td>9</td><td>Skip (6 &lt; 9)</td></tr>
+                    <tr><td>H</td><td>9</td><td>12</td><td>9</td><td class="new">Pick (9 ≥ 9)</td></tr>
+                    <tr><td>I</td><td>8</td><td>13</td><td>12</td><td>Skip (8 &lt; 12)</td></tr>
+                </table></div>
+                <p>Result: {A, D, F, H}, 4 activities. After sorting, one pass is enough: O(n log n) for the sort plus O(n) for the pass.</p>
+                <p><strong>Takeaway:</strong> We only remember one number, the finish time of the last picked activity.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: Two Greedy Rules That Fail</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Show with concrete activities that (a) "shortest first" and (b) "fewest overlaps first" can miss the best answer.</div>
+            <div class="solution">💡 Solution:
+                <p><strong>(a) Shortest first.</strong> Take [0,6), [5,8), [7,12). The lengths are 6, 3, 5. The rule picks [5,8) first. It overlaps with both others, so the result has 1 activity. The best answer is [0,6), [7,12): 2 activities.</p>
+                <p><strong>(b) Fewest overlaps first.</strong> Take these 11 activities:</p>
+                <div class="scroll"><table id="overlaps">
+                    <tr><th>Activities</th><th>Number of overlaps (each)</th></tr>
+                    <tr><td>P1 [0,3) and P4 [9,12)</td><td>3</td></tr>
+                    <tr><td>P2 [3,6) and P3 [6,9)</td><td>4</td></tr>
+                    <tr><td>M [5,7)</td><td class="new">2</td></tr>
+                    <tr><td>three copies of [2,4)</td><td>4</td></tr>
+                    <tr><td>three copies of [8,10)</td><td>4</td></tr>
+                </table></div>
+                <p>M has the fewest overlaps (only P2 and P3), so the rule picks M. Now P2 and P3 are gone. At most one activity on the left of M and one on its right still fit: 3 activities in total.</p>
+                <p>The best answer is P1, P2, P3, P4: 4 activities.</p>
+                <p><strong>Takeaway:</strong> One counter-example is enough to show that a greedy rule is wrong. Many good runs do not show that it is right.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: The Exchange Argument on Real Numbers</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Activities, sorted by finish time: a [1,4), b [2,5), c [5,8), d [6,9), e [9,11), f [10,12). Greedy gives {a, c, e}. A friend found {b, d, f}. Turn the friend's answer into the greedy answer without losing an activity.</div>
+            <div class="solution">💡 Solution:
+                <p>Go from left to right. At the first difference, put in the greedy activity.</p>
+                <div class="scroll"><table id="exchange">
+                    <tr><th>Step</th><th>Selection</th><th>Why the swap is allowed</th></tr>
+                    <tr><td>Start</td><td>b, d, f</td><td class="l">2–5, 6–9, 10–12: compatible</td></tr>
+                    <tr><td>b → a</td><td class="new">a, d, f</td><td class="l">a finishes at 4, not later than b (5). d starts at 6.</td></tr>
+                    <tr><td>d → c</td><td class="new">a, c, f</td><td class="l">c starts at 5 ≥ 4. It finishes at 8, not later than d (9). f starts at 10.</td></tr>
+                    <tr><td>f → e</td><td class="new">a, c, e</td><td class="l">e starts at 9 ≥ 8. Nothing comes after it.</td></tr>
+                </table></div>
+                <p>The number of activities is 3 in every row. So the greedy answer is as good as the friend's answer.</p>
+                <p><strong>Takeaway:</strong> To prove a greedy algorithm correct, show that any optimal answer can be changed into the greedy one, step by step, without getting worse.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: Fractional and 0/1 Knapsack Side by Side</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Capacity W = 15 kg. Items: P (5 kg, value 30), Q (4 kg, value 20), R (10 kg, value 40), S (3 kg, value 9). Solve the fractional version. Then compare greedy and optimal for the 0/1 version.</div>
+            <div class="solution">💡 Solution:
+                <p>Value per kg: P 6, Q 5, R 4, S 3. Greedy goes through the items in this order.</p>
+                <div class="scroll"><table id="knap">
+                    <tr><th>Item</th><th>Fractional: take</th><th>Free after</th><th>Value so far</th><th>0/1 greedy: take</th><th>Free after</th><th>Value so far</th></tr>
+                    <tr><td>P</td><td>5 of 5 kg</td><td>10</td><td>30</td><td>yes</td><td>10</td><td>30</td></tr>
+                    <tr><td>Q</td><td>4 of 4 kg</td><td>6</td><td>50</td><td>yes</td><td>6</td><td>50</td></tr>
+                    <tr><td>R</td><td>6 of 10 kg</td><td>0</td><td class="new">74</td><td>no (10 &gt; 6)</td><td>6</td><td>50</td></tr>
+                    <tr><td>S</td><td>0 kg</td><td>0</td><td>74</td><td>yes</td><td>3</td><td class="new">59</td></tr>
+                </table></div>
+                <p>Fractional: 30 + 20 + (6/10) · 40 = <strong>74</strong>. This is optimal.</p>
+                <p>0/1 greedy: P, Q, S with value 59, and 3 kg stay empty. The optimal 0/1 choice is P and R: 15 kg, value <strong>70</strong>.</p>
+                <p><strong>Takeaway:</strong> Fractions let greedy fill the bag completely. Whole items can leave a hole, and then a "worse" item may be the better choice.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: Is This Coin System Safe for Greedy?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Coins {1, 8, 11}. Find the smallest amount for which "largest coin first" does not use the fewest coins.</div>
+            <div class="solution">💡 Solution:
+                <p>For amounts up to 15 greedy is optimal. Look at the amounts around 16 = 8 + 8:</p>
+                <div class="scroll"><table id="coins">
+                    <tr><th>Amount</th><th>Greedy</th><th>Greedy count</th><th>Best</th><th>Best count</th></tr>
+                    <tr><td>12</td><td>11 + 1</td><td>2</td><td>11 + 1</td><td>2</td></tr>
+                    <tr><td>14</td><td>11 + 1 + 1 + 1</td><td>4</td><td>11 + 1 + 1 + 1</td><td>4</td></tr>
+                    <tr><td>15</td><td>11 + 1 + 1 + 1 + 1</td><td>5</td><td>11 + 1 + 1 + 1 + 1</td><td>5</td></tr>
+                    <tr><td>16</td><td>11 + 1 + 1 + 1 + 1 + 1</td><td class="new">6</td><td>8 + 8</td><td class="new">2</td></tr>
+                </table></div>
+                <p>For 16, greedy takes the 11 and is then forced to use five 1-coins. Two 8-coins are better.</p>
+                <p><strong>Takeaway:</strong> Good places to look for a counter-example: small multiples of a middle coin, just above a larger coin.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 6: Shortest Job First</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: One machine, four jobs with lengths 5, 2, 8, 3. All jobs wait from time 0. In which order should they run so that the average finish time is smallest?</div>
+            <div class="solution">💡 Solution:
+                <p>Compare the given order with "shortest job first".</p>
+                <div class="scroll"><table id="sjf">
+                    <tr><th>Order</th><th>Finish times</th><th>Sum</th><th>Average</th></tr>
+                    <tr><td>5, 2, 8, 3</td><td>5, 7, 15, 18</td><td>45</td><td>11.25</td></tr>
+                    <tr><td>2, 3, 5, 8</td><td>2, 5, 10, 18</td><td class="new">35</td><td class="new">8.75</td></tr>
+                </table></div>
+                <p>Why it is optimal (exchange argument): suppose a job of length x runs directly before a shorter job of length y, so x &gt; y. Swap the two. The pair still ends at the same time, so all other jobs keep their finish times. The first of the two now ends after y instead of after x. The sum gets smaller by x − y.</p>
+                <p>So every order that is not sorted can be improved. Only the sorted order is left.</p>
+                <p><strong>Takeaway:</strong> Swapping two neighbors is a second common form of the exchange argument.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

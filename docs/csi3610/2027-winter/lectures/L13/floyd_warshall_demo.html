@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Floyd-Warshall Algorithm Demo</title>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] }
+        };
+    </script>
+    <script defer src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e5e5e5; min-height: 100vh; line-height: 1.6;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        header { text-align: center; margin-bottom: 2rem; }
+        h1 {
+            font-size: 2rem; font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .subtitle { color: #a5b4fc; margin-top: 0.5rem; font-size: 1.1rem; }
+        .status-bar {
+            background: rgba(255,255,255,0.1); padding: 1rem 1.5rem; border-radius: 8px;
+            text-align: center; margin-bottom: 1.5rem; font-size: 1.1rem; min-height: 3rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .main-content { display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; }
+        .graph-panel {
+            background: rgba(255,255,255,0.05); border-radius: 12px; padding: 1.5rem;
+            flex: 1; min-width: 350px;
+        }
+        .graph-panel h3 { color: #a5b4fc; margin-bottom: 1rem; text-align: center; }
+        .matrix-panel {
+            background: rgba(255,255,255,0.05); border-radius: 12px; padding: 1.5rem;
+            flex: 1; min-width: 350px;
+        }
+        .matrix-panel h3 { color: #a5b4fc; margin-bottom: 1rem; text-align: center; }
+        svg { width: 100%; height: 280px; }
+        table.matrix {
+            border-collapse: collapse; margin: 0 auto; font-family: 'JetBrains Mono', monospace;
+        }
+        table.matrix th, table.matrix td {
+            border: 1px solid #444; padding: 0.5rem 0.8rem; text-align: center;
+            font-size: 0.95rem; min-width: 50px; transition: all 0.3s ease;
+        }
+        table.matrix th { background: rgba(102,126,234,0.3); color: #a5b4fc; }
+        table.matrix td { background: rgba(0,0,0,0.2); }
+        table.matrix td.updated { background: rgba(59,130,246,0.4); color: #fff; font-weight: 700; }
+        table.matrix td.checking { background: rgba(245,158,11,0.3); }
+        table.matrix td.pivot { background: rgba(139,92,246,0.3); }
+        .legend { display: flex; gap: 1.5rem; justify-content: center; margin: 1rem 0; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+        .legend-color { width: 16px; height: 16px; border-radius: 4px; }
+        .controls { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+        button {
+            padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer;
+            font-weight: 600; font-size: 1rem; transition: all 0.2s ease;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        button:active { transform: translateY(0); }
+        .btn-reset { background: #ef4444; color: white; }
+        .btn-prev { background: #6b7280; color: white; }
+        .btn-next { background: #3b82f6; color: white; }
+        .btn-auto { background: #22c55e; color: white; }
+        .btn-auto.playing { background: #f59e0b; }
+        .sidebar {
+            background: rgba(0,0,0,0.3); border-radius: 8px; padding: 1.5rem; margin-top: 1.5rem;
+        }
+        .sidebar h3 { color: #a5b4fc; margin-bottom: 0.75rem; font-size: 1rem; }
+        .sidebar pre {
+            background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 6px; overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; line-height: 1.5;
+        }
+        .pivot-info {
+            text-align: center; margin: 1rem 0; font-size: 1.2rem;
+        }
+        .pivot-info .pivot-label {
+            background: rgba(139,92,246,0.3); padding: 0.4rem 1rem; border-radius: 6px;
+            display: inline-block; font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Floyd-Warshall Algorithm</h1>
+            <p class="subtitle">All-pairs shortest paths via dynamic programming on intermediate vertices</p>
+        </header>
+        <div class="status-bar" id="status">Click "Next Step" to begin Floyd-Warshall</div>
+        <div class="pivot-info"><span class="pivot-label" id="pivotLabel">Pivot: —</span></div>
+        <div class="main-content">
+            <div class="graph-panel">
+                <h3>Graph</h3>
+                <svg id="graph"></svg>
+            </div>
+            <div class="matrix-panel">
+                <h3>Distance Matrix D</h3>
+                <div id="matrixContainer"></div>
+            </div>
+        </div>
+        <div class="legend">
+            <div class="legend-item"><div class="legend-color" style="background:rgba(139,92,246,0.5)"></div><span>Pivot vertex/row/col</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:rgba(245,158,11,0.5)"></div><span>Checking D[i][k]+D[k][j]</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:rgba(59,130,246,0.5)"></div><span>Updated cell</span></div>
+        </div>
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">Reset</button>
+            <button class="btn-prev" onclick="prevStep()">← Previous</button>
+            <button class="btn-next" onclick="nextStep()">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+        </div>
+        <aside class="sidebar">
+            <h3>Algorithm</h3>
+            <pre id="pseudocode">
+Floyd-Warshall(W):
+  D = W  // copy weight matrix
+  for k = 1 to n:             ← pivot vertex
+    for i = 1 to n:
+      for j = 1 to n:
+        D[i][j] = min(D[i][j],
+                      D[i][k] + D[k][j])
+  return D</pre>
+        </aside>
+    </div>
+    <script>
+        const N = 4;
+        const labels = ['1', '2', '3', '4'];
+        const INF = Infinity;
+
+        // Graph: 4 vertices
+        const W = [
+            [0,    3,   INF,  7],
+            [8,    0,    2,  INF],
+            [5,   INF,   0,   1],
+            [2,   INF,  INF,  0]
+        ];
+
+        const vpos = [
+            { x: 100, y: 80 }, { x: 300, y: 80 },
+            { x: 300, y: 220 }, { x: 100, y: 220 }
+        ];
+
+        const graphEdges = [];
+        for (let i = 0; i < N; i++)
+            for (let j = 0; j < N; j++)
+                if (i !== j && W[i][j] !== INF)
+                    graphEdges.push({ from: i, to: j, w: W[i][j] });
+
+        let step = 0;
+        let states = [];
+        let autoPlay = false;
+        let autoInterval = null;
+
+        function buildStates() {
+            states = [];
+            const D = W.map(r => [...r]);
+
+            states.push({
+                status: 'Initial distance matrix D = W (edge weights, ∞ for no edge)',
+                D: D.map(r => [...r]),
+                pivot: -1, checkI: -1, checkJ: -1, updated: [], pivotEdges: []
+            });
+
+            for (let k = 0; k < N; k++) {
+                states.push({
+                    status: `Starting pivot k=${labels[k]}: Can paths be shortened through vertex ${labels[k]}?`,
+                    D: D.map(r => [...r]),
+                    pivot: k, checkI: -1, checkJ: -1, updated: [], pivotEdges: []
+                });
+
+                for (let i = 0; i < N; i++) {
+                    for (let j = 0; j < N; j++) {
+                        if (i === k || j === k || i === j) continue;
+                        const oldVal = D[i][j];
+                        const via = D[i][k] + D[k][j];
+                        const canImprove = D[i][k] !== INF && D[k][j] !== INF && via < oldVal;
+
+                        if (canImprove) {
+                            D[i][j] = via;
+                            const oldStr = oldVal === INF ? '∞' : oldVal;
+                            states.push({
+                                status: `k=${labels[k]}: D[${labels[i]}][${labels[j]}] = min(${oldStr}, D[${labels[i]}][${labels[k]}]+D[${labels[k]}][${labels[j]}]) = min(${oldStr}, ${D[i][k]}+${D[k][j]}) = ${via} → UPDATED!`,
+                                D: D.map(r => [...r]),
+                                pivot: k, checkI: i, checkJ: j, updated: [[i,j]], pivotEdges: [[i,k],[k,j]]
+                            });
+                        } else {
+                            const oldStr = oldVal === INF ? '∞' : oldVal;
+                            const dikStr = D[i][k] === INF ? '∞' : D[i][k];
+                            const dkjStr = D[k][j] === INF ? '∞' : D[k][j];
+                            const viaStr = (D[i][k] === INF || D[k][j] === INF) ? '∞' : via;
+                            states.push({
+                                status: `k=${labels[k]}: D[${labels[i]}][${labels[j]}] = min(${oldStr}, ${dikStr}+${dkjStr}) = min(${oldStr}, ${viaStr}) = ${oldStr}. No change.`,
+                                D: D.map(r => [...r]),
+                                pivot: k, checkI: i, checkJ: j, updated: [], pivotEdges: []
+                            });
+                        }
+                    }
+                }
+            }
+            states.push({
+                status: 'Floyd-Warshall complete! All shortest-path distances computed.',
+                D: D.map(r => [...r]),
+                pivot: -1, checkI: -1, checkJ: -1, updated: [], pivotEdges: [], done: true
+            });
+        }
+
+        function renderGraph(state) {
+            const svg = document.getElementById('graph');
+            let html = '<defs><marker id="ah" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#777"/></marker>';
+            html += '<marker id="ah-p" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8b5cf6"/></marker></defs>';
+
+            // Edges
+            graphEdges.forEach(e => {
+                const from = vpos[e.from], to = vpos[e.to];
+                const dx = to.x - from.x, dy = to.y - from.y;
+                const len = Math.sqrt(dx*dx + dy*dy);
+                const nx = dx/len, ny = dy/len;
+                const isPivotEdge = state.pivotEdges && state.pivotEdges.some(pe => pe[0]===e.from && pe[1]===e.to);
+                const ox = -ny * 6, oy = nx * 6;
+                const x1 = from.x + nx*24 + ox, y1 = from.y + ny*24 + oy;
+                const x2 = to.x - nx*24 + ox, y2 = to.y - ny*24 + oy;
+                const color = isPivotEdge ? '#8b5cf6' : '#555';
+                const marker = isPivotEdge ? 'url(#ah-p)' : 'url(#ah)';
+                const sw = isPivotEdge ? 2.5 : 1.5;
+                html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${sw}" marker-end="${marker}"/>`;
+                const mx = (x1+x2)/2, my = (y1+y2)/2;
+                html += `<text x="${mx+ox}" y="${my+oy-3}" fill="${isPivotEdge?'#8b5cf6':'#999'}" text-anchor="middle" font-size="12">${e.w}</text>`;
+            });
+
+            // Vertices
+            vpos.forEach((v, i) => {
+                let fill = '#6b7280';
+                if (state.pivot === i) fill = '#8b5cf6';
+                else if (state.done) fill = '#22c55e';
+                html += `<circle cx="${v.x}" cy="${v.y}" r="22" fill="${fill}" stroke="#888" stroke-width="1.5"/>`;
+                html += `<text x="${v.x}" y="${v.y+5}" text-anchor="middle" fill="white" font-size="16" font-weight="700">${labels[i]}</text>`;
+            });
+            svg.innerHTML = html;
+        }
+
+        function renderMatrix(state) {
+            const mc = document.getElementById('matrixContainer');
+            let html = '<table class="matrix"><tr><th></th>';
+            labels.forEach(l => html += `<th>${l}</th>`);
+            html += '</tr>';
+            for (let i = 0; i < N; i++) {
+                html += `<tr><th>${labels[i]}</th>`;
+                for (let j = 0; j < N; j++) {
+                    let cls = '';
+                    if (state.updated.some(u => u[0]===i && u[1]===j)) cls = 'updated';
+                    else if (state.checkI === i && state.checkJ === j) cls = 'checking';
+                    else if (state.pivot >= 0 && (i === state.pivot || j === state.pivot)) cls = 'pivot';
+                    const val = state.D[i][j] === INF ? '∞' : state.D[i][j];
+                    html += `<td class="${cls}">${val}</td>`;
+                }
+                html += '</tr>';
+            }
+            html += '</table>';
+            mc.innerHTML = html;
+        }
+
+        function render() {
+            const state = states[step];
+            renderGraph(state);
+            renderMatrix(state);
+            document.getElementById('status').textContent = state.status;
+            document.getElementById('pivotLabel').textContent = state.pivot >= 0 ? `Pivot: vertex ${labels[state.pivot]}` : 'Pivot: —';
+        }
+
+        function reset() { step = 0; stopAuto(); render(); }
+        function prevStep() { if (step > 0) { step--; render(); } }
+        function nextStep() {
+            if (step < states.length - 1) { step++; render(); }
+            else stopAuto();
+        }
+        function toggleAuto() {
+            autoPlay = !autoPlay;
+            const btn = document.getElementById('autoBtn');
+            if (autoPlay) {
+                btn.textContent = 'Pause'; btn.classList.add('playing');
+                autoInterval = setInterval(nextStep, 1200);
+            } else stopAuto();
+        }
+        function stopAuto() {
+            autoPlay = false; clearInterval(autoInterval);
+            document.getElementById('autoBtn').textContent = 'Auto Play';
+            document.getElementById('autoBtn').classList.remove('playing');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextStep(); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
+            else if (e.key === 'r' || e.key === 'R') reset();
+            else if (e.key === 'a' || e.key === 'A') toggleAuto();
+        });
+
+        buildStates();
+        render();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Correctness of Algorithms - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 3: Correctness of Algorithms</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Correctness &amp; Loop Invariants</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Learning Goals</h1><ul><li>Understand Pre/Post conditions.</li><li>Master Loop Invariants.</li><li>Prove Insertion Sort correctness.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Introduction to Correctness</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>Does it work?</h1><ul><li>We learned how to analyze SPEED (Big-O).</li><li>But a fast algorithm that gives the WRONG answer is useless.</li><li>How do we PROVE an algorithm always works?</li><li>Testing is not enough. (Dijkstra: "Testing shows the presence, not the absence of bugs").</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Formal Verification</h1><ul><li>We treat an algorithm like a mathematical theorem.</li><li>Input: Assumptions (Preconditions).</li><li>Output: Conclusion (Postconditions).</li><li>Proof: start from the assumptions, follow the steps of the algorithm, and reach the conclusion.</li></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>Preconditions vs Postconditions</h1><ul><li><strong>Precondition</strong>: What must be true BEFORE calling the function.</li><li>  Example: "Array A must be sorted."</li><li><strong>Postcondition</strong>: What will be true AFTER the function returns.</li><li>  Example: "Returns index of x or -1."</li></ul></div><div class="slide-container"><div class="slide-number">7</div><h1>Contracts</h1><ul><li>If the Caller satisfies the Precondition...</li><li>The Callee (Function) promises to satisfy the Postcondition.</li><li>If Precondition is violated (e.g., passing null), behavior is undefined.</li></ul></div><div class="slide-container"><div class="slide-number">8</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Loop Invariants</h1></div></div><div class="slide-container"><div class="slide-number">9</div><h1>The Loop Invariant Concept</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="loop_invariant_intro.html" target="_blank">loop_invariant_intro.html</a></div><li>A statement $P$ that is true at the start of every iteration of the loop.</li><li>It acts like an induction hypothesis.</li><li>Critical for proving loops correct.</li></ul></div><div class="slide-container"><div class="slide-number">10</div><h1>Three Properties</h1><ul><li>1. <strong>Initialization:</strong> It is true before the first iteration.</li><li>2. <strong>Maintenance:</strong> If it is true before iteration $i$, it remains true before iteration $i+1$.</li><li>3. <strong>Termination:</strong> The loop does end, and at that point the invariant gives us the correct answer.</li></ul></div><div class="slide-container"><div class="slide-number">11</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Example 1: Summing an Array</h1></div></div><div class="slide-container"><div class="slide-number">12</div><h1>Algorithm: Sum</h1><ul><div class="algorithm-block"><pre>function Sum(A[0..n-1])
+  sum = 0
+  i = 0
+  while i &lt; n:
+    sum = sum + A[i]
+    i = i + 1
+  return sum</pre></div><li>In this lecture arrays are 0-indexed, <code>A[0..n-1]</code>, as in Java.</li></ul></div><div class="slide-container"><div class="slide-number">13</div><h1>Defining the Invariant</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="sum_invariant_demo.html" target="_blank">sum_invariant_demo.html</a></div><li>What have we done so far at step $i$?</li><li>Invariant: each time the test <code>i &lt; n</code> is checked, the variable <code>sum</code> holds the sum of the subarray $A[0..i-1]$.</li></ul></div><div class="slide-container"><div class="slide-number">14</div><h1>Check the Invariant on Numbers</h1><ul><li>Take $A = [4, 9, 2]$, so $n = 3$. Look at each test of <code>i &lt; n</code>:</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>$i$</th><th>$A[0..i-1]$</th><th>Its sum</th><th>Variable <code>sum</code></th><th>Test <code>i &lt; n</code></th></tr></thead><tbody><tr><td>0</td><td>[ ]</td><td>0</td><td>0</td><td>true: add 4</td></tr><tr><td>1</td><td>[4]</td><td>4</td><td>4</td><td>true: add 9</td></tr><tr><td>2</td><td>[4, 9]</td><td>13</td><td>13</td><td>true: add 2</td></tr><tr><td>3</td><td>[4, 9, 2]</td><td>15</td><td>15</td><td>false: stop</td></tr></tbody></table></div><li>Columns 3 and 4 always agree. That is what "invariant" means.</li><li><strong>Maintenance</strong> is one step from a row to the next: if row $i = 1$ is right (4), then $4 + 9 = 13$ makes row $i = 2$ right.</li><li>The proof says the same thing for every $i$, with letters instead of numbers.</li></ul></div><div class="slide-container"><div class="slide-number">15</div><h1>Proof: Initialization</h1><ul><li><strong>Before first loop:</strong></li><li>$i=0$. <code>sum</code> = 0.</li><li>Subarray $A[0..-1]$ is empty.</li><li>Sum of empty set is 0.</li><li>Statement is TRUE.</li></ul></div><div class="slide-container"><div class="slide-number">16</div><h1>Proof: Maintenance</h1><ul><li>Assume invariant holds for $i$ (<code>sum</code> = $\sum_{k=0}^{i-1} A[k]$).</li><li><strong>Body of loop:</strong></li><li>  <code>sum_new</code> = <code>sum</code> + $A[i]$.</li><li>  <code>i_new</code> = $i + 1$.</li><li><strong>After body:</strong> <code>sum_new</code> = $(\sum_{k=0}^{i-1} A[k]) + A[i]$ = $\sum_{k=0}^{i} A[k]$.</li><li>This matches $A[0 .. i_{new}-1]$.</li><li>Statement is TRUE.</li></ul></div><div class="slide-container"><div class="slide-number">17</div><h1>Proof: Termination</h1><ul><li><strong>Loop ends when:</strong> $i &lt; n$ is false. So $i = n$.</li><li><strong>Invariant says:</strong> <code>sum</code> holds sum of $A[0..n-1]$.</li><li><strong>Conclusion:</strong> This is exactly the sum of the entire array.</li><li>Algorithm is CORRECT.</li></ul></div><div class="slide-container"><div class="slide-number">18</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Example 2: Finding Maximum</h1></div></div><div class="slide-container"><div class="slide-number">19</div><div class="algorithm-block"><pre>function FindMax(A[0..n-1])
+  max_val = -infinity
+  for i = 0 to n-1:
+    if A[i] &gt; max_val:
+      max_val = A[i]
+  return max_val</pre></div></div><div class="slide-container"><div class="slide-number">20</div><h1>Invariant for Max</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="max_invariant_demo.html" target="_blank">max_invariant_demo.html</a></div><li>Invariant: At the start of iteration $i$, <code>max_val</code> contains the maximum value in $A[0..i-1]$.</li></ul></div><div class="slide-container"><div class="slide-number">21</div><h1>Initialization</h1><ul><li>$i=0$. Subarray empty.</li><li>We define the maximum of an empty list as $-\infty$, because every number is larger.</li><li>True.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><h1>Maintenance</h1><ul><li>Assume <code>max_val</code> is max of $A[0..i-1]$.</li><li>We inspect $A[i]$.</li><li>If <code>A[i] &gt; max_val</code>, we update; otherwise <code>max_val</code> is still the largest.</li><li>New <code>max_val</code> = the larger of the old <code>max_val</code> and <code>A[i]</code>.</li><li>This is exactly the max of $A[0..i]$.</li><li>True.</li></ul></div><div class="slide-container"><div class="slide-number">23</div><h1>Termination</h1><ul><li>The loop ends with $i = n$.</li><li>Invariant says <code>max_val</code> is max of $A[0..n-1]$.</li><li>Returns correct answer.</li></ul></div><div class="slide-container"><div class="slide-number">24</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Example 3: Insertion Sort</h1></div></div><div class="slide-container"><div class="slide-number">25</div><h1>Insertion Sort Concept</h1><ul><li>Like sorting cards in your hand.</li><li>Left hand holds sorted cards.</li><li>Right hand picks next card and inserts it into correct spot.</li></ul></div><div class="slide-container"><div class="slide-number">26</div><h1>Algorithm: Insertion Sort</h1><ul><div class="algorithm-block"><pre>for i = 1 to n-1:
+  key = A[i]
+  j = i - 1
+  while j &gt;= 0 and A[j] &gt; key:
+    A[j+1] = A[j]
+    j = j - 1
+  A[j+1] = key</pre></div><li>Outer loop: <code>i</code> is the position of the next card (the key).</li><li>Inner loop: <code>j</code> walks left through the sorted part.</li></ul></div><div class="slide-container"><div class="slide-number">27</div><h1>Outer Loop Invariant</h1><ul><li>Invariant: At the start of iteration $i$, the subarray $A[0..i-1]$ holds the elements that were originally in $A[0..i-1]$, in sorted order.</li></ul></div><div class="slide-container"><div class="slide-number">28</div><h1>One Maintenance Step by Hand</h1><ul><li>$A = [2, 5, 9, 4]$ and $i = 3$. The invariant holds: $A[0..2] = [2, 5, 9]$ is sorted. The key is 4.</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>$j$</th><th>Test <code>A[j] &gt; 4</code></th><th>Array after the step</th></tr></thead><tbody><tr><td>2</td><td>9 &gt; 4: shift 9</td><td>[2, 5, 9, 9]</td></tr><tr><td>1</td><td>5 &gt; 4: shift 5</td><td>[2, 5, 5, 9]</td></tr><tr><td>0</td><td>2 &gt; 4 is false: stop</td><td>put 4 at $j + 1 = 1$: [2, 4, 5, 9]</td></tr></tbody></table></div><li>Now $A[0..3]$ is sorted, so the invariant holds for $i = 4$.</li><li>Next slides: the same argument for every $i$.</li></ul></div><div class="slide-container"><div class="slide-number">29</div><h1>Initialization</h1><ul><li>$i=1$. Subarray is $A[0..0]$ (Single element).</li><li>A single element is always sorted.</li><li>True.</li></ul></div><div class="slide-container"><div class="slide-number">30</div><h1>Maintenance Step (Tricky)</h1><ul><li>We need to show that inserting $A[i]$ keeps the front part sorted.</li><li>The inner loop shifts every element larger than <code>key</code> one place to the right.</li><li>It stops at $j = -1$ (every element is larger) or at $A[j] \le$ <code>key</code>.</li><li>So everything up to $A[j]$ is $\le$ <code>key</code>, and everything from $A[j+2]$ to $A[i]$ is $&gt;$ <code>key</code>.</li><li>The open place is $j+1$. We put <code>key</code> there.</li><li>Now $A[0..i]$ is sorted.</li></ul></div><div class="slide-container"><div class="slide-number">31</div><h1>Termination</h1><ul><li>The loop ends with $i = n$.</li><li>Invariant says $A[0..n-1]$ is sorted.</li><li>Done!</li></ul></div><div class="slide-container"><div class="slide-number">32</div><h1>Interactive: Insertion Sort</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="insertion_sort_invariant.html" target="_blank">insertion_sort_invariant.html</a></div></ul></div><div class="slide-container"><div class="slide-number">33</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Inner Loop Correctness</h1></div></div><div class="slide-container"><div class="slide-number">34</div><h1>Proving the Inner Loop</h1><ul><li>The inner loop also has an invariant.</li><li>Each time the inner <code>while</code> test is checked:</li><li>  $A[j+2..i]$ holds the elements shifted so far. All are $&gt;$ <code>key</code>, and they are in sorted order.</li><li>  $A[0..j]$ is not changed yet, and is still sorted.</li><li>Check with $[2, 5, 9, 4]$, key 4, at the test with $j = 1$: the array is $[2, 5, 9, 9]$, $A[3..3] = [9]$ is shifted, $A[0..1] = [2, 5]$ is unchanged.</li><li>At the first test ($j = i-1$) nothing is shifted: $A[i+1..i]$ is empty, so the invariant holds.</li></ul></div><div class="slide-container"><div class="slide-number">35</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Correctness of Recursion</h1></div></div><div class="slide-container"><div class="slide-number">36</div><h1>Mathematical Induction</h1><ul><li>To prove recursive function $F(n)$ works:</li><li>1. <strong>Base Case:</strong> Prove $F(base)$ works.</li><li>2. <strong>Inductive Step:</strong> Assume $F(k)$ works for $k &lt; n$. Prove $F(n)$ works using that assumption.</li></ul></div><div class="slide-container"><div class="slide-number">37</div><h1>Example: Factorial</h1><ul><div class="code-label">python</div><div class="code-block"><pre>def fact(n):
+  if n == 0: return 1
+  return n * fact(n-1)</pre></div><li>For an integer $n \ge 0$. Base: $n=0$. Returns 1. Correct ($0! = 1$).</li><li>Step: Assume <code>fact(n-1)</code> returns $(n-1)!$.</li><li>Function returns $n \cdot (n-1)! = n!$. Correct.</li></ul></div><div class="slide-container"><div class="slide-number">38</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Common Bugs</h1></div></div><div class="slide-container"><div class="slide-number">39</div><h1>Off-by-one Errors</h1><ul><li>Often caused by wrong initialization or termination logic.</li><li>Invariant analysis helps catch these.</li><li>Does loop go to $n$ or $n-1$?</li><li>Check Invariant termination.</li></ul></div><div class="slide-container"><div class="slide-number">40</div><h1>Infinite Loops</h1><ul><li>We must prove the loop makes progress.</li><li>Example: $i$ increases by 1.</li><li>Example: Binary Search window size decreases.</li></ul></div><div class="slide-container"><div class="slide-number">41</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Practice: Find Bug 1</h1></div></div><div class="slide-container"><div class="slide-number">42</div><div class="algorithm-block"><pre>function BadSum(A, n)
+  sum = 0
+  i = 1          // Bug here?
+  while i &lt; n:
+    sum = sum + A[i]
+    i = i + 1
+  return sum</pre></div></div><div class="slide-container"><div class="slide-number">43</div><h1>Analysis of Bug 1</h1><ul><li>Invariant: <code>sum</code> holds the sum of $A[0..i-1]$.</li><li>Before the first test: $i = 1$, so <code>sum</code> should be $A[0]$. But <code>sum</code> = 0.</li><li><strong>Initialization fails</strong> (unless $A[0]$ happens to be 0). The loop skips $A[0]$.</li><li>Example: $A = [4, 9, 2]$ gives $9 + 2 = 11$, not 15.</li><li>Correct: start with $i = 0$.</li></ul></div><div class="slide-container"><div class="slide-number">44</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Practice: Find Bug 2</h1></div></div><div class="slide-container"><div class="slide-number">45</div><h1>Binary Search with a Bug</h1><ul><div class="algorithm-block"><pre>function BinarySearch(A[0..n-1], x)     // A is sorted
+  low = 0
+  high = n - 1
+  while low &lt;= high:
+    mid = floor((low + high) / 2)
+    if A[mid] == x: return mid
+    if x &lt; A[mid]:
+      high = mid          // Bug here?
+    else:
+      low = mid           // Bug here?
+  return -1</pre></div><li>Try it on $A = [10, 20]$ with $x = 20$.</li></ul></div><div class="slide-container"><div class="slide-number">46</div><h1>Analysis of Bug 2</h1><ul><li>$A = [10, 20]$, $x = 20$: <code>low</code> = 0, <code>high</code> = 1, so <code>mid</code> = 0.</li><li>$20 &gt; A[0]$, so <code>low = mid</code> sets <code>low</code> to 0 again. Nothing changed: <strong>infinite loop</strong>.</li><li>With $x = 5$: <code>high</code> becomes 0, then <code>mid</code> = 0 and <code>high = mid</code> sets it to 0 again. Infinite loop too.</li><li>The range $A[low..high]$ must get smaller in every pass.</li><li>We already know that $A[mid] \ne x$, so we can drop <code>mid</code>:</li><li>Correct: <code>low = mid + 1</code> and <code>high = mid - 1</code>.</li></ul></div><div class="slide-container"><div class="slide-number">47</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Writing Your Own Proofs</h1></div></div><div class="slide-container"><div class="slide-number">48</div><h1>Template for Assignment</h1><ul><li>1. State the Invariant clearly.</li><li>2. <strong>Init:</strong> Show it holds at start.</li><li>3. <strong>Maintenance:</strong> Show it is preserved.</li><li>4. <strong>Termination:</strong> Show what it implies at end.</li><li>Don't just wave hands!</li></ul></div><div class="slide-container"><div class="slide-number">49</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Common Pitfalls &amp; Anti-Patterns</h1></div></div><div class="slide-container"><div class="slide-number">50</div><h1>Watch Out For...</h1><ul><li>Forgetting termination: say why the loop ends, and what the invariant says at that point.</li><li>Choosing an invariant that is true but useless. "$i \ge 0$" is always true, but it does not tell you that <code>sum</code> is right.</li></ul></div><div class="slide-container"><div class="slide-number">51</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Interactive Practice</h1></div></div><div class="slide-container"><div class="slide-number">52</div><h1>Activity 1: Sum Array</h1><ul><li>❓ Problem:</li><li>Invariant for code summing array A.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">53</div><h1>Solution 1</h1><ul><li>💡 Answer:</li><li>At the start of iteration $i$, <code>sum</code> equals the sum of $A[0..i-1]$.</li></ul></div><div class="slide-container"><div class="slide-number">54</div><h1>Activity 2: Max Finding</h1><ul><li>❓ Problem:</li><li>Invariant for Finding Max.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">55</div><h1>Solution 2</h1><ul><li>💡 Answer:</li><li>At the start of iteration $i$, <code>max_val</code> is the largest value in $A[0..i-1]$ ($-\infty$ if $i = 0$).</li></ul></div><div class="slide-container"><div class="slide-number">56</div><h1>Activity 3: Selection Sort</h1><ul><li>❓ Problem:</li><li>State Invariant.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">57</div><h1>Solution 3</h1><ul><li>💡 Answer:</li><li>At the start of iteration $i$, $A[0..i-1]$ contains the $i$ smallest elements, in sorted order.</li></ul></div><div class="slide-container"><div class="slide-number">58</div><h1>Activity 4: Binary Search</h1><ul><li>❓ Problem:</li><li>State Invariant.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">59</div><h1>Solution 4</h1><ul><li>💡 Answer:</li><li>If the target is in the array, then it is in $A[low..high]$.</li></ul></div><div class="slide-container"><div class="slide-number">60</div><h1>Interactive: Binary Search</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="binary_search_invariant.html" target="_blank">binary_search_invariant.html</a></div></ul></div><div class="slide-container"><div class="slide-number">61</div><h1>Activity 5: Termination</h1><ul><li>❓ Problem:</li><li>Why does Binary Search terminate?</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">62</div><h1>Solution 5</h1><ul><li>💡 Answer:</li><li>The range $A[low..high]$ has $high - low + 1$ elements.</li><li>Every pass either returns, or removes <code>mid</code> and one side of it. So the range gets smaller by at least 1.</li><li>It cannot shrink forever. When it is empty ($low &gt; high$), the loop ends.</li></ul></div><div class="slide-container"><div class="slide-number">63</div><h1>Activity 6: Bubble Sort</h1><ul><li>❓ Problem:</li><li>State Invariant (Outer loop).</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">64</div><h1>Solution 6</h1><ul><li>💡 Answer:</li><li>After $i$ passes, $A[n-i..n-1]$ contains the $i$ largest elements, in sorted order.</li></ul></div><div class="slide-container"><div class="slide-number">65</div><h1>All Interactive Demos</h1><ul><li>📊 <strong>Basic Invariants:</strong></li><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="sum_invariant_demo.html" target="_blank">sum_invariant_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="max_invariant_demo.html" target="_blank">max_invariant_demo.html</a></div><li>📏 <strong>Searching:</strong></li><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="binary_search_invariant.html" target="_blank">binary_search_invariant.html</a></div><li>🔢 <strong>Sorting:</strong></li><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="insertion_sort_invariant.html" target="_blank">insertion_sort_invariant.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="selection_sort_invariant.html" target="_blank">selection_sort_invariant.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="bubble_sort_invariant.html" target="_blank">bubble_sort_invariant.html</a></div></ul></div><div class="slide-container"><div class="slide-number">66</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

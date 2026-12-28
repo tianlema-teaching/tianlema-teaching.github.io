@@ -1,0 +1,3356 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slide Presentation</title>
+    <!-- The viewer and native scenes are self-contained. Legacy enhancements load on demand. -->
+    <style>
+        :root {
+            --scale: 1;
+            --bg-color: #ffffff;
+            --text-color: #1a1a1a;
+            --text-muted: #9ca3af;
+            --text-light: #6b7280;
+            --highlight-bg: #f3f4f6;
+            --highlight-text: #111827;
+            --accent-color: #4b5563;
+            --code-bg: #f6f8fa;
+            --code-border: #e5e7eb;
+            --algo-bg: #fafbfc;
+            --link-color: #2563eb;
+            --link-hover: #1d4ed8;
+            --scene-accent: #28665e;
+            --scene-tint: #edf5f2;
+            --scene-line: #84958f;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            cursor: pointer;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        /* Loading Screen */
+        .loading {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-color);
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e5e7eb;
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .file-picker-ui {
+            text-align: center;
+            max-width: 500px;
+            padding: 40px;
+        }
+
+        .file-picker-ui h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .file-picker-ui p {
+            color: var(--text-light);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .file-picker-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .file-picker-btn:hover {
+            background: #374151;
+            transform: translateY(-1px);
+        }
+
+        .file-picker-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Slide Container */
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(40px, 6vh, 80px) clamp(60px, 8vw, 120px);
+            touch-action: manipulation;
+        }
+
+        .slide {
+            width: 100%;
+            max-width: 1200px;
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            opacity: 0;
+            animation: slideIn 0.4s ease-out forwards;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: clamp(20px, 3vh, 40px) 0;
+            will-change: transform, opacity;
+            contain: layout style;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide.slide-out {
+            animation: slideOut 0.3s ease-in forwards;
+        }
+
+        @keyframes slideOut {
+            to {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+        }
+
+        /* Title Slide */
+        .title-slide {
+            text-align: center;
+            gap: 20px;
+        }
+
+        .title-slide h1 {
+            font-size: calc(clamp(2.5rem, 2rem + 2.5vw, 4rem) * var(--scale));
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 15px;
+        }
+
+        .title-slide h2 {
+            font-size: calc(clamp(1.25rem, 1rem + 1.2vw, 2rem) * var(--scale));
+            font-weight: 400;
+            color: var(--text-light);
+        }
+
+        /* Section Header Slide */
+        .section-slide {
+            text-align: center;
+        }
+
+        .section-slide h1 {
+            font-size: calc(clamp(2rem, 1.5rem + 2vw, 3.5rem) * var(--scale));
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        /* Content Slide */
+        .content-slide {
+            width: 100%;
+            gap: clamp(25px, 4vh, 40px);
+        }
+
+        .content-slide.has-code-blocks {
+            gap: clamp(18px, 2.5vh, 28px);
+        }
+
+        .content-slide h1 {
+            font-size: calc(clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem) * var(--scale));
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.3;
+            color: var(--text-color);
+            margin-bottom: 0;
+        }
+
+        /* Standalone Code/Algorithm Slides */
+        .code-slide,
+        .algorithm-slide {
+            width: 100%;
+            max-width: 1000px;
+            gap: clamp(18px, 2.5vh, 28px);
+        }
+
+        .code-slide h1,
+        .algorithm-slide h1 {
+            font-size: calc(clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem) * var(--scale));
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.3;
+            color: var(--text-color);
+        }
+
+        .code-slide .code-block-wrapper,
+        .algorithm-slide .algorithm-block {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        /* Bullets Container */
+        .bullets-container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(12px, 2vh, 20px);
+        }
+
+        .bullet-item {
+            padding: clamp(10px, 1.5vh, 16px) clamp(16px, 2vw, 24px);
+            border-radius: 8px;
+            transition: opacity 0.25s ease, background-color 0.25s ease;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .bullet-item.visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .bullet-item.muted {
+            opacity: 0.35;
+        }
+
+        .bullet-item.current {
+            background: var(--highlight-bg);
+            opacity: 1;
+        }
+
+        .bullet-item.complete {
+            opacity: 1;
+            background: transparent;
+        }
+
+        .bullet-item.has-code {
+            padding: clamp(12px, 2vh, 18px) clamp(18px, 2.5vw, 26px);
+        }
+
+        .bullet-text {
+            font-size: calc(clamp(1.1rem, 0.95rem + 0.6vw, 1.5rem) * var(--scale));
+            line-height: 1.6;
+            color: var(--text-color);
+            font-weight: 400;
+        }
+
+        .bullet-item.current .bullet-text {
+            font-weight: 600;
+            color: var(--highlight-text);
+        }
+
+        /* Links */
+        .bullet-text a,
+        .slide a {
+            color: var(--link-color);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .bullet-text a:hover,
+        .slide a:hover {
+            color: var(--link-hover);
+            border-bottom-color: var(--link-hover);
+        }
+
+        /* Demo file links (special styling) */
+        .demo-wrapper {
+            margin: 8px 0;
+        }
+
+        .demo-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            color: white !important;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            border-bottom: none !important;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .demo-link:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            color: white !important;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Code Block Styles */
+        .code-block-wrapper {
+            width: 100%;
+            margin: 0;
+        }
+
+        .code-block-header {
+            font-size: calc(clamp(0.75rem, 0.7rem + 0.3vw, 0.9rem) * var(--scale));
+            color: var(--text-light);
+            font-weight: 500;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .code-block {
+            background: var(--code-bg);
+            border: 1px solid var(--code-border);
+            border-radius: 8px;
+            overflow: auto;
+            max-width: 100%;
+            max-height: 60vh;
+            contain: layout;
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: clamp(12px, 1.5vh, 18px) clamp(16px, 2vw, 22px);
+            overflow: visible;
+        }
+
+        .code-block code {
+            font-family: 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+            font-size: calc(clamp(0.85rem, 0.75rem + 0.4vw, 1.1rem) * var(--scale));
+            line-height: 1.6;
+            display: block;
+        }
+
+        /* Algorithm Block Styles */
+        .algorithm-block {
+            background: var(--algo-bg);
+            border: 1px solid var(--code-border);
+            border-left: 3px solid var(--accent-color);
+            border-radius: 6px;
+            padding: clamp(14px, 2vh, 20px) clamp(18px, 2.5vw, 26px);
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: calc(clamp(0.9rem, 0.8rem + 0.45vw, 1.15rem) * var(--scale));
+            line-height: 1.7;
+            overflow: auto;
+            white-space: pre;
+            max-height: 60vh;
+            contain: layout;
+        }
+
+        .algorithm-block .keyword {
+            color: #0550ae;
+            font-weight: 600;
+        }
+
+        .algorithm-block .comment {
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        /* Image Styles */
+        .image-wrapper {
+            width: 100%;
+            margin: 0;
+            text-align: center;
+        }
+
+        .image-container {
+            display: inline-block;
+            max-width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--code-border);
+            background: var(--code-bg);
+            position: relative;
+        }
+
+        .image-container img {
+            display: block;
+            max-width: 100%;
+            max-height: 60vh;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .image-container.loading::after {
+            content: 'Loading image...';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--code-bg);
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .image-caption {
+            font-size: calc(clamp(0.85rem, 0.75rem + 0.4vw, 1rem) * var(--scale));
+            color: var(--text-light);
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* Standalone Image Slide */
+        .image-slide {
+            width: 100%;
+            max-width: 1000px;
+            gap: clamp(18px, 2.5vh, 28px);
+        }
+
+        .image-slide h1 {
+            font-size: calc(clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem) * var(--scale));
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.3;
+            color: var(--text-color);
+        }
+
+        .image-slide .image-container img {
+            max-height: 70vh;
+        }
+
+        /* Table Styles */
+        .table-wrapper {
+            width: 100%;
+            margin: 0;
+            overflow-x: auto;
+        }
+
+        .table-block {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--code-bg);
+            border: 1px solid var(--code-border);
+            border-radius: 8px;
+            overflow: hidden;
+            font-size: calc(clamp(0.9rem, 0.8rem + 0.4vw, 1.1rem) * var(--scale));
+        }
+
+        .table-block th,
+        .table-block td {
+            padding: clamp(10px, 1.5vh, 16px) clamp(14px, 2vw, 20px);
+            text-align: left;
+            border-bottom: 1px solid var(--code-border);
+        }
+
+        .table-block th {
+            background: var(--highlight-bg);
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .table-block tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-block tr:nth-child(even) {
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        .table-block tr:hover {
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .table-caption {
+            font-size: calc(clamp(0.85rem, 0.75rem + 0.4vw, 1rem) * var(--scale));
+            color: var(--text-light);
+            margin-top: 10px;
+            font-style: italic;
+            text-align: center;
+        }
+
+        /* Standalone Table Slide */
+        .table-slide {
+            width: 100%;
+            max-width: 1000px;
+            gap: clamp(18px, 2.5vh, 28px);
+        }
+
+        .table-slide h1 {
+            font-size: calc(clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem) * var(--scale));
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.3;
+            color: var(--text-color);
+        }
+
+        /* Diagram Styles (Mermaid) */
+        .diagram-wrapper {
+            width: 100%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .diagram-container {
+            background: var(--code-bg);
+            border: 1px solid var(--code-border);
+            border-radius: 8px;
+            padding: clamp(16px, 2vh, 24px);
+            display: flex;
+            justify-content: center;
+            min-height: 100px;
+        }
+
+        .diagram-container svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .diagram-caption {
+            margin-top: 0.5rem;
+            color: var(--text-muted);
+            font-size: calc(clamp(0.8rem, 0.7rem + 0.3vw, 0.95rem) * var(--scale));
+            font-style: italic;
+            text-align: center;
+        }
+
+        /* Standalone Diagram Slide */
+        .diagram-slide {
+            width: 100%;
+            max-width: 1000px;
+            gap: clamp(18px, 2.5vh, 28px);
+        }
+
+        .diagram-slide h1 {
+            font-size: calc(clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem) * var(--scale));
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.3;
+            color: var(--text-color);
+        }
+
+        /* Audio Styles */
+        .audio-wrapper {
+            width: 100%;
+            margin: 0;
+        }
+
+        .audio-container {
+            background: var(--code-bg);
+            border: 1px solid var(--code-border);
+            border-radius: 8px;
+            padding: clamp(14px, 2vh, 20px) clamp(18px, 2.5vw, 26px);
+        }
+
+        .audio-container audio {
+            width: 100%;
+            max-width: 600px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .audio-caption {
+            font-size: calc(clamp(0.85rem, 0.75rem + 0.4vw, 1rem) * var(--scale));
+            color: var(--text-light);
+            margin-top: 10px;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* Video Styles */
+        .video-wrapper {
+            width: 100%;
+            margin: 0;
+            text-align: center;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--code-border);
+            background: #000;
+        }
+
+        /* 16:9 aspect ratio for YouTube/Vimeo embeds */
+        .video-container.aspect-16-9 {
+            padding-bottom: 56.25%;
+        }
+
+        .video-container.aspect-16-9 iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Natural sizing for local videos */
+        .video-container:not(.aspect-16-9) {
+            background: transparent;
+            border: none;
+        }
+
+        .video-container video {
+            display: block;
+            max-width: 100%;
+            max-height: 60vh;
+            height: auto;
+            margin: 0 auto;
+            border-radius: 8px;
+            border: 1px solid var(--code-border);
+        }
+
+        .video-caption {
+            font-size: calc(clamp(0.85rem, 0.75rem + 0.4vw, 1rem) * var(--scale));
+            color: var(--text-light);
+            margin-top: 10px;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* Standalone Video Slide */
+        .video-slide {
+            width: 100%;
+            max-width: 1000px;
+            gap: clamp(18px, 2.5vh, 28px);
+        }
+
+        .video-slide h1 {
+            font-size: calc(clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem) * var(--scale));
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.3;
+            color: var(--text-color);
+        }
+
+        /* Go to Slide Modal */
+        .goto-modal {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            cursor: default;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .goto-modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .goto-content {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            min-width: 320px;
+            text-align: center;
+        }
+
+        .goto-content h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+
+        .goto-input-wrapper {
+            margin-bottom: 20px;
+        }
+
+        .goto-input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 1.1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            text-align: center;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s ease;
+        }
+
+        .goto-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .goto-hint {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 8px;
+        }
+
+        .goto-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .goto-btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .goto-btn-primary {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .goto-btn-primary:hover {
+            background: #374151;
+        }
+
+        .goto-btn-secondary {
+            background: #f3f4f6;
+            color: var(--text-color);
+        }
+
+        .goto-btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        /* Instructions */
+        .instructions {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(17, 24, 39, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 100;
+            text-align: center;
+            max-width: 90vw;
+        }
+
+        .instructions.show {
+            opacity: 1;
+        }
+
+        /* Navigation Info */
+        .nav-info {
+            position: fixed;
+            bottom: 30px;
+            right: 40px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 100;
+            opacity: 0.6;
+            user-select: none;
+        }
+
+        /* Error Message */
+        .error-message {
+            background: #fef2f2;
+            color: #991b1b;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid #fecaca;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+
+        /* File Input */
+        input[type="file"] {
+            display: none;
+        }
+
+        /* Focus indicators for accessibility */
+        button:focus-visible,
+        input:focus-visible,
+        a:focus-visible {
+            outline: 2px solid var(--accent-color);
+            outline-offset: 2px;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .slide-container {
+                padding: 30px 40px;
+            }
+
+            .nav-info {
+                right: 20px;
+                bottom: 20px;
+            }
+
+            .instructions {
+                bottom: 20px;
+                font-size: 0.75rem;
+                padding: 8px 16px;
+            }
+
+            .goto-content {
+                min-width: 280px;
+                padding: 25px 30px;
+            }
+        }
+
+        @media (max-height: 600px) {
+            .content-slide {
+                gap: 20px;
+            }
+
+            .bullets-container {
+                gap: 8px;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+
+            .nav-info,
+            .instructions,
+            .goto-modal {
+                display: none !important;
+            }
+
+            .slide-container {
+                padding: 20px;
+            }
+
+            .slide {
+                animation: none;
+                opacity: 1;
+                page-break-after: always;
+            }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Scrollbar styling */
+        .code-block::-webkit-scrollbar,
+        .algorithm-block::-webkit-scrollbar,
+        .slide::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+
+        .code-block::-webkit-scrollbar-track,
+        .algorithm-block::-webkit-scrollbar-track,
+        .slide::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .code-block::-webkit-scrollbar-thumb,
+        .algorithm-block::-webkit-scrollbar-thumb,
+        .slide::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        .code-block::-webkit-scrollbar-thumb:hover,
+        .algorithm-block::-webkit-scrollbar-thumb:hover,
+        .slide::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* --- Presentation Tools CSS --- */
+        .presentation-toolbar {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(31, 41, 55, 0.9);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 8px 16px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10001;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .presentation-toolbar.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .presentation-toolbar.dragging {
+            transition: none;
+            cursor: grabbing;
+        }
+
+        .presentation-toolbar.hidden-temp {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .presentation-toolbar.hidden-toggle {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: translateX(-50%) translateY(20px);
+        }
+
+        .drag-handle {
+            cursor: grab;
+            padding: 4px 6px;
+            margin-right: 4px;
+            color: #9ca3af;
+            font-size: 0.9rem;
+            user-select: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .drag-handle:hover {
+            color: #e5e7eb;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .hide-btn {
+            background: transparent;
+            border: none;
+            color: #9ca3af;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            margin-left: 4px;
+        }
+
+        .hide-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+        }
+
+        .tool-btn {
+            background: transparent;
+            border: none;
+            color: #e5e7eb;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .tool-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .tool-btn.active {
+            background: rgba(59, 130, 246, 0.5);
+            color: white;
+        }
+
+        .tool-separator {
+            width: 1px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            margin: 0 4px;
+        }
+
+        /* Settings Popup - Dark Theme */
+        .settings-popup {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            width: 240px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+        }
+
+        .settings-popup.show {
+            display: flex;
+        }
+
+        .setting-group {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .setting-group.active {
+            display: flex;
+        }
+
+        .setting-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .size-value {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            text-align: right;
+        }
+
+        .color-options {
+            display: flex;
+            gap: 8px;
+        }
+
+        .color-opt {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .color-opt.selected {
+            border-color: white;
+        }
+
+        .color-opt:hover {
+            transform: scale(1.1);
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: #3b82f6;
+        }
+
+        /* Overlays */
+        .spotlight-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+
+        .laser-pointer {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            display: none;
+            transition: width 0.1s, height 0.1s;
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .drawing-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            display: none;
+            cursor: crosshair;
+            touch-action: none;
+            mix-blend-mode: multiply;
+        }
+
+        /* Cursor States */
+        body.cursor-none {
+            cursor: none !important;
+        }
+
+        body.cursor-crosshair {
+            cursor: crosshair !important;
+        }
+
+        /* Toolbar hidden indicator */
+        .toolbar-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.6);
+            color: #9ca3af;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            z-index: 9000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .toolbar-hint.visible {
+            opacity: 1;
+        }
+
+        /* Help tooltip */
+        .pres-help {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(31, 41, 55, 0.95);
+            color: #e5e7eb;
+            padding: 18px 24px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            z-index: 10002;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            max-width: 450px;
+            line-height: 1.6;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .pres-help.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .pres-help kbd {
+            display: inline-block;
+            padding: 2px 6px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            margin: 0 2px;
+            font-family: monospace;
+            font-weight: 600;
+        }
+
+        .pres-help-section {
+            margin-bottom: 8px;
+        }
+
+        .pres-help-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .pres-help-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #9ca3af;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+        /* Quiet, dependency-free presentation controls and native SVG scenes. */
+        body[data-theme="paper"] {
+            --bg-color: #faf9f6;
+            --text-color: #262d2b;
+            --text-light: #59645f;
+            --text-muted: #68746e;
+            --highlight-bg: #efeee8;
+            --code-bg: #f3f2ed;
+            --code-border: #dcded5;
+        }
+        body[data-context="hide"] .bullet-item.muted { opacity: 0; visibility: hidden; pointer-events: none; }
+        body[data-context="show"] .bullet-item.muted { opacity: 1; }
+        body[data-reading="true"] .bullet-item { opacity: 1; visibility: visible; background: transparent; pointer-events: auto; }
+        body[data-reading="true"] .bullet-item .bullet-text { font-weight: 400; }
+        body[data-motion="off"] .slide { animation: none; opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .slide { animation: none; opacity: 1; transform: none; }
+        }
+        body[data-motion="off"] *, body[data-motion="off"] *::before, body[data-motion="off"] *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+        .view-controls {
+            position: fixed; top: 16px; right: 24px; z-index: 10003;
+            font-size: 0.85rem; cursor: default;
+        }
+        .view-controls summary {
+            cursor: pointer; color: var(--text-light); padding: 6px 12px;
+            border: 1px solid var(--code-border); border-radius: 6px; background: var(--bg-color);
+        }
+        .view-panel {
+            position: absolute; right: 0; width: min(300px, calc(100vw - 32px));
+            margin-top: 8px; padding: 20px; background: var(--bg-color);
+            border: 1px solid var(--code-border); border-radius: 10px;
+            box-shadow: 0 8px 24px #0000000d; display: grid; gap: 16px;
+        }
+        .view-panel label { display: grid; gap: 6px; font-weight: 500; }
+        .view-panel select, .quiet-button {
+            font: inherit; color: var(--text-color); background: var(--bg-color);
+            border: 1px solid var(--code-border); border-radius: 6px; padding: 8px 12px; cursor: pointer;
+        }
+        .view-panel small { color: var(--text-light); line-height: 1.6; }
+        .quiet-button:hover, .quiet-button[aria-pressed="true"] { background: var(--highlight-bg); }
+        .quiet-button:disabled { opacity: 0.45; cursor: default; }
+        summary:focus-visible, select:focus-visible { outline: 2px solid var(--scene-accent); outline-offset: 3px; }
+        .scene-slide { gap: 20px; }
+        .scene-slide h1 { font-size: calc(clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem) * var(--scale)); text-align: center; font-weight: 600; }
+        .scene-figure { width: 100%; margin: 0; }
+        .scene-canvas { width: 100%; overflow: auto; }
+        .scene-svg { display: block; width: 100%; max-height: 62vh; margin: auto; overflow: visible; }
+        .scene-node, .scene-edge { transition: opacity 220ms ease; }
+        .scene-node { color: var(--text-color); }
+        .scene-surface { fill: var(--bg-color); stroke: var(--code-border); stroke-width: 1.5; }
+        .scene-label { fill: currentColor; font-size: 20px; font-weight: 500; }
+        .scene-edge path { fill: none; stroke: var(--scene-line); stroke-width: 1.6; }
+        .scene-edge text { fill: var(--text-light); font-size: 15px; paint-order: stroke; stroke: var(--bg-color); stroke-width: 6px; stroke-linejoin: round; }
+        .scene-node.is-focus .scene-surface { fill: var(--scene-tint); stroke: var(--scene-accent); stroke-width: 2.5; }
+        .scene-node.is-focus { color: var(--scene-accent); }
+        .scene-edge.is-focus path { stroke: var(--scene-accent); stroke-width: 2.5; }
+        .scene-bar { fill: var(--scene-accent); }
+        .scene-hidden { opacity: 0 !important; visibility: hidden; }
+        body[data-context="dim"] .scene-svg .is-muted { opacity: 0.4; }
+        body[data-context="hide"] .scene-svg .is-muted { opacity: 0; visibility: hidden; }
+        .scene-caption { min-height: 3.2em; max-width: 65ch; margin: 14px auto 0; text-align: center; font-size: clamp(1rem, 1.3vw, 1.25rem); color: var(--text-light); }
+        .scene-controls { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.8rem; margin-top: 12px; }
+        .scene-progress { color: var(--text-light); min-width: 6em; text-align: center; font-variant-numeric: tabular-nums; }
+        .scene-transcript { max-width: 65ch; margin: 16px auto; color: var(--text-light); font-size: 0.95rem; }
+        .scene-transcript summary { cursor: pointer; }
+        .scene-transcript ol { margin: 12px 0 0 24px; }
+        .scene-transcript li { margin: 6px 0; }
+        .presentation-toolbar:focus-within { opacity: 1; pointer-events: auto; }
+        .diagram-caption, .nav-info { color: var(--text-light); }
+        .nav-info { opacity: 1; }
+        @media (max-width: 768px) {
+            .slide-container { padding: 60px 20px 65px; }
+            .view-controls { top: 10px; right: 16px; }
+            .presentation-toolbar { max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; border-radius: 14px; }
+            .scene-svg { min-width: 580px; max-height: none; }
+        }
+        @media print {
+            body { overflow: visible; }
+            .view-controls, .presentation-toolbar, .scene-controls, .toolbar-hint, .drawing-canvas, .laser-pointer, .spotlight-overlay { display: none !important; }
+            .slide-container { height: auto; }
+            .slide { max-height: none; overflow: visible; }
+            .bullet-item { opacity: 1 !important; visibility: visible !important; transform: none; background: transparent !important; }
+        }
+    </style>
+<script>window.COURSE_SLIDES = {"title":"Correctness of Algorithms","slides":[{"type":"title","title":"Correctness & Loop Invariants"},{"type":"content","title":"Learning Goals","bullets":["Understand Pre/Post conditions.","Master Loop Invariants.","Prove Insertion Sort correctness."]},{"type":"section_header","title":"Introduction to Correctness"},{"type":"content","title":"Does it work?","bullets":["We learned how to analyze SPEED (Big-O).","But a fast algorithm that gives the WRONG answer is useless.","How do we PROVE an algorithm always works?","Testing is not enough. (Dijkstra: \"Testing shows the presence, not the absence of bugs\")."]},{"type":"content","title":"Formal Verification","bullets":["We treat an algorithm like a mathematical theorem.","Input: Assumptions (Preconditions).","Output: Conclusion (Postconditions).","Proof: start from the assumptions, follow the steps of the algorithm, and reach the conclusion."]},{"type":"content","title":"Preconditions vs Postconditions","bullets":["**Precondition**: What must be true BEFORE calling the function.","  Example: \"Array A must be sorted.\"","**Postcondition**: What will be true AFTER the function returns.","  Example: \"Returns index of x or -1.\""]},{"type":"content","title":"Contracts","bullets":["If the Caller satisfies the Precondition...","The Callee (Function) promises to satisfy the Postcondition.","If Precondition is violated (e.g., passing null), behavior is undefined."]},{"type":"section_header","title":"Loop Invariants"},{"type":"content","title":"The Loop Invariant Concept","bullets":[{"type":"demo","file":"loop_invariant_intro.html"},"A statement $P$ that is true at the start of every iteration of the loop.","It acts like an induction hypothesis.","Critical for proving loops correct."]},{"type":"content","title":"Three Properties","bullets":["1. **Initialization:** It is true before the first iteration.","2. **Maintenance:** If it is true before iteration $i$, it remains true before iteration $i+1$.","3. **Termination:** The loop does end, and at that point the invariant gives us the correct answer."]},{"type":"section_header","title":"Example 1: Summing an Array"},{"type":"content","title":"Algorithm: Sum","bullets":[{"type":"algorithm","content":"function Sum(A[0..n-1])\n  sum = 0\n  i = 0\n  while i < n:\n    sum = sum + A[i]\n    i = i + 1\n  return sum"},"In this lecture arrays are 0-indexed, `A[0..n-1]`, as in Java."]},{"type":"content","title":"Defining the Invariant","bullets":[{"type":"demo","file":"sum_invariant_demo.html"},"What have we done so far at step $i$?","Invariant: each time the test `i < n` is checked, the variable `sum` holds the sum of the subarray $A[0..i-1]$."]},{"type":"content","title":"Check the Invariant on Numbers","bullets":["Take $A = [4, 9, 2]$, so $n = 3$. Look at each test of `i < n`:",{"type":"table","headers":["$i$","$A[0..i-1]$","Its sum","Variable `sum`","Test `i < n`"],"rows":[["0","[ ]","0","0","true: add 4"],["1","[4]","4","4","true: add 9"],["2","[4, 9]","13","13","true: add 2"],["3","[4, 9, 2]","15","15","false: stop"]],"caption":""},"Columns 3 and 4 always agree. That is what \"invariant\" means.","**Maintenance** is one step from a row to the next: if row $i = 1$ is right (4), then $4 + 9 = 13$ makes row $i = 2$ right.","The proof says the same thing for every $i$, with letters instead of numbers."]},{"type":"content","title":"Proof: Initialization","bullets":["**Before first loop:**","$i=0$. `sum` = 0.","Subarray $A[0..-1]$ is empty.","Sum of empty set is 0.","Statement is TRUE."]},{"type":"content","title":"Proof: Maintenance","bullets":["Assume invariant holds for $i$ (`sum` = $\\sum_{k=0}^{i-1} A[k]$).","**Body of loop:**","  `sum_new` = `sum` + $A[i]$.","  `i_new` = $i + 1$.","**After body:** `sum_new` = $(\\sum_{k=0}^{i-1} A[k]) + A[i]$ = $\\sum_{k=0}^{i} A[k]$.","This matches $A[0 .. i_{new}-1]$.","Statement is TRUE."]},{"type":"content","title":"Proof: Termination","bullets":["**Loop ends when:** $i < n$ is false. So $i = n$.","**Invariant says:** `sum` holds sum of $A[0..n-1]$.","**Conclusion:** This is exactly the sum of the entire array.","Algorithm is CORRECT."]},{"type":"section_header","title":"Example 2: Finding Maximum"},{"type":"algorithm","content":"function FindMax(A[0..n-1])\n  max_val = -infinity\n  for i = 0 to n-1:\n    if A[i] > max_val:\n      max_val = A[i]\n  return max_val"},{"type":"content","title":"Invariant for Max","bullets":[{"type":"demo","file":"max_invariant_demo.html"},"Invariant: At the start of iteration $i$, `max_val` contains the maximum value in $A[0..i-1]$."]},{"type":"content","title":"Initialization","bullets":["$i=0$. Subarray empty.","We define the maximum of an empty list as $-\\infty$, because every number is larger.","True."]},{"type":"content","title":"Maintenance","bullets":["Assume `max_val` is max of $A[0..i-1]$.","We inspect $A[i]$.","If `A[i] > max_val`, we update; otherwise `max_val` is still the largest.","New `max_val` = the larger of the old `max_val` and `A[i]`.","This is exactly the max of $A[0..i]$.","True."]},{"type":"content","title":"Termination","bullets":["The loop ends with $i = n$.","Invariant says `max_val` is max of $A[0..n-1]$.","Returns correct answer."]},{"type":"section_header","title":"Example 3: Insertion Sort"},{"type":"content","title":"Insertion Sort Concept","bullets":["Like sorting cards in your hand.","Left hand holds sorted cards.","Right hand picks next card and inserts it into correct spot."]},{"type":"content","title":"Algorithm: Insertion Sort","bullets":[{"type":"algorithm","content":"for i = 1 to n-1:\n  key = A[i]\n  j = i - 1\n  while j >= 0 and A[j] > key:\n    A[j+1] = A[j]\n    j = j - 1\n  A[j+1] = key"},"Outer loop: `i` is the position of the next card (the key).","Inner loop: `j` walks left through the sorted part."]},{"type":"content","title":"Outer Loop Invariant","bullets":["Invariant: At the start of iteration $i$, the subarray $A[0..i-1]$ holds the elements that were originally in $A[0..i-1]$, in sorted order."]},{"type":"content","title":"One Maintenance Step by Hand","bullets":["$A = [2, 5, 9, 4]$ and $i = 3$. The invariant holds: $A[0..2] = [2, 5, 9]$ is sorted. The key is 4.",{"type":"table","headers":["$j$","Test `A[j] > 4`","Array after the step"],"rows":[["2","9 > 4: shift 9","[2, 5, 9, 9]"],["1","5 > 4: shift 5","[2, 5, 5, 9]"],["0","2 > 4 is false: stop","put 4 at $j + 1 = 1$: [2, 4, 5, 9]"]],"caption":""},"Now $A[0..3]$ is sorted, so the invariant holds for $i = 4$.","Next slides: the same argument for every $i$."]},{"type":"content","title":"Initialization","bullets":["$i=1$. Subarray is $A[0..0]$ (Single element).","A single element is always sorted.","True."]},{"type":"content","title":"Maintenance Step (Tricky)","bullets":["We need to show that inserting $A[i]$ keeps the front part sorted.","The inner loop shifts every element larger than `key` one place to the right.","It stops at $j = -1$ (every element is larger) or at $A[j] \\le$ `key`.","So everything up to $A[j]$ is $\\le$ `key`, and everything from $A[j+2]$ to $A[i]$ is $>$ `key`.","The open place is $j+1$. We put `key` there.","Now $A[0..i]$ is sorted."]},{"type":"content","title":"Termination","bullets":["The loop ends with $i = n$.","Invariant says $A[0..n-1]$ is sorted.","Done!"]},{"type":"content","title":"Interactive: Insertion Sort","bullets":[{"type":"demo","file":"insertion_sort_invariant.html"}]},{"type":"section_header","title":"Inner Loop Correctness"},{"type":"content","title":"Proving the Inner Loop","bullets":["The inner loop also has an invariant.","Each time the inner `while` test is checked:","  $A[j+2..i]$ holds the elements shifted so far. All are $>$ `key`, and they are in sorted order.","  $A[0..j]$ is not changed yet, and is still sorted.","Check with $[2, 5, 9, 4]$, key 4, at the test with $j = 1$: the array is $[2, 5, 9, 9]$, $A[3..3] = [9]$ is shifted, $A[0..1] = [2, 5]$ is unchanged.","At the first test ($j = i-1$) nothing is shifted: $A[i+1..i]$ is empty, so the invariant holds."]},{"type":"section_header","title":"Correctness of Recursion"},{"type":"content","title":"Mathematical Induction","bullets":["To prove recursive function $F(n)$ works:","1. **Base Case:** Prove $F(base)$ works.","2. **Inductive Step:** Assume $F(k)$ works for $k < n$. Prove $F(n)$ works using that assumption."]},{"type":"content","title":"Example: Factorial","bullets":[{"type":"code","language":"python","content":"def fact(n):\n  if n == 0: return 1\n  return n * fact(n-1)"},"For an integer $n \\ge 0$. Base: $n=0$. Returns 1. Correct ($0! = 1$).","Step: Assume `fact(n-1)` returns $(n-1)!$.","Function returns $n \\cdot (n-1)! = n!$. Correct."]},{"type":"section_header","title":"Common Bugs"},{"type":"content","title":"Off-by-one Errors","bullets":["Often caused by wrong initialization or termination logic.","Invariant analysis helps catch these.","Does loop go to $n$ or $n-1$?","Check Invariant termination."]},{"type":"content","title":"Infinite Loops","bullets":["We must prove the loop makes progress.","Example: $i$ increases by 1.","Example: Binary Search window size decreases."]},{"type":"section_header","title":"Practice: Find Bug 1"},{"type":"algorithm","content":"function BadSum(A, n)\n  sum = 0\n  i = 1          // Bug here?\n  while i < n:\n    sum = sum + A[i]\n    i = i + 1\n  return sum"},{"type":"content","title":"Analysis of Bug 1","bullets":["Invariant: `sum` holds the sum of $A[0..i-1]$.","Before the first test: $i = 1$, so `sum` should be $A[0]$. But `sum` = 0.","**Initialization fails** (unless $A[0]$ happens to be 0). The loop skips $A[0]$.","Example: $A = [4, 9, 2]$ gives $9 + 2 = 11$, not 15.","Correct: start with $i = 0$."]},{"type":"section_header","title":"Practice: Find Bug 2"},{"type":"content","title":"Binary Search with a Bug","bullets":[{"type":"algorithm","content":"function BinarySearch(A[0..n-1], x)     // A is sorted\n  low = 0\n  high = n - 1\n  while low <= high:\n    mid = floor((low + high) / 2)\n    if A[mid] == x: return mid\n    if x < A[mid]:\n      high = mid          // Bug here?\n    else:\n      low = mid           // Bug here?\n  return -1"},"Try it on $A = [10, 20]$ with $x = 20$."]},{"type":"content","title":"Analysis of Bug 2","bullets":["$A = [10, 20]$, $x = 20$: `low` = 0, `high` = 1, so `mid` = 0.","$20 > A[0]$, so `low = mid` sets `low` to 0 again. Nothing changed: **infinite loop**.","With $x = 5$: `high` becomes 0, then `mid` = 0 and `high = mid` sets it to 0 again. Infinite loop too.","The range $A[low..high]$ must get smaller in every pass.","We already know that $A[mid] \\ne x$, so we can drop `mid`:","Correct: `low = mid + 1` and `high = mid - 1`."]},{"type":"section_header","title":"Writing Your Own Proofs"},{"type":"content","title":"Template for Assignment","bullets":["1. State the Invariant clearly.","2. **Init:** Show it holds at start.","3. **Maintenance:** Show it is preserved.","4. **Termination:** Show what it implies at end.","Don't just wave hands!"]},{"type":"section_header","title":"Common Pitfalls & Anti-Patterns"},{"type":"content","title":"Watch Out For...","bullets":["Forgetting termination: say why the loop ends, and what the invariant says at that point.","Choosing an invariant that is true but useless. \"$i \\ge 0$\" is always true, but it does not tell you that `sum` is right."]},{"type":"section_header","title":"Interactive Practice"},{"type":"content","title":"Activity 1: Sum Array","bullets":["❓ Problem:","Invariant for code summing array A."," ","Take 2 minutes to solve this."]},{"type":"content","title":"Solution 1","bullets":["💡 Answer:","At the start of iteration $i$, `sum` equals the sum of $A[0..i-1]$."]},{"type":"content","title":"Activity 2: Max Finding","bullets":["❓ Problem:","Invariant for Finding Max."," ","Take 2 minutes to solve this."]},{"type":"content","title":"Solution 2","bullets":["💡 Answer:","At the start of iteration $i$, `max_val` is the largest value in $A[0..i-1]$ ($-\\infty$ if $i = 0$)."]},{"type":"content","title":"Activity 3: Selection Sort","bullets":["❓ Problem:","State Invariant."," ","Take 2 minutes to solve this."]},{"type":"content","title":"Solution 3","bullets":["💡 Answer:","At the start of iteration $i$, $A[0..i-1]$ contains the $i$ smallest elements, in sorted order."]},{"type":"content","title":"Activity 4: Binary Search","bullets":["❓ Problem:","State Invariant."," ","Take 2 minutes to solve this."]},{"type":"content","title":"Solution 4","bullets":["💡 Answer:","If the target is in the array, then it is in $A[low..high]$."]},{"type":"content","title":"Interactive: Binary Search","bullets":[{"type":"demo","file":"binary_search_invariant.html"}]},{"type":"content","title":"Activity 5: Termination","bullets":["❓ Problem:","Why does Binary Search terminate?"," ","Take 2 minutes to solve this."]},{"type":"content","title":"Solution 5","bullets":["💡 Answer:","The range $A[low..high]$ has $high - low + 1$ elements.","Every pass either returns, or removes `mid` and one side of it. So the range gets smaller by at least 1.","It cannot shrink forever. When it is empty ($low > high$), the loop ends."]},{"type":"content","title":"Activity 6: Bubble Sort","bullets":["❓ Problem:","State Invariant (Outer loop)."," ","Take 2 minutes to solve this."]},{"type":"content","title":"Solution 6","bullets":["💡 Answer:","After $i$ passes, $A[n-i..n-1]$ contains the $i$ largest elements, in sorted order."]},{"type":"content","title":"All Interactive Demos","bullets":["📊 **Basic Invariants:**",{"type":"demo","file":"sum_invariant_demo.html"},{"type":"demo","file":"max_invariant_demo.html"},"📏 **Searching:**",{"type":"demo","file":"binary_search_invariant.html"},"🔢 **Sorting:**",{"type":"demo","file":"insertion_sort_invariant.html"},{"type":"demo","file":"selection_sort_invariant.html"},{"type":"demo","file":"bubble_sort_invariant.html"}]},{"type":"content","title":"Supplementary Resources","bullets":[{"type":"demo","file":"worked_examples.html"},{"type":"demo","file":"reading_practice.html"},{"type":"demo","file":"handout.html"}]}]};</script>
+</head>
+
+<body>
+    <div class="loading" id="loading" role="status" aria-label="Loading presentation">
+        <div class="loading-content">
+            <div class="spinner" aria-hidden="true"></div>
+            <span>Loading Presentation...</span>
+        </div>
+    </div>
+
+    <div class="slide-container" id="slideContainer" role="main" aria-live="polite" aria-label="Slide content">
+        <!-- Slides will be rendered here -->
+    </div>
+
+    <div class="nav-info" id="navInfo" role="status" aria-label="Slide counter" aria-live="polite">1 / 1</div>
+
+    <div class="instructions" id="instructions" role="status" aria-live="polite">
+        Space / →: next • ←: back • C: dim / hide / show • R: read • P: play scene • G: jump • F: fullscreen • T: tools
+    </div>
+
+    <details class="view-controls" id="viewControls">
+        <summary>View</summary>
+        <div class="view-panel">
+            <label for="contextMode">Earlier content / diagram context
+                <select id="contextMode">
+                    <option value="dim">Dim — keep the context</option>
+                    <option value="hide">Hide — only the focus</option>
+                    <option value="show">Show — full contrast</option>
+                </select>
+            </label>
+            <label for="surfaceTheme">Surface
+                <select id="surfaceTheme"><option value="paper">Paper — soft white</option><option value="white">White — projection</option></select>
+            </label>
+            <label for="motionMode">Motion
+                <select id="motionMode"><option value="system">Follow device preference</option><option value="off">No animation</option></select>
+            </label>
+            <button class="quiet-button" id="readingToggle" type="button" aria-pressed="false">Reading mode (R)</button>
+            <small>C: cycle context · R: reveal for reading<br>P: play/pause scene · ← / →: step<br>Hidden content keeps its space: no layout jumps.<br>Preferences stay on this device.</small>
+        </div>
+    </details>
+
+    <!-- Go to Slide Modal -->
+    <div class="goto-modal" id="gotoModal" role="dialog" aria-modal="true" aria-labelledby="gotoModalTitle" inert>
+        <div class="goto-content">
+            <h3 id="gotoModalTitle">Go to Slide</h3>
+            <div class="goto-input-wrapper">
+                <input type="number" class="goto-input" id="gotoInput" min="1" placeholder="Enter slide number"
+                    aria-label="Slide number">
+                <div class="goto-hint" id="gotoHint">Enter a number between 1 and 1</div>
+            </div>
+            <div class="goto-buttons">
+                <button class="goto-btn goto-btn-secondary" id="gotoCancelBtn" aria-label="Cancel">Cancel</button>
+                <button class="goto-btn goto-btn-primary" id="gotoConfirmBtn" aria-label="Go to slide">Go</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="fileInput" accept=".json,application/json" aria-label="Choose JSON presentation file" />
+
+    <!-- Presentation Tools Overlays -->
+    <div class="spotlight-overlay" id="spotlightOverlay"></div>
+    <canvas class="drawing-canvas" id="drawingCanvas"></canvas>
+    <div class="laser-pointer" id="laserPointer"></div>
+    <div class="toolbar-hint" id="toolbarHint">Press <kbd>T</kbd> to show toolbar</div>
+
+    <!-- Presentation Toolbar -->
+    <div class="presentation-toolbar" id="presentationToolbar">
+        <div class="drag-handle" id="dragHandle" title="Drag to reposition toolbar">⋮⋮</div>
+        <button class="tool-btn" id="btnLaser" onclick="toggleTool('laser')" title="Laser Pointer (L)">
+            <span style="color: #ef4444">🔴</span> Laser
+        </button>
+        <button class="tool-btn" id="btnSpotlight" onclick="toggleTool('spotlight')" title="Spotlight (O)">
+            <span style="color: #fbbf24">💡</span> Spotlight
+        </button>
+        <button class="tool-btn" id="btnDraw" onclick="toggleTool('draw')" title="Draw (D)">
+            <span style="color: #3b82f6">✏️</span> Draw
+        </button>
+        <button class="tool-btn" id="btnHighlight" onclick="toggleTool('highlight')" title="Highlight (M)">
+            🖍️ Mark
+        </button>
+        <button class="tool-btn" id="btnSettings" onclick="toggleSettings()" title="Settings">
+            ⚙️
+        </button>
+        <div class="tool-separator"></div>
+        <button class="tool-btn" onclick="undoDrawing()" title="Undo (Ctrl+Z)">↩️</button>
+        <button class="tool-btn" onclick="clearDrawing()" title="Clear All (Esc)">🗑️</button>
+        <button class="tool-btn" id="btnToggle" onclick="toggleToolbar()" title="Toggle toolbar (T)">👁</button>
+
+        <div class="settings-popup" id="settingsPopup">
+            <div id="laserSettings" class="setting-group">
+                <div class="setting-label">Size</div>
+                <input type="range" min="10" max="50" value="20"
+                    oninput="updateToolSettings('laser', 'size', this.value)">
+                <div class="setting-label" style="margin-top:8px">Color</div>
+                <div class="color-options">
+                    <div class="color-opt" style="background:#ef4444"
+                        onclick="updateToolSettings('laser', 'color', '#ef4444')"></div>
+                    <div class="color-opt" style="background:#3b82f6"
+                        onclick="updateToolSettings('laser', 'color', '#3b82f6')"></div>
+                    <div class="color-opt" style="background:#22c55e"
+                        onclick="updateToolSettings('laser', 'color', '#22c55e')"></div>
+                </div>
+            </div>
+            <div id="spotlightSettings" class="setting-group">
+                <div class="setting-label">Size</div>
+                <input type="range" min="100" max="400" value="200"
+                    oninput="updateToolSettings('spotlight', 'size', this.value)">
+            </div>
+            <div id="drawSettings" class="setting-group">
+                <div class="setting-label">Pen Size</div>
+                <input type="range" min="2" max="20" value="3" id="drawSizeSlider"
+                    oninput="updateToolSettings('draw', 'size', this.value)">
+                <div class="size-value" id="drawSizeValue">3px</div>
+                <div class="setting-label" style="margin-top:8px">Pen Color</div>
+                <div class="color-options" id="drawColors">
+                    <div class="color-opt selected" style="background:#ef4444" data-color="#ef4444"
+                        onclick="updateToolSettings('draw', 'color', '#ef4444')"></div>
+                    <div class="color-opt" style="background:#3b82f6" data-color="#3b82f6"
+                        onclick="updateToolSettings('draw', 'color', '#3b82f6')"></div>
+                    <div class="color-opt" style="background:#22c55e" data-color="#22c55e"
+                        onclick="updateToolSettings('draw', 'color', '#22c55e')"></div>
+                    <div class="color-opt" style="background:#f59e0b" data-color="#f59e0b"
+                        onclick="updateToolSettings('draw', 'color', '#f59e0b')"></div>
+                    <div class="color-opt" style="background:#ffffff; border:1px solid #666" data-color="#ffffff"
+                        onclick="updateToolSettings('draw', 'color', '#ffffff')"></div>
+                </div>
+            </div>
+            <div id="highlightSettings" class="setting-group">
+                <div class="setting-label">Highlighter Size</div>
+                <input type="range" min="4" max="20" value="8" id="highlightSizeSlider"
+                    oninput="updateToolSettings('highlight', 'size', this.value)">
+                <div class="size-value" id="highlightSizeValue">8px</div>
+                <div class="setting-label" style="margin-top:8px">Highlighter Color</div>
+                <div class="color-options" id="highlightColors">
+                    <div class="color-opt selected" style="background:#fde047" data-color="#fde047"
+                        onclick="updateToolSettings('highlight', 'color', '#fde047')"></div>
+                    <div class="color-opt" style="background:#86efac" data-color="#86efac"
+                        onclick="updateToolSettings('highlight', 'color', '#86efac')"></div>
+                    <div class="color-opt" style="background:#93c5fd" data-color="#93c5fd"
+                        onclick="updateToolSettings('highlight', 'color', '#93c5fd')"></div>
+                    <div class="color-opt" style="background:#fca5a5" data-color="#fca5a5"
+                        onclick="updateToolSettings('highlight', 'color', '#fca5a5')"></div>
+                    <div class="color-opt" style="background:#ffffff; border:1px solid #666" data-color="#ffffff"
+                        onclick="updateToolSettings('highlight', 'color', '#ffffff')"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        'use strict';
+
+        // State management with Object.freeze for immutability where appropriate
+        const state = {
+            slides: [],
+            currentSlideIndex: 0,
+            currentBulletIndex: -1,
+            slideComplete: false,
+            isTransitioning: false,
+            transitionTimer: null,
+            ignoreClickUntil: 0,
+            touchInteractive: false,
+            touchStartX: 0,
+            touchStartY: 0,
+            scene: null,
+            playTimer: null,
+            reading: false,
+            imageCache: new Map(),
+            basePath: '' // Current lecture folder (e.g., 'L02/')
+        };
+
+        // DOM elements cache - single query for performance
+        const elements = Object.freeze({
+            loading: document.getElementById('loading'),
+            container: document.getElementById('slideContainer'),
+            navInfo: document.getElementById('navInfo'),
+            instructions: document.getElementById('instructions'),
+            fileInput: document.getElementById('fileInput'),
+            gotoModal: document.getElementById('gotoModal'),
+            gotoInput: document.getElementById('gotoInput'),
+            gotoHint: document.getElementById('gotoHint'),
+            gotoCancelBtn: document.getElementById('gotoCancelBtn'),
+            gotoConfirmBtn: document.getElementById('gotoConfirmBtn')
+        });
+
+        // Optional legacy enhancements never block first paint or navigation.
+        const extrasEnabled = new URLSearchParams(location.search).get('extras') !== 'off';
+        const resourceCache = new Map();
+        function loadResource(url, stylesheet = false) {
+            if (!extrasEnabled) return Promise.reject(new Error('Optional libraries disabled (?extras=off).'));
+            if (!resourceCache.has(url)) {
+                resourceCache.set(url, new Promise((resolve, reject) => {
+                    const el = document.createElement(stylesheet ? 'link' : 'script');
+                    if (stylesheet) { el.rel = 'stylesheet'; el.href = url; }
+                    else { el.src = url; el.async = true; }
+                    const timer = setTimeout(() => { el.remove(); reject(new Error('Optional library unavailable.')); }, 5000);
+                    el.onload = () => { clearTimeout(timer); resolve(); };
+                    el.onerror = () => { clearTimeout(timer); reject(new Error('Optional library unavailable.')); };
+                    document.head.appendChild(el);
+                }));
+            }
+            return resourceCache.get(url);
+        }
+        const cdn = 'https://cdn.jsdelivr.net/npm/';
+        async function enhanceSlide(el) {
+            if (!extrasEnabled) return;
+            const jobs = [];
+            if (/\$|\\\(|\\\[/.test(el.textContent)) jobs.push((async () => {
+                await Promise.all([
+                    loadResource('../../../../katex/katex.min.css', true),
+                    loadResource('../../../../katex/katex.min.js')
+                ]);
+                await loadResource('../../../../vendor/katex-auto-render-0.16.11/auto-render.min.js');
+                if (el.isConnected) renderMath(el);
+            })());
+            if (el.querySelector('pre code')) jobs.push((async () => {
+                await Promise.all([
+                    loadResource('../../../../vendor/highlightjs-11.9.0/github.min.css', true),
+                    loadResource('../../../../vendor/highlightjs-11.9.0/highlight.min.js')
+                ]);
+                if (el.isConnected) highlightCode(el);
+            })());
+            // Plain text/code remains readable offline.
+            await Promise.allSettled(jobs);
+        }
+
+        // Optimized HTML escaping with memoization
+        const escapeCache = new Map();
+        function escapeHtml(text) {
+            if (escapeCache.has(text)) return escapeCache.get(text);
+
+            const escaped = String(text ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+
+            // Limit cache size for memory management
+            if (escapeCache.size > 1000) {
+                const firstKey = escapeCache.keys().next().value;
+                escapeCache.delete(firstKey);
+            }
+
+            escapeCache.set(text, escaped);
+            return escaped;
+        }
+
+        // Render Math using KaTeX
+        function renderMath(element) {
+            if (window.renderMathInElement) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\(', right: '\\)', display: false },
+                        { left: '\\[', right: '\\]', display: true }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // Highlight Code using Highlight.js
+        function highlightCode(element) {
+            if (window.hljs) {
+                element.querySelectorAll('pre code').forEach((block) => {
+                    hljs.highlightElement(block);
+                });
+            }
+        }
+
+        // Helper to protect math content from other formatting
+        function protectMath(text, processorFn) {
+            const placeholders = [];
+            // Match $$...$$, \[...\], \(...\), and $...$ (careful with $)
+            // Using a simplified robust pattern for $...$ that assumes no newlines inside inline math if possible,
+            // or just greedy non-dollar.
+            const mathRegex = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|(?<!\\)\$(?:\\.|[^\\$])+(?<!\\)\$)/g;
+
+            let protectedText = text.replace(mathRegex, (match) => {
+                placeholders.push(match);
+                return `___MATH_${placeholders.length - 1}___`;
+            });
+
+            // Apply the processing function (markdown, escaping, etc.)
+            let processed = processorFn(protectedText);
+
+            // Restore math
+            return processed.replace(/___MATH_(\d+)___/g, (match, index) => {
+                // We escape the math string itself to prevent HTML injection (e.g. < )
+                // but we DO NOT apply markdown or keywords to it.
+                return escapeHtml(placeholders[parseInt(index)]);
+            });
+        }
+
+        // Format bullet text with Markdown-like syntax
+        function formatText(text) {
+            return protectMath(text, (t) => {
+                return escapeHtml(t)
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                    .replace(/`(.*?)`/g, '<code style="background:#f3f4f6; padding:2px 4px; border-radius:4px; font-family:monospace;">$1</code>')
+                    .replace(/✓/g, '<span style="color: #22c55e; font-weight: 700;">✓</span>')
+                    .replace(/✗/g, '<span style="color: #ef4444; font-weight: 700;">✗</span>');
+            });
+        }
+
+        // Optimized URL linkification + demo file detection
+        const urlPattern = /(\b(https?|ftp|file):\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;]*[-A-Z0-9+&@#\/%=~_|])/gi;
+        // Pattern to detect demo file references like "knn_demo.html" or "ml_basics.ipynb"
+        const demoFilePattern = /\b([\w-]+\.(html|ipynb))\b/gi;
+        // Pattern to detect markdown links like [text](url)
+        const markdownLinkPattern = /\[([^\]]+)\]\(([^)]+)\)/g;
+
+        function linkifyText(text) {
+            let mdLinks = [];
+            // Protect markdown links
+            let result = text.replace(markdownLinkPattern, (match, linkText, url) => {
+                mdLinks.push(`<a href="${url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${linkText}</a>`);
+                return `___MDLINK_${mdLinks.length - 1}___`;
+            });
+
+            // Match URLs and demo files in one pass so generated anchors are never reprocessed.
+            const linkPattern = new RegExp(`${urlPattern.source}|${demoFilePattern.source}`, 'gi');
+            result = result.replace(linkPattern, (match) => {
+                if (/^(https?|ftp|file):\/\//i.test(match)) {
+                    return `<a href="${match}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${match}</a>`;
+                }
+                const filename = match;
+                // Properly resolve the URL using URL constructor (same as createDemoBlock)
+                let href = filename;
+                try {
+                    if (state.basePath) {
+                        href = new URL(filename, state.basePath).href;
+                    }
+                } catch (e) {
+                    console.warn('Could not resolve demo URL:', filename, state.basePath);
+                    href = state.basePath + filename; // Fallback to concatenation
+                }
+                return `<a href="${href}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="demo-link">${filename}</a>`;
+            });
+
+            // Restore markdown links
+            result = result.replace(/___MDLINK_(\d+)___/g, (match, index) => {
+                return mdLinks[parseInt(index)];
+            });
+
+            return result;
+        }
+
+        // Formats algorithm code with syntax highlighting
+        const algoKeywords = new Set(['if', 'then', 'else', 'elsif', 'endif', 'for', 'while', 'do', 'done', 'return', 'function', 'procedure', 'begin', 'end', 'to', 'downto', 'repeat', 'until', 'each', 'in', 'and', 'or', 'not', 'true', 'false', 'null', 'break', 'continue']);
+
+        function formatAlgorithm(text) {
+            return protectMath(text, (t) => {
+                let formatted = escapeHtml(t);
+                const keywordRegex = new RegExp(`\\b(${Array.from(algoKeywords).join('|')})\\b`, 'gi');
+                formatted = formatted.replace(keywordRegex, '<span class="keyword">$1</span>');
+                formatted = formatted.replace(/(\/\/.*$|#.*$|--.*$)/gm, '<span class="comment">$1</span>');
+                return formatted;
+            });
+        }
+
+        // Create code block HTML
+        function createCodeBlock(item) {
+            const language = item.language || 'plaintext';
+            const code = item.content || '';
+            const label = item.label || (language === 'plaintext' ? '' : language.toUpperCase());
+
+            return `
+                <div class="code-block-wrapper">
+                    ${label ? `<div class="code-block-header">${escapeHtml(label)}</div>` : ''}
+                    <div class="code-block">
+                        <pre><code class="language-${escapeHtml(language)}">${escapeHtml(code)}</code></pre>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Create algorithm block HTML
+        function createAlgorithmBlock(item) {
+            const content = item.content || '';
+            const formatted = formatAlgorithm(content);
+
+            return `
+                <div class="algorithm-block" role="figure" aria-label="Algorithm">${formatted}</div>
+            `;
+        }
+
+        // Optimized image block with lazy loading and error handling
+        function createImageBlock(item) {
+            const url = item.url || '';
+            const alt = item.alt || 'Image';
+            const caption = item.caption || '';
+            const uniqueId = `img-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+            // Preload image if not cached
+            if (!state.imageCache.has(url)) {
+                const img = new Image();
+                img.src = url;
+                state.imageCache.set(url, img);
+            }
+
+            return `
+                <div class="image-wrapper">
+                    <div class="image-container loading" id="${uniqueId}">
+                        <img src="${escapeHtml(url)}" 
+                             alt="${escapeHtml(alt)}" 
+                             loading="lazy"
+                             decoding="async"
+                             onerror="this.parentElement.innerHTML='<div class=\\'error-message\\'>Failed to load image</div>'; this.parentElement.classList.remove('loading');"
+                             onload="this.parentElement.classList.remove('loading');">
+                    </div>
+                    ${caption ? `<div class="image-caption">${linkifyText(escapeHtml(caption))}</div>` : ''}
+                </div>
+            `;
+        }
+
+        // Create audio block HTML
+        function createAudioBlock(item) {
+            const url = item.url || '';
+            const caption = item.caption || '';
+
+            return `
+                <div class="audio-wrapper">
+                    <div class="audio-container">
+                        <audio controls onclick="event.stopPropagation()" preload="metadata" aria-label="${escapeHtml(caption || 'Audio player')}">
+                            <source src="${escapeHtml(url)}">
+                            Your browser does not support the audio element.
+                        </audio>
+                    </div>
+                    ${caption ? `<div class="audio-caption">${linkifyText(escapeHtml(caption))}</div>` : ''}
+                </div>
+            `;
+        }
+
+        // Optimized video ID extraction with compiled regex
+        const youTubePatterns = [
+            /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/,
+            /^([a-zA-Z0-9_-]{11})$/
+        ];
+
+        const vimeoPatterns = [
+            /vimeo\.com\/(\d+)/,
+            /player\.vimeo\.com\/video\/(\d+)/,
+            /^(\d+)$/
+        ];
+
+        function getYouTubeId(url) {
+            for (const pattern of youTubePatterns) {
+                const match = url.match(pattern);
+                if (match) return match[1];
+            }
+            return null;
+        }
+
+        function getVimeoId(url) {
+            for (const pattern of vimeoPatterns) {
+                const match = url.match(pattern);
+                if (match) return match[1];
+            }
+            return null;
+        }
+
+        // Create video block HTML with optimized embedding
+        function createVideoBlock(item) {
+            const url = item.url || '';
+            const caption = item.caption || '';
+            const youtube = item.youtube || '';
+            const vimeo = item.vimeo || '';
+
+            let videoHtml = '';
+            let videoTitle = caption || 'Video';
+
+            const tryYouTube = youtube || (url && getYouTubeId(url));
+            const tryVimeo = vimeo || (url && getVimeoId(url));
+
+            if (tryYouTube) {
+                const videoId = getYouTubeId(tryYouTube) || tryYouTube;
+                if (videoId) {
+                    videoHtml = `
+                        <div class="video-container aspect-16-9">
+                            <iframe 
+                                src="https://www.youtube.com/embed/${escapeHtml(videoId)}?rel=0&modestbranding=1" 
+                                title="${escapeHtml(videoTitle)}"
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                allowfullscreen
+                                loading="lazy">
+                            </iframe>
+                        </div>
+                    `;
+                }
+            } else if (tryVimeo) {
+                const videoId = getVimeoId(tryVimeo) || tryVimeo;
+                if (videoId) {
+                    videoHtml = `
+                        <div class="video-container aspect-16-9">
+                            <iframe 
+                                src="https://player.vimeo.com/video/${escapeHtml(videoId)}?color=4b5563&title=0&byline=0&portrait=0" 
+                                title="${escapeHtml(videoTitle)}"
+                                frameborder="0" 
+                                allow="autoplay; fullscreen; picture-in-picture" 
+                                allowfullscreen
+                                loading="lazy">
+                            </iframe>
+                        </div>
+                    `;
+                }
+            } else if (url) {
+                videoHtml = `
+                    <div class="video-container">
+                        <video controls onclick="event.stopPropagation()" preload="metadata" aria-label="${escapeHtml(videoTitle)}">
+                            <source src="${escapeHtml(url)}">
+                            Your browser does not support the video element.
+                        </video>
+                    </div>
+                `;
+            }
+
+            if (!videoHtml) {
+                videoHtml = '<div class="error-message">Failed to load video - Invalid URL or ID</div>';
+            }
+
+            return `
+                <div class="video-wrapper">
+                    ${videoHtml}
+                    ${caption ? `<div class="video-caption">${linkifyText(escapeHtml(caption))}</div>` : ''}
+                </div>
+            `;
+        }
+
+        // Create demo link block (for .html, .ipynb, or any file)
+        function createDemoBlock(item) {
+            const file = item.file || item.url || '';
+
+            // INTELLIGENT PATH COMBINATION
+            // Resolve the file path relative to the basePath we calculated
+            let href = file;
+            try {
+                // If file is absolute (http...), URL constructor handles it
+                // If file is relative (knn.html), it resolves against state.basePath (file:///.../L02/)
+                // state.basePath is guaranteed to be a valid absolute URL from loadPresentation
+                if (state.basePath) {
+                    href = new URL(file, state.basePath).href;
+                }
+            } catch (e) {
+                console.warn('Could not resolve URL:', file, state.basePath);
+            }
+
+            // Show filename by default, with descriptive icon
+            const icon = file.endsWith('.ipynb') ? '📓' : file.endsWith('.html') ? '🚀' : '📄';
+            const displayName = file.split('/').pop(); // Get just the filename
+
+            return `
+                <div class="demo-wrapper">
+                    <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" 
+                       onclick="event.stopPropagation()" class="demo-link">
+                        ${icon} ${escapeHtml(displayName)}
+                    </a>
+                </div>
+            `;
+        }
+
+        // Create table block HTML
+        function createTableBlock(item) {
+            const headers = item.headers || [];
+            const rows = item.rows || [];
+            const caption = item.caption || '';
+
+            let tableHtml = '<table class="table-block">';
+
+            // Headers
+            if (headers.length > 0) {
+                tableHtml += '<thead><tr>';
+                headers.forEach(header => {
+                    tableHtml += `<th>${linkifyText(formatText(String(header)))}</th>`;
+                });
+                tableHtml += '</tr></thead>';
+            }
+
+            // Rows
+            if (rows.length > 0) {
+                tableHtml += '<tbody>';
+                rows.forEach(row => {
+                    tableHtml += '<tr>';
+                    (Array.isArray(row) ? row : [row]).forEach(cell => {
+                        tableHtml += `<td>${linkifyText(formatText(String(cell)))}</td>`;
+                    });
+                    tableHtml += '</tr>';
+                });
+                tableHtml += '</tbody>';
+            }
+
+            tableHtml += '</table>';
+
+            return `
+                <div class="table-wrapper">
+                    ${tableHtml}
+                    ${caption ? `<div class="table-caption">${linkifyText(escapeHtml(caption))}</div>` : ''}
+                </div>
+            `;
+        }
+
+        // Create diagram block using Mermaid.js
+        function createDiagramBlock(item) {
+            const content = item.content || '';
+            const caption = item.caption || '';
+            const uniqueId = `mermaid-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+            // Legacy Mermaid only; native scene slides do not use this library.
+            setTimeout(async () => {
+                const container = document.getElementById(uniqueId);
+                if (!container) return;
+                try {
+                    await loadResource(cdn + 'mermaid@10/dist/mermaid.min.js');
+                    if (!container.isConnected) return;
+                    mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'strict' });
+                    const { svg } = await mermaid.render(`${uniqueId}-svg`, content);
+                    if (container.isConnected) container.innerHTML = svg;
+                } catch (err) {
+                    if (container.isConnected) container.innerHTML = `<div><p class="error-message">${escapeHtml(err.message)} Use a native scene for offline diagrams.</p><pre>${escapeHtml(content)}</pre></div>`;
+                }
+            }, 0);
+
+            return `
+                <div class="diagram-wrapper">
+                    <div class="diagram-container" id="${uniqueId}">
+                        <div class="loading-text">Rendering diagram...</div>
+                    </div>
+                    ${caption ? `<div class="diagram-caption">${linkifyText(escapeHtml(caption))}</div>` : ''}
+                </div>
+            `;
+        }
+
+        // View preferences: validated, local, and safe when storage is unavailable.
+        const preferenceOptions = { context: ['dim', 'hide', 'show'], theme: ['paper', 'white'], motion: ['system', 'off'] };
+        const preferences = { context: 'dim', theme: 'paper', motion: 'system' };
+        try {
+            const saved = JSON.parse(localStorage.getItem('slideviewer.view.v1') || '{}');
+            for (const key of Object.keys(preferences)) {
+                if (preferenceOptions[key].includes(saved?.[key])) preferences[key] = saved[key];
+            }
+        } catch { /* Private browsing and file:// can deny storage. */ }
+        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        function reducedMotion() { return preferences.motion === 'off' || motionQuery.matches; }
+        function applyPreferences() {
+            for (const key of Object.keys(preferences)) document.body.dataset[key] = preferences[key];
+            document.body.dataset.reading = String(state.reading);
+            document.getElementById('contextMode').value = preferences.context;
+            document.getElementById('surfaceTheme').value = preferences.theme;
+            document.getElementById('motionMode').value = preferences.motion;
+            document.getElementById('readingToggle').setAttribute('aria-pressed', String(state.reading));
+            syncBulletView();
+            if (state.scene) displayScene(false);
+        }
+        function setPreference(key, value) {
+            if (!preferenceOptions[key]?.includes(value)) return;
+            preferences[key] = value;
+            try { localStorage.setItem('slideviewer.view.v1', JSON.stringify(preferences)); } catch { /* Optional. */ }
+            applyPreferences();
+        }
+        function toggleReading() {
+            stopScenePlayback();
+            state.reading = !state.reading;
+            applyPreferences();
+            updateNavInfo();
+        }
+        function syncBulletView() {
+            elements.container.querySelectorAll('.bullet-item').forEach((bullet, i) => {
+                const visible = state.reading || state.slideComplete || i <= state.currentBulletIndex;
+                const muted = !state.reading && !state.slideComplete && i < state.currentBulletIndex;
+                const hidden = !visible || (muted && preferences.context === 'hide');
+                bullet.classList.toggle('visible', visible);
+                bullet.classList.toggle('muted', muted);
+                bullet.classList.toggle('current', !state.reading && !state.slideComplete && i === state.currentBulletIndex);
+                bullet.classList.toggle('complete', state.slideComplete || state.reading);
+                bullet.inert = hidden;
+                bullet.setAttribute('aria-hidden', String(hidden));
+            });
+        }
+
+        // Native scenes: JSON -> validated snapshots -> SVG. No eval, dependencies, or idle animation loop.
+        const svgNS = 'http://www.w3.org/2000/svg';
+        function svgElement(tag, attributes = {}, text) {
+            const el = document.createElementNS(svgNS, tag);
+            for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
+            if (text !== undefined) el.textContent = text;
+            return el;
+        }
+        const sceneShapes = new Map([
+            ['box', node => ({ element: svgElement('rect', { x: -node.width / 2, y: -node.height / 2, width: node.width, height: node.height, rx: 12, class: 'scene-surface' }) })],
+            ['circle', node => ({ element: svgElement('ellipse', { rx: node.width / 2, ry: node.height / 2, class: 'scene-surface' }) })],
+            ['text', () => ({ element: svgElement('g') })],
+            ['bar', node => {
+                const group = svgElement('g');
+                group.appendChild(svgElement('rect', { x: -node.width / 2, y: 14, width: node.width, height: 12, rx: 6, class: 'scene-surface' }));
+                const fill = svgElement('rect', { x: -node.width / 2, y: 14, height: 12, rx: 6, class: 'scene-bar' });
+                group.appendChild(fill);
+                return { element: group, update: pose => fill.setAttribute('width', node.width * pose.value) };
+            }]
+        ]);
+        window.SlideViewer = Object.freeze({
+            // Trusted JS extensions only; JSON stays declarative. Factory returns { element, update? }.
+            registerSceneShape(name, factory) {
+                if (!/^[a-z][a-z0-9-]*$/.test(name) || typeof factory !== 'function' || sceneShapes.has(name)) throw new Error('Invalid or duplicate scene shape.');
+                sceneShapes.set(name, factory);
+            }
+        });
+        function sceneNumber(value, fallback, min, max, field) {
+            if (value === undefined) return fallback;
+            if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) throw new Error(`${field} must be a number between ${min} and ${max}.`);
+            return value;
+        }
+        function prepareScene(item) {
+            if (!Array.isArray(item.nodes) || !item.nodes.length || item.nodes.length > 150) throw new Error('A scene needs 1–150 nodes.');
+            const width = sceneNumber(item.width, 1000, 320, 2400, 'width');
+            const columns = Math.floor(sceneNumber(item.columns, Math.min(3, item.nodes.length), 1, 8, 'columns'));
+            const rows = Math.ceil(item.nodes.length / columns);
+            const height = sceneNumber(item.height, Math.min(2400, Math.max(240, rows * 130)), 160, 2400, 'height');
+            const ids = new Set();
+            function claim(id) {
+                if (typeof id !== 'string' || !/^[a-zA-Z][\w-]*$/.test(id) || ids.has(id)) throw new Error(`Invalid or duplicate scene id: ${id}`);
+                ids.add(id);
+                return id;
+            }
+            const nodes = item.nodes.map((node, i) => {
+                if (!node || typeof node !== 'object') throw new Error('Each node must be an object.');
+                const shape = node.shape || 'box';
+                if (!sceneShapes.has(shape)) throw new Error(`Unknown scene shape: ${shape}`);
+                return {
+                    id: claim(node.id), shape, label: String(node.label ?? node.id), visible: node.visible === true,
+                    x: sceneNumber(node.x, (i % columns + 0.5) * width / columns, 0, width, 'node.x'),
+                    y: sceneNumber(node.y, (Math.floor(i / columns) + 0.5) * height / rows, 0, height, 'node.y'),
+                    width: sceneNumber(node.width, Math.max(20, Math.min(220, width / columns - 32)), 20, width, 'node.width'),
+                    height: sceneNumber(node.height, 72, 20, height, 'node.height'),
+                    value: sceneNumber(node.value, 0, 0, 1, 'node.value')
+                };
+            });
+            const nodeIds = new Set(nodes.map(node => node.id));
+            if (item.edges !== undefined && (!Array.isArray(item.edges) || item.edges.length > 400)) throw new Error('edges must be an array of at most 400 connections.');
+            const edges = (item.edges || []).map((edge, i) => {
+                const e = Array.isArray(edge) ? { from: edge[0], to: edge[1], label: edge[2] } : edge;
+                if (!e || !nodeIds.has(e.from) || !nodeIds.has(e.to)) throw new Error(`Edge ${i + 1} must connect existing nodes.`);
+                return { id: claim(e.id || `edge-${i + 1}`), from: e.from, to: e.to, label: String(e.label || ''), visible: e.visible !== false };
+            });
+            const steps = item.steps === undefined ? [
+                ...nodes.map(node => ({ show: [node.id], focus: [node.id], caption: node.label })),
+                { focus: [], caption: item.caption || 'The complete picture.' }
+            ] : item.steps;
+            if (!Array.isArray(steps) || !steps.length || steps.length > 300) throw new Error('steps must contain 1–300 steps.');
+            let positions = new Map(nodes.map(node => [node.id, { ...node }]));
+            const visible = new Set([...nodes.filter(n => n.visible), ...edges.filter(e => e.visible)].map(n => n.id));
+            const frames = steps.map((step, i) => {
+                if (!step || typeof step !== 'object' || Array.isArray(step)) throw new Error(`Step ${i + 1} must be an object.`);
+                const list = key => {
+                    const values = step[key] ?? [];
+                    if (!Array.isArray(values) || values.some(id => !ids.has(id))) throw new Error(`Step ${i + 1}: ${key} must contain existing ids.`);
+                    return values;
+                };
+                list('show').forEach(id => visible.add(id));
+                list('hide').forEach(id => visible.delete(id));
+                const focus = new Set(list('focus'));
+                if (step.update !== undefined && (!step.update || Array.isArray(step.update) || typeof step.update !== 'object')) throw new Error(`Step ${i + 1}: update must be an object.`);
+                positions = new Map(positions);
+                for (const [id, patch] of Object.entries(step.update || {})) {
+                    if (!nodeIds.has(id) || !patch || typeof patch !== 'object') throw new Error(`Step ${i + 1}: invalid update for ${id}.`);
+                    const previous = positions.get(id);
+                    positions.set(id, { ...previous,
+                        x: sceneNumber(patch.x, previous.x, 0, width, 'update.x'),
+                        y: sceneNumber(patch.y, previous.y, 0, height, 'update.y'),
+                        value: sceneNumber(patch.value, previous.value, 0, 1, 'update.value'),
+                        label: patch.label === undefined ? previous.label : String(patch.label)
+                    });
+                }
+                return { positions, visible: new Set(visible), focus, caption: String(step.caption ?? item.caption ?? '') };
+            });
+            return { width, height, nodes, edges, frames, interval: sceneNumber(item.interval, 2400, 800, 60000, 'interval') };
+        }
+        // Clip connectors to node boundaries, not centers. Coordinates animate with the nodes.
+        function sceneConnector(a, b) {
+            if (a.id === b.id) {
+                const top = a.y - a.height / 2;
+                return { path: `M ${a.x - 24} ${top} C ${a.x - 90} ${top - 65}, ${a.x + 90} ${top - 65}, ${a.x + 24} ${top}`, x: a.x, y: top - 45 };
+            }
+            const dx = b.x - a.x, dy = b.y - a.y;
+            if (!dx && !dy) return { path: '', x: a.x, y: a.y };
+            const clip = node => node.shape === 'circle'
+                ? 1 / Math.sqrt((dx / (node.width / 2)) ** 2 + (dy / (node.height / 2)) ** 2)
+                : Math.min(dx ? node.width / 2 / Math.abs(dx) : Infinity, dy ? node.height / 2 / Math.abs(dy) : Infinity);
+            const sa = clip(a), sb = clip(b);
+            const x1 = a.x + dx * sa, y1 = a.y + dy * sa;
+            const x2 = b.x - dx * sb, y2 = b.y - dy * sb;
+            const x = (x1 + x2) / 2, y = (y1 + y2) / 2;
+            const controls = Math.abs(dx) >= Math.abs(dy) ? `${x} ${y1}, ${x} ${y2}` : `${x1} ${y}, ${x2} ${y}`;
+            return { path: `M ${x1} ${y1} C ${controls}, ${x2} ${y2}`, x, y: y - 10 };
+        }
+        let sceneSerial = 0;
+        function mountScene(item, host) {
+            const model = prepareScene(item);
+            const prefix = `scene-${++sceneSerial}`;
+            const figure = document.createElement('figure');
+            figure.className = 'scene-figure';
+            const canvas = document.createElement('div');
+            canvas.className = 'scene-canvas';
+            const svg = svgElement('svg', { viewBox: `0 0 ${model.width} ${model.height}`, class: 'scene-svg', role: 'img', 'aria-labelledby': `${prefix}-title ${prefix}-desc` });
+            svg.appendChild(svgElement('title', { id: `${prefix}-title` }, item.title || 'Animated diagram'));
+            const description = svgElement('desc', { id: `${prefix}-desc` });
+            svg.appendChild(description);
+            const defs = svgElement('defs');
+            const marker = svgElement('marker', { id: `${prefix}-arrow`, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+            marker.appendChild(svgElement('path', { d: 'M 1 1 L 9 5 L 1 9', fill: 'none', stroke: 'var(--scene-line)', 'stroke-width': 1.5 }));
+            defs.appendChild(marker); svg.appendChild(defs);
+            const edgeElements = new Map(model.edges.map(edge => {
+                const group = svgElement('g', { class: 'scene-edge' });
+                const path = svgElement('path', { 'marker-end': `url(#${prefix}-arrow)` });
+                const label = svgElement('text', { 'text-anchor': 'middle' }, edge.label);
+                group.append(path, label); svg.appendChild(group);
+                return [edge.id, { group, path, label }];
+            }));
+            const nodeElements = new Map(model.nodes.map(node => {
+                const group = svgElement('g', { class: 'scene-node' });
+                const shape = sceneShapes.get(node.shape)(node, svgElement);
+                const label = svgElement('text', { class: 'scene-label', 'text-anchor': 'middle' });
+                group.append(shape.element, label); svg.appendChild(group);
+                return [node.id, { group, shape, label }];
+            }));
+            canvas.appendChild(svg); figure.appendChild(canvas);
+            const caption = document.createElement('figcaption');
+            caption.className = 'scene-caption'; caption.setAttribute('aria-live', 'polite');
+            figure.appendChild(caption);
+            const controls = document.createElement('div'); controls.className = 'scene-controls';
+            controls.innerHTML = '<button type="button" class="quiet-button" data-action="previous" aria-label="Previous scene step">←</button><span class="scene-progress"></span><button type="button" class="quiet-button" data-action="next" aria-label="Next scene step">→</button><button type="button" class="quiet-button" data-action="play" aria-pressed="false">Play (P)</button><button type="button" class="quiet-button" data-action="restart">Restart</button>';
+            controls.addEventListener('click', event => {
+                const action = event.target.closest('button')?.dataset.action;
+                if (!action) return;
+                event.stopPropagation();
+                if (action === 'play') toggleScenePlayback();
+                else { stopScenePlayback(); setSceneStep(action === 'restart' ? 0 : state.scene.index + (action === 'next' ? 1 : -1)); }
+            });
+            figure.appendChild(controls);
+            const transcript = document.createElement('details'); transcript.className = 'scene-transcript';
+            const summary = document.createElement('summary'); summary.textContent = 'Step notes';
+            const notes = document.createElement('ol');
+            model.frames.forEach((frame, i) => { const li = document.createElement('li'); li.textContent = frame.caption || `Step ${i + 1}`; notes.appendChild(li); });
+            transcript.append(summary, notes); figure.appendChild(transcript);
+            host.appendChild(figure);
+            state.scene = { model, index: 0, nodeElements, edgeElements, description, caption, controls, pose: new Map(model.nodes.map(node => [node.id, node])), raf: null };
+            displayScene(false);
+        }
+        function setSceneStep(index) {
+            if (!state.scene || state.reading) return;
+            state.scene.index = Math.max(0, Math.min(state.scene.model.frames.length - 1, index));
+            displayScene();
+            updateNavInfo();
+        }
+        function displayScene(animate = true) {
+            const scene = state.scene;
+            if (!scene) return;
+            cancelAnimationFrame(scene.raf);
+            scene.raf = null;
+            const index = state.reading ? scene.model.frames.length - 1 : scene.index;
+            const frame = scene.model.frames[index];
+            const focus = state.reading ? new Set() : frame.focus;
+            const visibility = (group, id, shown, focused) => {
+                const muted = focus.size > 0 && !focused;
+                group.classList.toggle('scene-hidden', !shown);
+                group.classList.toggle('is-focus', focused);
+                group.classList.toggle('is-muted', muted);
+                group.setAttribute('aria-hidden', String(!shown || (muted && preferences.context === 'hide')));
+            };
+            for (const node of scene.model.nodes) {
+                const { group, label } = scene.nodeElements.get(node.id);
+                const pose = frame.positions.get(node.id);
+                visibility(group, node.id, frame.visible.has(node.id), focus.has(node.id));
+                label.replaceChildren();
+                const lines = pose.label.split('\n');
+                lines.forEach((line, i) => label.appendChild(svgElement('tspan', { x: 0, y: (i - (lines.length - 1) / 2) * 24 + (node.shape === 'bar' ? -6 : 7) }, line)));
+            }
+            for (const edge of scene.model.edges) {
+                visibility(scene.edgeElements.get(edge.id).group, edge.id,
+                    frame.visible.has(edge.id) && frame.visible.has(edge.from) && frame.visible.has(edge.to),
+                    focus.has(edge.id) || (focus.has(edge.from) && focus.has(edge.to)));
+            }
+            scene.caption.textContent = frame.caption;
+            const visibleNodes = scene.model.nodes.filter(node => frame.visible.has(node.id) && (!focus.size || preferences.context !== 'hide' || focus.has(node.id)));
+            const visibleIds = new Set(visibleNodes.map(node => node.id));
+            scene.description.textContent = `${frame.caption} Nodes: ${visibleNodes.map(node => frame.positions.get(node.id).label).join(', ')}. Connections: ${scene.model.edges.filter(edge => frame.visible.has(edge.id) && visibleIds.has(edge.from) && visibleIds.has(edge.to)).map(edge => `${frame.positions.get(edge.from).label} → ${frame.positions.get(edge.to).label}${edge.label ? ': ' + edge.label : ''}`).join('; ')}.`;
+            scene.controls.querySelector('.scene-progress').textContent = `${index + 1} / ${scene.model.frames.length}`;
+            for (const button of scene.controls.querySelectorAll('button')) {
+                button.disabled = state.reading || (button.dataset.action === 'previous' && index === 0) || (button.dataset.action === 'next' && index === scene.model.frames.length - 1);
+            }
+            const start = new Map(scene.pose);
+            const draw = fraction => {
+                for (const node of scene.model.nodes) {
+                    const to = frame.positions.get(node.id), from = start.get(node.id);
+                    const pose = { ...to, x: from.x + (to.x - from.x) * fraction, y: from.y + (to.y - from.y) * fraction, value: from.value + (to.value - from.value) * fraction };
+                    scene.pose.set(node.id, pose);
+                    const el = scene.nodeElements.get(node.id);
+                    el.group.setAttribute('transform', `translate(${pose.x} ${pose.y})`);
+                    el.shape.update?.(pose);
+                }
+                for (const edge of scene.model.edges) {
+                    const route = sceneConnector(scene.pose.get(edge.from), scene.pose.get(edge.to));
+                    const el = scene.edgeElements.get(edge.id);
+                    el.path.setAttribute('d', route.path);
+                    el.label.setAttribute('x', route.x); el.label.setAttribute('y', route.y);
+                }
+            };
+            const changed = scene.model.nodes.some(node => ['x', 'y', 'value'].some(key => start.get(node.id)[key] !== frame.positions.get(node.id)[key]));
+            if (!animate || reducedMotion() || !changed) { draw(1); return; }
+            const started = performance.now();
+            const tick = now => {
+                const t = Math.min(1, (now - started) / 380);
+                draw(1 - (1 - t) ** 3);
+                if (t < 1) scene.raf = requestAnimationFrame(tick);
+                else scene.raf = null;
+            };
+            scene.raf = requestAnimationFrame(tick);
+        }
+        function stopScenePlayback() {
+            clearTimeout(state.playTimer); state.playTimer = null;
+            const button = state.scene?.controls.querySelector('[data-action="play"]');
+            if (button) { button.textContent = 'Play (P)'; button.setAttribute('aria-pressed', 'false'); }
+        }
+        function toggleScenePlayback() {
+            if (!state.scene || state.reading || document.hidden) return;
+            if (state.playTimer !== null) { stopScenePlayback(); return; }
+            const scene = state.scene;
+            if (scene.index === scene.model.frames.length - 1) setSceneStep(0);
+            const button = scene.controls.querySelector('[data-action="play"]');
+            button.textContent = 'Pause (P)'; button.setAttribute('aria-pressed', 'true');
+            const tick = () => {
+                if (state.scene !== scene || document.hidden) { stopScenePlayback(); return; }
+                setSceneStep(scene.index + 1);
+                if (scene.index === scene.model.frames.length - 1) stopScenePlayback();
+                else state.playTimer = setTimeout(tick, scene.model.interval);
+            };
+            state.playTimer = setTimeout(tick, scene.model.interval);
+        }
+
+        // Show instructions with timeout
+        let instructionsTimeout;
+        function showInstructions() {
+            clearTimeout(instructionsTimeout);
+            elements.instructions.classList.add('show');
+            instructionsTimeout = setTimeout(() => {
+                elements.instructions.classList.remove('show');
+            }, 5000);
+        }
+
+        // Load presentation from JSON
+        async function loadPresentation() {
+            // Check URL parameter for lecture folder or custom JSON path
+            const urlParams = new URLSearchParams(window.location.search);
+            const lectureFolder = urlParams.get('lecture');
+            const jsonPath = urlParams.get('json');
+
+            // Determine the JSON URL to fetch (supports any .json file)
+            let inputUrl = 'slides_content.json';
+            if (jsonPath) {
+                inputUrl = jsonPath;
+            } else if (lectureFolder) {
+                inputUrl = `${lectureFolder}/slides_content.json`;
+            }
+
+            try {
+                state.basePath = document.baseURI.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+                const data = window.COURSE_SLIDES;
+                processData(data);
+            } catch (error) {
+                console.error('Error loading presentation:', error);
+                if (lectureFolder || jsonPath) {
+                    alert(`Could not load ${inputUrl}\n\nError: ${error.message}`);
+                }
+                showFilePicker();
+            }
+        }
+
+        // Show simple file picker UI
+        function showFilePicker() {
+            elements.loading.innerHTML = `
+                <div class="file-picker-ui">
+                    <h2>Open Presentation</h2>
+                    <p>Select your JSON deck. Text and native scenes work entirely offline.</p>
+                    <button class="file-picker-btn" id="filePickerBtn">Choose JSON File</button>
+                    <button class="quiet-button" id="sceneDemoBtn" style="margin-top:16px">Try a native scene</button>
+                </div>
+            `;
+
+            document.getElementById('filePickerBtn').addEventListener('click', () => {
+                elements.fileInput.click();
+            });
+            document.getElementById('sceneDemoBtn').addEventListener('click', () => processData({
+                title: 'One idea at a time',
+                slides: [{
+                    type: 'scene', title: 'From a question to understanding',
+                    nodes: [{ id: 'ask', label: 'Ask a question' }, { id: 'test', label: 'Test an idea' }, { id: 'learn', label: 'Refine the model' }],
+                    edges: [['ask', 'test'], ['test', 'learn']],
+                    steps: [
+                        { show: ['ask'], focus: ['ask'], caption: 'Start with the question that matters.' },
+                        { show: ['test'], focus: ['ask', 'test'], caption: 'Connect the question to a testable idea.' },
+                        { show: ['learn'], focus: ['test', 'learn'], caption: 'Use the evidence to improve the model.' },
+                        { focus: [], caption: 'Three steps. One coherent story. Use View to dim, hide, or show context.' }
+                    ]
+                }]
+            }));
+        }
+
+        // Handle file input with error handling
+        elements.fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // Extract folder path from file (for demo link resolution)
+            // webkitRelativePath gives us the path if available, otherwise we use empty
+            const filePath = file.webkitRelativePath || file.name;
+            const folderPath = filePath.includes('/') ? filePath.substring(0, filePath.lastIndexOf('/') + 1) : '';
+            state.basePath = folderPath;
+
+            const reader = new FileReader();
+            reader.onload = async (event) => {
+                try {
+                    const data = JSON.parse(event.target.result);
+                    processData(data);
+                } catch (error) {
+                    console.error('Error parsing JSON:', error);
+                    alert('Error parsing JSON file. Please check that it is valid JSON.\n\nError: ' + error.message);
+                }
+            };
+            reader.onerror = () => {
+                alert('Error reading file. Please try again.');
+            };
+            reader.readAsText(file);
+        });
+
+        // Process loaded data
+        function processData(data) {
+            if (!data || !Array.isArray(data.slides) || data.slides.length === 0) {
+                alert('Invalid JSON format. Please ensure the file contains a "slides" array with at least one slide.');
+                showFilePicker();
+                return;
+            }
+
+            // Clear caches for new presentation
+            stopScenePlayback();
+            state.imageCache.clear();
+            escapeCache.clear();
+
+            state.slides = data.slides.map(slide => slide && !slide.type ? { ...slide, type: 'content' } : slide);
+            state.currentSlideIndex = 0;
+            state.currentBulletIndex = -1;
+            state.slideComplete = false;
+            state.isTransitioning = false;
+
+            if (data.title) {
+                document.title = data.title;
+            }
+
+            elements.loading.classList.add('hide');
+
+            setTimeout(() => {
+                showInstructions();
+            }, 500);
+
+            renderSlide(0);
+        }
+
+        // Optimized slide rendering with caching
+        function renderSlide(index) {
+            if (index < 0 || index >= state.slides.length) return;
+
+            stopScenePlayback();
+            if (state.scene) cancelAnimationFrame(state.scene.raf);
+            state.scene = null;
+            clearTimeout(state.transitionTimer);
+            state.currentSlideIndex = index;
+            state.currentBulletIndex = -1;
+            state.slideComplete = false;
+            const slide = state.slides[index];
+
+            // Clear container
+            while (elements.container.firstChild) {
+                elements.container.removeChild(elements.container.firstChild);
+            }
+
+            applyDynamicScaling(slide);
+
+            const slideEl = document.createElement('div');
+            slideEl.className = 'slide';
+            slideEl.setAttribute('role', 'article');
+            slideEl.setAttribute('aria-label', `Slide ${index + 1} of ${state.slides.length} `);
+
+            // Generate slide content based on type
+            let innerHTML = '';
+
+            if (slide.type === 'title') {
+                slideEl.classList.add('title-slide');
+                innerHTML = `
+                    <h1>${linkifyText(escapeHtml(slide.title || 'Welcome'))}</h1>
+                    ${slide.subtitle ? `<h2>${linkifyText(escapeHtml(slide.subtitle))}</h2>` : ''}
+                `;
+                state.slideComplete = true;
+            } else if (slide.type === 'section_header') {
+                slideEl.classList.add('section-slide');
+                innerHTML = `<h1>${linkifyText(escapeHtml(slide.title || ''))}</h1>`;
+                state.slideComplete = true;
+            } else if (slide.type === 'code') {
+                slideEl.classList.add('code-slide');
+                innerHTML = `
+                    ${slide.title ? `<h1>${linkifyText(escapeHtml(slide.title))}</h1>` : ''}
+                    ${createCodeBlock(slide)}
+            `;
+                state.slideComplete = true;
+            } else if (slide.type === 'algorithm') {
+                slideEl.classList.add('algorithm-slide');
+                innerHTML = `
+                    ${slide.title ? `<h1>${linkifyText(escapeHtml(slide.title))}</h1>` : ''}
+                    ${createAlgorithmBlock(slide)}
+            `;
+                state.slideComplete = true;
+            } else if (slide.type === 'image') {
+                slideEl.classList.add('image-slide');
+                innerHTML = `
+                    ${slide.title ? `<h1>${linkifyText(escapeHtml(slide.title))}</h1>` : ''}
+                    ${createImageBlock(slide)}
+            `;
+                state.slideComplete = true;
+            } else if (slide.type === 'video') {
+                slideEl.classList.add('video-slide');
+                innerHTML = `
+                    ${slide.title ? `<h1>${linkifyText(escapeHtml(slide.title))}</h1>` : ''}
+                    ${createVideoBlock(slide)}
+            `;
+                state.slideComplete = true;
+            } else if (slide.type === 'table') {
+                slideEl.classList.add('table-slide');
+                innerHTML = `
+                    ${slide.title ? `<h1>${linkifyText(escapeHtml(slide.title))}</h1>` : ''}
+                    ${createTableBlock(slide)}
+            `;
+                state.slideComplete = true;
+            } else if (slide.type === 'scene') {
+                slideEl.classList.add('scene-slide');
+                innerHTML = slide.title ? `<h1>${escapeHtml(slide.title)}</h1>` : '';
+            } else if (slide.type === 'diagram') {
+                slideEl.classList.add('diagram-slide');
+                innerHTML = `
+                    ${slide.title ? `<h1>${linkifyText(escapeHtml(slide.title))}</h1>` : ''}
+                    ${createDiagramBlock(slide)}
+            `;
+                state.slideComplete = true;
+            } else if (slide.type === 'content') {
+                slideEl.classList.add('content-slide');
+
+                const hasCodeBlocks = slide.bullets && slide.bullets.some(b =>
+                    typeof b === 'object' && ['code', 'algorithm', 'image', 'audio', 'video', 'demo', 'table'].includes(b.type)
+                );
+                if (hasCodeBlocks) {
+                    slideEl.classList.add('has-code-blocks');
+                }
+
+                let content = `<h1>${linkifyText(escapeHtml(slide.title || ''))}</h1>`;
+
+                if (slide.bullets && slide.bullets.length > 0) {
+                    content += '<div class="bullets-container" role="list">';
+                    slide.bullets.forEach((bullet, i) => {
+                        const isSpecialBlock = typeof bullet === 'object' && bullet.type;
+                        const hasCode = isSpecialBlock && ['code', 'algorithm', 'image', 'audio', 'video', 'table'].includes(bullet.type);
+
+                        content += `
+                            <div class="bullet-item ${hasCode ? 'has-code' : ''}" data-index="${i}" role="listitem">
+                        `;
+
+                        if (isSpecialBlock) {
+                            if (bullet.type === 'code') {
+                                content += createCodeBlock(bullet);
+                            } else if (bullet.type === 'algorithm') {
+                                content += createAlgorithmBlock(bullet);
+                            } else if (bullet.type === 'image') {
+                                content += createImageBlock(bullet);
+                            } else if (bullet.type === 'audio') {
+                                content += createAudioBlock(bullet);
+                            } else if (bullet.type === 'video') {
+                                content += createVideoBlock(bullet);
+                            } else if (bullet.type === 'demo') {
+                                content += createDemoBlock(bullet);
+                            } else if (bullet.type === 'table') {
+                                content += createTableBlock(bullet);
+                            } else if (bullet.type === 'diagram') {
+                                content += createDiagramBlock(bullet);
+                            }
+                        } else {
+                            content += `<div class="bullet-text">${linkifyText(formatText(String(bullet)))}</div>`;
+                        }
+
+                        content += '</div>';
+                    });
+                    content += '</div>';
+                }
+
+                innerHTML = content;
+                state.currentBulletIndex = -1;
+                state.slideComplete = !slide.bullets?.length;
+            } else {
+                innerHTML = `
+                    <div class="error-message">
+                        Unknown slide type: ${escapeHtml(slide.type || 'undefined')}
+                    </div>
+                `;
+                state.slideComplete = true;
+            }
+
+            slideEl.innerHTML = innerHTML;
+            elements.container.appendChild(slideEl);
+
+            if (slide.type === 'scene') {
+                try { mountScene(slide, slideEl); }
+                catch (error) {
+                    slideEl.insertAdjacentHTML('beforeend', `<div class="error-message" role="alert">Scene error: ${escapeHtml(error.message)}</div>`);
+                    state.slideComplete = true;
+                }
+            } else {
+                enhanceSlide(slideEl);
+            }
+            syncBulletView();
+            updateNavInfo();
+            state.isTransitioning = false;
+        }
+
+        // Optimized dynamic scaling
+        function applyDynamicScaling(slide) {
+            const bullets = slide.bullets || [];
+            const bulletCount = bullets.length;
+
+            if (bulletCount === 0) {
+                document.documentElement.style.setProperty('--scale', '1');
+                return;
+            }
+
+            let codeBlockCount = 0;
+            let totalCodeLines = 0;
+
+            const longestText = bullets.reduce((max, b) => {
+                if (typeof b === 'object' && b.content) {
+                    codeBlockCount++;
+                    const lines = (b.content.match(/\n/g) || []).length + 1;
+                    totalCodeLines += lines;
+                    return Math.max(max, b.content.length);
+                }
+                return Math.max(max, typeof b === 'string' ? b.length : 0);
+            }, slide.title ? slide.title.length : 0);
+
+            const viewportHeight = window.innerHeight;
+            let scale = 1;
+
+            // Adjust scale based on content
+            if (bulletCount > 6) scale -= 0.07;
+            if (bulletCount > 9) scale -= 0.07;
+            if (bulletCount > 12) scale -= 0.06;
+            if (bulletCount > 15) scale -= 0.06;
+
+            if (longestText > 100) scale -= 0.04;
+            if (longestText > 150) scale -= 0.04;
+
+            if (codeBlockCount > 0) {
+                scale -= 0.05;
+                if (totalCodeLines > 15) scale -= 0.08;
+                if (totalCodeLines > 25) scale -= 0.08;
+            }
+
+            const baseHeight = 200;
+            const codeHeight = totalCodeLines * 25;
+            const textHeight = (bulletCount - codeBlockCount) * 50;
+            const estimatedHeight = baseHeight + codeHeight + textHeight;
+
+            if (estimatedHeight > viewportHeight * 0.75) scale -= 0.08;
+            if (estimatedHeight > viewportHeight * 0.9) scale -= 0.08;
+
+            scale = Math.max(0.6, Math.min(1.1, scale));
+            document.documentElement.style.setProperty('--scale', scale.toFixed(3));
+        }
+
+        // One navigation path for bullets, native scenes, and static slides.
+        function advance() {
+            if (state.isTransitioning || !state.slides.length) return;
+            stopScenePlayback();
+            if (state.reading) { nextSlide(); return; }
+            if (state.scene) {
+                if (state.scene.index < state.scene.model.frames.length - 1) setSceneStep(state.scene.index + 1);
+                else nextSlide();
+                return;
+            }
+            const slide = state.slides[state.currentSlideIndex];
+            if (state.slideComplete || !slide.bullets?.length) { nextSlide(); return; }
+            if (state.currentBulletIndex >= slide.bullets.length - 1) state.slideComplete = true;
+            else state.currentBulletIndex++;
+            syncBulletView();
+            updateNavInfo();
+            const current = elements.container.querySelector('.bullet-item.current');
+            current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' });
+        }
+        function navigateTo(index, complete = false) {
+            if (index < 0 || index >= state.slides.length || state.isTransitioning) return;
+            stopScenePlayback();
+            state.isTransitioning = true;
+            elements.container.querySelector('.slide')?.classList.add('slide-out');
+            state.transitionTimer = setTimeout(() => {
+                renderSlide(index);
+                if (complete) {
+                    if (state.scene) setSceneStep(state.scene.model.frames.length - 1);
+                    else {
+                        state.currentBulletIndex = (state.slides[index].bullets?.length || 0) - 1;
+                        state.slideComplete = true;
+                        syncBulletView();
+                    }
+                }
+                updateNavInfo();
+            }, reducedMotion() ? 0 : 220);
+        }
+        function nextSlide() { navigateTo(state.currentSlideIndex + 1); }
+        function retreat() {
+            if (state.isTransitioning || !state.slides.length) return;
+            stopScenePlayback();
+            if (!state.reading) {
+                if (state.scene && state.scene.index > 0) { setSceneStep(state.scene.index - 1); return; }
+                const slide = state.slides[state.currentSlideIndex];
+                if (!state.scene && slide.type === 'content' && slide.bullets?.length) {
+                    if (state.slideComplete) state.slideComplete = false;
+                    else if (state.currentBulletIndex >= 0) state.currentBulletIndex--;
+                    else { navigateTo(state.currentSlideIndex - 1, true); return; }
+                    syncBulletView();
+                    updateNavInfo();
+                    return;
+                }
+            }
+            navigateTo(state.currentSlideIndex - 1, true);
+        }
+
+        // Update navigation info
+        function updateNavInfo() {
+            const current = state.currentSlideIndex + 1;
+            const total = state.slides.length;
+            const scene = state.scene;
+            const step = scene && !state.reading ? ` · Step ${scene.index + 1} / ${scene.model.frames.length}` : '';
+            elements.navInfo.textContent = `${current} / ${total}${state.reading ? ' · Reading' : step}`;
+            elements.navInfo.setAttribute('aria-label', `Slide ${current} of ${total}${step}`);
+        }
+
+        // Modal functions
+        function openGotoModal() {
+            if (!state.slides.length) return;
+
+            stopScenePlayback();
+            elements.gotoModal.inert = false;
+            elements.gotoModal.classList.add('show');
+            elements.gotoInput.value = '';
+            elements.gotoInput.max = state.slides.length;
+            elements.gotoHint.textContent = `Enter a number between 1 and ${state.slides.length}`;
+
+            setTimeout(() => {
+                elements.gotoInput.focus();
+            }, 100);
+        }
+
+        function closeGotoModal() {
+            elements.gotoInput.blur();
+            elements.gotoModal.classList.remove('show');
+            elements.gotoModal.inert = true;
+        }
+
+        function gotoSlide() {
+            const slideNum = parseInt(elements.gotoInput.value, 10);
+
+            if (Number.isNaN(slideNum) || slideNum < 1 || slideNum > state.slides.length) {
+                elements.gotoInput.focus();
+                elements.gotoInput.select();
+                return;
+            }
+
+            const targetIndex = slideNum - 1;
+
+            closeGotoModal();
+
+            if (targetIndex === state.currentSlideIndex) {
+                return;
+            }
+
+            navigateTo(targetIndex, true);
+        }
+
+        // Touch event handlers for mobile
+        function handleTouchStart(e) {
+            state.touchInteractive = !!e.target.closest('a, audio, video, button, input, select, textarea, details, .scene-canvas');
+            state.touchStartX = e.touches[0].clientX;
+            state.touchStartY = e.touches[0].clientY;
+        }
+
+        function handleTouchEnd(e) {
+            if (!state.slides.length || state.touchInteractive) return;
+
+            const touchEndX = e.changedTouches[0].clientX;
+            const touchEndY = e.changedTouches[0].clientY;
+
+            const deltaX = touchEndX - state.touchStartX;
+            const deltaY = touchEndY - state.touchStartY;
+
+            const minSwipeDistance = 50;
+
+            if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > minSwipeDistance) {
+                state.ignoreClickUntil = performance.now() + 500;
+                if (deltaX > 0) {
+                    retreat();
+                } else {
+                    advance();
+                }
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            if (!state.slides.length) return;
+
+            if (elements.gotoModal.classList.contains('show')) {
+                if (e.key === 'Tab') {
+                    const items = [elements.gotoInput, elements.gotoCancelBtn, elements.gotoConfirmBtn];
+                    const index = items.indexOf(document.activeElement);
+                    e.preventDefault();
+                    items[(index + (e.shiftKey ? 2 : 1)) % items.length].focus();
+                } else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') {
+                    e.preventDefault();
+                    gotoSlide();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeGotoModal();
+                }
+                return;
+            }
+
+            if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select, summary, [contenteditable="true"]')) return;
+            // A focused button owns Space and Enter; arrows and shortcuts still present.
+            if ((e.key === ' ' || e.key === 'Enter') && e.target.closest('button')) return;
+
+            switch (e.key) {
+                case 'c':
+                case 'C':
+                    e.preventDefault();
+                    setPreference('context', preferenceOptions.context[(preferenceOptions.context.indexOf(preferences.context) + 1) % 3]);
+                    break;
+                case 'r':
+                case 'R':
+                    e.preventDefault(); toggleReading(); break;
+                case 'p':
+                case 'P':
+                    e.preventDefault(); toggleScenePlayback(); break;
+                case 'ArrowRight':
+                case 'ArrowDown':
+                case 'PageDown':
+                case ' ':
+                case 'Enter':
+                    e.preventDefault();
+                    advance();
+                    break;
+                case 'ArrowLeft':
+                case 'ArrowUp':
+                case 'PageUp':
+                case 'Backspace':
+                    e.preventDefault();
+                    retreat();
+                    break;
+                case 'Home':
+                    e.preventDefault();
+                    if (!state.isTransitioning && state.currentSlideIndex > 0) {
+                        state.currentSlideIndex = 0;
+                        renderSlide(0);
+                    }
+                    break;
+                case 'End':
+                    e.preventDefault();
+                    if (!state.isTransitioning && state.currentSlideIndex < state.slides.length - 1) {
+                        state.currentSlideIndex = state.slides.length - 1;
+                        renderSlide(state.currentSlideIndex);
+                    }
+                    break;
+                case 'g':
+                case 'G':
+                    e.preventDefault();
+                    openGotoModal();
+                    break;
+                case '?':
+                case 'h':
+                case 'H':
+                    e.preventDefault();
+                    showInstructions();
+                    break;
+                case 'f':
+                case 'F':
+                    e.preventDefault();
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen().catch(() => { });
+                    } else {
+                        document.exitFullscreen().catch(() => { });
+                    }
+                    break;
+            }
+        });
+
+        // Mouse click navigation
+        elements.container.addEventListener('click', (e) => {
+            if (!state.slides.length) return;
+
+            if (performance.now() < state.ignoreClickUntil || window.getSelection()?.toString() ||
+                e.target.closest('a, audio, video, button, input, select, textarea, details, .scene-controls')) {
+                return;
+            }
+
+            const clickX = e.clientX;
+            const windowWidth = window.innerWidth;
+
+            if (clickX > windowWidth / 2) {
+                advance();
+            } else {
+                retreat();
+            }
+        });
+
+        // Touch events for mobile
+        elements.container.addEventListener('touchstart', handleTouchStart, { passive: true });
+        elements.container.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+        // Modal button events
+        elements.gotoCancelBtn.addEventListener('click', closeGotoModal);
+        elements.gotoConfirmBtn.addEventListener('click', gotoSlide);
+
+        // Window resize handler with debouncing
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                if (state.slides.length > 0) {
+                    applyDynamicScaling(state.slides[state.currentSlideIndex]);
+                }
+            }, 250);
+        });
+
+        // Visibility change handler for performance
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                stopScenePlayback();
+                if (state.scene) displayScene(false);
+                document.querySelectorAll('audio, video').forEach(media => {
+                    if (!media.paused) {
+                        media.pause();
+                    }
+                });
+            }
+        });
+
+        document.getElementById('contextMode').addEventListener('change', e => setPreference('context', e.target.value));
+        document.getElementById('surfaceTheme').addEventListener('change', e => setPreference('theme', e.target.value));
+        document.getElementById('motionMode').addEventListener('change', e => setPreference('motion', e.target.value));
+        document.getElementById('readingToggle').addEventListener('click', toggleReading);
+        motionQuery.addEventListener('change', () => { if (state.scene) displayScene(false); });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') document.getElementById('viewControls').open = false;
+        });
+        window.addEventListener('beforeprint', () => {
+            stopScenePlayback();
+            if (state.scene) { const reading = state.reading; state.reading = true; displayScene(false); state.reading = reading; }
+        });
+        window.addEventListener('afterprint', () => { if (state.scene) displayScene(false); });
+
+        // Initialize
+        applyPreferences();
+        loadPresentation();
+
+        // --- Presentation Tools Logic ---
+
+        const toolsState = {
+            activeTool: null,
+            isDrawing: false,
+            currentPath: [],
+            drawHistory: [],
+            settings: {
+                laser: { size: 20, color: '#ef4444' },
+                spotlight: { size: 200 },
+                draw: { size: 3, color: '#ef4444' },
+                highlight: { size: 8, color: '#fde047' }
+            },
+            toolbarTimeout: null,
+            toolbarHidden: false,
+            settingsOpen: false,
+            // Drag state
+            isDragging: false,
+            dragStartX: 0,
+            dragStartY: 0,
+            toolbarStartX: 0,
+            toolbarStartY: 0,
+            toolbarPosition: { x: null, y: null },
+            // Hide state
+            hiddenUntil: 0
+        };
+
+        const toolElements = {
+            toolbar: document.getElementById('presentationToolbar'),
+            settingsPopup: document.getElementById('settingsPopup'),
+            dragHandle: document.getElementById('dragHandle'),
+            toolbarHint: document.getElementById('toolbarHint'),
+            presHelp: document.getElementById('presHelp'),
+            laser: document.getElementById('laserPointer'),
+            spotlight: document.getElementById('spotlightOverlay'),
+            canvas: document.getElementById('drawingCanvas'),
+            ctx: document.getElementById('drawingCanvas').getContext('2d')
+        };
+
+        // Initialize Canvas
+        function resizeCanvas() {
+            toolElements.canvas.width = window.innerWidth;
+            toolElements.canvas.height = window.innerHeight;
+            redrawCanvas();
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Toolbar Visibility
+        function showToolbar() {
+            // Don't show if toolbar is manually hidden
+            if (toolsState.toolbarHidden) return;
+            // Don't show if temporarily hidden
+            if (Date.now() < toolsState.hiddenUntil) return;
+
+            toolElements.toolbar.classList.remove('hidden-temp', 'hidden-toggle');
+            toolElements.toolbar.classList.add('visible');
+            if (toolElements.toolbarHint) toolElements.toolbarHint.classList.remove('visible');
+            clearTimeout(toolsState.toolbarTimeout);
+
+            // Auto-hide after 3s if settings not open, not dragging, and no active tool
+            toolsState.toolbarTimeout = setTimeout(() => {
+                if (!toolsState.settingsOpen && !toolsState.isDragging && !toolsState.activeTool) {
+                    toolElements.toolbar.classList.remove('visible');
+                }
+            }, 3000);
+        }
+
+        window.toggleToolbar = function () {
+            toolsState.toolbarHidden = !toolsState.toolbarHidden;
+
+            if (toolsState.toolbarHidden) {
+                toolElements.toolbar.classList.add('hidden-toggle');
+                toolElements.toolbar.classList.remove('visible');
+                toolElements.settingsPopup.classList.remove('show');
+                toolsState.settingsOpen = false;
+                // Show hint briefly
+                if (toolElements.toolbarHint) {
+                    toolElements.toolbarHint.classList.add('visible');
+                    setTimeout(() => toolElements.toolbarHint.classList.remove('visible'), 3000);
+                }
+            } else {
+                toolElements.toolbar.classList.remove('hidden-toggle');
+                showToolbar();
+            }
+        };
+
+        function hideToolbarTemporarily(duration = 20000) {
+            toolsState.hiddenUntil = Date.now() + duration;
+            toolElements.toolbar.classList.add('hidden-temp');
+            toolElements.toolbar.classList.remove('visible');
+            clearTimeout(toolsState.toolbarTimeout);
+
+            // Auto-unhide after duration
+            setTimeout(() => {
+                toolElements.toolbar.classList.remove('hidden-temp');
+                toolsState.hiddenUntil = 0;
+            }, duration);
+        }
+
+        // Check if mouse is near toolbar edge
+        function isNearToolbarEdge(e) {
+            const margin = 100;
+            const pos = toolsState.toolbarPosition;
+
+            // Default position (bottom center)
+            if (pos.x === null && pos.y === null) {
+                return window.innerHeight - e.clientY < margin;
+            }
+
+            // Check proximity to toolbar's current position
+            const rect = toolElements.toolbar.getBoundingClientRect();
+            const nearX = e.clientX >= rect.left - margin && e.clientX <= rect.right + margin;
+            const nearY = e.clientY >= rect.top - margin && e.clientY <= rect.bottom + margin;
+            return nearX && nearY;
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            // Show toolbar if near its position
+            if (isNearToolbarEdge(e)) {
+                showToolbar();
+            }
+
+            // Handle Tool Cursors
+            if (toolsState.activeTool) {
+                requestAnimationFrame(() => updateToolCursor(e.clientX, e.clientY));
+            }
+        });
+
+        function updateToolCursor(x, y) {
+            if (toolsState.activeTool === 'laser') {
+                const size = toolsState.settings.laser.size;
+                toolElements.laser.style.left = (x - size / 2) + 'px';
+                toolElements.laser.style.top = (y - size / 2) + 'px';
+            } else if (toolsState.activeTool === 'spotlight') {
+                const size = toolsState.settings.spotlight.size;
+                toolElements.spotlight.style.background = `radial-gradient(circle ${size / 2}px at ${x}px ${y}px, transparent 0%, transparent 100%, rgba(0, 0, 0, 0.85) ${size / 2}px)`;
+            }
+        }
+
+        // Tool Toggling
+        window.toggleTool = function (tool) {
+            if (tool === null || toolsState.activeTool === tool) {
+                // Deactivate
+                toolsState.activeTool = null;
+                document.body.classList.remove('cursor-none', 'cursor-crosshair');
+                toolElements.laser.style.display = 'none';
+                toolElements.spotlight.style.display = 'none';
+                toolElements.canvas.style.display = 'none';
+                toolElements.canvas.style.pointerEvents = 'none';
+
+                document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+                toolElements.settingsPopup.classList.remove('show');
+                toolsState.settingsOpen = false;
+            } else {
+                // Activate
+                toolsState.activeTool = tool;
+                document.body.classList.remove('cursor-none', 'cursor-crosshair');
+                toolElements.laser.style.display = 'none';
+                toolElements.spotlight.style.display = 'none';
+                toolElements.canvas.style.display = 'none';
+                toolElements.canvas.style.pointerEvents = 'none';
+
+                document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById('btn' + tool.charAt(0).toUpperCase() + tool.slice(1)).classList.add('active');
+
+                if (tool === 'laser') {
+                    document.body.classList.add('cursor-none');
+                    toolElements.laser.style.display = 'block';
+                    toolElements.laser.style.width = toolsState.settings.laser.size + 'px';
+                    toolElements.laser.style.height = toolsState.settings.laser.size + 'px';
+                    toolElements.laser.style.background = toolsState.settings.laser.color;
+                    toolElements.laser.style.boxShadow = `0 0 15px ${toolsState.settings.laser.color}`;
+                    updateSettingsUI('laser');
+                } else if (tool === 'spotlight') {
+                    document.body.classList.add('cursor-none');
+                    toolElements.spotlight.style.display = 'block';
+                    updateSettingsUI('spotlight');
+                } else if (tool === 'draw' || tool === 'highlight') {
+                    document.body.classList.add('cursor-crosshair');
+                    toolElements.canvas.style.display = 'block';
+                    toolElements.canvas.style.pointerEvents = 'auto';
+                    updateSettingsUI(tool);
+                }
+
+                // Keep toolbar visible while tool is active
+                clearTimeout(toolsState.toolbarTimeout);
+                toolElements.toolbar.classList.add('visible');
+            }
+        };
+
+        // Settings Logic
+        window.toggleSettings = function () {
+            toolsState.settingsOpen = !toolsState.settingsOpen;
+            if (toolsState.settingsOpen) {
+                toolElements.settingsPopup.classList.add('show');
+            } else {
+                toolElements.settingsPopup.classList.remove('show');
+            }
+            showToolbar(); // Keep toolbar visible
+        };
+
+        function updateSettingsUI(tool) {
+            document.querySelectorAll('.setting-group').forEach(g => g.classList.remove('active'));
+            const group = document.getElementById(tool + 'Settings');
+            if (group) group.classList.add('active');
+        }
+
+        window.updateToolSettings = function (tool, prop, value) {
+            if (!toolsState.settings[tool]) toolsState.settings[tool] = {};
+            toolsState.settings[tool][prop] = prop === 'color' ? value : parseInt(value);
+
+            if (tool === 'laser') {
+                if (prop === 'size') {
+                    toolElements.laser.style.width = value + 'px';
+                    toolElements.laser.style.height = value + 'px';
+                }
+                if (prop === 'color') {
+                    toolElements.laser.style.background = value;
+                    toolElements.laser.style.boxShadow = `0 0 15px ${value}`;
+                }
+            }
+
+            // Update size value displays
+            const sizeDisplay = document.getElementById(tool + 'SizeValue');
+            if (sizeDisplay && prop === 'size') {
+                sizeDisplay.textContent = value + 'px';
+            }
+
+            // Update color selection UI
+            if (prop === 'color') {
+                const colorContainer = document.getElementById(tool + 'Colors');
+                if (colorContainer) {
+                    colorContainer.querySelectorAll('.color-opt').forEach(opt => {
+                        opt.classList.toggle('selected', opt.dataset.color === value);
+                    });
+                }
+            }
+
+            showToolbar();
+        };
+
+        // Drawing Logic
+        toolElements.canvas.addEventListener('mousedown', startDrawing);
+        toolElements.canvas.addEventListener('mousemove', draw);
+        toolElements.canvas.addEventListener('mouseup', stopDrawing);
+        toolElements.canvas.addEventListener('mouseout', stopDrawing);
+
+        function startDrawing(e) {
+            if (toolsState.activeTool !== 'draw' && toolsState.activeTool !== 'highlight') return;
+            toolsState.isDrawing = true;
+            const x = e.clientX || e.touches?.[0]?.clientX;
+            const y = e.clientY || e.touches?.[0]?.clientY;
+            toolsState.currentPath = [{ x, y }];
+
+            const ctx = toolElements.ctx;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+
+            if (toolsState.activeTool === 'draw') {
+                ctx.strokeStyle = toolsState.settings.draw.color;
+                ctx.lineWidth = toolsState.settings.draw.size;
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.shadowBlur = 0;
+                ctx.shadowColor = 'transparent';
+            } else {
+                // Highlight - CSS mix-blend-mode on canvas handles text visibility
+                const color = toolsState.settings.highlight.color;
+                ctx.strokeStyle = color;
+                ctx.lineWidth = toolsState.settings.highlight.size;
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 1.0;
+                ctx.shadowBlur = 0;
+                ctx.shadowColor = 'transparent';
+            }
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        }
+
+        function draw(e) {
+            if (!toolsState.isDrawing) return;
+            const x = e.clientX || e.touches?.[0]?.clientX;
+            const y = e.clientY || e.touches?.[0]?.clientY;
+            toolsState.currentPath.push({ x, y });
+
+            const ctx = toolElements.ctx;
+            ctx.lineTo(x, y);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            if (toolsState.isDrawing) {
+                toolsState.isDrawing = false;
+                toolElements.ctx.globalCompositeOperation = 'source-over';
+                toolElements.ctx.globalAlpha = 1.0; // Reset alpha
+                toolsState.drawHistory.push({
+                    path: toolsState.currentPath,
+                    tool: toolsState.activeTool,
+                    color: toolsState.activeTool === 'draw'
+                        ? toolsState.settings.draw.color
+                        : toolsState.settings.highlight.color,
+                    size: toolsState.activeTool === 'draw'
+                        ? toolsState.settings.draw.size
+                        : toolsState.settings.highlight.size
+                });
+            }
+        }
+
+        window.undoDrawing = function () {
+            toolsState.drawHistory.pop();
+            redrawCanvas();
+            showToolbar();
+        };
+
+        window.clearDrawing = function () {
+            toolsState.drawHistory = [];
+            redrawCanvas();
+            showToolbar();
+        };
+
+        function redrawCanvas() {
+            const ctx = toolElements.ctx;
+            ctx.clearRect(0, 0, toolElements.canvas.width, toolElements.canvas.height);
+
+            toolsState.drawHistory.forEach(stroke => {
+                ctx.beginPath();
+                ctx.strokeStyle = stroke.color;
+                ctx.lineWidth = stroke.size;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.globalCompositeOperation = 'source-over';
+
+                // Same settings for both tools - CSS mix-blend-mode handles highlighting
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = 1.0;
+                ctx.shadowBlur = 0;
+                ctx.shadowColor = 'transparent';
+
+                if (stroke.path.length > 0) {
+                    ctx.moveTo(stroke.path[0].x, stroke.path[0].y);
+                    for (let i = 1; i < stroke.path.length; i++) {
+                        ctx.lineTo(stroke.path[i].x, stroke.path[i].y);
+                    }
+                    ctx.stroke();
+                }
+            });
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        // --- Drag Functionality ---
+        function startDrag(e) {
+            e.preventDefault();
+            toolsState.isDragging = true;
+            toolElements.toolbar.classList.add('dragging');
+
+            const clientX = e.clientX || e.touches?.[0]?.clientX;
+            const clientY = e.clientY || e.touches?.[0]?.clientY;
+
+            toolsState.dragStartX = clientX;
+            toolsState.dragStartY = clientY;
+
+            const rect = toolElements.toolbar.getBoundingClientRect();
+            toolsState.toolbarStartX = rect.left;
+            toolsState.toolbarStartY = rect.top;
+
+            showToolbar();
+        }
+
+        function doDrag(e) {
+            if (!toolsState.isDragging) return;
+
+            const clientX = e.clientX || e.touches?.[0]?.clientX;
+            const clientY = e.clientY || e.touches?.[0]?.clientY;
+
+            const deltaX = clientX - toolsState.dragStartX;
+            const deltaY = clientY - toolsState.dragStartY;
+
+            let newX = toolsState.toolbarStartX + deltaX;
+            let newY = toolsState.toolbarStartY + deltaY;
+
+            // Constrain to viewport
+            const rect = toolElements.toolbar.getBoundingClientRect();
+            const maxX = window.innerWidth - rect.width;
+            const maxY = window.innerHeight - rect.height;
+
+            newX = Math.max(0, Math.min(newX, maxX));
+            newY = Math.max(0, Math.min(newY, maxY));
+
+            // Apply position (remove default centering)
+            toolElements.toolbar.style.left = newX + 'px';
+            toolElements.toolbar.style.top = newY + 'px';
+            toolElements.toolbar.style.bottom = 'auto';
+            toolElements.toolbar.style.transform = 'none';
+
+            toolsState.toolbarPosition = { x: newX, y: newY };
+        }
+
+        function endDrag() {
+            if (toolsState.isDragging) {
+                toolsState.isDragging = false;
+                toolElements.toolbar.classList.remove('dragging');
+                showToolbar();
+            }
+        }
+
+        toolElements.dragHandle.addEventListener('mousedown', startDrag);
+        toolElements.dragHandle.addEventListener('touchstart', startDrag);
+        document.addEventListener('mousemove', doDrag);
+        document.addEventListener('touchmove', doDrag);
+        document.addEventListener('mouseup', endDrag);
+        document.addEventListener('touchend', endDrag);
+
+        // Keyboard Shortcuts for Tools
+        document.addEventListener('keydown', (e) => {
+            // Do not steal keys from forms, editable regions, or browser shortcuts.
+            if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'SUMMARY'].includes(e.target.tagName) || e.target.isContentEditable) return;
+            if (e.altKey || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() !== 'z')) return;
+
+            switch (e.key.toLowerCase()) {
+                case 'l':
+                    toggleTool('laser');
+                    break;
+                case 'o':
+                    toggleTool('spotlight');
+                    break;
+                case 'd':
+                    toggleTool('draw');
+                    break;
+                case 'm':
+                    toggleTool('highlight');
+                    break;
+                case 't':
+                    toggleToolbar();
+                    break;
+                case 'escape':
+                    toolElements.settingsPopup.classList.remove('show');
+                    toolsState.settingsOpen = false;
+                    clearDrawing();
+                    toggleTool(null); // Deactivate
+                    if (toolElements.presHelp) toolElements.presHelp.classList.remove('visible');
+                    break;
+            }
+
+            if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+                if (toolsState.activeTool === 'draw' || toolsState.activeTool === 'highlight') {
+                    e.preventDefault();
+                    undoDrawing();
+                }
+            }
+        });
+
+        // Touch support for drawing
+        toolElements.canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDrawing(e); });
+        toolElements.canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); });
+        toolElements.canvas.addEventListener('touchend', stopDrawing);
+
+        // After a mouse click, Space should present, not press the tool button again.
+        toolElements.toolbar.addEventListener('click', e => { if (e.detail > 0) e.target.closest('button')?.blur(); });
+    </script>
+<script src="../../../../course-page.js" data-back="index.html" data-deck="csi3610/L03"></script>
+</body>
+
+</html>

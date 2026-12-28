@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Reading &amp; Practice - Lecture 19</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .solution {
+            display: none;
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            color: blue;
+            text-decoration: underline;
+        }
+        table { border-collapse: collapse; margin: 12px 0; }
+        th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: center; }
+        th { background: #f5f5f5; }
+        td.l, th.l { text-align: left; }
+        td.hit { background: #d1fae5; font-weight: bold; }
+    </style>
+    <script>
+        function toggle(id) {
+            var x = document.getElementById(id);
+            x.style.display = x.style.display === "block" ? "none" : "block";
+        }
+    </script>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 19: Course Review</a></nav>
+    <h1>Lecture 19: Reading &amp; Practice</h1>
+    <p>Topic: review of the whole course</p>
+
+    <h2>What to Read</h2>
+    <ul>
+        <li>Algorithm analysis and recurrences: CLRS, 4th edition, Chapters 2, 3 and 4.</li>
+        <li>Heaps and sorting: Chapters 6, 7 and 8. Selection: Chapter 9.</li>
+        <li>Greedy algorithms: Chapter 15. Dynamic programming: Chapter 14.</li>
+        <li>Graphs: Chapters 20 (BFS, DFS), 21 (minimum spanning trees), 22 (shortest paths from one source), 23 (all pairs).</li>
+        <li>P, NP and reductions: Chapter 34.</li>
+        <li>Do not read everything again. First solve the problems below. Then read the chapter for each problem that was difficult.</li>
+    </ul>
+
+    <h2>Practice Problems</h2>
+    <p>Try each problem first. Then click to open the short answer. The problems get harder from top to bottom.</p>
+
+    <div class="problem">
+        <h3>1. Growth</h3>
+        <p>Put in order from slow to fast growth: $n^2$, $2^n$, $n \log n$, $\log n$, $n!$, $\sqrt{n}$.</p>
+        <div class="show-btn" onclick="toggle('sol1')">Show / hide answer</div>
+        <div id="sol1" class="solution">
+            <p>$\log n$, $\sqrt{n}$, $n \log n$, $n^2$, $2^n$, $n!$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>2. Partition</h3>
+        <p>Run Lomuto partition (pivot = last element) on [8, 3, 9, 1, 7, 5]. What is the array after the call, and where is the pivot (counting from 1)?</p>
+        <div class="show-btn" onclick="toggle('sol2')">Show / hide answer</div>
+        <div id="sol2" class="solution">
+            <p>[3, 1, 5, 8, 7, 9], pivot 5 at position 3. The elements 3 and 1 are left of it.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>3. Activity selection</h3>
+        <p>Activities (start, finish): A (1, 3), B (2, 6), C (4, 7), D (6, 8), E (7, 10), F (9, 11). Choose as many as possible that do not overlap.</p>
+        <div class="show-btn" onclick="toggle('sol3')">Show / hide answer</div>
+        <div id="sol3" class="solution">
+            <p>Earliest finish first: A, then C (4 ≥ 3), then E (7 ≥ 7). Three activities.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>4. Minimum spanning tree</h3>
+        <p>Run Kruskal on the edges AB 7, AC 3, BC 2, BD 6, CD 8, CE 9, DE 4.</p>
+        <div class="show-btn" onclick="toggle('sol4')">Show / hide answer</div>
+        <div id="sol4" class="solution">
+            <p>Order: BC (2), AC (3), DE (4), BD (6). Total weight 15. We stop after 4 edges, because there are 5 vertices.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>5. Negative edge and Dijkstra</h3>
+        <p>Give a graph with 3 vertices where Dijkstra gives a wrong distance.</p>
+        <div class="show-btn" onclick="toggle('sol5')">Show / hide answer</div>
+        <div id="sol5" class="solution">
+            <p>One example: S→A 2, S→B 3, B→A −2. Dijkstra removes A with distance 2. Then it removes B (3), but A is already finished. The path S→B→A costs 1.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>6. Greedy or DP?</h3>
+        <p>Coins 1, 5, 8. Pay the amount 10 with as few coins as possible. Compare greedy (largest coin first) with DP.</p>
+        <div class="show-btn" onclick="toggle('sol6')">Show / hide answer</div>
+        <div id="sol6" class="solution">
+            <p>Greedy: 8 + 1 + 1, three coins. DP: 5 + 5, two coins. $D[a] = 1 + \min D[a - c]$ over all coins $c \le a$, $D[0] = 0$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>7. Correct these sentences</h3>
+        <p>(a) "NP means not solvable in polynomial time." (b) "I reduced my problem to SAT, so my problem is NP-hard." (c) "Knapsack has an $O(nW)$ algorithm, so P = NP."</p>
+        <div class="show-btn" onclick="toggle('sol7')">Show / hide answer</div>
+        <div id="sol7" class="solution">
+            <p>(a) NP means: YES answers can be checked in polynomial time. (b) Wrong direction: SAT must be reduced to the problem. (c) $O(nW)$ is only pseudo-polynomial: $W$ can be exponential in the number of its digits.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>8. Design your own</h3>
+        <p>A river has $n$ hotels in a row. Hotel $i$ costs $c_i$. You start before hotel 1, and every day you can pass at most 2 hotels before you must sleep (so from hotel $i$ you reach hotel $i+1$, $i+2$ or $i+3$). You must end at hotel $n$. Find the cheapest total cost.</p>
+        <div class="show-btn" onclick="toggle('sol8')">Show / hide answer</div>
+        <div id="sol8" class="solution">
+            <p>$D[i]$ = cheapest total cost if we sleep in hotel $i$. $D[i] = c_i + \min(D[i-1], D[i-2], D[i-3])$, where $D[0] = 0$ is the start and negative indices are left out. Fill $i = 1, \ldots, n$. Answer $D[n]$, time $O(n)$.</p>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

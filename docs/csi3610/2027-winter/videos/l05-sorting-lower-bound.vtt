@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:03.900
+Merge sort needs about n log n steps.
+
+00:00:03.940 --> 00:00:06.380
+Can a smarter algorithm be faster?
+
+00:00:06.420 --> 00:00:11.340
+Not in the worst case, if all it can do is compare two items.
+
+00:00:11.380 --> 00:00:13.420
+This is not about clever programming.
+
+00:00:13.460 --> 00:00:16.160
+It is about counting.
+
+00:00:16.696 --> 00:00:19.976
+Take three items, A, B and C.
+
+00:00:20.016 --> 00:00:22.416
+They can stand in six different orders.
+
+00:00:22.456 --> 00:00:27.056
+A sorting algorithm has to find out which one it has, because every order needs a different
+
+00:00:27.096 --> 00:00:28.058
+answer.
+
+00:00:28.098 --> 00:00:30.238
+All it can do is ask questions.
+
+00:00:30.278 --> 00:00:32.458
+Is A at most B?
+
+00:00:32.498 --> 00:00:34.258
+Yes or no.
+
+00:00:34.298 --> 00:00:39.558
+After every answer comes the next question, until only one order is left.
+
+00:00:39.598 --> 00:00:44.575
+So the questions make a tree, and every leaf at the bottom is one order.
+
+00:00:44.615 --> 00:00:47.375
+Try it with seven, two and five.
+
+00:00:47.415 --> 00:00:49.295
+Is seven at most two?
+
+00:00:49.335 --> 00:00:50.315
+No.
+
+00:00:50.355 --> 00:00:52.295
+Is seven at most five?
+
+00:00:52.335 --> 00:00:53.395
+No.
+
+00:00:53.435 --> 00:00:55.475
+Is two at most five?
+
+00:00:55.515 --> 00:00:56.435
+Yes.
+
+00:00:56.475 --> 00:01:02.055
+So the order is B, C, A: two, five, seven.
+
+00:01:02.095 --> 00:01:05.582
+One run is one path from the root to a leaf.
+
+00:01:05.622 --> 00:01:07.822
+This path has three questions.
+
+00:01:07.862 --> 00:01:10.162
+Could two always be enough?
+
+00:01:10.202 --> 00:01:12.562
+One question has two answers.
+
+00:01:12.602 --> 00:01:15.582
+Two questions have at most four different results.
+
+00:01:15.622 --> 00:01:17.182
+But there are six orders.
+
+00:01:17.222 --> 00:01:20.842
+So every algorithm needs three questions for some list,
+
+00:01:20.882 --> 00:01:22.499
+not only this one.
+
+00:01:22.539 --> 00:01:24.719
+The same count works for more items.
+
+00:01:24.759 --> 00:01:29.219
+With h questions, we can tell apart at most two to the h orders.
+
+00:01:29.259 --> 00:01:34.939
+And n items have n factorial orders: one times two times three,
+
+00:01:34.979 --> 00:01:37.399
+and so on, up to n.
+
+00:01:37.439 --> 00:01:42.219
+Four items have twenty-four orders, so they need at least five questions.
+
+00:01:42.259 --> 00:01:45.259
+Ten items have more than three million orders.
+
+00:01:45.299 --> 00:01:48.694
+They need at least twenty-two.
+
+00:01:48.734 --> 00:01:52.974
+So two to the h must be at least n factorial.
+
+00:01:53.014 --> 00:01:59.094
+In other words, h is at least the logarithm of n factorial.
+
+00:01:59.134 --> 00:02:04.734
+At least half of the factors in n factorial are n over two or more.
+
+00:02:04.774 --> 00:02:09.223
+So this logarithm grows like n log n.
+
+00:02:09.263 --> 00:02:13.883
+So no comparison sort can beat n log n in the worst case.
+
+00:02:13.923 --> 00:02:15.623
+Count the possible orders.
+
+00:02:15.663 --> 00:02:18.163
+Count what the questions can tell apart.
+
+00:02:18.203 --> 00:02:22.163
+Only a method that does more than compare, such as counting sort,
+
+00:02:22.203 --> 00:02:24.343
+can be faster.

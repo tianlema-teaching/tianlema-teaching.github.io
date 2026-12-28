@@ -1,0 +1,166 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.380
+This is a small road map.
+
+00:00:02.420 --> 00:00:04.640
+Every arrow has a cost.
+
+00:00:04.680 --> 00:00:09.220
+What is the cheapest way from the start, s, to every other node?
+
+00:00:09.260 --> 00:00:12.340
+The arrow from s to node A costs ten.
+
+00:00:12.380 --> 00:00:15.920
+But the way through B costs three plus four.
+
+00:00:15.960 --> 00:00:17.782
+That is only seven.
+
+00:00:17.822 --> 00:00:21.422
+For every node we keep one number, its estimate.
+
+00:00:21.462 --> 00:00:25.462
+It is the cost of the best way that we have found so far.
+
+00:00:25.502 --> 00:00:27.862
+For s, it is zero.
+
+00:00:27.902 --> 00:00:32.149
+For the others, it is infinity, because we do not know a way yet.
+
+00:00:32.189 --> 00:00:34.869
+One small step does all the work.
+
+00:00:34.909 --> 00:00:37.609
+We relax an edge, from u to v.
+
+00:00:37.649 --> 00:00:40.869
+Take the estimate of u, and add the cost of the edge.
+
+00:00:40.909 --> 00:00:45.489
+If the sum is smaller than the estimate of v, then v gets the smaller number.
+
+00:00:45.529 --> 00:00:48.107
+So an estimate can only go down.
+
+00:00:48.147 --> 00:00:50.067
+Which node comes first?
+
+00:00:50.107 --> 00:00:52.027
+Dijkstra's rule is simple.
+
+00:00:52.067 --> 00:00:55.767
+Take the node with the smallest estimate that is not finished yet.
+
+00:00:55.807 --> 00:00:57.087
+Call it finished.
+
+00:00:57.127 --> 00:01:00.385
+Then relax all edges that leave it, and repeat.
+
+00:01:00.425 --> 00:01:01.905
+We begin with s.
+
+00:01:01.945 --> 00:01:05.305
+Node A gets ten, and node B gets three.
+
+00:01:05.345 --> 00:01:07.425
+The smallest is now B.
+
+00:01:07.465 --> 00:01:12.405
+Three plus four is seven, so A improves from ten to seven.
+
+00:01:12.445 --> 00:01:15.066
+And C gets eleven.
+
+00:01:15.106 --> 00:01:18.146
+Now A is the smallest, with seven.
+
+00:01:18.186 --> 00:01:23.206
+Seven plus one is eight, so C improves from eleven to eight.
+
+00:01:23.246 --> 00:01:24.886
+At last, we take C.
+
+00:01:24.926 --> 00:01:28.846
+Every number is now the true shortest distance.
+
+00:01:28.982 --> 00:01:32.302
+But why may we call a node finished so early?
+
+00:01:32.342 --> 00:01:34.982
+Look at A once more, with seven.
+
+00:01:35.022 --> 00:01:39.702
+Any way to A that we have not counted yet must first go to C.
+
+00:01:39.742 --> 00:01:42.442
+At C, it already costs eleven.
+
+00:01:42.482 --> 00:01:45.902
+The rest of that way costs zero or more.
+
+00:01:45.942 --> 00:01:48.016
+So it can never beat seven.
+
+00:01:48.056 --> 00:01:51.936
+This argument needs one thing: no cost is negative.
+
+00:01:51.976 --> 00:01:53.656
+Here are other costs.
+
+00:01:53.696 --> 00:01:57.056
+The edge from B to A costs minus ten.
+
+00:01:57.096 --> 00:01:58.556
+We take s.
+
+00:01:58.596 --> 00:02:01.676
+Node A gets one, and B gets five.
+
+00:02:01.716 --> 00:02:05.076
+So we take A, and C gets two.
+
+00:02:05.116 --> 00:02:06.612
+Then we take C.
+
+00:02:06.652 --> 00:02:07.972
+Now we take B.
+
+00:02:08.012 --> 00:02:12.252
+Five minus ten is minus five, so A gets a better number.
+
+00:02:12.292 --> 00:02:14.392
+But this is too late.
+
+00:02:14.432 --> 00:02:18.192
+A is finished, and its edge to C is not relaxed again.
+
+00:02:18.232 --> 00:02:20.232
+C keeps the number two.
+
+00:02:20.272 --> 00:02:23.607
+The true distance is minus four.
+
+00:02:23.647 --> 00:02:27.427
+Every node is taken once, and every edge is relaxed once.
+
+00:02:27.467 --> 00:02:30.887
+A binary heap finds the smallest estimate quickly.
+
+00:02:30.927 --> 00:02:37.961
+In a connected graph with V nodes and E edges, the whole run takes big O of E log V steps.
+
+00:02:38.001 --> 00:02:38.821
+So remember.
+
+00:02:38.861 --> 00:02:41.181
+Take the nearest node that is not finished.
+
+00:02:41.221 --> 00:02:42.601
+Relax its edges.
+
+00:02:42.641 --> 00:02:46.681
+And use this only when no cost is negative.

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P vs NP - Complexity Classes</title>
+    
+    <!-- MathJax -->
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] }
+        };
+    </script>
+    <script defer src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+    
+    <style>
+        /* === Base Styles === */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e5e5e5;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        /* === Header === */
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            color: #a5b4fc;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        /* === Status Bar === */
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            min-height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* === Visualization Area === */
+        .visualization {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 2rem;
+            min-height: 400px;
+            display: flex;
+            position: relative;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            overflow: hidden;
+        }
+        
+        .class-circle {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.5s ease;
+            opacity: 0;
+            transform: scale(0.5);
+        }
+        
+        .class-np {
+            width: 300px;
+            height: 300px;
+            left: 50%;
+            top: 50%;
+            margin-left: -150px;
+            margin-top: -150px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 3px solid #ef4444;
+            z-index: 10;
+        }
+        
+        .class-np .label {
+            position: absolute;
+            top: 8px;
+            font-size: 1.2em;
+            color: #ef4444;
+        }
+        
+        .class-p {
+            width: 160px;
+            height: 160px;
+            left: 50%;
+            top: 50%;
+            margin-left: -80px;
+            margin-top: -45px;
+            background: rgba(34, 197, 94, 0.2);
+            border: 3px solid #22c55e;
+            z-index: 20;
+        }
+        
+        .class-p .label {
+            color: #22c55e;
+            font-size: 1.1em;
+        }
+        
+        .npc-region {
+            position: absolute;
+            top: 44px;
+            left: 50%;
+            margin-left: -60px;
+            width: 120px;
+            height: 42px;
+            background: rgba(245, 158, 11, 0.3);
+            border: 2px dashed #f59e0b;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #f59e0b;
+            font-size: 0.9em;
+            opacity: 0;
+            transition: all 0.5s ease;
+            z-index: 30;
+        }
+
+        .problems-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .problem-badge {
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: all 0.5s ease;
+            transform: translateX(-50px);
+        }
+        
+        .problem-badge.in-p { border: 2px solid #22c55e; }
+        .problem-badge.in-npc { border: 2px dashed #f59e0b; }
+
+        /* === Legend === */
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        
+        /* === Controls === */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .btn-reset { background: #ef4444; color: white; }
+        .btn-prev { background: #6b7280; color: white; }
+        .btn-next { background: #3b82f6; color: white; }
+        .btn-auto { background: #22c55e; color: white; }
+        .btn-auto.playing { background: #f59e0b; }
+
+        /* Animation Classes */
+        .visible {
+            opacity: 1 !important;
+            transform: scale(1) translateX(0) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Complexity Classes</h1>
+            <p class="subtitle">Exploring the relationship between P, NP, and NP-Complete</p>
+        </header>
+        
+        <div class="status-bar" id="status">
+            Click "Next Step" to begin
+        </div>
+        
+        <main class="visualization" id="viz">
+            <div class="class-circle class-np" id="np-set">
+                <span class="label">NP</span>
+                <div class="npc-region" id="npc-set">NP-Complete</div>
+            </div>
+            <div class="class-circle class-p" id="p-set">
+                <span class="label">P</span>
+            </div>
+
+            <div class="problems-container">
+                <div class="problem-badge in-p" id="prob-sort">P: Is x in the sorted array?</div>
+                <div class="problem-badge in-p" id="prob-sp">P: Is there a path of length ≤ K?</div>
+                <div class="problem-badge in-npc" id="prob-3sat">NP-complete: 3-SAT</div>
+                <div class="problem-badge in-npc" id="prob-tsp">NP-complete: Is there a TSP tour ≤ K?</div>
+            </div>
+        </main>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(34, 197, 94, 0.4)"></div>
+                <span>P (Polynomial Time)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(239, 68, 68, 0.4)"></div>
+                <span>NP (Nondeterministic Polynomial)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: rgba(245, 158, 11, 0.4)"></div>
+                <span>NP-Complete</span>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">Reset</button>
+            <button class="btn-prev" onclick="prevStep()">← Previous</button>
+            <button class="btn-next" onclick="nextStep()">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+        </div>
+    </div>
+    
+    <script>
+        const states = [
+            { 
+                status: 'We look at decision problems: questions with a YES or NO answer.',
+                np: false, p: false, npc: false, probs: []
+            },
+            { 
+                status: 'P is the set of decision problems that can be SOLVED in polynomial time.',
+                np: false, p: true, npc: false, probs: ['prob-sort', 'prob-sp']
+            },
+            { 
+                status: 'NP is the set of decision problems where a YES answer has a certificate that can be VERIFIED in polynomial time.',
+                np: true, p: true, npc: false, probs: ['prob-sort', 'prob-sp']
+            },
+            { 
+                status: 'A problem we can solve in polynomial time we can also verify in polynomial time (just solve it again). So P is a subset of NP.',
+                np: true, p: true, npc: false, probs: ['prob-sort', 'prob-sp']
+            },
+            { 
+                status: 'The hardest problems in NP are called NP-complete. No polynomial-time algorithm is known for any of them.',
+                np: true, p: true, npc: true, probs: ['prob-sort', 'prob-sp', 'prob-3sat', 'prob-tsp']
+            },
+            { 
+                status: 'The open question: does P = NP? Most experts believe not. The picture assumes P ≠ NP.',
+                np: true, p: true, npc: true, probs: ['prob-sort', 'prob-sp', 'prob-3sat', 'prob-tsp']
+            }
+        ];
+
+        let step = 0;
+        let maxSteps = states.length - 1;
+        let autoPlay = false;
+        let autoInterval = null;
+        
+        function reset() {
+            step = 0;
+            autoPlay = false;
+            clearInterval(autoInterval);
+            document.getElementById('autoBtn').textContent = 'Auto Play';
+            document.getElementById('autoBtn').classList.remove('playing');
+            render();
+        }
+        
+        function prevStep() {
+            if (step > 0) {
+                step--;
+                render();
+            }
+        }
+        
+        function nextStep() {
+            if (step < maxSteps) {
+                step++;
+                render();
+            } else {
+                stopAuto();
+            }
+        }
+        
+        function toggleAuto() {
+            autoPlay = !autoPlay;
+            const btn = document.getElementById('autoBtn');
+            if (autoPlay) {
+                btn.textContent = 'Pause';
+                btn.classList.add('playing');
+                autoInterval = setInterval(nextStep, 2500);
+            } else {
+                stopAuto();
+            }
+        }
+        
+        function stopAuto() {
+            autoPlay = false;
+            clearInterval(autoInterval);
+            document.getElementById('autoBtn').textContent = 'Auto Play';
+            document.getElementById('autoBtn').classList.remove('playing');
+        }
+        
+        function render() {
+            const state = states[step];
+            document.getElementById('status').textContent = `Step ${step}: ${state.status}`;
+            
+            // Toggle classes
+            const npSet = document.getElementById('np-set');
+            const pSet = document.getElementById('p-set');
+            const npcSet = document.getElementById('npc-set');
+            
+            state.np ? npSet.classList.add('visible') : npSet.classList.remove('visible');
+            state.p ? pSet.classList.add('visible') : pSet.classList.remove('visible');
+            state.npc ? npcSet.classList.add('visible') : npcSet.classList.remove('visible');
+
+            // Show each example with the color of its class
+            ['prob-sort', 'prob-sp', 'prob-3sat', 'prob-tsp'].forEach(id => {
+                document.getElementById(id).classList.toggle('visible', state.probs.includes(id));
+            });
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextStep();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevStep();
+            } else if (e.key === 'r' || e.key === 'R') {
+                reset();
+            } else if (e.key === 'a' || e.key === 'A') {
+                toggleAuto();
+            }
+        });
+        
+        render();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

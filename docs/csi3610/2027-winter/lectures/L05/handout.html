@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Quicksort &amp; Limits - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 5: Quicksort &amp; Limits</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Quicksort, Randomization, and Lower Bounds</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Learning Goals</h1><ul><li>Understand Quicksort algorithm.</li><li>Analyze best, worst, and average case complexity.</li><li>Learn Randomized Quicksort and QuickSelect.</li><li>Understand the $\Omega(n \log n)$ lower bound for comparison sorts.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Quicksort Introduction</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>The Quicksort Philosophy</h1><ul><li>Divide and Conquer applied differently from Merge Sort.</li><li>Merge Sort: Divide is easy (split in middle). Combine is hard (merge).</li><li>Quicksort: Divide is hard (partition). Combine is easy (nothing).</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Algorithm Overview</h1><ul><li>1. <strong>Partition</strong>: Rearrange array so small elements are on left, large on right.</li><li>2. <strong>Recurse</strong>: Sort left part. Sort right part.</li><li>3. <strong>Done</strong>: No merge needed because elements are already where they belong relative to the pivot.</li><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="quick_sort_demo.html" target="_blank">quick_sort_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>Quicksort(A, p, r)</h1><div class="algorithm-block"><pre>if p &lt; r
+  q = Partition(A, p, r)
+  Quicksort(A, p, q-1)
+  Quicksort(A, q+1, r)
+
+// After Partition, the pivot is at A[q], its final place.
+// First call: Quicksort(A, 1, n)</pre></div></div><div class="slide-container"><div class="slide-number">7</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>The Partition Subroutine</h1></div></div><div class="slide-container"><div class="slide-number">8</div><h1>Goal of Partition</h1><ul><li>Input: Array $A[p..r]$.</li><li>Select a <strong>pivot</strong> element $x$ (here: the last element, $x = A[r]$).</li><li>Rearrange $A[p..r]$ so that:</li><li>  $A[p..q-1] \le x$</li><li>  $A[q] = x$</li><li>  $A[q+1..r] &gt; x$</li><li>  Return the index $q$. The pivot never moves again.</li></ul></div><div class="slide-container"><div class="slide-number">9</div><h1>Lomuto Partition</h1><ul><li>Simpler to understand/implement than Hoare.</li><li>Pick last element $A[r]$ as pivot.</li><li>Index $i$ marks the boundary of 'small' elements.</li><li>Scan $j$ from $p$ to $r-1$. If $A[j] \le x$, move it to the 'small' side.</li></ul></div><div class="slide-container"><div class="slide-number">10</div><h1>Lomuto Partition Logic</h1><div class="algorithm-block"><pre>x = A[r]  // Pivot
+i = p - 1
+for j = p to r - 1
+  if (A[j] &lt;= x) {
+    i = i + 1
+    swap A[i] with A[j]
+  }
+swap A[i+1] with A[r]
+return i + 1</pre></div></div><div class="slide-container"><div class="slide-number">11</div><h1>Lomuto Partition by Hand</h1><ul><li>$A = [4, 8, 7, 1, 3, 5, 2, 6]$, $p = 1$, $r = 8$. Pivot $x = 6$. Start with $i = 0$.</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>$j$</th><th>$A[j]$</th><th>$\le 6$?</th><th>$i$ after</th><th>Array after the step</th></tr></thead><tbody><tr><td>1</td><td>4</td><td>yes</td><td>1</td><td>[4, 8, 7, 1, 3, 5, 2, 6]</td></tr><tr><td>2, 3</td><td>8, 7</td><td>no</td><td>1</td><td>no change</td></tr><tr><td>4</td><td>1</td><td>yes: swap A[2], A[4]</td><td>2</td><td>[4, 1, 7, 8, 3, 5, 2, 6]</td></tr><tr><td>5</td><td>3</td><td>yes: swap A[3], A[5]</td><td>3</td><td>[4, 1, 3, 8, 7, 5, 2, 6]</td></tr><tr><td>6</td><td>5</td><td>yes: swap A[4], A[6]</td><td>4</td><td>[4, 1, 3, 5, 7, 8, 2, 6]</td></tr><tr><td>7</td><td>2</td><td>yes: swap A[5], A[7]</td><td>5</td><td>[4, 1, 3, 5, 2, 8, 7, 6]</td></tr><tr><td>end</td><td></td><td>swap A[6], A[8]</td><td></td><td>[4, 1, 3, 5, 2, <strong>6</strong>, 7, 8]</td></tr></tbody></table></div><li>Return $q = i + 1 = 6$. Left of the pivot: all $\le 6$. Right of it: all $&gt; 6$.</li><li>Invariant before each $j$: $A[1..i] \le 6$ and $A[i+1..j-1] &gt; 6$.</li></ul></div><div class="slide-container"><div class="slide-number">12</div><h1>Hoare Partition</h1><ul><li>An older version, with two indices that walk toward each other.</li><li>Pivot: the first element $A[p]$.</li><li>$j$ walks left until it finds an element $\le x$. $i$ walks right until it finds an element $\ge x$.</li><li>Swap the two. Repeat until the indices meet or cross.</li><li>Different result: the pivot may land anywhere, so we recurse on $A[p..j]$ and $A[j+1..r]$.</li><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="quicksort_hoare_partition.html" target="_blank">quicksort_hoare_partition.html</a></div></ul></div><div class="slide-container"><div class="slide-number">13</div><h1>Hoare Partition Logic</h1><div class="algorithm-block"><pre>HoarePartition(A, p, r)
+x = A[p]  // Pivot
+i = p - 1
+j = r + 1
+while true
+  repeat j = j - 1 until A[j] &lt;= x
+  repeat i = i + 1 until A[i] &gt;= x
+  if i &lt; j
+    swap A[i] with A[j]
+  else
+    return j
+
+// Quicksort with this partition:
+// Quicksort(A, p, j) and Quicksort(A, j+1, r)</pre></div></div><div class="slide-container"><div class="slide-number">14</div><h1>Hoare Partition by Hand</h1><ul><li>$A = [4, 8, 7, 1, 3, 5, 2, 6]$. Pivot $x = 4$.</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>$j$ stops at</th><th>$i$ stops at</th><th>Action</th><th>Array</th></tr></thead><tbody><tr><td>7 (value 2)</td><td>1 (value 4)</td><td>1 &lt; 7: swap</td><td>[2, 8, 7, 1, 3, 5, 4, 6]</td></tr><tr><td>5 (value 3)</td><td>2 (value 8)</td><td>2 &lt; 5: swap</td><td>[2, 3, 7, 1, 8, 5, 4, 6]</td></tr><tr><td>4 (value 1)</td><td>3 (value 7)</td><td>3 &lt; 4: swap</td><td>[2, 3, 1, 7, 8, 5, 4, 6]</td></tr><tr><td>3 (value 1)</td><td>4 (value 7)</td><td>4 &gt; 3: crossed</td><td>return $j = 3$</td></tr></tbody></table></div><li>Split: $A[1..3] = [2, 3, 1]$, all $\le 4$, and $A[4..8] = [7, 8, 5, 4, 6]$, all $\ge 4$.</li><li>The pivot 4 is at index 7, not at the border. That is why we recurse on $A[1..3]$ and $A[4..8]$.</li></ul></div><div class="slide-container"><div class="slide-number">15</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Performance Analysis</h1></div></div><div class="slide-container"><div class="slide-number">16</div><h1>Worst Case</h1><ul><li>What if pivot is always the Min or Max?</li><li>One side has 0 elements. Other side has $n-1$.</li><li>$T(n) = T(n-1) + T(0) + \Theta(n)$.</li><li>Sum of arithmetic series: $\Theta(n^2)$.</li><li>Occurs when the list is ALREADY sorted, or reverse sorted (with the last element as pivot).</li></ul></div><div class="slide-container"><div class="slide-number">17</div><h1>Best Case</h1><ul><li>Pivot is always the Median.</li><li>The split is as even as possible.</li><li>$T(n) = 2T(n/2) + \Theta(n)$.</li><li>Same as Merge Sort: $\Theta(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">18</div><h1>Balanced Partitions</h1><ul><li>What if split is 10% / 90%?</li><li>$T(n) = T(n/10) + T(9n/10) + n$. Each level of the tree costs at most $n$.</li><li>Tree depth is $\log_{10/9} n \approx 6.6 \log n$. Example: $n = 1000$ gives about 66 levels, not 999.</li><li>Still $\Theta(n \log n)$!</li><li>Any split with constant fractions gives $\Theta(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">19</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Randomized Quicksort</h1></div></div><div class="slide-container"><div class="slide-number">20</div><h1>Why Randomize?</h1><ul><li>We cannot control the input order (malicious inputs exist).</li><li>We CAN control the pivot choice.</li><li>Pick a random element in $A[p..r]$ and swap with $A[r]$. Use it as pivot.</li><li>No fixed input is always bad. (If all elements are equal, Lomuto is still $\Theta(n^2)$ for every pivot choice.)</li></ul></div><div class="slide-container"><div class="slide-number">21</div><h1>Expected Runtime</h1><ul><li>Running time is a Random Variable.</li><li>Expected running time for distinct elements: $E[T(n)] = O(n \log n)$. The average is over our random choices, not over the inputs.</li><li>Proof involves indicator random variables and Harmonic series.</li><li>Why it works: half of the possible pivots give a split of 25% / 75% or better. A few bad splits in between do not change the total much.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><h1>Quicksort vs Merge Sort</h1><ul><li>Merge Sort: Guaranteed $O(n \log n)$. Stable. Requires $O(n)$ aux space.</li><li>Quicksort: $O(n^2)$ worst case. Not Stable. Sorts in-place (expected $O(\log n)$ stack).</li><li>In practice: Quicksort is often faster (better cache locality, smaller constants).</li></ul></div><div class="slide-container"><div class="slide-number">23</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Order Statistics (QuickSelect)</h1></div></div><div class="slide-container"><div class="slide-number">24</div><h1>The Selection Problem</h1><ul><li>Input: Array A, number k.</li><li>Goal: Find the $k$-th smallest element.</li><li>Naive: Sort A, return $A[k]$. Time $O(n \log n)$.</li><li>Can we do $O(n)$?</li></ul></div><div class="slide-container"><div class="slide-number">25</div><h1>QuickSelect Algorithm</h1><ul><li>Use Partition!</li><li>Lomuto puts the pivot at its final index $q$ (array indices $1..n$), so the pivot is the $q$-th smallest.</li><li>If $q == k$: Found it!</li><li>If $q &gt; k$: Answer is in Left side. Recurse Left.</li><li>If $q &lt; k$: Answer is in Right side. Recurse Right.</li><li>Only recurse on ONE side. We keep the original indices, so $k$ does not change.</li></ul></div><div class="slide-container"><div class="slide-number">26</div><h1>QuickSelect Analysis</h1><ul><li>If every pivot were the median: $T(n) = T(n/2) + n$.</li><li>Sum: $n + n/2 + n/4 + \dots &lt; 2n$, so $O(n)$.</li><li>With a random pivot the splits are not perfect, but the <strong>expected</strong> time is still $O(n)$.</li><li>Sorting does both sides and pays $n$ on every level. QuickSelect drops one side each time.</li><li>Worst case (always a bad pivot): $T(n) = T(n-1) + n = \Theta(n^2)$.</li></ul></div><div class="slide-container"><div class="slide-number">27</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Lower Bounds for Sorting</h1></div></div><div class="slide-container"><div class="slide-number">28</div><h1>The Limit</h1><ul><li>We have $O(n \log n)$ algorithms.</li><li>Can we sort in $O(n)$?</li><li>Only if we make assumptions (Counting Sort, Radix Sort).</li><li>For COMPARISON SORTS, no algorithm can beat $n \log n$ in the worst case.</li></ul></div><div class="slide-container"><div class="slide-number">29</div><h1>Decision Tree Model</h1><ul><li>View algorithm as a binary tree.</li><li>Each internal node is a comparison $a_i : a_j$.</li><li>Left child: $a_i \le a_j$. Right child: $a_i &gt; a_j$.</li><li>Each leaf is one possible answer: one order of the input.</li><li>One run of the algorithm is one path from the root to a leaf. Worst case = longest path = height.</li></ul></div><div class="slide-container"><div class="slide-number">30</div><h1>Decision Tree for 3 Numbers</h1><ul><li>Insertion sort on $a, b, c$:</li><div class="algorithm-block"><pre>a &lt;= b ?
+  yes: b &lt;= c ?
+         yes: a, b, c
+         no:  a &lt;= c ?   yes: a, c, b     no: c, a, b
+  no:  a &lt;= c ?
+         yes: b, a, c
+         no:  b &lt;= c ?   yes: b, c, a     no: c, b, a</pre></div><li>$3! = 6$ possible orders, so 6 leaves.</li><li>The longest path has 3 comparisons.</li><li>Could 2 comparisons be enough? No: 2 yes/no questions have only $2^2 = 4$ different results, but there are 6 orders.</li></ul></div><div class="slide-container"><div class="slide-number">31</div><h1>The Same Count for Larger $n$</h1><ul><div class="table-wrapper"><table class="handout-table"><thead><tr><th>$n$</th><th>Orders $n!$</th><th>Smallest $h$ with $2^h \ge n!$</th></tr></thead><tbody><tr><td>3</td><td>6</td><td>3  ($2^3 = 8$)</td></tr><tr><td>4</td><td>24</td><td>5  ($2^5 = 32$)</td></tr><tr><td>5</td><td>120</td><td>7  ($2^7 = 128$)</td></tr><tr><td>10</td><td>3,628,800</td><td>22  ($2^{22} = 4{,}194{,}304$)</td></tr></tbody></table></div><li>With $h$ yes/no questions we can tell apart at most $2^h$ orders.</li><li>So every comparison sort needs at least this many comparisons in the worst case.</li><li>Next: the same argument for every $n$.</li></ul></div><div class="slide-container"><div class="slide-number">32</div><h1>Tree Properties</h1><ul><li>For $n$ elements, there are $n!$ possible permutations.</li><li>The tree must have at least $n!$ leaves.</li><li>A binary tree of height $h$ has at most $2^h$ leaves.</li></ul></div><div class="slide-container"><div class="slide-number">33</div><h1>The Lower Bound Proof</h1><ul><li>$2^h \ge n!$</li><li>$h \ge \log_2(n!)$</li><li>Recall $\log(n!) = \Theta(n \log n)$.</li><li>So $h = \Omega(n \log n)$: every comparison sort needs $\Omega(n \log n)$ comparisons in the worst case.</li></ul></div><div class="slide-container"><div class="slide-number">34</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Linear Time Sorting</h1></div></div><div class="slide-container"><div class="slide-number">35</div><h1>Beating the Limit</h1><ul><li>If we don't compare elements, the lower bound doesn't apply.</li><li>Counting Sort: the elements must be integers in a small range $1..k$.</li><li>Use array index to count occurrences.</li><li>Time $O(n + k)$. This is linear only when $k$ is not much larger than $n$.</li></ul></div><div class="slide-container"><div class="slide-number">36</div><h1>Counting Sort by Hand</h1><ul><li>$A = [2, 5, 3, 1, 2, 3]$, so $n = 6$, $k = 5$.</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Value</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>Count</td><td>1</td><td>2</td><td>2</td><td>0</td><td>1</td></tr><tr><td>Running total</td><td>1</td><td>3</td><td>5</td><td>5</td><td>6</td></tr></tbody></table></div><li>The running total of a value is the last place where it goes: the 3s end at place 5.</li><li>Read $A$ from right to left. Put each value at its running total, then lower that total by 1.</li><li>Last element 3 goes to place 5, then 2 goes to place 3, then 1 to place 1, 3 to place 4, 5 to place 6, 2 to place 2.</li><li>Output: $[1, 2, 2, 3, 3, 5]$. Equal values keep their order: the sort is <strong>stable</strong>.</li></ul></div><div class="slide-container"><div class="slide-number">37</div><h1>Radix Sort</h1><ul><li>Sort digit by digit (Least Significant first).</li><li>Use stable Counting Sort for each digit.</li><li>Time: $O(d(n+k))$ where $d$ is the number of digits and $k$ is the number of digit values (10 for decimal numbers).</li></ul></div><div class="slide-container"><div class="slide-number">38</div><h1>Radix Sort by Hand</h1><ul><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Input</th><th>By last digit</th><th>By first digit</th></tr></thead><tbody><tr><td>52</td><td>31</td><td>25</td></tr><tr><td>31</td><td>52</td><td>31</td></tr><tr><td>25</td><td>25</td><td>35</td></tr><tr><td>35</td><td>35</td><td>52</td></tr></tbody></table></div><li>First pass (last digit): 25 and 35 both end in 5. They keep their order.</li><li>Second pass (first digit): 31 and 35 both start with 3. 31 stays first, because the first pass put it first.</li><li>Without a <strong>stable</strong> sort, the second pass could destroy the work of the first.</li></ul></div><div class="slide-container"><div class="slide-number">39</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Practice: Partition, Selection, and Recurrence Review</h1></div></div><div class="slide-container"><div class="slide-number">40</div><h1>Activity 1: Master Case 1</h1><ul><li>❓ Problem:</li><li>$T(n) = 9T(n/3) + n$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">41</div><h1>Solution 1</h1><ul><li>💡 Answer:</li><li>$a=9, b=3, \log_b a = 2$. $f(n)=n = O(n^{2-\epsilon})$. $T(n)=\Theta(n^2)$.</li></ul></div><div class="slide-container"><div class="slide-number">42</div><h1>Activity 2: Master Case 2</h1><ul><li>❓ Problem:</li><li>$T(n) = T(2n/3) + 1$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">43</div><h1>Solution 2</h1><ul><li>💡 Answer:</li><li>$a=1, b=3/2, \log_b a = 0$. $f(n)=1 = \Theta(n^0)$. $T(n)=\Theta(\log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">44</div><h1>Activity 3: Lomuto Partition</h1><ul><li>❓ Problem:</li><li>Run Lomuto partition on $A = [6, 9, 1, 7, 3, 5]$ (indices 1 to 6).</li><li>What is the array afterwards, and which index is returned?</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">45</div><h1>Solution 3</h1><ul><li>💡 Answer:</li><li>Pivot 5, start with $i = 0$. The elements 6, 9 and 7 stay where they are when we see them.</li><li>$j = 3$ (value 1): $i = 1$, swap $A[1]$ and $A[3]$: $[1, 9, 6, 7, 3, 5]$</li><li>$j = 5$ (value 3): $i = 2$, swap $A[2]$ and $A[5]$: $[1, 3, 6, 7, 9, 5]$</li><li>End: swap $A[3]$ and $A[6]$: $[1, 3, 5, 7, 9, 6]$. Return $q = 3$.</li></ul></div><div class="slide-container"><div class="slide-number">46</div><h1>Activity 4: Substitution</h1><ul><li>❓ Problem:</li><li>Guess $O(n)$ for $T(n)=2T(n/2)+n$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">47</div><h1>Solution 4</h1><ul><li>💡 Answer:</li><li>Guess $T(n) \le cn$: then $T(n) \le 2 \cdot c \frac n2 + n = cn + n$.</li><li>We needed exactly $T(n) \le cn$. The extra $n$ never goes away, for any $c$. The guess fails.</li><li>Guess $T(n) \le cn \log n$: this works (Divide and Conquer lecture).</li></ul></div><div class="slide-container"><div class="slide-number">48</div><h1>Activity 5: QuickSelect</h1><ul><li>❓ Problem:</li><li>Continue Activity 3: use QuickSelect to find the 4th smallest element ($k = 4$) of $[6, 9, 1, 7, 3, 5]$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">49</div><h1>Solution 5</h1><ul><li>💡 Answer:</li><li>The first partition gives $[1, 3, 5, 7, 9, 6]$ and $q = 3$. $k = 4 &gt; 3$: go right, to $A[4..6] = [7, 9, 6]$.</li><li>Pivot 6: no element is $\le 6$, so the end swap gives $A[4..6] = [6, 9, 7]$ and $q = 4$.</li><li>$q = k$: the 4th smallest element is 6. The left part $[1, 3]$ was never sorted.</li></ul></div><div class="slide-container"><div class="slide-number">50</div><h1>Activity 6: Non-Master</h1><ul><li>❓ Problem:</li><li>$T(n) = 2^n T(n/2) + n^n$.</li><li style="list-style:none">&nbsp;</li><li>Take 2 minutes to solve this.</li></ul></div><div class="slide-container"><div class="slide-number">51</div><h1>Solution 6</h1><ul><li>💡 Answer:</li><li>The Master Theorem does not apply: $a$ must be a constant, but here $a = 2^n$ grows with $n$.</li></ul></div><div class="slide-container"><div class="slide-number">52</div><h1>Interactive: Quicksort Partition</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="quicksort_lomuto_partition.html" target="_blank">quicksort_lomuto_partition.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="quicksort_hoare_partition.html" target="_blank">quicksort_hoare_partition.html</a></div></ul></div><div class="slide-container"><div class="slide-number">53</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

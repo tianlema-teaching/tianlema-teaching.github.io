@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prim's Algorithm — Interactive Demo</title>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --panel: #161b22;
+            --border: #30363d;
+            --text: #e6edf3;
+            --muted: #8b949e;
+            --green: #3fb950;
+            --blue: #58a6ff;
+            --gold: #d29922;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+            color: var(--green);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+        }
+
+        .msg-bar {
+            text-align: center;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px;
+            margin-bottom: 14px;
+            font-size: 0.9rem;
+            min-height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.4;
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+
+        .graph-area {
+            flex: 3;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .graph-area h2 {
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        #graphSvg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .side-panel {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .card h3 {
+            font-size: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+        }
+
+        .pq-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            min-height: 26px;
+        }
+
+        .pq-item {
+            background: #1c2433;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 3px 8px;
+            font-size: 0.8rem;
+            font-family: 'Consolas', 'Courier New', monospace;
+            transition: all 0.3s;
+        }
+
+        .pq-item.next {
+            border-color: var(--gold);
+            background: rgba(210, 153, 34, 0.12);
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .vtable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .vtable th,
+        .vtable td {
+            padding: 4px 6px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .vtable th {
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .vtable tr.extracting td {
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .vtable tr.in-tree td:first-child {
+            color: var(--green);
+        }
+
+        .vtable tr.updated td:nth-child(2) {
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        .mst-body {
+            font-family: 'Consolas', monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+        }
+
+        .mst-edge-entry {
+            color: var(--green);
+        }
+
+        .mst-total {
+            margin-top: 4px;
+            padding-top: 4px;
+            border-top: 1px solid var(--border);
+            font-weight: 700;
+            color: var(--green);
+        }
+
+        .log-body {
+            max-height: 110px;
+            overflow-y: auto;
+            font-size: 0.78rem;
+            line-height: 1.4;
+        }
+
+        .log-body div {
+            padding: 2px 0;
+            border-bottom: 1px solid rgba(48, 54, 61, 0.4);
+        }
+
+        .log-body div:last-child {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .controls button,
+        .controls select {
+            padding: 8px 18px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--panel);
+            color: var(--text);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .controls button:hover:not(:disabled) {
+            border-color: var(--blue);
+            background: rgba(88, 166, 255, 0.08);
+        }
+
+        .controls button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .controls button.go {
+            background: var(--green);
+            color: #000;
+            border-color: var(--green);
+            font-weight: 700;
+        }
+
+        .controls button.go:hover:not(:disabled) {
+            background: #2ea043;
+        }
+
+        .controls label {
+            font-size: 0.85rem;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        .ldot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid;
+        }
+
+        .lline {
+            width: 18px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        @media (max-width: 800px) {
+            .main-layout {
+                flex-direction: column;
+            }
+
+            body {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🌳 Prim's Algorithm</h1>
+        <p class="subtitle">Step through the algorithm — watch the MST grow</p>
+        <div class="msg-bar" id="msg">Select a starting vertex and click <b>Step</b> to begin.</div>
+        <div class="main-layout">
+            <div class="graph-area">
+                <h2>Graph</h2>
+                <svg id="graphSvg" viewBox="0 0 550 510"></svg>
+            </div>
+            <div class="side-panel">
+                <div class="card">
+                    <h3>⏳ Priority Queue (min key)</h3>
+                    <div class="pq-items" id="pqBox"></div>
+                </div>
+                <div class="card">
+                    <h3>📋 Vertex Table</h3>
+                    <div id="tableBox"></div>
+                </div>
+                <div class="card">
+                    <h3>🌿 MST Edges</h3>
+                    <div class="mst-body" id="mstBox"><span style="color:var(--muted)">—</span></div>
+                </div>
+                <div class="card">
+                    <h3>📝 Log</h3>
+                    <div class="log-body" id="logBox"></div>
+                </div>
+            </div>
+        </div>
+        <div class="controls">
+            <label>Start vertex:
+                <select id="startV">
+                    <option value="A" selected>A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                    <option value="F">F</option>
+                </select>
+            </label>
+            <button onclick="doReset()">↺ Reset</button>
+            <button id="btnPrev" onclick="doPrev()">← Previous</button>
+            <button class="go" id="btnStep" onclick="doStep()">Step →</button>
+            <button id="btnAuto" onclick="doAuto()">▶ Auto</button>
+        </div>
+        <div class="legend">
+            <span><span class="ldot" style="background:#2d333b;border-color:#555"></span>Unvisited</span>
+            <span><span class="ldot" style="background:#1a2332;border-color:var(--blue)"></span>In Queue</span>
+            <span><span class="ldot"
+                    style="background:rgba(210,153,34,0.2);border-color:var(--gold)"></span>Extracting</span>
+            <span><span class="ldot" style="background:rgba(63,185,80,0.15);border-color:var(--green)"></span>In
+                Tree</span>
+            <span><span class="lline" style="background:var(--green)"></span>MST Edge</span>
+        </div>
+    </div>
+    <script>
+        const VERTICES = ['A', 'B', 'C', 'D', 'E', 'F'];
+        const POS = {
+            A: { x: 105, y: 60 }, B: { x: 445, y: 60 },
+            C: { x: 105, y: 245 }, D: { x: 445, y: 245 },
+            E: { x: 105, y: 430 }, F: { x: 445, y: 430 }
+        };
+        const EDGES = [
+            { u: 'A', v: 'B', w: 4 }, { u: 'A', v: 'C', w: 1 },
+            { u: 'B', v: 'C', w: 3 }, { u: 'B', v: 'D', w: 2 },
+            { u: 'C', v: 'D', w: 5 }, { u: 'C', v: 'E', w: 8 },
+            { u: 'D', v: 'E', w: 4 }, { u: 'D', v: 'F', w: 6 },
+            { u: 'E', v: 'F', w: 2 }
+        ];
+        const ADJ = {};
+        VERTICES.forEach(v => ADJ[v] = []);
+        EDGES.forEach(e => {
+            ADJ[e.u].push({ to: e.v, w: e.w });
+            ADJ[e.v].push({ to: e.u, w: e.w });
+        });
+
+        let steps = [], cur = -1, timer = null, started = false;
+        const R = 26;
+
+        function getW(a, b) {
+            const e = EDGES.find(e => (e.u === a && e.v === b) || (e.u === b && e.v === a));
+            return e ? e.w : 0;
+        }
+        function fmt(v) { return v === Infinity ? '∞' : v; }
+
+        function snap(ext, key, par, inQ, mst, updVerts, msg) {
+            return {
+                ext, key: { ...key }, par: { ...par }, inQ: { ...inQ },
+                mst: mst.map(e => ({ ...e })), upd: [...updVerts], msg
+            };
+        }
+
+        function buildSteps(root) {
+            const key = {}, par = {}, inQ = {};
+            VERTICES.forEach(v => { key[v] = Infinity; par[v] = null; inQ[v] = true; });
+            key[root] = 0;
+            const st = [], mst = [];
+
+            st.push(snap(null, key, par, inQ, mst, [],
+                `Initialise: key[${root}] = 0, all others = ∞.`));
+
+            for (let i = 0; i < VERTICES.length; i++) {
+                let u = null, mk = Infinity;
+                VERTICES.forEach(v => { if (inQ[v] && key[v] < mk) { mk = key[v]; u = v; } });
+                if (u === null) break;
+                inQ[u] = false;
+
+                let mstEdge = null;
+                if (par[u] !== null) {
+                    mstEdge = { u: par[u], v: u, w: getW(par[u], u) };
+                    mst.push(mstEdge);
+                }
+
+                const updVerts = [];
+                ADJ[u].forEach(({ to, w }) => {
+                    if (inQ[to] && w < key[to]) {
+                        const old = key[to];
+                        key[to] = w; par[to] = u;
+                        updVerts.push({ v: to, old, nw: w });
+                    }
+                });
+
+                let msg = `Extract <b>${u}</b> (key=${fmt(mk)}).`;
+                if (mstEdge) msg += ` Add MST edge (${mstEdge.u},${mstEdge.v}), w=${mstEdge.w}.`;
+                if (updVerts.length)
+                    msg += ' Update: ' + updVerts.map(x => `${x.v}: ${fmt(x.old)}→${x.nw}`).join(', ') + '.';
+
+                st.push(snap(u, key, par, inQ, mst, updVerts.map(x => x.v), msg));
+            }
+
+            const total = mst.reduce((s, e) => s + e.w, 0);
+            st.push(snap(null, key, par, inQ, mst, [],
+                `<b style="color:var(--green)">✓ MST complete!</b> Total cost = ${total}.`));
+            return st;
+        }
+
+        function render(s) {
+            const svg = document.getElementById('graphSvg');
+            let h = '';
+
+            EDGES.forEach(e => {
+                const p1 = POS[e.u], p2 = POS[e.v];
+                const isMST = s && s.mst.some(m =>
+                    (m.u === e.u && m.v === e.v) || (m.u === e.v && m.v === e.u));
+                const isFrontier = s && s.ext && (
+                    (e.u === s.ext && s.inQ[e.v]) || (e.v === s.ext && s.inQ[e.u]));
+                const sc = isMST ? 'var(--green)' : isFrontier ? 'var(--gold)' : '#333';
+                const sw = isMST ? 4 : isFrontier ? 2.5 : 2;
+                const dash = isFrontier ? ' stroke-dasharray="6 4"' : '';
+
+                h += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"
+              stroke="${sc}" stroke-width="${sw}" stroke-linecap="round"${dash}/>`;
+
+                const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+                const dx = p2.x - p1.x, dy = p2.y - p1.y, ln = Math.sqrt(dx * dx + dy * dy);
+                let nx = -dy / ln * 16, ny = dx / ln * 16;
+                const d1 = Math.abs(mx + nx - 275) + Math.abs(my + ny - 245);
+                const d2 = Math.abs(mx - nx - 275) + Math.abs(my - ny - 245);
+                if (d1 > d2) { nx = -nx; ny = -ny; }
+
+                const lx = mx + nx, ly = my + ny;
+                const wc = isMST ? 'var(--green)' : '#777';
+                h += `<rect x="${lx - 11}" y="${ly - 10}" width="22" height="20" rx="4"
+              fill="var(--bg)" opacity="0.85"/>`;
+                h += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" fill="${wc}"
+              font-size="12" font-weight="600"
+              font-family="Consolas,monospace">${e.w}</text>`;
+            });
+
+            VERTICES.forEach(v => {
+                const p = POS[v];
+                let fill = '#2d333b', stroke = '#555', sw = 2.5;
+                if (s) {
+                    if (s.ext === v) { fill = 'rgba(210,153,34,0.2)'; stroke = 'var(--gold)'; sw = 3.5; }
+                    else if (!s.inQ[v]) { fill = 'rgba(63,185,80,0.12)'; stroke = 'var(--green)'; sw = 3; }
+                    else if (s.key[v] < Infinity) { fill = '#1a2332'; stroke = 'var(--blue)'; sw = 2.5; }
+                }
+                h += `<circle cx="${p.x}" cy="${p.y}" r="${R}"
+              fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+                h += `<text x="${p.x}" y="${p.y + 1}" text-anchor="middle"
+              dominant-baseline="central" fill="var(--text)"
+              font-size="15" font-weight="700">${v}</text>`;
+                if (s) {
+                    let kc = 'var(--muted)';
+                    if (s.upd.includes(v)) kc = 'var(--gold)';
+                    else if (!s.inQ[v] && s.ext !== v) kc = 'var(--green)';
+                    const fw = s.upd.includes(v) ? '700' : '400';
+                    h += `<text x="${p.x}" y="${p.y + R + 16}" text-anchor="middle"
+                  fill="${kc}" font-size="11"
+                  font-family="Consolas,monospace"
+                  font-weight="${fw}">key=${fmt(s.key[v])}</text>`;
+                }
+            });
+            svg.innerHTML = h;
+        }
+
+        function renderInfo(s) {
+            const pq = document.getElementById('pqBox');
+            if (!s) { pq.innerHTML = '<span style="color:var(--muted)">Not started</span>'; }
+            else {
+                const items = VERTICES.filter(v => s.inQ[v])
+                    .map(v => ({ v, k: s.key[v] })).sort((a, b) => a.k - b.k);
+                if (!items.length) pq.innerHTML = '<span style="color:var(--green)">Empty — done!</span>';
+                else pq.innerHTML = items.map((it, i) =>
+                    `<div class="pq-item${i === 0 ? ' next' : ''}">${it.v}:${fmt(it.k)}</div>`).join('');
+            }
+
+            const tb = document.getElementById('tableBox');
+            if (!s) { tb.innerHTML = '<span style="color:var(--muted)">Not started</span>'; }
+            else {
+                let t = '<table class="vtable"><tr><th>V</th><th>Key</th><th>π</th><th>Status</th></tr>';
+                VERTICES.forEach(v => {
+                    let cls = '', status = 'unvisited';
+                    if (s.ext === v) { cls = ' class="extracting"'; status = '⟵ extracting'; }
+                    else if (!s.inQ[v]) { cls = ' class="in-tree"'; status = '✓ in tree'; }
+                    else if (s.key[v] < Infinity) {
+                        status = 'in queue';
+                        if (s.upd.includes(v)) cls = ' class="updated"';
+                    }
+                    t += `<tr${cls}><td>${v}</td><td>${fmt(s.key[v])}</td><td>${s.par[v] || '—'}</td><td>${status}</td></tr>`;
+                });
+                tb.innerHTML = t + '</table>';
+            }
+
+            const mb = document.getElementById('mstBox');
+            if (!s || !s.mst.length) { mb.innerHTML = '<span style="color:var(--muted)">—</span>'; }
+            else {
+                let total = 0;
+                let m = s.mst.map(e => {
+                    total += e.w;
+                    return `<div class="mst-edge-entry">(${e.u}, ${e.v})  w=${e.w}</div>`;
+                }).join('');
+                m += `<div class="mst-total">Total: ${total}</div>`;
+                mb.innerHTML = m;
+            }
+
+            const lb = document.getElementById('logBox');
+            let l = '';
+            for (let i = 0; i <= cur && i < steps.length; i++)
+                l += `<div>${i}. ${steps[i].msg}</div>`;
+            lb.innerHTML = l;
+            lb.scrollTop = lb.scrollHeight;
+        }
+
+        function doStep() {
+            if (!started) {
+                steps = buildSteps(document.getElementById('startV').value);
+                started = true;
+                document.getElementById('startV').disabled = true;
+            }
+            if (cur >= steps.length - 1) return;
+            cur++;
+            document.getElementById('msg').innerHTML = steps[cur].msg;
+            render(steps[cur]);
+            renderInfo(steps[cur]);
+            if (cur >= steps.length - 1) {
+                document.getElementById('btnStep').disabled = true;
+                stopAuto();
+            }
+        }
+
+        function doAuto() {
+            if (timer) { stopAuto(); return; }
+            timer = setInterval(() => {
+                if (cur >= steps.length - 1) { stopAuto(); return; }
+                doStep();
+            }, 1400);
+            document.getElementById('btnAuto').textContent = '⏸ Pause';
+        }
+        function stopAuto() {
+            if (timer) { clearInterval(timer); timer = null; }
+            document.getElementById('btnAuto').textContent = '▶ Auto';
+        }
+
+        function doPrev() {
+            if (cur > 0) {
+                cur--;
+                document.getElementById('msg').innerHTML = steps[cur].msg;
+                render(steps[cur]);
+                renderInfo(steps[cur]);
+                document.getElementById('btnStep').disabled = false;
+            }
+        }
+
+        function doReset() {
+            stopAuto();
+            steps = []; cur = -1; started = false;
+            document.getElementById('startV').disabled = false;
+            document.getElementById('btnStep').disabled = false;
+            document.getElementById('msg').innerHTML =
+                'Select a starting vertex and click <b>Step</b> to begin.';
+            render(null);
+            renderInfo(null);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); doStep(); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); doPrev(); }
+            else if (e.key === 'r' || e.key === 'R') { doReset(); }
+            else if (e.key === 'a' || e.key === 'A') { doAuto(); }
+        });
+
+        render(null);
+        renderInfo(null);
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

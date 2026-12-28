@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Problem-Solving Workshop I - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 21: Problem-Solving Workshop I</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Problem-Solving Workshop I (Sorting, Recurrences, D&amp;C)</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Workshop Goals</h1><ul><li>Practice solving algorithmic problems step-by-step.</li><li>Identify common patterns in sorting and divide-and-conquer.</li><li>Avoid frequent exam mistakes.</li><li>Build confidence for the final exam.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 1: Asymptotic Analysis Review</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>Problem 1: Ordering Growth Rates</h1><ul><li><strong>Problem</strong>: Rank these functions from slowest to fastest growing:</li><li>$n^2$, $n \log n$, $2^n$, $n!$, $\log n$, $n$, $1$</li><li style="list-style:none">&nbsp;</li><li><strong>Think</strong>: Which grows faster, $2^n$ or $n!$?</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Solution 1: Step-by-Step</h1><ul><li><strong>Step 1</strong>: Identify constant and logarithmic: $1 \prec \log n$</li><li><strong>Step 2</strong>: Polynomial terms: $\log n \prec n \prec n \log n \prec n^2$</li><li><strong>Step 3</strong>: Exponential vs factorial: $n^2 \prec 2^n \prec n!$</li><li><strong>Final Order</strong>: $1 \prec \log n \prec n \prec n \log n \prec n^2 \prec 2^n \prec n!$</li></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>Common Mistake #1</h1><ul><li>❌ <strong>Wrong</strong>: Thinking $n^{100}$ grows faster than $2^n$.</li><li>✅ <strong>Correct</strong>: Any exponential $c^n$ (where $c &gt; 1$) eventually dominates any polynomial $n^k$.</li><li><strong>Why?</strong> Take $\lim_{n \to \infty} \frac{n^{100}}{2^n} = 0$ (L'Hôpital's rule 100 times).</li></ul></div><div class="slide-container"><div class="slide-number">7</div><h1>Problem 2: Big-O Proof</h1><ul><li><strong>Problem</strong>: Prove that $3n^2 + 5n + 10 \in O(n^2)$.</li><li style="list-style:none">&nbsp;</li><li><strong>Approach</strong>: Find constants $c$ and $n_0$ such that $3n^2 + 5n + 10 \le c \cdot n^2$ for all $n \ge n_0$.</li></ul></div><div class="slide-container"><div class="slide-number">8</div><h1>Solution 2: Formal Proof</h1><ul><li><strong>Step 1</strong>: For $n \ge 1$, observe that $5n \le 5n^2$ and $10 \le 10n^2$.</li><li><strong>Step 2</strong>: So $3n^2 + 5n + 10 \le 3n^2 + 5n^2 + 10n^2 = 18n^2$.</li><li><strong>Step 3</strong>: Choose $c = 18$ and $n_0 = 1$.</li><li><strong>Conclusion</strong>: $3n^2 + 5n + 10 \le 18n^2$ for all $n \ge 1$. ∎</li></ul></div><div class="slide-container"><div class="slide-number">9</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 2: Recurrence Relations</h1></div></div><div class="slide-container"><div class="slide-number">10</div><h1>Problem 3: Master Theorem Application</h1><ul><li><strong>Problem</strong>: Solve $T(n) = 4T(n/2) + n$.</li><li style="list-style:none">&nbsp;</li><li><strong>Identify</strong>: $a = 4$, $b = 2$, $f(n) = n$.</li></ul></div><div class="slide-container"><div class="slide-number">11</div><h1>Solution 3: Master Theorem</h1><ul><li><strong>Step 1</strong>: Compute watershed: $\log_b a = \log_2 4 = 2$.</li><li><strong>Step 2</strong>: Compare $f(n) = n$ with $n^{\log_b a} = n^2$.</li><li><strong>Step 3</strong>: $n = O(n^{2-\epsilon})$ for $\epsilon = 1$. This is Case 1.</li><li><strong>Answer</strong>: $T(n) = \Theta(n^2)$.</li></ul></div><div class="slide-container"><div class="slide-number">12</div><h1>Problem 4: Master Theorem – Case 2</h1><ul><li><strong>Problem</strong>: Solve $T(n) = 2T(n/2) + n$.</li><li style="list-style:none">&nbsp;</li><li><strong>This is the Merge Sort recurrence!</strong></li></ul></div><div class="slide-container"><div class="slide-number">13</div><h1>Solution 4: Case 2 (Tie)</h1><ul><li><strong>Step 1</strong>: $a = 2$, $b = 2$. Watershed: $\log_2 2 = 1$.</li><li><strong>Step 2</strong>: $f(n) = n = \Theta(n^1)$. Matches exactly!</li><li><strong>Step 3</strong>: Case 2 applies.</li><li><strong>Answer</strong>: $T(n) = \Theta(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">14</div><h1>Problem 5: When Master Doesn't Apply</h1><ul><li><strong>Problem</strong>: Solve $T(n) = 2T(n/2) + n \log n$.</li><li style="list-style:none">&nbsp;</li><li><strong>Hint</strong>: The gap between cases.</li></ul></div><div class="slide-container"><div class="slide-number">15</div><h1>Solution 5: Recursion Tree Method</h1><ul><li><strong>Step 1</strong>: The basic Master Theorem does not apply: $n \log n$ grows faster than $n$, but not by a factor $n^\epsilon$.</li><li><strong>Step 2</strong>: Draw recursion tree. Level $i$ has $2^i$ nodes, each costs $(n/2^i) \log(n/2^i)$.</li><li><strong>Step 3</strong>: Level cost = $n(\log n - i)$. Sum over $\log n$ levels.</li><li><strong>Step 4</strong>: Total = $n \sum_{i=0}^{\log n} (\log n - i) = \Theta(n \log^2 n)$.</li></ul></div><div class="slide-container"><div class="slide-number">16</div><h1>Common Mistake #2</h1><ul><li>❌ <strong>Wrong</strong>: Using Case 3 because $f(n)$ is "a little bigger" than $n^{\log_b a}$. It must be bigger by a factor $n^\epsilon$.</li><li>✅ <strong>Correct</strong>: Check if $f(n) = \Theta(n^{\log_b a} \log^k n)$ for extended version.</li><li>If $k \ge 0$, then $T(n) = \Theta(n^{\log_b a} \log^{k+1} n)$.</li></ul></div><div class="slide-container"><div class="slide-number">17</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 3: Sorting Algorithms</h1></div></div><div class="slide-container"><div class="slide-number">18</div><h1>Problem 6: Merge Sort Trace</h1><ul><li><strong>Problem</strong>: Trace Merge Sort on $[38, 27, 43, 3, 9, 82, 10]$.</li><li style="list-style:none">&nbsp;</li><li><strong>Show</strong>: The division and merge steps.</li></ul></div><div class="slide-container"><div class="slide-number">19</div><h1>Solution 6: Division Phase</h1><ul><li><strong>Level 0</strong>: $[38, 27, 43, 3, 9, 82, 10]$</li><li><strong>Level 1</strong>: $[38, 27, 43, 3]$ | $[9, 82, 10]$</li><li><strong>Level 2</strong>: $[38, 27]$ | $[43, 3]$ | $[9, 82]$ | $[10]$</li><li><strong>Level 3</strong>: $[38]$ | $[27]$ | $[43]$ | $[3]$ | $[9]$ | $[82]$ | $[10]$</li></ul></div><div class="slide-container"><div class="slide-number">20</div><h1>Solution 6: Merge Phase</h1><ul><li><strong>Merge L3→L2</strong>: $[27, 38]$ | $[3, 43]$ | $[9, 82]$ | $[10]$</li><li><strong>Merge L2→L1</strong>: $[3, 27, 38, 43]$ | $[9, 10, 82]$</li><li><strong>Merge L1→L0</strong>: $[3, 9, 10, 27, 38, 43, 82]$ <span style='color:green'>✓</span></li></ul></div><div class="slide-container"><div class="slide-number">21</div><h1>Problem 7: Quicksort Partition</h1><ul><li><strong>Problem</strong>: Partition $[5, 3, 8, 4, 2, 7, 1, 6]$ using Lomuto (last element as pivot).</li><li style="list-style:none">&nbsp;</li><li><strong>Pivot</strong> = 6. Positions are 0-indexed here, as in Java: $A[0..7]$.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><h1>Solution 7: Partition Walkthrough</h1><ul><li><strong>Initial</strong>: $i = -1$. Scan $j$ from 0 to 6.</li><li><strong>j=0</strong>: $5 \le 6$. $i=0$. Swap $A[0]$ with $A[0]$. Array: $[5,3,8,4,2,7,1,6]$</li><li><strong>j=1</strong>: $3 \le 6$. $i=1$. Swap $A[1]$ with $A[1]$. No change.</li><li><strong>j=2</strong>: $8 &gt; 6$. Skip.</li></ul></div><div class="slide-container"><div class="slide-number">23</div><h1>Solution 7: Partition Walkthrough (cont.)</h1><ul><li><strong>j=3</strong>: $4 \le 6$. $i=2$. Swap $A[2]=8$ with $A[3]=4$. Array: $[5,3,4,8,2,7,1,6]$</li><li><strong>j=4</strong>: $2 \le 6$. $i=3$. Swap $A[3]=8$ with $A[4]=2$. Array: $[5,3,4,2,8,7,1,6]$</li><li><strong>j=5</strong>: $7 &gt; 6$. Skip.</li><li><strong>j=6</strong>: $1 \le 6$. $i=4$. Swap $A[4]=8$ with $A[6]=1$. Array: $[5,3,4,2,1,7,8,6]$</li></ul></div><div class="slide-container"><div class="slide-number">24</div><h1>Solution 7: Final Swap</h1><ul><li><strong>Final Step</strong>: Swap pivot $A[7]=6$ with $A[i+1]=A[5]=7$.</li><li><strong>Result</strong>: $[5,3,4,2,1,\mathbf{6},8,7]$</li><li><strong>Pivot at index 5</strong>. Left: $[5,3,4,2,1]$, Right: $[8,7]$.</li></ul></div><div class="slide-container"><div class="slide-number">25</div><h1>Problem 8: Quicksort Best/Worst Case</h1><ul><li><strong>Question A</strong>: What input causes worst-case $O(n^2)$ for Quicksort with last-element pivot?</li><li><strong>Question B</strong>: What simple fix avoids this?</li></ul></div><div class="slide-container"><div class="slide-number">26</div><h1>Solution 8</h1><ul><li><strong>Answer A</strong>: An already sorted array (ascending or descending).</li><li>   - Pivot is always max or min → one partition has $n-1$ elements.</li><li>   - Recurrence: $T(n) = T(n-1) + n = \Theta(n^2)$.</li><li><strong>Answer B</strong>: Randomized pivot selection.</li><li>   - Pick random element, swap with last, then partition.</li><li>   - Expected time: $O(n \log n)$ regardless of input.</li></ul></div><div class="slide-container"><div class="slide-number">27</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 4: Divide and Conquer Patterns</h1></div></div><div class="slide-container"><div class="slide-number">28</div><h1>Problem 9: Design a D&amp;C Algorithm</h1><ul><li><strong>Problem</strong>: Find the maximum element in an array using divide and conquer.</li><li style="list-style:none">&nbsp;</li><li><strong>Constraint</strong>: Don't just scan linearly. Use D&amp;C structure.</li></ul></div><div class="slide-container"><div class="slide-number">29</div><h1>Solution 9: D&amp;C Max</h1><ul><li><strong>Divide</strong>: Split array into left and right halves.</li><li><strong>Conquer</strong>: Recursively find max of left half ($m_L$) and right half ($m_R$).</li><li><strong>Combine</strong>: Return $\max(m_L, m_R)$.</li><li><strong>Base Case</strong>: If one element, return it.</li><li><strong>Recurrence</strong>: $T(n) = 2T(n/2) + O(1) = O(n)$.</li></ul></div><div class="slide-container"><div class="slide-number">30</div><h1>Problem 10: Counting Inversions</h1><ul><li><strong>Problem</strong>: Count pairs $(i, j)$ where $i &lt; j$ but $A[i] &gt; A[j]$.</li><li><strong>Example</strong>: $[2, 4, 1, 3, 5]$ has inversions: $(2,1), (4,1), (4,3)$ = 3 inversions.</li><li style="list-style:none">&nbsp;</li><li><strong>Naive</strong>: $O(n^2)$. Can we do better?</li></ul></div><div class="slide-container"><div class="slide-number">31</div><h1>Solution 10: Merge Sort Augmentation</h1><ul><li><strong>Key Insight</strong>: During merge, when we take an element from the right half before exhausting the left, it means inversions exist.</li><li><strong>Algorithm</strong>: Modify Merge Sort to count inversions during merge.</li><li><strong>During Merge</strong>: If $L[i] &gt; R[j]$, all remaining elements in $L$ are inverted with $R[j]$.</li><li><strong>Add</strong> $(\text{remaining in L})$ to inversion count.</li><li><strong>Time</strong>: Same as Merge Sort = $O(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">32</div><h1>Problem 11: Maximum Subarray</h1><ul><li><strong>Problem</strong>: Find contiguous subarray with largest sum.</li><li><strong>Example</strong>: $[-2, 1, -3, 4, -1, 2, 1, -5, 4]$ → Answer: $[4, -1, 2, 1]$ = 6.</li><li style="list-style:none">&nbsp;</li><li><strong>D&amp;C Approach</strong>: Kadane's is $O(n)$, but let's practice D&amp;C.</li></ul></div><div class="slide-container"><div class="slide-number">33</div><h1>Solution 11: D&amp;C Maximum Subarray</h1><ul><li><strong>Divide</strong>: Split at midpoint.</li><li><strong>Conquer</strong>: Find max subarray in left half, right half.</li><li><strong>Combine</strong>: Also consider subarrays that <strong>cross</strong> the midpoint.</li><li><strong>Crossing</strong>: Start from mid, extend left to find max left sum, extend right to find max right sum. Combine.</li><li><strong>Return</strong>: max(left, right, crossing).</li><li><strong>Time</strong>: $T(n) = 2T(n/2) + O(n) = O(n \log n)$.</li></ul></div><div class="slide-container"><div class="slide-number">34</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 5: Exam-Style Mixed Problems</h1></div></div><div class="slide-container"><div class="slide-number">35</div><h1>Problem 12: True or False</h1><ul><li><strong>A</strong>: $n^2 \in O(n^3)$.</li><li><strong>B</strong>: $n^3 \in O(n^2)$.</li><li><strong>C</strong>: $2^{n+1} \in O(2^n)$.</li><li><strong>D</strong>: $2^{2n} \in O(2^n)$.</li></ul></div><div class="slide-container"><div class="slide-number">36</div><h1>Solution 12</h1><ul><li><strong>A</strong>: TRUE. $n^2 \le 1 \cdot n^3$ for $n \ge 1$.</li><li><strong>B</strong>: FALSE. $n^3$ grows faster than $n^2$.</li><li><strong>C</strong>: TRUE. $2^{n+1} = 2 \cdot 2^n \le c \cdot 2^n$ with $c=2$.</li><li><strong>D</strong>: FALSE. $2^{2n} = (2^n)^2 = 4^n$, which grows much faster than $2^n$.</li></ul></div><div class="slide-container"><div class="slide-number">37</div><h1>Problem 13: Algorithm Selection</h1><ul><li><strong>Scenario</strong>: You have 10 million integers in range $[0, 999]$. Which sort?</li><li><strong>A</strong>: Merge Sort</li><li><strong>B</strong>: Quicksort</li><li><strong>C</strong>: Counting Sort</li><li><strong>D</strong>: Heapsort</li></ul></div><div class="slide-container"><div class="slide-number">38</div><h1>Solution 13</h1><ul><li><strong>Answer</strong>: <strong>C</strong> – Counting Sort.</li><li><strong>Reasoning</strong>: Range is small (0-999 = 1000 buckets).</li><li><strong>Time</strong>: $O(n + k) = O(10,000,000 + 1000) = O(n)$.</li><li><strong>Space</strong>: $O(k) = O(1000)$ for count array.</li><li><strong>Comparison sorts (A, B, D)</strong>: $O(n \log n) \approx O(10^7 \cdot 23)$ – slower.</li></ul></div><div class="slide-container"><div class="slide-number">39</div><h1>Problem 14: Stability Matters</h1><ul><li><strong>Scenario</strong>: Sort students by GPA. Students with same GPA should stay in their original order (for fairness).</li><li><strong>Which sorts are stable?</strong></li></ul></div><div class="slide-container"><div class="slide-number">40</div><h1>Solution 14</h1><ul><li><strong>Stable Sorts</strong>: Merge Sort, Insertion Sort, Counting Sort, Radix Sort.</li><li><strong>Unstable Sorts</strong>: Quicksort, Heapsort, Selection Sort.</li><li><strong>For this problem</strong>: Use Merge Sort or Counting/Radix if GPA is discrete.</li><li><strong>Why unstable is bad here?</strong> GPA ties would be resolved arbitrarily, which could seem unfair.</li></ul></div><div class="slide-container"><div class="slide-number">41</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Part 6: Your Turn – Practice Problems</h1></div></div><div class="slide-container"><div class="slide-number">42</div><h1>Practice Problem A</h1><ul><li><strong>Problem</strong>: Solve $T(n) = 3T(n/3) + n^2$.</li><li style="list-style:none">&nbsp;</li><li>Take 3 minutes. Use Master Theorem.</li></ul></div><div class="slide-container"><div class="slide-number">43</div><h1>Solution A</h1><ul><li><strong>Step 1</strong>: $a=3$, $b=3$. Watershed: $\log_3 3 = 1$.</li><li><strong>Step 2</strong>: $f(n) = n^2 = \Omega(n^{1+\epsilon})$ for $\epsilon=1$.</li><li><strong>Step 3</strong>: Regularity: $3 \cdot (n/3)^2 = n^2/3 \le c \cdot n^2$ for $c=1/3 &lt; 1$. <span style='color:green'>✓</span></li><li><strong>Answer</strong>: Case 3 → $T(n) = \Theta(n^2)$.</li></ul></div><div class="slide-container"><div class="slide-number">44</div><h1>Practice Problem B</h1><ul><li><strong>Problem</strong>: Trace Heapsort's Build-Max-Heap on $[4, 1, 3, 2, 16, 9, 10, 14, 8, 7]$.</li><li style="list-style:none">&nbsp;</li><li>Take 5 minutes. Start from index $\lfloor n/2 \rfloor$ down to 1.</li></ul></div><div class="slide-container"><div class="slide-number">45</div><h1>Solution B: Build-Max-Heap</h1><ul><li><strong>Initial</strong>: $[4, 1, 3, 2, 16, 9, 10, 14, 8, 7]$, positions 1 to 10. Children of $i$ are $2i$ and $2i+1$. Start at $i = 5$.</li><li><strong>Heapify(5)</strong>: 16. Child: 7. No swap needed.</li><li><strong>Heapify(4)</strong>: 2. Children: 14, 8. Swap with 14 → $[4,1,3,14,16,9,10,2,8,7]$</li><li><strong>Heapify(3)</strong>: 3. Children: 9, 10. Swap with 10 → $[4,1,10,14,16,9,3,2,8,7]$</li><li><strong>Heapify(2)</strong>: 1. Children: 14, 16. Swap with 16, then with 7 → $[4,16,10,14,7,9,3,2,8,1]$</li><li><strong>Heapify(1)</strong>: 4. Swap with 16, then with 14, then with 8 → $[16,14,10,8,7,9,3,2,4,1]$</li></ul></div><div class="slide-container"><div class="slide-number">46</div><h1>Solution B: Final Heap</h1><ul><li><strong>Final Max-Heap</strong>: $[16, 14, 10, 8, 7, 9, 3, 2, 4, 1]$</li><li><strong>Verify</strong>: Parent ≥ Children at every node. <span style='color:green'>✓</span></li></ul></div><div class="slide-container"><div class="slide-number">47</div><h1>Practice Problem C</h1><ul><li><strong>Problem</strong>: Given a sorted array of $n$ distinct integers, determine if there exists an index $i$ such that $A[i] = i$.</li><li style="list-style:none">&nbsp;</li><li><strong>Hint</strong>: Binary search variant. Take 4 minutes.</li></ul></div><div class="slide-container"><div class="slide-number">48</div><h1>Solution C: Fixed Point Search</h1><ul><li><strong>Key Insight</strong>: If $A[mid] = mid$, we're done.</li><li><strong>If $A[mid] &lt; mid$</strong>: Every fixed point must be to the right. (Going left one step, the index drops by 1 and the value drops by at least 1, so $A[i] &lt; i$ stays true.)</li><li><strong>If $A[mid] &gt; mid$</strong>: Every fixed point must be to the left (same argument, going right).</li><li><strong>Time</strong>: $O(\log n)$.</li><li><strong>Pseudocode</strong>: Binary search comparing $A[mid]$ with $mid$.</li></ul></div><div class="slide-container"><div class="slide-number">49</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Wrap-Up</h1></div></div><div class="slide-container"><div class="slide-number">50</div><h1>Key Takeaways</h1><ul><li>✅ Master Theorem: Know all three cases and when it fails.</li><li>✅ Quicksort: Understand partition mechanics and worst-case trigger.</li><li>✅ D&amp;C Pattern: Divide, Conquer (recurse), Combine.</li><li>✅ Stability: Matters when preserving original order within ties.</li><li>✅ Practice tracing: Builds intuition for correctness proofs.</li></ul></div><div class="slide-container"><div class="slide-number">51</div><h1>Preparation for Next Workshop</h1><ul><li>Review: Graph traversals (BFS, DFS).</li><li>Review: Dynamic Programming table construction.</li><li>Bring: Questions from homework or practice exams.</li></ul></div><div class="slide-container"><div class="slide-number">52</div><h1>Lecture Summary</h1><ul><li>Practiced asymptotic analysis proofs.</li><li>Solved recurrences using Master Theorem and recursion trees.</li><li>Traced Merge Sort and Quicksort partition.</li><li>Identified stable vs unstable sorts.</li><li>Applied D&amp;C to counting inversions and max subarray.</li></ul></div><div class="slide-container"><div class="slide-number">53</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

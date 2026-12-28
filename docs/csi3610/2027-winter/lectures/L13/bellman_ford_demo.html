@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bellman-Ford Algorithm Demo</title>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] }
+        };
+    </script>
+    <script defer src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e5e5e5;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        header { text-align: center; margin-bottom: 2rem; }
+        h1 {
+            font-size: 2rem; font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .subtitle { color: #a5b4fc; margin-top: 0.5rem; font-size: 1.1rem; }
+        .status-bar {
+            background: rgba(255,255,255,0.1); padding: 1rem 1.5rem; border-radius: 8px;
+            text-align: center; margin-bottom: 1.5rem; font-size: 1.1rem; min-height: 3rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .visualization {
+            background: rgba(255,255,255,0.05); border-radius: 12px; padding: 2rem;
+            min-height: 400px; position: relative;
+        }
+        svg { width: 100%; height: 380px; }
+        .legend { display: flex; gap: 1.5rem; justify-content: center; margin: 1rem 0; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+        .legend-color { width: 16px; height: 16px; border-radius: 4px; }
+        .controls { display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap; }
+        button {
+            padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer;
+            font-weight: 600; font-size: 1rem; transition: all 0.2s ease;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        button:active { transform: translateY(0); }
+        .btn-reset { background: #ef4444; color: white; }
+        .btn-prev { background: #6b7280; color: white; }
+        .btn-next { background: #3b82f6; color: white; }
+        .btn-auto { background: #22c55e; color: white; }
+        .btn-auto.playing { background: #f59e0b; }
+        .sidebar {
+            background: rgba(0,0,0,0.3); border-radius: 8px; padding: 1.5rem; margin-top: 1.5rem;
+        }
+        .sidebar h3 { color: #a5b4fc; margin-bottom: 0.75rem; font-size: 1rem; }
+        .sidebar pre {
+            background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 6px; overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; line-height: 1.5;
+        }
+        .info-panel {
+            display: flex; gap: 2rem; margin-top: 1.5rem; flex-wrap: wrap; justify-content: center;
+        }
+        .info-box {
+            background: rgba(0,0,0,0.3); border-radius: 8px; padding: 1rem 1.5rem;
+            min-width: 200px; text-align: center;
+        }
+        .info-box h4 { color: #a5b4fc; font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .info-box .value { font-size: 1.3rem; font-weight: 700; color: #e5e5e5; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Bellman-Ford Algorithm</h1>
+            <p class="subtitle">Single-source shortest paths with negative edge weights</p>
+        </header>
+        <div class="status-bar" id="status">Click "Next Step" to begin the Bellman-Ford algorithm</div>
+        <main class="visualization" id="viz">
+            <svg id="graph"></svg>
+        </main>
+        <div class="legend">
+            <div class="legend-item"><div class="legend-color" style="background:#6b7280"></div><span>Unvisited</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#f59e0b"></div><span>Relaxing</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#3b82f6"></div><span>Updated</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#22c55e"></div><span>Finalized</span></div>
+            <div class="legend-item"><div class="legend-color" style="background:#ef4444"></div><span>Negative Edge</span></div>
+        </div>
+        <div class="controls">
+            <button class="btn-reset" onclick="reset()">Reset</button>
+            <button class="btn-prev" onclick="prevStep()">← Previous</button>
+            <button class="btn-next" onclick="nextStep()">Next Step →</button>
+            <button class="btn-auto" id="autoBtn" onclick="toggleAuto()">Auto Play</button>
+        </div>
+        <div class="info-panel">
+            <div class="info-box"><h4>Iteration</h4><div class="value" id="iterInfo">—</div></div>
+            <div class="info-box"><h4>Edge Being Relaxed</h4><div class="value" id="edgeInfo">—</div></div>
+            <div class="info-box"><h4>Distances</h4><div class="value" id="distInfo" style="font-size:1rem">—</div></div>
+        </div>
+        <aside class="sidebar">
+            <h3>Algorithm</h3>
+            <pre id="pseudocode">
+Bellman-Ford(G, s):
+  for each v in V: d[v] = ∞, π[v] = NIL
+  d[s] = 0
+  for i = 1 to |V|-1:          ← outer loop
+    for each edge (u,v) in E:   ← relax all edges
+      if d[v] > d[u] + w(u,v):
+        d[v] = d[u] + w(u,v)
+        π[v] = u
+  // Negative cycle check
+  for each edge (u,v) in E:
+    if d[v] > d[u] + w(u,v):
+      return "Negative cycle!"</pre>
+        </aside>
+    </div>
+    <script>
+        // Graph definition
+        const vertices = [
+            { id: 'S', x: 100, y: 190, label: 'S' },
+            { id: 'A', x: 300, y: 80, label: 'A' },
+            { id: 'B', x: 300, y: 300, label: 'B' },
+            { id: 'C', x: 520, y: 80, label: 'C' },
+            { id: 'D', x: 520, y: 300, label: 'D' },
+            { id: 'E', x: 720, y: 190, label: 'E' }
+        ];
+        const edges = [
+            { from: 'S', to: 'A', w: 6 },
+            { from: 'S', to: 'B', w: 7 },
+            { from: 'A', to: 'C', w: 5 },
+            { from: 'A', to: 'D', w: -4 },
+            { from: 'B', to: 'A', w: 8 },
+            { from: 'B', to: 'D', w: 9 },
+            { from: 'C', to: 'E', w: -2 },
+            { from: 'D', to: 'C', w: 7 },
+            { from: 'D', to: 'E', w: 3 },
+            { from: 'E', to: 'S', w: 2 }
+        ];
+
+        let step = 0;
+        let states = [];
+        let autoPlay = false;
+        let autoInterval = null;
+
+        function buildStates() {
+            states = [];
+            const dist = {};
+            const pred = {};
+            vertices.forEach(v => { dist[v.id] = Infinity; pred[v.id] = null; });
+            dist['S'] = 0;
+            states.push({
+                status: 'Initialized: d[S]=0, all others ∞',
+                dist: {...dist}, pred: {...pred},
+                highlightEdge: null, highlightVertex: null,
+                iteration: 0, edgeLabel: '—'
+            });
+
+            const V = vertices.length;
+            for (let i = 1; i < V; i++) {
+                for (let e = 0; e < edges.length; e++) {
+                    const edge = edges[e];
+                    const oldDist = {...dist};
+                    const canRelax = dist[edge.from] !== Infinity && dist[edge.from] + edge.w < dist[edge.to];
+
+                    if (canRelax) {
+                        dist[edge.to] = dist[edge.from] + edge.w;
+                        pred[edge.to] = edge.from;
+                        states.push({
+                            status: `Iter ${i}: Relax (${edge.from},${edge.to}): d[${edge.from}]+${edge.w}=${dist[edge.to]} < ${oldDist[edge.to] === Infinity ? '∞' : oldDist[edge.to]} → UPDATE d[${edge.to}]=${dist[edge.to]}`,
+                            dist: {...dist}, pred: {...pred},
+                            highlightEdge: e, highlightVertex: edge.to,
+                            iteration: i, edgeLabel: `(${edge.from},${edge.to}) w=${edge.w}`
+                        });
+                    } else {
+                        const reason = dist[edge.from] === Infinity ?
+                            `d[${edge.from}]=∞, skip` :
+                            `d[${edge.from}]+${edge.w}=${dist[edge.from]+edge.w} ≥ ${dist[edge.to] === Infinity ? '∞' : dist[edge.to]}, no update`;
+                        states.push({
+                            status: `Iter ${i}: Check (${edge.from},${edge.to}): ${reason}`,
+                            dist: {...dist}, pred: {...pred},
+                            highlightEdge: e, highlightVertex: null,
+                            iteration: i, edgeLabel: `(${edge.from},${edge.to}) w=${edge.w}`
+                        });
+                    }
+                }
+            }
+            // Pass |V|: negative cycle check
+            for (let e = 0; e < edges.length; e++) {
+                const edge = edges[e];
+                const val = dist[edge.from] + edge.w;
+                const bad = val < dist[edge.to];
+                states.push({
+                    status: `Cycle check (${edge.from},${edge.to}): d[${edge.from}]+${edge.w}=${val} ${bad ? '<' : '≥'} ${dist[edge.to]}${bad ? ' → negative cycle!' : ', fine'}`,
+                    dist: {...dist}, pred: {...pred},
+                    highlightEdge: e, highlightVertex: null,
+                    iteration: 'Check', edgeLabel: `(${edge.from},${edge.to}) w=${edge.w}`
+                });
+            }
+            states.push({
+                status: 'Algorithm complete! No edge can still be relaxed, so there is no negative cycle. All distances are final.',
+                dist: {...dist}, pred: {...pred},
+                highlightEdge: null, highlightVertex: null,
+                iteration: 'Done', edgeLabel: '—', done: true
+            });
+        }
+
+        function render() {
+            const svg = document.getElementById('graph');
+            const state = states[step];
+            let html = '<defs><marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#888"/></marker>';
+            html += '<marker id="arrowhead-active" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b"/></marker>';
+            html += '<marker id="arrowhead-neg" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#ef4444"/></marker></defs>';
+
+            // Draw edges
+            edges.forEach((e, idx) => {
+                const from = vertices.find(v => v.id === e.from);
+                const to = vertices.find(v => v.id === e.to);
+                const dx = to.x - from.x, dy = to.y - from.y;
+                const len = Math.sqrt(dx*dx + dy*dy);
+                const nx = dx/len, ny = dy/len;
+                const x1 = from.x + nx * 28, y1 = from.y + ny * 28;
+                const x2 = to.x - nx * 28, y2 = to.y - ny * 28;
+                const isActive = state.highlightEdge === idx;
+                const isNeg = e.w < 0;
+                let color = isActive ? '#f59e0b' : (isNeg ? '#ef4444' : '#555');
+                let width = isActive ? 3 : 1.5;
+                let marker = isActive ? 'url(#arrowhead-active)' : (isNeg ? 'url(#arrowhead-neg)' : 'url(#arrowhead)');
+
+                // Offset for bidirectional edges
+                const mx = (x1+x2)/2, my = (y1+y2)/2;
+                const ox = -ny * 8, oy = nx * 8;
+
+                html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" marker-end="${marker}" />`;
+                html += `<text x="${mx+ox}" y="${my+oy}" fill="${isNeg ? '#ef4444' : (isActive ? '#f59e0b' : '#aaa')}" text-anchor="middle" font-size="14" font-weight="${isActive ? '700' : '400'}">${e.w}</text>`;
+            });
+
+            // Draw vertices
+            vertices.forEach(v => {
+                let fill = '#6b7280';
+                const d = state.dist[v.id];
+                if (state.done) fill = '#22c55e';
+                else if (state.highlightVertex === v.id) fill = '#3b82f6';
+                else if (d !== Infinity && v.id !== 'S') fill = '#4b5563';
+                if (v.id === 'S') fill = state.done ? '#22c55e' : '#3b82f6';
+
+                html += `<circle cx="${v.x}" cy="${v.y}" r="26" fill="${fill}" stroke="${state.highlightVertex === v.id ? '#fff' : '#888'}" stroke-width="${state.highlightVertex === v.id ? 3 : 1.5}" />`;
+                html += `<text x="${v.x}" y="${v.y+5}" text-anchor="middle" fill="white" font-size="16" font-weight="700">${v.label}</text>`;
+                const distLabel = d === Infinity ? '∞' : d;
+                html += `<text x="${v.x}" y="${v.y-36}" text-anchor="middle" fill="#a5b4fc" font-size="13" font-weight="600">d=${distLabel}</text>`;
+            });
+
+            svg.innerHTML = html;
+            document.getElementById('status').textContent = state.status;
+            document.getElementById('iterInfo').textContent = state.iteration || '—';
+            document.getElementById('edgeInfo').textContent = state.edgeLabel || '—';
+            const distStr = vertices.map(v => `${v.id}:${state.dist[v.id] === Infinity ? '∞' : state.dist[v.id]}`).join('  ');
+            document.getElementById('distInfo').textContent = distStr;
+        }
+
+        function reset() {
+            step = 0;
+            stopAuto();
+            render();
+        }
+        function prevStep() { if (step > 0) { step--; render(); } }
+        function nextStep() {
+            if (step < states.length - 1) { step++; render(); }
+            else stopAuto();
+        }
+        function toggleAuto() {
+            autoPlay = !autoPlay;
+            const btn = document.getElementById('autoBtn');
+            if (autoPlay) {
+                btn.textContent = 'Pause'; btn.classList.add('playing');
+                autoInterval = setInterval(nextStep, 800);
+            } else stopAuto();
+        }
+        function stopAuto() {
+            autoPlay = false; clearInterval(autoInterval);
+            document.getElementById('autoBtn').textContent = 'Auto Play';
+            document.getElementById('autoBtn').classList.remove('playing');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextStep(); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); prevStep(); }
+            else if (e.key === 'r' || e.key === 'R') reset();
+            else if (e.key === 'a' || e.key === 'A') toggleAuto();
+        });
+
+        buildStates();
+        render();
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

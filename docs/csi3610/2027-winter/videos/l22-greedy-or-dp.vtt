@@ -1,0 +1,142 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:05.240
+There are three kinds of coins: one, three and four.
+
+00:00:05.280 --> 00:00:10.160
+You want to pay exactly six, with as few coins as possible.
+
+00:00:10.200 --> 00:00:13.218
+You may use each kind as often as you like.
+
+00:00:13.258 --> 00:00:16.578
+The quick way is to take the biggest coin that still fits.
+
+00:00:16.618 --> 00:00:17.838
+Take a four.
+
+00:00:17.878 --> 00:00:19.018
+Two is left.
+
+00:00:19.058 --> 00:00:21.358
+Take a one, and another one.
+
+00:00:21.398 --> 00:00:23.538
+That is three coins.
+
+00:00:23.578 --> 00:00:25.278
+This is a greedy algorithm.
+
+00:00:25.318 --> 00:00:29.500
+It takes what looks best now, and never changes its mind.
+
+00:00:29.540 --> 00:00:34.260
+But three plus three is also six, with only two coins.
+
+00:00:34.300 --> 00:00:35.620
+So greedy failed.
+
+00:00:35.660 --> 00:00:37.060
+The four looked good.
+
+00:00:37.100 --> 00:00:41.800
+But it left two, and paying two takes two more coins.
+
+00:00:41.840 --> 00:00:43.200
+Greedy looks at the coin.
+
+00:00:43.240 --> 00:00:45.862
+It does not look at what is left.
+
+00:00:45.902 --> 00:00:48.862
+So we try every coin, and we ask about the rest.
+
+00:00:48.902 --> 00:00:50.962
+After a one, five is left.
+
+00:00:51.002 --> 00:00:53.742
+After a three, three is left.
+
+00:00:53.782 --> 00:00:56.822
+After a four, two is left.
+
+00:00:56.862 --> 00:01:00.382
+If we already know the best number of coins for every smaller amount,
+
+00:01:00.422 --> 00:01:02.625
+we only have to add one.
+
+00:01:02.665 --> 00:01:04.905
+So we begin with the small amounts.
+
+00:01:04.945 --> 00:01:07.185
+Zero needs no coins.
+
+00:01:07.225 --> 00:01:08.505
+One needs one coin.
+
+00:01:08.545 --> 00:01:09.745
+Two needs two.
+
+00:01:09.785 --> 00:01:12.865
+Three needs one coin, and so does four.
+
+00:01:12.905 --> 00:01:16.433
+Five needs two coins, a four and a one.
+
+00:01:16.473 --> 00:01:18.153
+Now we can answer six.
+
+00:01:18.193 --> 00:01:21.873
+After a one: two coins for five, plus one, is three.
+
+00:01:21.913 --> 00:01:27.233
+After a three: one coin for three, plus one, is two.
+
+00:01:27.273 --> 00:01:31.833
+After a four: two coins for two, plus one, is three.
+
+00:01:31.873 --> 00:01:34.154
+The smallest number is two.
+
+00:01:34.194 --> 00:01:36.734
+We also write down which coin was the best.
+
+00:01:36.774 --> 00:01:39.374
+For six, it is a three.
+
+00:01:39.414 --> 00:01:40.714
+Then three is left.
+
+00:01:40.754 --> 00:01:43.254
+For three, it is a three again.
+
+00:01:43.294 --> 00:01:44.574
+Nothing is left.
+
+00:01:44.614 --> 00:01:46.614
+Three plus three.
+
+00:01:46.654 --> 00:01:49.949
+This way is called dynamic programming.
+
+00:01:49.989 --> 00:01:53.409
+Greedy is faster, and sometimes it is right.
+
+00:01:53.449 --> 00:01:59.509
+With coins of one, five, ten and twenty-five, greedy always finds the fewest coins.
+
+00:01:59.549 --> 00:02:03.669
+But that needs a proof, that the quick choice is always safe.
+
+00:02:03.709 --> 00:02:08.947
+And one small example, like our six, is enough to show that it is not.
+
+00:02:08.987 --> 00:02:09.967
+So remember.
+
+00:02:10.007 --> 00:02:13.107
+Greedy makes one choice, and never looks back.
+
+00:02:13.147 --> 00:02:19.507
+Dynamic programming tries every choice, and looks up the best answer for the rest.

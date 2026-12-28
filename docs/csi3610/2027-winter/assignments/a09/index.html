@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Assignment 9: NP-Completeness | CSI 3610, Winter 2027</title>
+<link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../../style.css">
+<link rel="stylesheet" href="../../../../course.css">
+
+<script src="../../../../vendor/mathjax-3.2.2/tex-svg.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+<a class="brand" href="../../index.html">CSI 3610</a>
+<span class="term">Winter 2027</span>
+<nav aria-label="Course"><a href="../../index.html">All classes</a><a href="../../schedule/index.html">Schedule</a><a href="../../lectures/index.html">Lectures</a><a href="../../assignments/index.html" aria-current="page">Assignments</a><a href="../../project/index.html">Project</a><a href="../../study/index.html">Exams and study</a><a href="../../videos/index.html">Videos</a><a href="../../syllabus/index.html">Syllabus</a></nav>
+</header>
+<main id="main">
+<p class="crumb"><a href="../../assignments/index.html">Assignments</a></p>
+<h1>Assignment 9: NP-Completeness</h1>
+<dl class="facts"><dt>Due</dt><dd><strong>Wednesday, April 14, 11:59 pm</strong>, on Moodle</dd><dt>Out</dt><dd>Monday, April 5</dd><dt>Work</dt><dd>Written &middot; 100 points &middot; about 4 hours</dd><dt>Topics</dt><dd>P and NP, reductions, NP-completeness proofs</dd><dt>Lectures</dt><dd><a href="../../lectures/L16/index.html">Lecture 16: Introduction to Complexity Theory</a>, <a href="../../lectures/L17/index.html">Lecture 17: NP-Completeness</a>, <a href="../../lectures/L18/index.html">Lecture 18: More NPC Reductions</a></dd><dt>AI tools</dt><dd>see the <a href="../../syllabus/index.html#use-of-generative-ai">rules for homework</a></dd><dt>Download</dt><dd><a href="../../assignments/a09/A09_NPC.zip" download>A09_NPC.zip</a> (3 KB): this page</dd></dl>
+<div class="sheet">
+<section>
+<h2>What to submit</h2>
+<p><strong>One PDF file</strong> named <code>A09_LastName_FirstName.pdf</code>.</p>
+<ul>
+<li>Type your answers (Word, Google Docs, ...) or write them by hand and scan them with a phone app. Export or save the file as PDF.</li>
+<li>Label every answer, for example <strong>Problem 2 (b)</strong>. You do not need to copy the questions.</li>
+<li>Show your work. Correct steps get points even if the final answer is wrong.</li>
+<li>See the due date and the rules for AI tools on your course site.</li>
+</ul>
+</section>
+
+<section>
+<h2>Words used on this page</h2>
+<ul>
+<li><strong>P:</strong> yes/no problems that can be <em>solved</em> in polynomial time.</li>
+<li><strong>NP:</strong> yes/no problems for which a "yes" answer can be <em>checked</em> in polynomial time with the help of a certificate.</li>
+<li><strong>\(A \le_p B\)</strong> (A reduces to B): a polynomial-time program turns every input \(x\) of A into an input \(f(x)\) of B, so that the answer for \(x\) is "yes" <strong>if and only if</strong> the answer for \(f(x)\) is "yes".</li>
+<li><strong>NP-hard:</strong> every problem in NP reduces to it. <strong>NP-complete:</strong> in NP <em>and</em> NP-hard.</li>
+</ul>
+</section>
+
+<section>
+<h2>Problem 1: True or false <span class="pts">25 points</span></h2>
+<p>Answer <strong>true</strong> or <strong>false</strong> (2 points each) and give a reason in one or two sentences (3 points each).</p>
+<ol class="abc">
+<li>If \(P = NP\), then the Traveling Salesperson Problem (the yes/no version: "Is there a tour of cost at most \(k\)?") can be solved in polynomial time.</li>
+<li>If \(A \le_p B\) and B is in P, then A is in P.</li>
+<li>If \(A \le_p B\) and A is NP-complete, then B is always NP-complete.</li>
+<li>Every problem in NP can be solved in exponential time.</li>
+<li>If someone finds a polynomial-time algorithm for one NP-complete problem, then \(P = NP\).</li>
+</ol>
+</section>
+
+<section>
+<h2>Problem 2: Hamiltonian Path is NP-complete <span class="pts">35 points</span></h2>
+<p>Both problems are about an undirected graph \(G = (V, E)\) with at least 3 vertices:</p>
+<ul>
+<li><strong>Hamiltonian Cycle (HC):</strong> Is there a cycle that visits every vertex exactly once and returns to its start?</li>
+<li><strong>Hamiltonian Path (HP):</strong> Is there a path that visits every vertex exactly once? It can start and end anywhere.</li>
+</ul>
+<p>We know that HC is NP-complete. Show that HP is NP-complete.</p>
+<ol class="abc">
+<li>(10 points) <strong>HP is in NP.</strong> What is the certificate? How do you check it, and how long does the check take?</li>
+<li>(15 points) <strong>The reduction HC \(\le_p\) HP.</strong> Describe how to build a graph \(G'\) from \(G\), so that \(G\) has a Hamiltonian cycle if and only if \(G'\) has a Hamiltonian path. Say which vertices and which edges you add, and why this takes polynomial time.</li>
+<li>(10 points) <strong>Proof.</strong> Show both directions:
+<ul>
+<li>If \(G\) has a Hamiltonian cycle, then \(G'\) has a Hamiltonian path.</li>
+<li>If \(G'\) has a Hamiltonian path, then \(G\) has a Hamiltonian cycle.</li>
+</ul></li>
+</ol>
+<div class="note"><p><strong>Hints for (b).</strong></p>
+<ul>
+<li>\(G' = G\) does not work. The graph 1&#8212;2&#8212;3 has a Hamiltonian path, but no Hamiltonian cycle.</li>
+<li>Choose one vertex \(v\) and cut the cycle open there: the path should start at \(v\) and end at a <strong>copy</strong> \(v'\) of \(v\). Which neighbours must \(v'\) have?</li>
+<li>Now force the path to start and end at these two places. A vertex with only <strong>one</strong> neighbour can only be the first or the last vertex of a path. Add two such vertices. Where?</li>
+<li>Try your construction on the triangle and on 1&#8212;2&#8212;3 before you write the proof.</li>
+</ul></div>
+</section>
+
+<section>
+<h2>Problem 3: Animals in one enclosure <span class="pts">20 points</span></h2>
+<p>A zoo has \(n\) animals. Some pairs fight when they are together. We draw a <strong>conflict graph</strong>: one vertex per animal, one edge per pair that fights. We want to put as many animals as possible into one enclosure without any fight.</p>
+<ol class="abc">
+<li>(10 points) Which classic graph problem is this? Give its name and define its yes/no version: "Input: ... Question: ..."</li>
+<li>(10 points) Suppose the conflict graph is a simple path, for example 1&#8212;2&#8212;3&#8212;4&#8212;5. Can you now find the best solution in polynomial time? Describe an algorithm (greedy or dynamic programming), give its running time, and give the answer for this example.</li>
+</ol>
+</section>
+
+<section>
+<h2>Problem 4: What it means in practice <span class="pts">20 points</span></h2>
+<p>Answer in your own words, two or three sentences each.</p>
+<ol class="abc">
+<li>(5 points) Why is the question "Is \(P = NP\)?" important? Give one consequence if the answer were yes.</li>
+<li>(5 points) Your boss asks for a fast program that always finds the best solution. You find out that the problem is NP-hard. What do you tell your boss?</li>
+<li>(5 points) Name two ways to deal with an NP-hard problem in practice, with one sentence for each.</li>
+<li>(5 points) "We can just try all possible solutions, so problems in NP are easy." What is wrong with this? Use a number, for example how many orders of 20 cities there are.</li>
+</ol>
+</section>
+</div>
+</main>
+<footer class="site">
+<p>Draft course material. The instructor's own site, not an official Oakland University site. Enrolled students: Moodle is authoritative. <a href="../../../../index.html">All courses</a></p>
+</footer>
+<script src="../../../../course.js"></script>
+</body>
+</html>

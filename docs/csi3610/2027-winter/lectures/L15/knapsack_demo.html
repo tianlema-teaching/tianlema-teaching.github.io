@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knapsack: Greedy vs DP</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            margin: 0;
+            color: #334155;
+        }
+
+        .container {
+            max-width: 1150px;
+            width: 100%;
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            text-align: center;
+            color: #0f172a;
+            margin: 0 0 10px 0;
+            font-size: 2.2em;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        /* Items Showcase */
+        .items-card {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .items-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .items-header h2 {
+            margin: 0;
+            color: #1e293b;
+            font-size: 1.3rem;
+        }
+
+        .capacity-pill {
+            background: #1e293b;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: white;
+            font-size: 0.95em;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .items-table th {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 12px;
+            text-align: center;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .items-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .items-table th:first-child,
+        .items-table td:first-child {
+            text-align: left;
+            padding-left: 20px;
+        }
+
+        .color-swatch {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        /* 3-Column Panels */
+        .three-columns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        .panel {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .panel.highlight {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.2);
+        }
+
+        .panel-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .panel-header h3 {
+            margin: 0 0 10px 0;
+            color: #0f172a;
+            font-size: 1.3em;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .badge.optimal { background: #10b981; }
+        .badge.suboptimal { background: #ef4444; }
+
+        .strategy {
+            font-size: 0.9em;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Knapsack Visualizer */
+        .knapsack-container {
+            margin-bottom: 20px;
+        }
+
+        .knapsack-bar {
+            width: 100%;
+            height: 45px;
+            /* Striped background to show empty/wasted space naturally */
+            background: repeating-linear-gradient(
+                -45deg,
+                #f1f5f9,
+                #f1f5f9 10px,
+                #e2e8f0 10px,
+                #e2e8f0 20px
+            );
+            border-radius: 6px;
+            display: flex;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .item-segment {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
+        }
+
+        /* Metrics */
+        .metrics {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .panel.highlight .metrics {
+            border-color: #bfdbfe;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #475569;
+        }
+
+        .metric-row.total {
+            font-size: 18px;
+            color: #0f172a;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+
+        .desc {
+            font-size: 0.95em;
+            color: #475569;
+            line-height: 1.5;
+            margin: 0;
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        /* Takeaway Box */
+        .explanation {
+            background: #fffbeb;
+            border-left: 5px solid #fbbf24;
+            padding: 20px;
+            border-radius: 4px 8px 8px 4px;
+            font-size: 1.05em;
+            margin-top: 30px;
+            color: #92400e;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 950px) {
+            .three-columns {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎒 Knapsack Problem: Greedy vs DP</h1>
+        <p class="subtitle">See exactly why the Greedy strategy gets trapped in the 0/1 Knapsack problem.</p>
+
+        <!-- Global Items Table -->
+        <div class="items-card">
+            <div class="items-header">
+                <h2>Available Items (Sorted by Ratio)</h2>
+                <div class="capacity-pill">Bag Capacity: 10 kg</div>
+            </div>
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Item Name</th>
+                        <th>Weight (W)</th>
+                        <th>Value (V)</th>
+                        <th>Ratio (V/W)</th>
+                    </tr>
+                </thead>
+                <tbody id="items-tbody">
+                    <!-- Injected via JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="three-columns">
+            
+            <!-- Fractional -->
+            <div class="panel" id="frac-panel">
+                <div class="panel-header">
+                    <h3>✂️ Fractional</h3>
+                    <span class="badge optimal">✨ Optimal</span>
+                    <div class="strategy">Algorithm: Greedy</div>
+                </div>
+                <div class="knapsack-container">
+                    <div class="knapsack-bar"></div>
+                </div>
+                <div class="metrics"></div>
+                <p class="desc"></p>
+            </div>
+
+            <!-- 0/1 Greedy (The Trap) -->
+            <div class="panel" id="greedy-panel">
+                <div class="panel-header">
+                    <h3>🚫 0/1 Knapsack</h3>
+                    <span class="badge suboptimal">⚠️ Suboptimal</span>
+                    <div class="strategy">Algorithm: Greedy</div>
+                </div>
+                <div class="knapsack-container">
+                    <div class="knapsack-bar"></div>
+                </div>
+                <div class="metrics"></div>
+                <p class="desc"></p>
+            </div>
+
+            <!-- 0/1 DP (The Solution) -->
+            <div class="panel highlight" id="dp-panel">
+                <div class="panel-header">
+                    <h3>🎯 0/1 Knapsack</h3>
+                    <span class="badge optimal">✨ Optimal</span>
+                    <div class="strategy">Algorithm: DP</div>
+                </div>
+                <div class="knapsack-container">
+                    <div class="knapsack-bar"></div>
+                </div>
+                <div class="metrics"></div>
+                <p class="desc"></p>
+            </div>
+
+        </div>
+
+        <div class="explanation">
+            <strong>💡 Key Takeaway:</strong> 
+            The Greedy algorithm makes local choices (highest ratio). In <em>Fractional Knapsack</em>, this works perfectly because you can take partial chunks of items to fill the bag without wasting space. 
+            However, in <em>0/1 Knapsack</em>, you can't split items! The Greedy algorithm gets "trapped" taking Item A, which leaves an awkward 3 kg hole that no other items can fill. <strong>Dynamic Programming</strong> solves this by comparing "take it" with "leave it" for every item and every capacity. It finds that entirely skipping the highest-ratio item leaves the perfect amount of room for B and C!
+        </div>
+    </div>
+
+    <script>
+        const capacity = 10;
+        
+        // Crafted perfectly so Greedy falls into a trap.
+        const items = [
+            { name: 'A', w: 2, v: 16, color: '#ef4444' }, // Ratio 8.0
+            { name: 'B', w: 5, v: 35, color: '#3b82f6' }, // Ratio 7.0
+            { name: 'C', w: 5, v: 30, color: '#10b981' }, // Ratio 6.0
+            { name: 'D', w: 4, v: 20, color: '#f59e0b' }  // Ratio 5.0
+        ];
+
+        // 1. Render Items Table
+        const tbody = document.getElementById('items-tbody');
+        items.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>
+                    <span class="color-swatch" style="background: ${item.color}"></span>
+                    <strong>Item ${item.name}</strong>
+                </td>
+                <td>${item.w} kg</td>
+                <td>$${item.v}</td>
+                <td><strong>${(item.v / item.w).toFixed(1)}</strong></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        // Reusable UI Render Function for Panels
+        function renderPanel(panelId, usedItems, totalWeight, totalValue, description) {
+            const panel = document.getElementById(panelId);
+            
+            // Draw Knapsack blocks
+            const bar = panel.querySelector('.knapsack-bar');
+            bar.innerHTML = '';
+            usedItems.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'item-segment';
+                div.style.width = `${(item.used / capacity) * 100}%`;
+                div.style.background = item.color;
+                
+                let label = item.name;
+                if (item.fraction < 1) label += ` (${(item.fraction * 100).toFixed(0)}%)`;
+                div.textContent = label;
+                bar.appendChild(div);
+            });
+
+            // Write Metrics
+            panel.querySelector('.metrics').innerHTML = `
+                <div class="metric-row">
+                    <span>Weight Used:</span>
+                    <strong>${totalWeight} / ${capacity} kg</strong>
+                </div>
+                <div class="metric-row total">
+                    <span>Total Value:</span>
+                    <strong>$${Math.round(totalValue)}</strong>
+                </div>
+            `;
+
+            panel.querySelector('.desc').innerHTML = description;
+        }
+
+        // ==========================================
+        // ALGORITHM 1: Fractional Knapsack (Greedy)
+        // ==========================================
+        let fWeight = 0, fValue = 0, fItems = [];
+        for (const item of items) {
+            if (fWeight === capacity) break;
+            const rem = capacity - fWeight;
+            if (item.w <= rem) {
+                fItems.push({ ...item, used: item.w, fraction: 1 });
+                fWeight += item.w;
+                fValue += item.v;
+            } else {
+                fItems.push({ ...item, used: rem, fraction: rem / item.w });
+                fWeight += rem;
+                fValue += item.v * (rem / item.w);
+            }
+        }
+        renderPanel('frac-panel', fItems, fWeight, fValue, 
+            "Takes items perfectly by ratio. <strong>Splits Item C</strong> to fill the bag precisely. Greedy works here!");
+
+        // ==========================================
+        // ALGORITHM 2: 0/1 Knapsack (Greedy Approach)
+        // ==========================================
+        let gWeight = 0, gValue = 0, gItems = [];
+        for (const item of items) {
+            if (gWeight + item.w <= capacity) {
+                gItems.push({ ...item, used: item.w, fraction: 1 });
+                gWeight += item.w;
+                gValue += item.v;
+            }
+        }
+        renderPanel('greedy-panel', gItems, gWeight, gValue, 
+            "Takes A & B by highest ratio, but C & D don't fit in the remaining space. <strong>Leaves 3kg of wasted space!</strong>");
+
+        // ==========================================
+        // ALGORITHM 3: 0/1 Knapsack (Dynamic Programming)
+        // ==========================================
+        const n = items.length;
+        const dp = Array(n + 1).fill().map(() => Array(capacity + 1).fill(0));
+
+        // Build DP Table
+        for (let i = 1; i <= n; i++) {
+            const item = items[i - 1];
+            for (let w = 0; w <= capacity; w++) {
+                if (item.w <= w) {
+                    dp[i][w] = Math.max(dp[i - 1][w], dp[i - 1][w - item.w] + item.v);
+                } else {
+                    dp[i][w] = dp[i - 1][w];
+                }
+            }
+        }
+
+        // Backtrack DP Table to find items
+        let w = capacity;
+        let dpItems = [];
+        let dpValue = dp[n][capacity];
+        let dpWeight = 0;
+        
+        for (let i = n; i > 0; i--) {
+            if (dp[i][w] !== dp[i - 1][w]) {
+                const item = items[i - 1];
+                dpItems.unshift({ ...item, used: item.w, fraction: 1 });
+                w -= item.w;
+                dpWeight += item.w;
+            }
+        }
+        renderPanel('dp-panel', dpItems, dpWeight, dpValue, 
+            "Compares <em>take</em> and <em>leave</em> for every item and capacity. <strong>Skipping Item A</strong> lets B & C fit exactly, for the maximum value!");
+
+    </script>
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

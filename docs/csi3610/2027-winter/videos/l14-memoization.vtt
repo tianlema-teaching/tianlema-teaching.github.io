@@ -1,0 +1,112 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.840
+Every Fibonacci number is the sum of the two numbers before it.
+
+00:00:04.880 --> 00:00:10.300
+Zero, one, one, two, three, five.
+
+00:00:10.340 --> 00:00:13.480
+This program says exactly that.
+
+00:00:13.520 --> 00:00:15.860
+It is short, and it is correct.
+
+00:00:15.900 --> 00:00:17.700
+But it is very slow.
+
+00:00:17.740 --> 00:00:18.894
+Why?
+
+00:00:18.934 --> 00:00:24.074
+To find F of five, the program calls F of four and F of three.
+
+00:00:24.114 --> 00:00:28.314
+Each of these makes two more calls, until we reach one or zero.
+
+00:00:28.354 --> 00:00:32.610
+In the end, there are fifteen calls, for one small number.
+
+00:00:32.650 --> 00:00:33.670
+Look at the calls.
+
+00:00:33.710 --> 00:00:36.210
+F of three is computed two times.
+
+00:00:36.250 --> 00:00:39.310
+F of two is computed three times.
+
+00:00:39.350 --> 00:00:43.376
+And every time, all the calls below it are made again.
+
+00:00:43.416 --> 00:00:46.296
+For larger numbers, this gets out of hand.
+
+00:00:46.336 --> 00:00:49.376
+F of thirty needs more than two and a half million calls.
+
+00:00:49.416 --> 00:00:55.736
+But there are only thirty-one different questions, from F of zero to F of thirty.
+
+00:00:55.776 --> 00:00:58.463
+Almost all of the work is repeated.
+
+00:00:58.503 --> 00:01:01.803
+So let us write every answer down, in a small table.
+
+00:01:01.843 --> 00:01:03.223
+We call it the memo.
+
+00:01:03.263 --> 00:01:06.343
+Before we compute anything, we look into the memo.
+
+00:01:06.383 --> 00:01:07.663
+Is the answer there?
+
+00:01:07.703 --> 00:01:09.863
+Then we return it at once.
+
+00:01:09.903 --> 00:01:14.912
+If not, we compute it, store it, and return it.
+
+00:01:14.952 --> 00:01:16.392
+Now F of five again.
+
+00:01:16.432 --> 00:01:21.292
+The program goes straight down: five, four, three, two,
+
+00:01:21.332 --> 00:01:21.992
+one.
+
+00:01:22.032 --> 00:01:26.716
+Then the answers come back up, and each answer goes into the memo.
+
+00:01:26.756 --> 00:01:30.956
+When F of four asks for F of two, the answer is already there.
+
+00:01:30.996 --> 00:01:35.036
+When F of five asks for F of three, it is there, too.
+
+00:01:35.076 --> 00:01:37.154
+The calls below are never made.
+
+00:01:37.194 --> 00:01:40.034
+That is nine calls instead of fifteen.
+
+00:01:40.074 --> 00:01:45.454
+And F of thirty needs only fifty-nine calls, instead of millions.
+
+00:01:45.494 --> 00:01:50.574
+Every question is computed once, so the time is big O of n.
+
+00:01:50.614 --> 00:01:54.387
+The price is a table with n plus one places.
+
+00:01:54.427 --> 00:01:56.067
+This is called memoization.
+
+00:01:56.107 --> 00:02:00.447
+When the same small questions come back again and again,
+
+00:02:00.487 --> 00:02:04.607
+answer each one once, and remember the answer.

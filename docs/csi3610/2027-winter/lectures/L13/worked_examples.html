@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worked Examples - Bellman-Ford and Floyd-Warshall</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        h1 {
+            border-bottom: 3px solid #10b981;
+            padding-bottom: 10px;
+            color: #064e3b;
+        }
+
+        .example-card {
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .example-header {
+            background: #ecfdf5;
+            padding: 15px 20px;
+            border-bottom: 1px solid #d1fae5;
+        }
+
+        .example-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #047857;
+        }
+
+        .example-body {
+            padding: 20px;
+        }
+
+        .problem {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .solution {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #10b981;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 12px 0;
+            background: #ffffff;
+        }
+
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 5px 11px;
+            text-align: center;
+        }
+
+        th {
+            background: #ecfdf5;
+            color: #064e3b;
+        }
+
+        td.l { text-align: left; }
+        td.new { background: #fef9c3; font-weight: 600; }
+
+        pre {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px 14px;
+            overflow-x: auto;
+        }
+
+        svg.graph { display: block; margin: 10px 0; max-width: 100%; height: auto; }
+
+        .scroll { overflow-x: auto; }
+    </style>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 13: Shortest Paths: Bellman-Ford &amp; Floyd-Warshall</a></nav>
+    <h1>Worked Examples: Bellman-Ford and Floyd-Warshall</h1>
+    <p>Changed values are marked. Weights may be negative here.</p>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 1: Bellman-Ford with a Bad Edge Order</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Run Bellman-Ford from s. The edges are scanned in this order in every pass: C→D 2, B→C −2, A→B −1, s→B 6, s→A 4, A→D 7.
+                <svg class="graph" width="560" height="230" viewBox="0 0 560 230" role="img" aria-label="Graph with edges C to D weight 2, B to C weight -2, A to B weight -1, s to B weight 6, s to A weight 4, A to D weight 7"><defs><marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs><line x1="331.6" y1="167.5" x2="437.1" y2="53.9" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><text x="394.5" y="123.8" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">2</text><line x1="187.0" y1="180.0" x2="301.0" y2="180.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><text x="245.0" y="198.0" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">−2</text><line x1="170.0" y1="57.0" x2="170.0" y2="161.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><text x="157.0" y="115.0" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">−1</text><line x1="59.8" y1="118.3" x2="153.4" y2="170.7" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><text x="101.1" y="161.3" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">6</text><line x1="59.8" y1="101.7" x2="153.4" y2="49.3" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><text x="113.9" y="91.3" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">4</text><line x1="187.0" y1="40.0" x2="431.0" y2="40.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr1)"/><text x="310.0" y="58.0" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">7</text><circle cx="45" cy="110" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="45" y="115" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">s</text><circle cx="170" cy="40" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="170" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">A</text><circle cx="170" cy="180" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="170" y="185" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">B</text><circle cx="320" cy="180" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="320" y="185" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">C</text><circle cx="450" cy="40" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="450" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">D</text></svg></div>
+            <div class="solution">💡 Solution:
+                <div class="scroll"><table id="bf">
+                    <tr><th>After</th><th>s</th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+                    <tr><td>start</td><td>0</td><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr>
+                    <tr><td>pass 1</td><td>0</td><td class="new">4</td><td class="new">6</td><td>∞</td><td class="new">11</td></tr>
+                    <tr><td>pass 2</td><td>0</td><td>4</td><td class="new">3</td><td class="new">4</td><td>11</td></tr>
+                    <tr><td>pass 3</td><td>0</td><td>4</td><td>3</td><td class="new">1</td><td class="new">6</td></tr>
+                    <tr><td>pass 4</td><td>0</td><td>4</td><td>3</td><td>1</td><td class="new">3</td></tr>
+                </table></div>
+                <p>Pass 1: only the edges s→B and s→A find a finite start value. A→D comes after s→A in the list, so D gets 4 + 7 = 11 in the same pass.</p>
+                <p>Pass 2: B→C uses the old value 6 and gives C = 4. Then A→B improves B to 3.</p>
+                <p>Pass 3: C→D gives 4 + 2 = 6, then C improves to 3 − 2 = 1. Pass 4: D improves to 1 + 2 = 3.</p>
+                <p>Check pass: no edge gives an improvement, so there is no negative cycle. Shortest path to D: s, A, B, C, D with cost 4 − 1 − 2 + 2 = 3.</p>
+                <p><strong>Takeaway:</strong> The best path has 4 edges, and we needed all |V| − 1 = 4 passes. With a luckier edge order one pass can be enough.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 2: Finding a Negative Cycle</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Run Bellman-Ford from s with the edge order s→A 5, A→B 1, B→C 2, C→A −4.</div>
+            <div class="solution">💡 Solution:
+                <div class="scroll"><table id="negcycle">
+                    <tr><th>After</th><th>s</th><th>A</th><th>B</th><th>C</th></tr>
+                    <tr><td>start</td><td>0</td><td>∞</td><td>∞</td><td>∞</td></tr>
+                    <tr><td>pass 1</td><td>0</td><td class="new">4</td><td class="new">6</td><td class="new">8</td></tr>
+                    <tr><td>pass 2</td><td>0</td><td class="new">3</td><td class="new">5</td><td class="new">7</td></tr>
+                    <tr><td>pass 3</td><td>0</td><td class="new">2</td><td class="new">4</td><td class="new">6</td></tr>
+                    <tr><td>check (pass 4)</td><td>0</td><td class="new">1</td><td class="new">3</td><td class="new">5</td></tr>
+                </table></div>
+                <p>|V| = 4, so 3 passes would be enough without a negative cycle. In the check pass C→A still improves A: the distances keep falling.</p>
+                <p>So there is a negative cycle: A→B→C→A with weight 1 + 2 − 4 = −1. From pass 2 on, each pass lowers the three distances by 1.</p>
+                <p>There is no shortest path from s to A, B or C. The algorithm returns "negative cycle" and not a list of distances.</p>
+                <p><strong>Takeaway:</strong> After |V| − 1 passes, one more improvement proves that a negative cycle can be reached from s.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 3: Floyd-Warshall, Matrix by Matrix</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Compute all shortest distances for: 1→2 4, 1→4 10, 2→3 −1, 3→1 2, 3→4 3, 4→2 1.
+                <svg class="graph" width="330" height="225" viewBox="0 0 330 225" role="img" aria-label="Graph with edges 1 to 2 weight 4, 1 to 4 weight 10, 2 to 3 weight -1, 3 to 1 weight 2, 3 to 4 weight 3, 4 to 2 weight 1"><defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs><line x1="77.0" y1="40.0" x2="241.0" y2="40.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><text x="160.0" y="58.0" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">4</text><line x1="60.0" y1="57.0" x2="60.0" y2="161.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><text x="47.0" y="115.0" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">10</text><line x1="260.0" y1="57.0" x2="260.0" y2="161.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><text x="247.0" y="115.0" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">−1</text><line x1="246.1" y1="170.3" x2="75.6" y2="50.9" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><text x="207.5" y="132.3" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">2</text><line x1="243.0" y1="180.0" x2="79.0" y2="180.0" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><text x="160.0" y="172.0" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">3</text><line x1="73.9" y1="170.3" x2="244.4" y2="50.9" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arr2)"/><text x="127.5" y="153.7" text-anchor="middle" font-size="14" font-weight="600" fill="#b45309">1</text><circle cx="60" cy="40" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="60" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">1</text><circle cx="260" cy="40" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="260" y="45" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">2</text><circle cx="260" cy="180" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="260" y="185" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">3</text><circle cx="60" cy="180" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="2"/><text x="60" y="185" text-anchor="middle" font-size="15" font-weight="700" fill="#064e3b">4</text></svg></div>
+            <div class="solution">💡 Solution:
+                <p>Start: 0 on the diagonal, the edge weight if there is an edge, otherwise ∞.</p>
+                <div class="scroll"><table id="fw0">
+                    <tr><th>from \ to</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+                    <tr><td>1</td><td>0</td><td>4</td><td>∞</td><td>10</td></tr>
+                    <tr><td>2</td><td>∞</td><td>0</td><td>−1</td><td>∞</td></tr>
+                    <tr><td>3</td><td>2</td><td>∞</td><td>0</td><td>3</td></tr>
+                    <tr><td>4</td><td>∞</td><td>1</td><td>∞</td><td>0</td></tr>
+                </table></div>
+                <p><strong>k = 1</strong> (stops allowed: 1). Only 3→1 enters vertex 1. 3→1→2 costs 2 + 4 = 6. For 3→4: 2 + 10 = 12 is not better than 3.</p>
+                <div class="scroll"><table id="fw1">
+                    <tr><th>from \ to</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+                    <tr><td>1</td><td>0</td><td>4</td><td>∞</td><td>10</td></tr>
+                    <tr><td>2</td><td>∞</td><td>0</td><td>−1</td><td>∞</td></tr>
+                    <tr><td>3</td><td>2</td><td class="new">6</td><td>0</td><td>3</td></tr>
+                    <tr><td>4</td><td>∞</td><td>1</td><td>∞</td><td>0</td></tr>
+                </table></div>
+                <p><strong>k = 2</strong>. 1→2→3: 4 − 1 = 3. 4→2→3: 1 − 1 = 0.</p>
+                <div class="scroll"><table id="fw2">
+                    <tr><th>from \ to</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+                    <tr><td>1</td><td>0</td><td>4</td><td class="new">3</td><td>10</td></tr>
+                    <tr><td>2</td><td>∞</td><td>0</td><td>−1</td><td>∞</td></tr>
+                    <tr><td>3</td><td>2</td><td>6</td><td>0</td><td>3</td></tr>
+                    <tr><td>4</td><td>∞</td><td>1</td><td class="new">0</td><td>0</td></tr>
+                </table></div>
+                <p><strong>k = 3</strong>. 1→3→4: 3 + 3 = 6 &lt; 10. 2→3→1: −1 + 2 = 1. 2→3→4: −1 + 3 = 2. 4→3→1: 0 + 2 = 2.</p>
+                <div class="scroll"><table id="fw3">
+                    <tr><th>from \ to</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+                    <tr><td>1</td><td>0</td><td>4</td><td>3</td><td class="new">6</td></tr>
+                    <tr><td>2</td><td class="new">1</td><td>0</td><td>−1</td><td class="new">2</td></tr>
+                    <tr><td>3</td><td>2</td><td>6</td><td>0</td><td>3</td></tr>
+                    <tr><td>4</td><td class="new">2</td><td>1</td><td>0</td><td>0</td></tr>
+                </table></div>
+                <p><strong>k = 4</strong>. 3→4→2: 3 + 1 = 4 &lt; 6.</p>
+                <div class="scroll"><table id="fw4">
+                    <tr><th>from \ to</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+                    <tr><td>1</td><td>0</td><td>4</td><td>3</td><td>6</td></tr>
+                    <tr><td>2</td><td>1</td><td>0</td><td>−1</td><td>2</td></tr>
+                    <tr><td>3</td><td>2</td><td class="new">4</td><td>0</td><td>3</td></tr>
+                    <tr><td>4</td><td>2</td><td>1</td><td>0</td><td>0</td></tr>
+                </table></div>
+                <p>All diagonal entries are still 0, so there is no negative cycle.</p>
+                <p><strong>Takeaway:</strong> In step k, row k and column k do not change. Copy them first, then fill in the rest.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 4: Rebuild a Path from the Matrix</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: In Example 3, find the shortest path from 1 to 4. For every improvement we stored the last stop k.</div>
+            <div class="solution">💡 Solution:
+                <div class="scroll"><table id="mid">
+                    <tr><th>Pair</th><th>Improved in step</th><th>Meaning</th></tr>
+                    <tr><td>1 to 4</td><td>k = 3</td><td>1 → ... → 3 → ... → 4</td></tr>
+                    <tr><td>1 to 3</td><td>k = 2</td><td>1 → ... → 2 → ... → 3</td></tr>
+                    <tr><td>1 to 2</td><td>never</td><td>direct edge</td></tr>
+                    <tr><td>2 to 3</td><td>never</td><td>direct edge</td></tr>
+                    <tr><td>3 to 4</td><td>never</td><td>direct edge</td></tr>
+                </table></div>
+                <p>1 to 4 = (1 to 3) + (3 to 4). 1 to 3 = (1 to 2) + (2 to 3). All remaining parts are direct edges.</p>
+                <p>Path: 1, 2, 3, 4 with cost 4 − 1 + 3 = 6. This agrees with D[1][4] = 6.</p>
+                <p><strong>Takeaway:</strong> One extra matrix with the last improving k is enough to rebuild every path.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 5: Reweighting in Johnson's Algorithm</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Edges: A→B −2, B→C 3, A→C 2, C→A 1. Compute h, the new weights, and get back the true distances.</div>
+            <div class="solution">💡 Solution:
+                <p>Add a new vertex q with edges of weight 0 to A, B, C. Bellman-Ford from q gives h(A) = 0, h(B) = −2, h(C) = 0.</p>
+                <p>New weight: ŵ(u, v) = w(u, v) + h(u) − h(v).</p>
+                <div class="scroll"><table id="johnson">
+                    <tr><th>Edge</th><th>w</th><th>Calculation</th><th>ŵ</th></tr>
+                    <tr><td>A→B</td><td>−2</td><td>−2 + (0) − (−2)</td><td>0</td></tr>
+                    <tr><td>B→C</td><td>3</td><td>3 + (−2) − (0)</td><td>1</td></tr>
+                    <tr><td>A→C</td><td>2</td><td>2 + (0) − (0)</td><td>2</td></tr>
+                    <tr><td>C→A</td><td>1</td><td>1 + (0) − (0)</td><td>1</td></tr>
+                </table></div>
+                <p>All new weights are at least 0, so Dijkstra is allowed. Undo the change at the end: true distance = new distance − h(u) + h(v).</p>
+                <div class="scroll"><table id="johnson2">
+                    <tr><th>Pair</th><th>New distance</th><th>Calculation</th><th>True distance</th></tr>
+                    <tr><td>A to B</td><td>0</td><td>0 − (0) + (−2)</td><td>−2</td></tr>
+                    <tr><td>A to C</td><td>1</td><td>1 − (0) + (0)</td><td>1</td></tr>
+                    <tr><td>B to A</td><td>2</td><td>2 − (−2) + (0)</td><td>4</td></tr>
+                    <tr><td>B to C</td><td>1</td><td>1 − (−2) + (0)</td><td>3</td></tr>
+                    <tr><td>C to A</td><td>1</td><td>1 − (0) + (0)</td><td>1</td></tr>
+                    <tr><td>C to B</td><td>1</td><td>1 − (0) + (−2)</td><td>−1</td></tr>
+                </table></div>
+                <p><strong>Takeaway:</strong> The change depends only on the start and the end of a path, not on the way between them. So the shortest path stays the shortest path.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-card">
+        <div class="example-header">
+            <span class="example-title">Example 6: Which Algorithm?</span>
+        </div>
+        <div class="example-body">
+            <div class="problem">❓ Problem: Choose an algorithm for each task. (a) Fewest clicks from one web page to another. (b) Travel times from one city to all others. (c) Costs and gains (negative costs) from one start. (d) Distances between all pairs of 300 cities, with most pairs connected directly.</div>
+            <div class="solution">💡 Solution:
+                <div class="scroll"><table id="which">
+                    <tr><th>Task</th><th>Property</th><th>Algorithm</th><th>Time</th></tr>
+                    <tr><td>(a)</td><td>no weights</td><td>BFS</td><td>O(V + E)</td></tr>
+                    <tr><td>(b)</td><td class="l">weights ≥ 0, one source</td><td>Dijkstra</td><td>O((V + E) log V)</td></tr>
+                    <tr><td>(c)</td><td class="l">negative weights, one source</td><td>Bellman-Ford</td><td>O(VE)</td></tr>
+                    <tr><td>(d)</td><td class="l">all pairs, dense, small</td><td>Floyd-Warshall</td><td class="l">O(V³): 300³ = 27,000,000 steps</td></tr>
+                </table></div>
+                <p><strong>Takeaway:</strong> Ask three questions: Are there weights? Can they be negative? One source or all pairs?</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

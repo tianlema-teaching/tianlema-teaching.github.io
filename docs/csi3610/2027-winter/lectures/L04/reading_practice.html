@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reading &amp; Practice - Lecture 04: Divide and Conquer</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .solution {
+            display: none;
+            background: #e6fffa;
+            padding: 10px;
+            margin-top: 5px;
+            border-left: 3px solid #009688;
+        }
+
+        .show-btn {
+            margin-top: 10px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 0;
+            font: inherit;
+            color: blue;
+            text-decoration: underline;
+        }
+
+        pre {
+            background: #f3f4f6;
+            padding: 10px 14px;
+            border-radius: 4px;
+            overflow-x: auto;
+            line-height: 1.45;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 10px 0;
+            background: #fff;
+        }
+
+        th,
+        td {
+            border: 1px solid #d1d5db;
+            padding: 5px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #ecfdf5;
+        }
+    </style>
+    <script>
+        function toggle(id, button) {
+            var x = document.getElementById(id);
+            var show = x.style.display !== "block";
+            x.style.display = show ? "block" : "none";
+            button.textContent = show ? "Hide Answer" : "Show Answer";
+        }
+    </script>
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            options: { ignoreHtmlClass: 'no-math' }
+        };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 4: Divide &amp; Conquer</a></nav>
+    <h1>Lecture 04: Reading &amp; Practice</h1>
+    <h2>What to Read</h2>
+    <p>Textbook: <em>Introduction to Algorithms</em>, 4th edition (Cormen, Leiserson, Rivest, Stein).</p>
+    <ul>
+        <li>Section 2.3: divide and conquer, and merge sort</li>
+        <li>Section 4.3: the substitution method</li>
+        <li>Section 4.4: the recursion-tree method</li>
+        <li>Section 4.5: the master method (this edition uses the wider Case 2 with $\log^k n$; our basic Case 2 is $k = 0$)</li>
+    </ul>
+    <h2>Practice Problems</h2>
+    <p>The problems get harder. Try each one on paper before you open the answer.</p>
+
+    <div class="problem">
+        <h3>1. Write the Recurrence</h3>
+        <p>An algorithm splits a problem of size $n$ into 4 parts of size $n/4$, solves all 4, and combines the results in constant time. Write the recurrence and solve it.</p>
+        <button type="button" class="show-btn" onclick="toggle('sol1', this)">Show Answer</button>
+        <div id="sol1" class="solution">
+            <p>$T(n) = 4T(n/4) + 1$. Watershed $n^{\log_4 4} = n$, $f(n) = 1$: Case 1, $\Theta(n)$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>2. Levels of Merge Sort</h3>
+        <p>Merge Sort runs on 1024 elements. How many levels does the recursion tree have? If a level costs 1024 steps, what is the total?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol2', this)">Show Answer</button>
+        <div id="sol2" class="solution">
+            <p>Sizes 1024, 512, ..., 1: $\log 1024 + 1 = 11$ levels. Total $11 \cdot 1024 = 11{,}264$ steps.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>3. Three Quick Ones</h3>
+        <p>Solve (a) $T(n) = 6T(n/6) + n$, (b) $T(n) = 2T(n/2) + \sqrt n$, (c) $T(n) = 2T(n/3) + n$.</p>
+        <button type="button" class="show-btn" onclick="toggle('sol3', this)">Show Answer</button>
+        <div id="sol3" class="solution">
+            <p>(a) Tie: $\Theta(n \log n)$.</p>
+            <p>(b) Watershed $n$, $f(n) = n^{0.5}$: Case 1, $\Theta(n)$.</p>
+            <p>(c) Watershed $n^{\log_3 2} \approx n^{0.63}$, $f(n) = n$: Case 3 (regularity: $2 \cdot \frac n3 = \frac23 n$), $\Theta(n)$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>4. Best Recursion</h3>
+        <p>Algorithm A: $T(n) = 8T(n/4) + n$. Algorithm B: $T(n) = 2T(n/4) + n^2$. Which one is faster for large $n$?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol4', this)">Show Answer</button>
+        <div id="sol4" class="solution">
+            <p>A: watershed $n^{\log_4 8} = n^{1.5}$, Case 1: $\Theta(n^{1.5})$. B: watershed $n^{0.5}$, Case 3: $\Theta(n^2)$.</p>
+            <p><strong>A</strong> is faster, although it makes more recursive calls.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>5. An Uneven Tree</h3>
+        <p>$T(n) = T(n/4) + T(3n/4) + n$ with $n = 256$. How long is the shortest path from the root to a leaf? About how long is the longest?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol5', this)">Show Answer</button>
+        <div id="sol5" class="solution">
+            <p>Shortest: always divide by 4. $\log_4 256 = 4$ steps.</p>
+            <p>Longest: always multiply by $\frac34$. $\log_{4/3} 256 \approx 19.3$, so about 19 or 20 steps.</p>
+            <p>Both are $\Theta(\log n)$, and a level costs at most $n$. So $T(n) = \Theta(n \log n)$.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>6. Subtract Instead of Divide</h3>
+        <p>Solve $T(n) = 2T(n-1) + 1$ with $T(1) = 1$. Start with the first five values. Why does the Master Theorem not help?</p>
+        <button type="button" class="show-btn" onclick="toggle('sol6', this)">Show Answer</button>
+        <div id="sol6" class="solution">
+            <p>$1, 3, 7, 15, 31$: $T(n) = 2^n - 1$. Exponential!</p>
+            <p>The size is $n - 1$, not $n/b$. The tree has $n$ levels, and every level has twice as many nodes as the one before.</p>
+        </div>
+    </div>
+
+    <div class="problem">
+        <h3>7. Challenge: When the Guess Is Almost Right</h3>
+        <p>Try to prove $T(n) = 2T(n/2) + 1$ is $O(n)$ with the guess $T(n) \le cn$. It fails. Then try $T(n) \le cn - 1$.</p>
+        <button type="button" class="show-btn" onclick="toggle('sol7', this)">Show Answer</button>
+        <div id="sol7" class="solution">
+            <p>$T(n) \le 2 \cdot c \frac n2 + 1 = cn + 1$. That is not $\le cn$, so the step fails, even though the claim $O(n)$ is true.</p>
+            <p>With the stronger guess: $T(n) \le 2 (c \frac n2 - 1) + 1 = cn - 1$. It works. Base case: $T(1) = 1 \le c - 1$ needs $c \ge 2$.</p>
+        </div>
+    </div>
+
+    <script src="../../assets/presentation_tools.js"></script>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>Introduction to Complexity Theory - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 16: Introduction to Complexity Theory</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>P, NP, and the Limits of Computation</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Learning Goals</h1><ul><li>Understand the classes P and NP.</li><li>Learn the Verifier definition of NP.</li><li>Explore the P vs NP question.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Computational Models</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>Algorithm vs Problem</h1><ul><li><strong>Problem</strong>: A general question to be answered (e.g., Sorting).</li><li><strong>Algorithm</strong>: A specific procedure to solve a problem (e.g., Quicksort).</li><li><strong>Instance</strong>: A specific input (e.g., [3,1,2]).</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Decision Problems</h1><ul><li>Problems with a YES/NO answer.</li><li>Optimization problems can be cast as Decision problems.</li><li>Opt: Find min path length.</li><li>Dec: Is there a path of length $\le K$?</li><li>If we can solve Dec efficiently, we can usually solve Opt efficiently (binary search on $K$). And if Opt is easy, Dec is easy too: compute the optimum and compare it with $K$.</li></ul></div><div class="slide-container"><div class="slide-number">6</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>The Class P</h1></div></div><div class="slide-container"><div class="slide-number">7</div><h1>Polynomial Time</h1><ul><li>Algorithm $A$ runs in polynomial time if $T(n) = O(n^k)$ for some constant $k$, where $n$ is the <strong>length of the input</strong> (in bits).</li><li><strong>Class P</strong>: Set of decision problems solvable by a deterministic algorithm in Polynomial Time.</li><li>Roughly corresponds to "Efficiently Solvable".</li></ul></div><div class="slide-container"><div class="slide-number">8</div><h1>Examples of P</h1><ul><li>"Is $x$ in this sorted array?" (Binary search)</li><li>"Is there a path of length $\le K$ from $s$ to $t$?" (Dijkstra, non-negative weights)</li><li>"Is there a spanning tree of weight $\le K$?" (Kruskal)</li><li><strong>Sorting</strong> is not a YES/NO question. We still say "sorting is in P" to mean: it can be solved in polynomial time.</li></ul></div><div class="slide-container"><div class="slide-number">9</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>The Class NP</h1></div></div><div class="slide-container"><div class="slide-number">10</div><h1>Checking Is Easier Than Finding: An Example</h1><ul><li>Numbers: 8, 15, 21, 27, 34, 42. Is there a subset that adds up to exactly <strong>82</strong>?</li><li><strong>Finding</strong> one: the only sure way we know in general is to try many subsets. There are $2^6 = 64$ here, and $2^{100}$ for 100 numbers.</li><li><strong>Checking</strong> one: somebody hands you {21, 27, 34}. Add up three numbers. Yes, it works.</li><li>The handed-over subset is called a <strong>certificate</strong> (a proof of YES).</li><li><strong>NP</strong> is the class of YES/NO problems whose YES answers can be checked this quickly.</li></ul></div><div class="slide-container"><div class="slide-number">11</div><h1>Original Definition: Nondeterministic Machines</h1><ul><li>NP was first defined as the problems solvable by a <strong>Nondeterministic</strong> Turing Machine in Polynomial Time.</li><li>Imagine a machine that can branch into parallel universes at every step.</li><li>It says YES if <em>any</em> branch leads to Accept.</li><li>Not physically realizable.</li></ul></div><div class="slide-container"><div class="slide-number">12</div><h1>Verifier Definition (Standard)</h1><ul><li><strong>Class NP</strong>: Set of decision problems where every YES instance has a short certificate (proof) that can be <strong>verified</strong> in Polynomial Time. For a NO instance, no certificate is ever accepted.</li><li>Note: NO instances do <strong>not</strong> need a short proof.</li><li>NP = "Nondeterministic Polynomial" (Not "Non-Polynomial"!).</li></ul></div><div class="slide-container"><div class="slide-number">13</div><h1>Example: Hamiltonian Cycle</h1><ul><li>Dec: Does graph $G$ have a cycle that visits <strong>every vertex exactly once</strong>?</li><li>Is it in NP?</li><li>Yes. The Certificate is the sequence of vertices.</li><li>Verification: Check that every vertex appears exactly once and that consecutive vertices (and last to first) are joined by an edge.</li><li>Takes $O(n)$ steps with an adjacency matrix, which is polynomial.</li></ul></div><div class="slide-container"><div class="slide-number">14</div><h1>Example: Sudoku</h1><ul><li>Puzzle on an $n \times n$ board. Is there a valid filling?</li><li>Certificate: The filled board.</li><li>Verification: Check rows, cols, boxes.</li><li>Takes polynomial time. In NP.</li></ul></div><div class="slide-container"><div class="slide-number">15</div><h1>Example: Factoring</h1><ul><li>Input: M, k. Is there a factor $f$ of M such that $1 &lt; f &lt; k$?</li><li>Certificate: The factor $f$.</li><li>Verifier: check $1 &lt; f &lt; k$ and divide $M$ by $f$. Polynomial in $\log M$, the number of digits of $M$.</li><li>In NP.</li></ul></div><div class="slide-container"><div class="slide-number">16</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>P vs NP</h1></div></div><div class="slide-container"><div class="slide-number">17</div><h1>Interactive Demo</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="p_vs_np_demo.html" target="_blank">p_vs_np_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">18</div><h1>Relationship</h1><ul><li>Any problem in P is also in NP.</li><li>Proof: If we can solve it in poly time, we can verify it in poly time (ignore certificate, just run solver).</li><li>So $P \subseteq NP$.</li></ul></div><div class="slide-container"><div class="slide-number">19</div><h1>The Big Question</h1><ul><li>Is $P = NP$?</li><li>Can every problem with an easily verifiable solution also be SOLVED easily?</li><li>Most believe <strong>No</strong>.</li><li>Why? Finding a proof seems harder than checking one.</li><li>Example: Writing a symphony vs Appreciating one.</li></ul></div><div class="slide-container"><div class="slide-number">20</div><h1>Millennium Prize</h1><ul><li>Clay Mathematics Institute offers one million dollars for a proof either way.</li><li>Biggest open problem in CS.</li></ul></div><div class="slide-container"><div class="slide-number">21</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Class EXP</h1></div></div><div class="slide-container"><div class="slide-number">22</div><h1>Exponential Time</h1><ul><li>Problems solvable in $O(2^{n^k})$ time for some constant $k$.</li><li>We know $P \subseteq NP \subseteq EXP$.</li><li>We know $P \neq EXP$.</li><li>So at least one of the two is strict: $P \neq NP$ or $NP \neq EXP$. We do not know which.</li></ul></div><div class="slide-container"><div class="slide-number">23</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Co-NP</h1></div></div><div class="slide-container"><div class="slide-number">24</div><h1>Definition</h1><ul><li>Problems where 'NO' instances can be efficiently verified.</li><li>Complement of NP problems.</li><li>Example: Tautology (Is formula always true?).</li><li>No-Certificate: A counter-example (assignment making it false).</li></ul></div><div class="slide-container"><div class="slide-number">25</div><h1>Relationship</h1><ul><li>Is $NP = Co\text{-}NP$?</li><li>Unknown. Most think No.</li><li>If $P=NP$, then $NP=Co\text{-}NP$ (since P is closed under complement).</li></ul></div><div class="slide-container"><div class="slide-number">26</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Examples Comparison</h1></div></div><div class="slide-container"><div class="slide-number">27</div><h1>Shortest Path vs Longest Path</h1><ul><li>Shortest Path ("Is there a path of length $\le K$?"): in <strong>P</strong>.</li><li>Longest Path ("Is there a <strong>simple</strong> path of length $\ge K$?"): in NP, but no polynomial algorithm is known.</li><li>It is related to Hamiltonian Path: a simple path through all $n$ vertices has $n-1$ edges.</li><li>Problems like this one are called <strong>NP-complete</strong>, the hardest problems in NP (next lecture).</li></ul></div><div class="slide-container"><div class="slide-number">28</div><h1>Eulerian vs Hamiltonian</h1><ul><li>Eulerian Tour (Use every edge exactly once): in <strong>P</strong> (check connectivity and degrees).</li><li>Hamiltonian Cycle (Use every vertex): in NP, <strong>NP-complete</strong>. No polynomial algorithm is known.</li></ul></div><div class="slide-container"><div class="slide-number">29</div><h1>2-SAT vs 3-SAT</h1><ul><li>2-SAT (two literals per clause): $(x_1 \lor x_2) \land (\neg x_1 \lor x_3)$. In <strong>P</strong> (linear time).</li><li>3-SAT (three literals per clause): $(x_1 \lor x_2 \lor x_3) \land (\neg x_1 \lor x_2 \lor \neg x_3)$. In NP, <strong>NP-complete</strong>.</li><li>Note: 2-SAT is in NP too, because $P \subseteq NP$. "In NP" alone does not mean hard.</li></ul></div><div class="slide-container"><div class="slide-number">30</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Practice Problems</h1></div></div><div class="slide-container"><div class="slide-number">31</div><h1>Problem 1</h1><ul><li>Is Sorting in P?</li><li>Yes.</li><li>$O(n \log n)$ is at most $O(n^2)$, so sorting takes polynomial time.</li></ul></div><div class="slide-container"><div class="slide-number">32</div><h1>Problem 2</h1><ul><li>Decision version: can we pick items of total weight $\le W$ and total value $\ge V$?</li><li>Dynamic programming takes $O(nW)$ steps. That <strong>looks</strong> polynomial. Careful!</li><li>$W$ is a number. Written down, it takes only about $\log_2 W$ bits.</li><li>$W = 1{,}000$ has 10 bits. $W = 1{,}000{,}000$ has 20 bits: input twice as long, table 1000 times as big.</li><li>With $b$ bits, $W$ can be about $2^b$. So $O(nW)$ is <strong>exponential in the input length</strong>: "pseudo-polynomial".</li><li>0/1 Knapsack is NP-complete (next lecture), so it is not in P unless $P = NP$.</li></ul></div><div class="slide-container"><div class="slide-number">33</div><h1>Problem 3</h1><ul><li>Show that if $P=NP$, then we can break RSA encryption.</li><li>RSA relies on Factoring being hard.</li><li>Factoring is in NP (Decision version).</li><li>If $P=NP$, Factoring is in P.</li><li>With binary search on $k$ ("is there a factor below $k$?") we find a factor of a large key efficiently.</li></ul></div><div class="slide-container"><div class="slide-number">34</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Common Pitfalls &amp; Anti-Patterns</h1></div></div><div class="slide-container"><div class="slide-number">35</div><h1>Watch Out For...</h1><ul><li>Confusing NP with 'Non-Polynomial' (NP means Nondeterministic Polynomial).</li><li>Assuming NP-hard problems cannot be solved (many can, but no polynomial-time algorithm is known).</li><li>Forgetting that P ⊆ NP (all P problems are also in NP).</li><li>Reading "in NP" as "hard". Easy problems are in NP too.</li></ul></div><div class="slide-container"><div class="slide-number">36</div><h1>Lecture Summary</h1><ul><li><strong>P</strong>: Problems with polynomial-time algorithms.</li><li><strong>NP</strong>: Problems with polynomial-time verifiable certificates.</li><li>The <strong>P vs NP</strong> problem asks whether every problem with a quickly verifiable solution can be quickly solved.</li><li><strong>EXP</strong> and <strong>Co-NP</strong> are other important complexity classes.</li></ul></div><div class="slide-container"><div class="slide-number">37</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="p_vs_np_demo.html" target="_blank">p_vs_np_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

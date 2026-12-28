@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <title>NP-Completeness - Handout</title>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .slide-container { page-break-after: always; break-inside: avoid; border: none !important; }
+            body { background: white !important; font-size: 12pt; }
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            background: #f0f0f0;
+            padding: 20px;
+        }
+        .slide-container {
+            background: white;
+            border: 1px solid #ccc;
+            margin-bottom: 30px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .slide-number {
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            color: #888;
+            font-size: 0.8em;
+        }
+        h1 { color: #2c3e50; font-size: 1.8em; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h2 { color: #7f8c8d; font-size: 1.4em; margin-top: 0; }
+        ul { line-height: 1.6; }
+        li { margin-bottom: 8px; }
+        
+        /* Code blocks */
+        .code-block {
+            background: #f8f8f8;
+            border: 1px solid #e1e4e8;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        .code-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Algorithm blocks */
+        .algorithm-block {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-left: 3px solid #4b5563;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        
+        /* Images */
+        .image-container { text-align: center; margin: 10px 0; }
+        .image-container img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; }
+        .caption { font-size: 0.85em; color: #666; font-style: italic; margin-top: 6px; text-align: center; }
+        
+        /* Tables */
+        .table-wrapper { overflow-x: auto; margin: 10px 0; }
+        .handout-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+        .handout-table th, .handout-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+        .handout-table th {
+            background: #f3f4f6;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .handout-table tr:last-child td { border-bottom: none; }
+        .handout-table tr:nth-child(even) { background: rgba(0,0,0,0.02); }
+        
+        /* Video placeholder */
+        .video-placeholder {
+            background: #f0f7ff;
+            border: 1px solid #bfd4ef;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            margin: 10px 0;
+            color: #1a56db;
+        }
+        .video-placeholder a { color: #1a56db; font-weight: 600; }
+
+        /* Audio placeholder */
+        .audio-placeholder {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #166534;
+        }
+        .audio-placeholder a { color: #166534; font-weight: 600; }
+
+        /* Diagram placeholder */
+        .diagram-placeholder {
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #854d0e;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+        }
+
+        /* Demo link */
+        .demo-block {
+            background: #e0f7fa;
+            border: 1px solid #b2ebf2;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            color: #006064;
+        }
+        .demo-block a { color: #006064; font-weight: 600; }
+        
+        /* MathJax compatible */
+        mjx-container { font-size: 110% !important; }
+    </style>
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="../../../../vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body><nav class="course-back" aria-label="Course"><style>.course-back{max-width:900px;margin:0 auto;padding:10px 4px;font:16px/1.4 system-ui,sans-serif;text-align:left}.course-back a{color:#9a3412;font-weight:600}@media print{.course-back{display:none}}</style><a href="index.html" data-back>&lsaquo; Lecture 17: NP-Completeness</a></nav>
+    <div class="no-print" style="text-align:center; padding: 20px; background: #e0f7fa; border-radius: 4px; margin-bottom: 20px;">
+        <strong>🖨️ Printing Instructions:</strong> Press <code>Ctrl/Cmd + P</code> and select "Save as PDF".
+    </div>
+<div class="slide-container"><div class="slide-number">1</div><div style="text-align: center; padding: 40px;"><h1>Reductions and NP-Completeness</h1></div></div><div class="slide-container"><div class="slide-number">2</div><h1>Learning Goals</h1><ul><li>Understand the definitions of P, NP, NP-Hard, and NP-Complete.</li><li>Understand polynomial-time reductions ($A \le_p B$) and their direction.</li><li>Know the Cook-Levin Theorem and why it matters.</li><li>Be able to recognize and precisely state classic NP-Complete problems.</li><li>Follow a reduction proof and understand the recipe for showing NP-Completeness.</li></ul></div><div class="slide-container"><div class="slide-number">3</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Complexity Classes: P and NP</h1></div></div><div class="slide-container"><div class="slide-number">4</div><h1>Decision Problems</h1><ul><li>We focus on <strong>decision problems</strong>: problems with a YES or NO answer.</li><li>Example: "Does this graph have a cycle of length exactly 5?" (YES/NO).</li><li>Optimization problems ("Find the shortest path") can usually be rephrased as decision problems ("Is there a path of length $\le k$?").</li></ul></div><div class="slide-container"><div class="slide-number">5</div><h1>Class P</h1><ul><li><strong>P</strong> = the set of decision problems that can be <strong>solved</strong> in polynomial time.</li><li>Meaning: there exists an algorithm that, given any input of size $n$, always outputs the correct YES/NO answer in $O(n^c)$ time for some constant $c$.</li><li>Examples, asked as YES/NO questions: "Is there a path of length $\le k$?", "Is there a matching with $\ge k$ edges?", 2-SAT.</li></ul></div><div class="slide-container"><div class="slide-number">6</div><h1>Class NP (Intuitive Definition)</h1><ul><li><strong>NP</strong> = the set of decision problems where, if the answer is YES, there exists a short <strong>certificate</strong> (proof) that lets you <strong>verify</strong> the answer quickly.</li><li>More precisely: for every YES instance, there is a certificate of polynomial size that a polynomial-time <strong>verifier</strong> can check.</li><li>NP does <strong>NOT</strong> mean "Not Polynomial". It stands for "Nondeterministic Polynomial", but think of it as "Quickly Verifiable".</li></ul></div><div class="slide-container"><div class="slide-number">7</div><h1>NP Example: Clique</h1><ul><li>Problem: "Does graph $G$ have a clique of size $k$?"</li><li>If the answer is YES:</li><li>  Certificate = the set of $k$ vertices forming the clique.</li><li>  Verifier = check that all $\binom{k}{2}$ pairs are connected by edges.</li><li>  Verification runs in polynomial time. <span style='color:green'>✓</span></li><li>So Clique $\in$ NP.</li></ul></div><div class="slide-container"><div class="slide-number">8</div><h1>P vs NP</h1><ul><li>Every problem in P is also in NP. (If you can solve it fast, you can certainly verify it fast.)</li><li>The big open question: <strong>Does P = NP?</strong></li><li>Most computer scientists believe $P \neq NP$: there are problems easy to verify but hard to solve.</li><li>No one has proven this yet. It is the most important open problem in CS.</li></ul></div><div class="slide-container"><div class="slide-number">9</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Polynomial-Time Reductions</h1></div></div><div class="slide-container"><div class="slide-number">10</div><h1>The Core Idea</h1><ul><li>How do we compare the difficulty of two problems?</li><li>We say problem $A$ <strong>reduces to</strong> problem $B$, written $A \le_p B$, if:</li><li>We can convert any instance of $A$ into an instance of $B$ in polynomial time, such that the answer is preserved.</li><li>Intuition: "If I had a magic solver for $B$, I could use it to solve $A$."</li><li>Implication: <strong>$B$ is at least as hard as $A$</strong>.</li></ul></div><div class="slide-container"><div class="slide-number">11</div><h1>Reduction: Step by Step</h1><ul><li>1. Start with an instance $I_A$ of problem $A$.</li><li>2. In polynomial time, construct an instance $I_B$ of problem $B$.</li><li>3. Feed $I_B$ to the solver for $B$.</li><li>4. Return whatever the solver says (YES or NO).</li><li><strong>Key requirement:</strong> $I_A$ is a YES-instance of $A$ <strong>if and only if</strong> $I_B$ is a YES-instance of $B$.</li></ul></div><div class="slide-container"><div class="slide-number">12</div><h1>Why Direction Matters</h1><ul><li>$A \le_p B$ means: "$A$ is no harder than $B$" — $B$ is at least as hard.</li><li>To prove $B$ is hard, we reduce <strong>FROM</strong> a known hard problem <strong>TO</strong> $B$.</li><li>Common mistake: reducing in the wrong direction.</li><li>Reducing $B \to A$ (new → known hard) only shows $B$ is no harder than $A$, which is not useful for proving $B$ is hard.</li></ul></div><div class="slide-container"><div class="slide-number">13</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>NP-Hardness and NP-Completeness</h1></div></div><div class="slide-container"><div class="slide-number">14</div><h1>NP-Hard</h1><ul><li>A problem $B$ is <strong>NP-Hard</strong> if:</li><li>Every problem $A$ in NP satisfies $A \le_p B$.</li><li>In plain English: $B$ is <strong>at least as hard</strong> as every problem in NP.</li><li>An NP-Hard problem does not have to be in NP itself — it could be even harder (e.g., undecidable).</li></ul></div><div class="slide-container"><div class="slide-number">15</div><h1>NP-Complete (NPC)</h1><ul><li>A problem $B$ is <strong>NP-Complete</strong> if it satisfies <strong>both</strong>:</li><li>1. $B \in NP$ (solutions can be verified in polynomial time).</li><li>2. $B$ is NP-Hard (it is at least as hard as every problem in NP).</li><li>NP-Complete problems are the <strong>hardest problems within NP</strong>.</li><li>They sit exactly at the boundary: hard enough to capture all of NP, but not so hard that solutions can't even be verified.</li></ul></div><div class="slide-container"><div class="slide-number">16</div><h1>The Key Consequence</h1><ul><li>All NP-Complete problems are equivalent in difficulty (each reduces to every other).</li><li>If <strong>any single</strong> NPC problem can be solved in polynomial time, then <strong>every</strong> problem in NP can be solved in polynomial time, meaning $P = NP$.</li><li>Since we believe $P \neq NP$, we believe no NPC problem has a polynomial-time algorithm.</li><li>This is why showing a problem is NPC is strong evidence that it is intractable.</li></ul></div><div class="slide-container"><div class="slide-number">17</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>The First NPC Problem: Cook-Levin Theorem</h1></div></div><div class="slide-container"><div class="slide-number">18</div><h1>The Bootstrapping Problem</h1><ul><li>To prove problem $C$ is NPC, we reduce a known NPC problem to $C$.</li><li>But how do we get the <strong>first</strong> NPC problem?</li><li>Someone had to prove, from scratch, that one specific problem is NPC.</li><li>This was done independently by Stephen Cook (1971) and Leonid Levin (1973).</li></ul></div><div class="slide-container"><div class="slide-number">19</div><h1>SAT (Boolean Satisfiability)</h1><ul><li><strong>Input:</strong> A boolean formula $\phi$ over variables $x_1, x_2, \ldots, x_n$ using AND ($\land$), OR ($\lor$), NOT ($\neg$).</li><li><strong>Question:</strong> Is there an assignment of TRUE/FALSE to each variable that makes $\phi$ evaluate to TRUE?</li><li>Example: $\phi = (x_1 \lor \neg x_2) \land (\neg x_1 \lor x_3)$. Answer: YES (set $x_1 = T, x_2 = T, x_3 = T$).</li><li>SAT is in NP: the certificate is the satisfying assignment; verification means plugging it in and checking.</li></ul></div><div class="slide-container"><div class="slide-number">20</div><h1>Cook-Levin Theorem</h1><ul><li><strong>Theorem (Cook-Levin):</strong> SAT is NP-Complete.</li><li>Proof idea (high level, no machine details):</li><li>Any problem in NP has a polynomial-time verifier (a program that checks a certificate).</li><li>The key insight: the entire execution of that verifier program can be encoded as a boolean formula.</li><li>The formula is satisfiable <strong>if and only if</strong> there exists a certificate that makes the verifier say YES.</li><li>So solving SAT lets you solve <strong>any</strong> NP problem. Therefore SAT is NP-Hard, and since it is also in NP, it is NP-Complete.</li></ul></div><div class="slide-container"><div class="slide-number">21</div><h1>Why Cook-Levin Matters</h1><ul><li>It gives us the <strong>anchor</strong> for all NP-Completeness proofs.</li><li>Once we know SAT is NPC, we can reduce SAT to other problems to prove them NPC.</li><li>This created a chain: SAT → 3-SAT → Clique → Independent Set → Vertex Cover → ... hundreds of problems.</li></ul></div><div class="slide-container"><div class="slide-number">22</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>The Recipe for Proving NP-Completeness</h1></div></div><div class="slide-container"><div class="slide-number">23</div><h1>Two-Step Recipe</h1><ul><li>To prove a new problem $C$ is NP-Complete:</li><li><strong>Step 1:</strong> Show $C \in NP$.</li><li>  → State what the certificate is and how to verify it in polynomial time.</li><li><strong>Step 2:</strong> Show $C$ is NP-Hard by reducing a known NPC problem $B$ to $C$.</li><li>  → Pick a known NPC problem $B$.</li><li>  → Give a polynomial-time transformation from any instance of $B$ to an instance of $C$.</li><li>  → Prove correctness: $B$-instance is YES $\iff$ $C$-instance is YES.</li></ul></div><div class="slide-container"><div class="slide-number">24</div><h1>Choosing Which Problem to Reduce From</h1><ul><li>Pick a known NPC problem that "looks similar" to your target.</li><li>Common starting points:</li><li>  Graph problems → reduce from Clique, Vertex Cover, or Independent Set.</li><li>  Logic/constraint problems → reduce from 3-SAT.</li><li>  Number/subset problems → reduce from Subset Sum.</li><li>  Path/tour problems → reduce from Hamiltonian Cycle.</li><li>The simpler the reduction, the better.</li></ul></div><div class="slide-container"><div class="slide-number">25</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Classic NP-Complete Problems: Precise Definitions</h1></div></div><div class="slide-container"><div class="slide-number">26</div><h1>3-SAT</h1><ul><li><strong>Input:</strong> A boolean formula in Conjunctive Normal Form (CNF) where every clause has <strong>exactly 3 literals</strong>. A literal is a variable $x_i$ or its negation $\neg x_i$.</li><li><strong>Question:</strong> Is there a TRUE/FALSE assignment to the variables that satisfies (makes TRUE) every clause?</li><li>Example: $(x_1 \lor \neg x_2 \lor x_3) \land (\neg x_1 \lor x_2 \lor \neg x_4)$.</li><li><strong>NPC:</strong> Proven by reducing SAT to 3-SAT (splitting long clauses, padding short ones).</li><li>This is typically the most useful starting point for reductions.</li></ul></div><div class="slide-container"><div class="slide-number">27</div><h1>Clique</h1><ul><li><strong>Input:</strong> An undirected graph $G = (V, E)$ and a positive integer $k$.</li><li><strong>Question:</strong> Does $G$ contain a <strong>clique</strong> of size $k$? (A clique is a subset $S \subseteq V$ of $k$ vertices such that <strong>every pair</strong> of vertices in $S$ is connected by an edge.)</li><li>Example: In a social network, a clique of size $k$ is a group of $k$ people who are ALL mutual friends.</li><li><strong>In NP:</strong> Certificate = the $k$ vertices. Verify all $\binom{k}{2}$ edges exist.</li><li><strong>NPC:</strong> Proven by reduction from 3-SAT.</li></ul></div><div class="slide-container"><div class="slide-number">28</div><h1>3-SAT → Clique Reduction</h1><ul><li>Given a 3-SAT formula with $m$ clauses, construct a graph $G$:</li><li><strong>Vertices:</strong> For each clause, create 3 nodes (one per literal). So $3m$ nodes total.</li><li><strong>Edges:</strong> Connect two nodes $u$ and $v$ if: (1) they come from <strong>different</strong> clauses, AND (2) they are <strong>not</strong> contradictory (i.e., $u \neq \neg v$).</li><li>Set $k = m$ (number of clauses).</li><li><strong>Claim:</strong> The formula is satisfiable $\iff$ $G$ has a clique of size $m$.</li><li><strong>Satisfiable ⟹ clique:</strong> pick one true literal per clause. These $m$ literals are all true together, so no two contradict: they form a clique.</li><li><strong>Clique ⟹ satisfiable:</strong> an $m$-clique has one literal from each clause and no contradiction. Set them all to TRUE. (Full example in the next lecture.)</li></ul></div><div class="slide-container"><div class="slide-number">29</div><h1>Independent Set</h1><ul><li><strong>Input:</strong> An undirected graph $G = (V, E)$ and a positive integer $k$.</li><li><strong>Question:</strong> Does $G$ contain an <strong>independent set</strong> of size $k$? (An independent set is a subset $S \subseteq V$ of $k$ vertices such that <strong>no two</strong> vertices in $S$ are connected by an edge.)</li><li>Example: In a conflict graph (edges = conflicts), an independent set is a group of $k$ items with no conflicts between them.</li><li><strong>In NP:</strong> Certificate = the $k$ vertices. Verify no edge exists between any pair.</li><li><strong>NPC:</strong> Proven by reduction from Clique. ($G$ has a $k$-clique $\iff$ the complement graph $\bar{G}$ has an independent set of size $k$.)</li></ul></div><div class="slide-container"><div class="slide-number">30</div><h1>Vertex Cover</h1><ul><li><strong>Input:</strong> An undirected graph $G = (V, E)$ and a positive integer $k$.</li><li><strong>Question:</strong> Does $G$ have a <strong>vertex cover</strong> of size $\le k$? (A vertex cover is a subset $S \subseteq V$ such that <strong>every edge</strong> in $E$ has at least one endpoint in $S$.)</li><li>Example: Place guards at $k$ intersections so every street has at least one guard on it.</li><li><strong>In NP:</strong> Certificate = the chosen vertices. Verify that there are at most $k$ of them and that every edge is touched.</li><li><strong>NPC:</strong> Proven by reduction from Independent Set. ($S$ is an independent set $\iff$ $V \setminus S$ is a vertex cover, so "independent set of size $k$" becomes "vertex cover of size $|V| - k$".)</li></ul></div><div class="slide-container"><div class="slide-number">31</div><h1>Hamiltonian Cycle</h1><ul><li><strong>Input:</strong> An undirected (or directed) graph $G = (V, E)$.</li><li><strong>Question:</strong> Does $G$ contain a <strong>Hamiltonian cycle</strong>? (A cycle that visits <strong>every vertex exactly once</strong> and returns to the starting vertex.)</li><li>Example: Can a delivery driver visit every city exactly once and return home, using only the available roads?</li><li><strong>In NP:</strong> Certificate = the ordering of all $n$ vertices. Verify each consecutive pair (and wrap-around) is an edge, and all vertices appear exactly once.</li><li><strong>NPC:</strong> Proven by reduction from 3-SAT (or Vertex Cover). The construction is intricate.</li></ul></div><div class="slide-container"><div class="slide-number">32</div><h1>Traveling Salesperson Problem (TSP)</h1><ul><li><strong>Input:</strong> A set of $n$ cities, a distance $d(i,j) \ge 0$ between every pair of cities, and a budget $B$.</li><li><strong>Question:</strong> Is there a tour that visits <strong>every city exactly once</strong>, returns to the starting city, and has <strong>total distance $\le B$</strong>?</li><li>Example: A salesperson must visit clients in 20 cities. Can they do it while driving at most 500 miles total?</li><li><strong>In NP:</strong> Certificate = the ordering of cities. Verify all cities appear, sum the distances, check $\le B$.</li><li><strong>NPC:</strong> Proven by reduction from Hamiltonian Cycle.</li></ul></div><div class="slide-container"><div class="slide-number">33</div><h1>HamCycle → TSP Reduction</h1><ul><li>Given graph $G = (V, E)$ for the Hamiltonian Cycle problem, construct a TSP instance:</li><li><strong>Cities</strong> = vertices of $G$.</li><li><strong>Distances:</strong> If edge $(u,v) \in E$, set $d(u,v) = 1$. Otherwise, set $d(u,v) = 2$.</li><li><strong>Budget</strong> $B = |V|$.</li><li><strong>Correctness:</strong> $G$ has a Hamiltonian cycle $\iff$ the TSP instance has a tour of cost $\le |V|$. A tour has $|V|$ steps of cost at least 1, so cost $|V|$ means every step costs 1: only edges of $G$ are used.</li></ul></div><div class="slide-container"><div class="slide-number">34</div><h1>Graph Coloring (3-Coloring)</h1><ul><li><strong>Input:</strong> An undirected graph $G = (V, E)$.</li><li><strong>Question:</strong> Can you assign one of <strong>3 colors</strong> to each vertex so that <strong>no two adjacent vertices</strong> share the same color?</li><li>Example: Vertices are exams, colors are 3 time slots. An edge joins two exams that share a student. Can every student take all their exams?</li><li><strong>In NP:</strong> Certificate = the color assignment. Verify every edge has differently-colored endpoints.</li><li><strong>NPC:</strong> Proven by reduction from 3-SAT.</li></ul></div><div class="slide-container"><div class="slide-number">35</div><h1>Subset Sum</h1><ul><li><strong>Input:</strong> A list of $n$ positive integers $a_1, a_2, \ldots, a_n$ and a target integer $T$.</li><li><strong>Question:</strong> Is there a <strong>subset</strong> of these integers that adds up to <strong>exactly $T$</strong>?</li><li>Example: You have bills worth 3, 7, 1, 8 and 4. Can you pick some that total exactly 12? (Yes: 3 + 1 + 8.)</li><li><strong>In NP:</strong> Certificate = the chosen subset. Verify the elements are from the input and their sum equals $T$.</li><li><strong>NPC:</strong> Proven by reduction from 3-SAT.</li></ul></div><div class="slide-container"><div class="slide-number">36</div><h1>0/1 Knapsack (Decision Version)</h1><ul><li><strong>Input:</strong> $n$ items, each with a weight $w_i$ and a value $v_i$; a weight capacity $W$; and a value target $V$.</li><li><strong>Question:</strong> Is there a subset of items with <strong>total weight $\le W$</strong> and <strong>total value $\ge V$</strong>?</li><li>Example: Your backpack holds 15 kg. Items have weights and values. Can you pack items worth at least 100 without exceeding 15 kg?</li><li><strong>In NP:</strong> Certificate = the chosen items. Verify weight $\le W$ and value $\ge V$.</li><li><strong>NPC:</strong> Proven by reduction from Subset Sum (next slide). The $O(nW)$ table does not contradict this: $W$ can be exponential in the input length (pseudo-polynomial).</li></ul></div><div class="slide-container"><div class="slide-number">37</div><h1>Subset Sum → Knapsack Reduction</h1><ul><li>Subset Sum: numbers 3, 7, 1, 8, 4, target $T = 12$. As a knapsack with $W = 12$, $V = 12$:</li><div class="table-wrapper"><table class="handout-table"><thead><tr><th>Item</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>Weight $w_i = a_i$</td><td>3</td><td>7</td><td>1</td><td>8</td><td>4</td></tr><tr><td>Value $v_i = a_i$</td><td>3</td><td>7</td><td>1</td><td>8</td><td>4</td></tr></tbody></table></div><li>Weight equals value. So weight $\le 12$ <strong>and</strong> value $\ge 12$ means the sum is <strong>exactly 12</strong>.</li><li><strong>⟹</strong> A subset with sum $T$ has weight $\le W$ and value $\ge V$. <strong>⟸</strong> A good packing has sum $\le T$ and sum $\ge T$, so its sum is $T$.</li><li>So Subset Sum $\le_p$ Knapsack (copying the numbers is fast).</li></ul></div><div class="slide-container"><div class="slide-number">38</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>The Reduction Chain</h1></div></div><div class="slide-container"><div class="slide-number">39</div><h1>How Classic NPC Proofs Connect</h1><ul><li>SAT (Cook-Levin: NPC from scratch)</li><li>  └→ 3-SAT</li><li>       ├→ Clique → Independent Set → Vertex Cover</li><li>       ├→ 3-Coloring</li><li>       ├→ Subset Sum → Knapsack</li><li>       └→ Hamiltonian Cycle → TSP</li><li>Each arrow $A \to B$ means $A \le_p B$: we translate $A$ <strong>into</strong> $B$, and this proves that $B$ is NP-Hard.</li><li>You only need <strong>one</strong> reduction into a problem to prove it NP-Hard.</li></ul></div><div class="slide-container"><div class="slide-number">40</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Interactive Demonstrations</h1></div></div><div class="slide-container"><div class="slide-number">41</div><h1>Reduction Visualizer</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reduction_demo.html" target="_blank">reduction_demo.html</a></div></ul></div><div class="slide-container"><div class="slide-number">42</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Practice Problems</h1></div></div><div class="slide-container"><div class="slide-number">43</div><h1>Problem 1: Is 2-SAT NP-Complete?</h1><ul><li><strong>2-SAT:</strong> Same as SAT, but every clause has exactly <strong>2</strong> literals.</li><li>Example: $(x_1 \lor \neg x_3) \land (\neg x_2 \lor x_4) \land (x_1 \lor x_2)$.</li><li><strong>Answer:</strong> No, 2-SAT is in <strong>P</strong>.</li><li>It can be solved in linear time using an implication graph and strongly connected components.</li><li>This shows that small changes in a problem definition (3 literals → 2 literals) can drastically change complexity.</li></ul></div><div class="slide-container"><div class="slide-number">44</div><h1>Problem 2: HamCycle → TSP Reduction</h1><ul><li>We showed this reduction earlier. Verify you understand it:</li><li>Q: Why do we set non-edges to weight 2 (not weight 1)?</li><li>A: If all distances were 1, every tour would cost $|V|$, and we couldn't distinguish Hamiltonian from non-Hamiltonian.</li><li>Q: Why is the budget $B = |V|$?</li><li>A: A tour uses exactly $|V|$ edges, each costing 1 or 2. The total is $|V|$ only if every edge in the tour is a real edge from $G$.</li></ul></div><div class="slide-container"><div class="slide-number">45</div><h1>Problem 3: Is the Halting Problem NP-Complete?</h1><ul><li><strong>Halting Problem:</strong> Given a program and an input, does the program eventually stop (rather than running forever)?</li><li><strong>Answer:</strong> No, the Halting Problem is <strong>not</strong> NP-Complete.</li><li>It is <strong>undecidable</strong> — no algorithm can solve it at all, regardless of time.</li><li>It is NP-Hard. But it is <strong>not in NP</strong>: every problem in NP can be decided by trying all possible certificates (slow, but it always finishes). The Halting Problem cannot be decided at all.</li><li>NP-Complete requires being both NP-Hard <strong>and</strong> in NP.</li></ul></div><div class="slide-container"><div class="slide-number">46</div><h1>Problem 4: Reduction Direction Check</h1><ul><li>Suppose you prove a reduction from your new problem $X$ to 3-SAT ($X \le_p \text{3-SAT}$).</li><li>Does this prove $X$ is NP-Complete?</li><li><strong>No.</strong> This only shows that $X$ is no harder than 3-SAT (so $X$ is in NP). $X$ could still be easy, even in P.</li><li>To prove $X$ is NPC, you need a reduction <strong>from</strong> 3-SAT <strong>to</strong> $X$: ($\text{3-SAT} \le_p X$).</li></ul></div><div class="slide-container"><div class="slide-number">47</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Common Mistakes</h1></div></div><div class="slide-container"><div class="slide-number">48</div><h1>Pitfalls to Avoid</h1><ul><li><strong>Wrong direction:</strong> $A \le_p B$ means $B$ is at least as hard as $A$. "Reduce FROM known-hard TO new."</li><li><strong>NP ≠ 'Not Polynomial':</strong> NP means solutions can be verified quickly. Many NP problems are also in P.</li><li><strong>P ⊆ NP:</strong> Every problem in P is automatically in NP. P and NP are not disjoint sets.</li><li><strong>Forgetting Step 1:</strong> To prove NPC, you must show the problem is in NP (state the certificate and verifier), not just do a reduction.</li><li><strong>Confusing NP-Hard and NPC:</strong> NP-Hard problems might not be in NP (e.g., Halting Problem). NPC = NP-Hard <strong>and</strong> in NP.</li></ul></div><div class="slide-container"><div class="slide-number">49</div><div style="text-align: center; display: flex; align-items: center; justify-content: center; height: 300px;"><h1>Summary</h1></div></div><div class="slide-container"><div class="slide-number">50</div><h1>Key Takeaways</h1><ul><li><strong>P</strong> = problems solvable in polynomial time.</li><li><strong>NP</strong> = problems where YES answers have a short proof that can be checked in polynomial time.</li><li><strong>Reduction</strong> $A \le_p B$: a poly-time conversion showing $B$ is at least as hard as $A$.</li><li><strong>NP-Hard</strong> = at least as hard as everything in NP.</li><li><strong>NP-Complete</strong> = NP-Hard <strong>and</strong> in NP — the hardest problems within NP.</li><li><strong>Cook-Levin Theorem:</strong> SAT is NP-Complete (the anchor for all NPC proofs).</li><li>To prove a new problem is NPC: (1) show it is in NP, (2) reduce a known NPC problem to it.</li></ul></div><div class="slide-container"><div class="slide-number">51</div><h1>Supplementary Resources</h1><ul><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reduction_demo.html" target="_blank">reduction_demo.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="reading_practice.html" target="_blank">reading_practice.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="worked_examples.html" target="_blank">worked_examples.html</a></div><div class="demo-block"><strong>🚀 Interactive Demo:</strong> <a href="handout.html" target="_blank">handout.html</a></div></ul></div>
+<script src="../../../../course-page.js" data-back="index.html"></script>
+</body>
+</html>

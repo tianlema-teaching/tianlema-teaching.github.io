@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.220
+Think of playing cards.
+
+00:00:02.260 --> 00:00:05.720
+The cards in your hand are in order, and you pick up one more.
+
+00:00:05.760 --> 00:00:10.840
+The larger cards move one place to the right, and the new card goes into the gap.
+
+00:00:10.880 --> 00:00:12.667
+That is insertion sort.
+
+00:00:12.707 --> 00:00:14.367
+Here are six numbers.
+
+00:00:14.407 --> 00:00:17.427
+The first one alone is already in order.
+
+00:00:17.467 --> 00:00:21.027
+So we begin with the second one, the two.
+
+00:00:21.067 --> 00:00:22.747
+We call it the key.
+
+00:00:22.787 --> 00:00:25.727
+Compare it with the five before it.
+
+00:00:25.767 --> 00:00:29.707
+Five is larger, so five moves to the right.
+
+00:00:29.747 --> 00:00:31.595
+The two goes into the gap.
+
+00:00:31.635 --> 00:00:33.055
+The next key is four.
+
+00:00:33.095 --> 00:00:35.495
+Five is larger, so it moves.
+
+00:00:35.535 --> 00:00:40.175
+Two is not larger, so we stop, and the four goes into the gap.
+
+00:00:40.215 --> 00:00:43.785
+Below, every dot is one comparison.
+
+00:00:43.825 --> 00:00:45.545
+The next key is six.
+
+00:00:45.585 --> 00:00:49.485
+Five is not larger, so we stop right away.
+
+00:00:49.525 --> 00:00:54.405
+The left part is in order, so the numbers before five are smaller still.
+
+00:00:54.445 --> 00:00:56.301
+One comparison is enough.
+
+00:00:56.341 --> 00:00:59.381
+The one has to pass all four numbers before it.
+
+00:00:59.421 --> 00:01:01.801
+That takes four comparisons.
+
+00:01:01.841 --> 00:01:06.621
+The three passes six, five and four, and stops at the two.
+
+00:01:06.661 --> 00:01:08.281
+Four again.
+
+00:01:08.321 --> 00:01:11.541
+Now the list is in order, after twelve comparisons.
+
+00:01:11.581 --> 00:01:15.341
+Now give the same program a list that is already in order.
+
+00:01:15.381 --> 00:01:19.361
+Every key looks at one neighbor, and stays where it is.
+
+00:01:19.401 --> 00:01:21.941
+Six numbers, five comparisons.
+
+00:01:22.016 --> 00:01:25.916
+And now the opposite: the largest number comes first.
+
+00:01:25.956 --> 00:01:29.796
+Every key has to pass all the numbers before it, to the very front.
+
+00:01:29.836 --> 00:01:33.236
+The first key makes one comparison, the next one makes two,
+
+00:01:33.276 --> 00:01:36.516
+then three, four, and five.
+
+00:01:36.556 --> 00:01:38.413
+That is fifteen.
+
+00:01:38.453 --> 00:01:39.773
+Look at the shapes.
+
+00:01:39.813 --> 00:01:42.453
+For a sorted list, the dots make a line.
+
+00:01:42.493 --> 00:01:47.613
+For a reversed list, they make a triangle, about half of a square.
+
+00:01:47.653 --> 00:01:52.373
+When the list grows, the line gets longer, but the triangle fills up.
+
+00:01:52.413 --> 00:01:56.373
+For one thousand numbers, that is about one thousand comparisons,
+
+00:01:56.413 --> 00:01:59.497
+against about five hundred thousand.
+
+00:01:59.537 --> 00:02:02.777
+So one program can be fast or slow.
+
+00:02:02.817 --> 00:02:05.197
+It depends on the order of the list.
+
+00:02:05.237 --> 00:02:08.477
+In the best case, the work grows like n.
+
+00:02:08.517 --> 00:02:12.137
+In the worst case, it grows like n squared.
